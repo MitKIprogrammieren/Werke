@@ -1,13 +1,15 @@
 # Schnittwerk-Server (Cutaway-Nachbau). Bau-Kontext = dieser Ordner (Werke/schnittwerk).
 # Der Mesh2STEP-Kern (core, frei) liegt im privaten Repo mesh2step und wird beim Bauen geholt:
-#   GITHUB_TOKEN  Zugriff auf das private Repo (aus der .env des Stacks)
+#   github_token  Bau-Geheimnis mit dem Zugriff auf das private Repo (aus GITHUB_TOKEN in der .env des
+#                 Stacks). Als Geheimnis eingebunden, damit es weder im Bau-Protokoll noch im Image landet.
 #   M2S_STAND     Zweig oder Commit von mesh2step (ändern = Kern neu holen)
 FROM rust:1-bookworm AS bau
-ARG GITHUB_TOKEN
 ARG M2S_STAND=main
 WORKDIR /src
-RUN test -n "$GITHUB_TOKEN" || (echo "GITHUB_TOKEN fehlt (Zugriff auf das private Repo mesh2step)" && exit 1)
-RUN git clone --quiet https://${GITHUB_TOKEN}@github.com/MitKIprogrammieren/mesh2step.git mesh2step \
+RUN --mount=type=secret,id=github_token \
+    test -s /run/secrets/github_token || { echo "Bau-Geheimnis github_token fehlt (Zugriff auf das private Repo mesh2step)"; exit 1; }; \
+    git -c credential.helper='!f() { echo username=x-access-token; echo "password=$(cat /run/secrets/github_token)"; }; f' \
+        clone --quiet https://github.com/MitKIprogrammieren/mesh2step.git mesh2step \
  && git -C mesh2step checkout --quiet "$M2S_STAND" \
  && echo "Mesh2STEP-Kern: $(git -C mesh2step rev-parse --short HEAD)" \
  && rm -rf mesh2step/.git

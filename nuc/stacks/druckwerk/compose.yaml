@@ -43,13 +43,14 @@ services:
 
   schnittwerk:
     # Code aus diesem Repo; der Mesh2STEP-Kern kommt beim Bauen aus dem privaten Repo mesh2step
-    # (GITHUB_TOKEN in der .env). M2S_STAND = Stand des Kerns; ändern, um den Kern neu zu holen.
+    # (GITHUB_TOKEN in der .env, als Bau-Geheimnis). M2S_STAND = Stand des Kerns; ändern, um den Kern neu zu holen.
     build:
       context: https://github.com/MitKIprogrammieren/Werke.git#main:schnittwerk
       args:
-        - GITHUB_TOKEN=${GITHUB_TOKEN}
         - M2S_STAND=0c54d66
-    image: schnittwerk:werke-0c54d66
+      secrets:
+        - github_token
+    image: schnittwerk:werke2-0c54d66
     network_mode: host
     environment:
       - TZ=Europe/Berlin
@@ -80,3 +81,7 @@ services:
     stop_grace_period: 5s
     mem_limit: 5g
     restart: unless-stopped
+
+secrets:
+  github_token:
+    environment: GITHUB_TOKEN

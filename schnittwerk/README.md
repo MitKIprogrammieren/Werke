@@ -25,5 +25,5 @@ Auf dem eigenen Rechner: das Repo `mesh2step` neben diesen Ordner legen (also `W
 cargo run --release -- --port 8095
 ```
 NUC: Dienst `schnittwerk` im Stack `druckwerk` (`nuc/stacks/druckwerk/compose.yaml`), erreichbar unter
-http://192.168.1.43:8062. Der Stack braucht `GITHUB_TOKEN` in seiner `.env`; `M2S_STAND` legt fest, welcher
+http://192.168.1.43:8062. Der Stack braucht `GITHUB_TOKEN` in seiner `.env` (wird nur als Bau-Geheimnis eingebunden); `M2S_STAND` legt fest, welcher
 Stand des Kerns gebaut wird.
