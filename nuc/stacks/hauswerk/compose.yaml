@@ -1,0 +1,218 @@
+# Stack „hauswerk“ – Gruppe aus Netzwerk, Piwerk, Pulswerk, Fernwerk und Paketwerk.
+# Jeder Dienst behält seinen alten Port. Daten liegen unter /opt/stacks/hauswerk/<werk>.
+# Netzwerk (redis + netzwerk, ohne ntopng) steht wegen seiner großen Seite in netzwerk.yaml.
+name: hauswerk
+include:
+  - netzwerk.yaml
+services:
+  piwerk:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - DATEN=/daten
+      - PORT=8085
+      - TZ=Europe/Berlin
+    volumes:
+      - /opt/stacks/hauswerk/piwerk/daten:/daten
+      # Sicherungen des Repetier-Servers auf die DsCLoud (Freigabe Backup, Ordner Repetier)
+      - /mnt/backup:/backup
+    command: ["sh", "-c", "apk add --no-cache openssh-client openssh-keygen tzdata >/dev/null; wget -q -T 20 -O /tmp/p.py https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/werke/piwerk.py && grep -q Piwerk /tmp/p.py && cp /tmp/p.py /daten/piwerk.py; exec python3 -u /daten/piwerk.py"]
+
+  pulswerk:
+    image: python:3.12-alpine
+    container_name: pulswerk
+    command: ["python", "-u", "/srv/start.py"]
+    network_mode: host
+    volumes:
+      - /opt/stacks/hauswerk/pulswerk/daten:/daten
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys/fs/cgroup:/cg:ro
+      - /opt/stacks/hauswerk/fritz.env:/fritz.env:ro
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8088
+      - SENSOR=http://192.168.1.5:9105/werte
+      - PLAN_STAND=5
+      - MQTT_USER=${MQTT_USER:-}
+      - MQTT_PASS=${MQTT_PASS:-}
+    configs:
+      - source: puls_start
+        target: /srv/start.py
+      - source: puls_plan
+        target: /plan.json
+    init: true
+    stop_grace_period: 3s
+    mem_limit: 128m
+    restart: unless-stopped
+
+  fernwerk:
+    image: python:3.12-slim
+    network_mode: host
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - |
+        python - <<'PY'
+        import urllib.request, os, re
+        sha = "main"
+        try:
+            r = urllib.request.Request("https://api.github.com/repos/MitKIprogrammieren/Werke/commits/main", headers={"Accept": "application/vnd.github.sha", "User-Agent": "fernwerk"})
+            t = urllib.request.urlopen(r, timeout=15).read().decode().strip()
+            if re.fullmatch(r"[0-9a-f]{40}", t):
+                sha = t
+        except Exception as e:
+            print("Fernwerk: Commit-Nummer nicht lesbar:", e)
+        print("Fernwerk: lade Stand", sha[:7])
+        for f in ("server.py", "index.html", "icon.png", "manifest.webmanifest", "requirements.txt"):
+            try:
+                d = urllib.request.urlopen("https://raw.githubusercontent.com/MitKIprogrammieren/Werke/" + sha + "/fernwerk/" + f, timeout=20).read()
+                if d:
+                    open("/app/" + f, "wb").write(d)
+            except Exception as e:
+                print("Fernwerk: konnte", f, "nicht laden:", e)
+        PY
+        [ -f /app/server.py ] || { echo "Fernwerk: keine Programmdateien – Internet prüfen"; exit 1; }
+        if [ "$$(cat requirements.txt)" != "$$(cat /daten/venv/.stand 2>/dev/null)" ]; then
+          python -m venv /daten/venv && /daten/venv/bin/pip install -q --no-cache-dir -r requirements.txt && cp requirements.txt /daten/venv/.stand
+        fi
+        exec /daten/venv/bin/python -u server.py
+    volumes:
+      - /opt/stacks/hauswerk/fernwerk/daten:/daten
+      - /opt/stacks/hauswerk/fernwerk/app:/app
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8113
+      - DATEN=/daten
+      - MQTT_HOST=${MQTT_HOST:-192.168.1.66}
+      - MQTT_USER=${MQTT_USER:-}
+      - MQTT_PASS=${MQTT_PASS:-}
+      - PLEX_URL=${PLEX_URL:-http://192.168.1.21:32400}
+      - PLEX_TOKEN=${PLEX_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8113/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 240s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 320m
+    restart: unless-stopped
+
+  paketwerk:
+    image: node:22-alpine
+    network_mode: bridge
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - |
+        t=$$(date +%s)
+        for f in server.mjs index.html package.json; do
+          wget -q -T 20 -O /tmp/$$f "https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/paketwerk/$$f?t=$$t" && [ -s /tmp/$$f ] && cp /tmp/$$f /app/$$f
+        done
+        [ -f /app/server.mjs ] || { echo "Paketwerk: keine Programmdateien – Internet prüfen"; exit 1; }
+        if ! cmp -s package.json .pkg-stand || [ ! -d node_modules/imapflow ]; then
+          npm install --omit=dev --no-audit --no-fund && cp package.json .pkg-stand
+        fi
+        exec node server.mjs
+    ports:
+      - "8079:8088"
+    volumes:
+      - /opt/stacks/hauswerk/paketwerk/daten:/daten
+      - /opt/stacks/hauswerk/paketwerk/app:/app
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8088
+      - DATEN=/daten
+      - T17_KEY=${T17_KEY:-}
+      - DHL_KEY=${DHL_KEY:-}
+      - IMAP_PASS=${IMAP_PASS:-}
+      - MW_SCHLUESSEL=${MW_SCHLUESSEL:-}
+      - PLZ=${PLZ:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8088/gesund').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      timeout: 5s
+      start_period: 180s
+    init: true
+    stop_grace_period: 10s
+    mem_limit: 256m
+    restart: unless-stopped
+
+configs:
+  puls_plan:
+    content: |
+      {"geraete":[
+       {"id":"fritz","name":"FritzBox","rolle":"Router · verteilt Adressen","ip":"192.168.1.1","ports":[80,443],"art":"router","url":"http://192.168.1.1"},
+       {"id":"dscloud","name":"DsCLoud","rolle":"Synology DS718+ · Dateien & Backups","ip":"192.168.1.4","ports":[4001,5000,5001,443],"art":"nas","url":"https://192.168.1.4:4001","fern":"https://dscloud.tail293912.ts.net"},
+       {"id":"ds2","name":"DS1819+","rolle":"Synology · Filme & Serien","ip":"192.168.1.2","ports":[5000,5001,4001,443],"art":"nas","url":"http://192.168.1.2:5000"},
+       {"id":"pve","name":"NUC10 · Proxmox","rolle":"pve10 · Server für alle Werke","ip":"192.168.1.5","ports":[8006],"art":"server","url":"https://192.168.1.5:8006"},
+       {"id":"pxx","name":"NUC8 · Proxmox (alt)","rolle":"pxx · alter Server, wird nach dem Umzug abgeschaltet","ip":"192.168.1.55","ports":[8006],"art":"server","url":"https://192.168.1.55:8006"},
+       {"id":"ha","name":"Home Assistant","rolle":"Smart Home","ip":"192.168.1.66","ports":[8123],"art":"ha","url":"http://192.168.1.66:8123","fern":"https://c7osy10jh4ql0b3av6r04w42vurwv8nz.ui.nabu.casa"},
+       {"id":"usv","name":"USV Zinto 1000","rolle":"Notstrom","ip":"192.168.1.3","ports":[80,443,3493],"art":"usv","url":"http://192.168.1.3"},
+       {"id":"pihole","name":"Pi-hole","rolle":"Raspberry Pi · abgeschaltet","ip":"192.168.1.250","ports":[80,53],"art":"pi","aus":true,"url":"http://192.168.1.250/admin"}],
+       "gaeste":{
+        "100":{"rolle":"Spurwerk · Fahrten & Valhalla","ip":"192.168.1.46","url":"http://192.168.1.46:8084","fern":"https://nuc-werke.tail293912.ts.net:8084"},
+        "101":{"rolle":"AdGuard · Werbeblocker & DNS","ip":"192.168.1.34","url":"http://192.168.1.34","fern":"http://100.124.111.62"},
+        "102":{"rolle":"JDownloader · Downloads auf die DsCLoud","ip":"192.168.1.37","url":"http://192.168.1.37:5800"},
+        "103":{"rolle":"Plex · Filme & Serien","ip":"192.168.1.21","url":"http://192.168.1.21:32400/web","fern":"https://app.plex.tv/desktop"},
+        "104":{"rolle":"SchichtLohn","ip":"192.168.1.30","url":"http://sl.home:8093","fern":"https://schichtlohn.tail293912.ts.net"},
+        "105":{"rolle":"BambuddySL · Drucker & Lager","ip":"192.168.1.40","url":"http://192.168.1.40:8000"},
+        "110":{"werke":true,"rolle":"Werke · Startseite & Pulswerk","ip":"192.168.1.43","url":"http://192.168.1.43:8090","fern":"https://nuc-werke.tail293912.ts.net"}},
+       "werke_host":{"lokal":"192.168.1.43","fern":"nuc-werke.tail293912.ts.net"},
+       "unterwegs":[
+        {"name":"DsCLoud","ip":"100.105.178.64","wozu":"DSM von unterwegs","url":"https://dscloud.tail293912.ts.net"},
+        {"name":"nuc-werke","ip":"100.73.46.70","wozu":"Werke (neuer NUC)","url":"https://nuc-werke.tail293912.ts.net"},
+        {"name":"nuc-schichtlohn","ip":"100.82.144.96","wozu":"Werke (alter NUC)","url":"http://100.82.144.96:8090"},
+        {"name":"schichtlohn","ip":"tailscale","wozu":"SchichtLohn","url":"https://schichtlohn.tail293912.ts.net"},
+        {"name":"Home Assistant","ip":"100.124.54.78","wozu":"per Nabu Casa mit https","url":"https://c7osy10jh4ql0b3av6r04w42vurwv8nz.ui.nabu.casa"},
+        {"name":"adguard","ip":"100.124.111.62","wozu":"Werbeblocker unterwegs","url":"http://100.124.111.62"}]}
+  puls_start:
+    content: |
+      """Startet das Pulswerk: holt server.py und index.html aus dem Werke-Repo (jsDelivr,
+      fest auf den neuesten Commit von main) und startet dann den Server. Ohne Internet läuft der
+      zuletzt geladene Stand aus /daten/.code weiter."""
+      import os, re, sys, urllib.request
+
+      REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
+      ZIEL = os.path.join(os.environ.get("DATEN", "/daten"), ".code")
+      DATEIEN = ("server.py", "index.html")
+
+
+      def holen(url, timeout=30):
+          req = urllib.request.Request(url, headers={"User-Agent": "pulswerk-nuc", "Accept": "application/vnd.github.sha"})
+          with urllib.request.urlopen(req, timeout=timeout) as r:
+              return r.read()
+
+
+      def laden():
+          sha = holen(f"https://api.github.com/repos/{REPO}/commits/main").decode().strip()
+          if not re.fullmatch(r"[0-9a-f]{40}", sha):
+              raise ValueError("kein Commit-Stand")
+          neu = {d: holen(f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/pulswerk/{d}") for d in DATEIEN}
+          if b"def main" not in neu["server.py"] and b"__main__" not in neu["server.py"]:
+              raise ValueError("server.py unerwartet")
+          if b"Pulswerk" not in neu["index.html"]:
+              raise ValueError("index.html unerwartet")
+          os.makedirs(ZIEL, exist_ok=True)
+          for d, inhalt in neu.items():
+              with open(os.path.join(ZIEL, d + ".tmp"), "wb") as f:
+                  f.write(inhalt)
+              os.replace(os.path.join(ZIEL, d + ".tmp"), os.path.join(ZIEL, d))
+          with open(os.path.join(ZIEL, "STAND"), "w") as f:
+              f.write(sha)
+          print(f"Pulswerk-Stand {sha[:7]} geladen", flush=True)
+
+
+      try:
+          laden()
+      except Exception as e:
+          print("Laden aus GitHub fehlgeschlagen, nutze letzten Stand:", e, flush=True)
+
+      server = os.path.join(ZIEL, "server.py")
+      if not os.path.exists(server):
+          sys.exit("Noch kein Code vorhanden – Internet prüfen.")
+      os.environ["HTML"] = os.path.join(ZIEL, "index.html")
+      os.execv(sys.executable, [sys.executable, "-u", server])

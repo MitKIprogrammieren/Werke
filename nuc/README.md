@@ -12,6 +12,9 @@ Passwörter und Schlüssel stehen **nicht** hier, die liegen nur in den `.env`-D
 | `../werke/server/erweiterungen/` | Erweiterungen, die Werke beim Start von GitHub lädt |
 | `werke-lxc.sh` | Legt auf dem neuen Proxmox den LXC „werke“ an und startet Werke darin |
 
+Seit Dezember 2026 laufen viele Werke in Gruppen: `druckwerk`, `generatorwerk`, `hauswerk`, `zeichenwerk` (Stand 22.12.2026).
+Die Einzel-Stacks der gleichen Werke sind nur noch zum Nachschlagen da.
+
 ## Hardware
 
 | | Alter NUC | Neuer NUC |

@@ -1,0 +1,78 @@
+# Stack „zeichenwerk“ – Gruppe aus Bauwerk, Kraftwerk, Fräswerk, ZeichneMichNach und Skizze-Zeichnung.
+# Jeder Dienst behält seinen alten Port. Daten liegen unter /opt/stacks/zeichenwerk/<werk>.
+name: zeichenwerk
+services:
+  bauwerk:
+    build:
+      context: https://github.com/MitKIprogrammieren/Werke.git#main:bauwerk
+    image: bauwerk:lokal
+    ports:
+      - "8061:8088"
+    volumes:
+      - /opt/stacks/zeichenwerk/bauwerk:/daten
+    environment:
+      - BASIS_URL=http://192.168.1.43:8061
+    mem_limit: 512m
+    restart: unless-stopped
+
+  kraftwerk:
+    image: python:3.12-alpine
+    command:
+      - sh
+      - -c
+      - |
+        wget -q -T 20 -O /tmp/s.py https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/kraftwerk/server.py && grep -q Kraftwerk /tmp/s.py && cp /tmp/s.py /daten/server.py
+        exec python3 -u /daten/server.py
+    ports:
+      - "8074:8074"
+    volumes:
+      - /opt/stacks/zeichenwerk/kraftwerk:/daten
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8074
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8074/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 128m
+    restart: unless-stopped
+
+  fraeswerk:
+    build:
+      context: https://github.com/MitKIprogrammieren/fraeswerk.git#main
+    image: fraeswerk:3b3092f
+    network_mode: host
+    environment:
+      - PORT=8071
+      - TZ=Europe/Berlin
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 1g
+    restart: unless-stopped
+
+  zeichnemichnach:
+    image: ghcr.io/mitkiprogrammieren/zeichnemichnach-web:latest
+    ports:
+      - "8094:8094"
+    volumes:
+      - /opt/stacks/zeichenwerk/zeichnemichnach:/daten
+    environment:
+      - TZ=Europe/Berlin
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 3g
+    restart: unless-stopped
+
+  skizze-zeichnung:
+    image: ghcr.io/mitkiprogrammieren/skizze-zeichnung:latest
+    ports:
+      - "8095:8095"
+    volumes:
+      - /opt/stacks/zeichenwerk/skizze-zeichnung:/daten
+    environment:
+      - TZ=Europe/Berlin
+    mem_limit: 256m
+    restart: unless-stopped

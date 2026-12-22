@@ -1,0 +1,668 @@
+# Stack „generatorwerk“ – Gruppe aus Gridwerk, Etikettwerk, Lichtwerk, Lithowerk, Konturwerk und Tracefinity.
+# Jeder Dienst behält seinen alten Port. Daten liegen unter /opt/stacks/generatorwerk/<werk>.
+name: generatorwerk
+services:
+  gridwerk:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/srv/server.py"]
+    ports:
+      - "8099:8099"
+    volumes:
+      - /opt/stacks/generatorwerk/gridwerk:/daten
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8099
+    configs:
+      - source: gridwerk_server
+        target: /srv/server.py
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8099/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 128m
+    restart: unless-stopped
+
+  etikettwerk:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/srv/server.py"]
+    ports:
+      - "8096:8096"
+    volumes:
+      - /opt/stacks/generatorwerk/etikettwerk:/daten
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8096
+      - HA_URL=http://192.168.1.66:8123
+    configs:
+      - source: etikettwerk_server
+        target: /srv/server.py
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8096/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 30s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 128m
+    restart: unless-stopped
+
+  lichtwerk:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/srv/server.py"]
+    ports:
+      - "8100:8100"
+    volumes:
+      - /opt/stacks/generatorwerk/lichtwerk:/daten
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8100
+    configs:
+      - source: lichtwerk_server
+        target: /srv/server.py
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8100/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 128m
+    restart: unless-stopped
+
+  lithowerk:
+    image: nginx:alpine
+    command:
+      - sh
+      - -c
+      - |
+        A=/usr/share/nginx/html
+        mkdir -p $$A
+        if [ ! -f $$A/index.html ]; then
+          printf '%s' '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lithowerk</title><body style="font-family:system-ui;background:#1d1f23;color:#e8e8e8;display:grid;place-items:center;height:100vh;margin:0"><div style="max-width:28em;padding:1em"><h1 style="color:#19d36b">Lithowerk</h1><p>Noch kein Stand geladen.</p><p>Das Repo ist privat. Trag in Werke beim Stack „generatorwerk“ in der .env <b>GH_TOKEN</b> ein und starte den Stack neu – danach lädt sich CrydLitho von selbst und hält sich aktuell.</p></div>' > $$A/index.html
+        fi
+        holen() {
+          if [ -z "$$GH_TOKEN" ]; then echo "Kein GH_TOKEN – bleibe beim aktuellen Stand"; return; fi
+          S=$$(wget -q -T 20 -O - --header "Authorization: Bearer $$GH_TOKEN" --header "Accept: application/vnd.github.sha" "https://api.github.com/repos/$$REPO/commits/$$ZWEIG") || { echo "GitHub nicht erreichbar oder kein Zugriff"; return; }
+          [ "$$S" = "$$(cat $$A/.stand 2>/dev/null)" ] && return
+          rm -rf /tmp/neu /tmp/neu.tgz && mkdir -p /tmp/neu
+          if ! wget -q -T 120 -O /tmp/neu.tgz --header "Authorization: Bearer $$GH_TOKEN" "https://api.github.com/repos/$$REPO/tarball/$$S" || ! tar xzf /tmp/neu.tgz -C /tmp/neu --strip-components=1; then echo "Laden fehlgeschlagen"; return; fi
+          if ! grep -q CrydLitho /tmp/neu/index.html; then echo "Unerwarteter Inhalt – nichts geändert"; return; fi
+          find $$A -mindepth 1 -delete
+          cp -r /tmp/neu/. $$A/
+          echo "$$S" > $$A/.stand
+          rm -rf /tmp/neu /tmp/neu.tgz
+          echo "Aktualisiert auf $$S"
+        }
+        ( while true; do holen; sleep $${PRUEFEN:-1800}; done ) &
+        exec nginx -g 'daemon off;'
+    ports:
+      - "8137:80"
+    volumes:
+      - /opt/stacks/generatorwerk/lithowerk:/usr/share/nginx/html
+    configs:
+      - source: nginx_litho
+        target: /etc/nginx/conf.d/default.conf
+    environment:
+      - TZ=Europe/Berlin
+      - GH_TOKEN=${GH_TOKEN:-}
+      - REPO=${REPO:-Fragmon/CMYK-Litho-Generator}
+      - ZWEIG=${ZWEIG:-main}
+      - PRUEFEN=${PRUEFEN:-1800}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/gesund"]
+      interval: 60s
+      timeout: 5s
+      start_period: 30s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 64m
+    restart: unless-stopped
+
+  konturwerk:
+    build:
+      context: https://github.com/MitKIprogrammieren/Werke.git#main:konturwerk
+    image: konturwerk:464b763
+    ports:
+      - "8089:8089"
+    volumes:
+      - /opt/stacks/generatorwerk/konturwerk:/data
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8089
+      - KONTURWERK_DATA=/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8089"]
+      interval: 60s
+      timeout: 5s
+      start_period: 20s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 4g
+    restart: unless-stopped
+
+  tracefinity:
+    image: ghcr.io/tracefinity/tracefinity:latest
+    ports:
+      - "8087:3000"
+    volumes:
+      - /opt/stacks/generatorwerk/tracefinity:/app/storage
+    environment:
+      - TZ=Europe/Berlin
+      - TRACERS=isnet
+      - STL_RETENTION_HOURS=0
+    mem_limit: 3g
+    restart: unless-stopped
+
+configs:
+  nginx_litho:
+    content: |
+      server {
+        listen 80;
+        root /usr/share/nginx/html;
+        location / {
+          add_header Cache-Control "no-cache";
+          try_files $$uri $$uri/ =404;
+        }
+        location = /gesund { return 200 "ok"; }
+        location ~ /\. { deny all; }
+      }
+
+  gridwerk_server:
+    content: |
+      """Gridwerk – Gridfinity-Generator als Web-App (Proxmox-NUC).
+
+      Holt die Oberfläche aus dem Werke-Repo (gridwerk/index.html, über jsDelivr, fest auf den
+      neuesten Commit), speichert Listen/Einstellungen in /daten/liste.json und leitet QR-Kurzlinks
+      (/q/<code>) auf die hinterlegte Adresse weiter.
+      """
+      import hashlib, json, os, re, shutil, threading, time, urllib.request
+      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+      REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
+      DATEI = "gridwerk/index.html"
+      PORT = int(os.environ.get("PORT", "8099"))
+      DATEN = os.environ.get("DATEN", "/daten")
+      CACHE = os.path.join(DATEN, "gridwerk.html")
+      LISTE = os.path.join(DATEN, "liste.json")
+      ALT = os.path.join(os.environ.get("ALT", "/alt"), "liste.json")
+      STAND = {"html": None, "sha": "", "zeit": 0}
+      CDN = os.path.join(DATEN, "cdn")  # Bibliotheken und Schriften einmal holen, danach aus dem Heimnetz ausliefern
+      TYPEN = {".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".wasm": "application/wasm",
+               ".woff": "font/woff", ".woff2": "font/woff2", ".json": "application/json", ".css": "text/css"}
+      CDN_SPERRE = threading.Lock()
+
+
+      def holen(url, timeout=20):
+          req = urllib.request.Request(url, headers={"User-Agent": "gridwerk-nuc", "Accept": "application/vnd.github.sha"})
+          with urllib.request.urlopen(req, timeout=timeout) as r:
+              return r.read()
+
+
+      def aktualisieren():
+          try:
+              sha = holen(f"https://api.github.com/repos/{REPO}/commits/main").decode().strip()
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  sha = "main"
+          except Exception:
+              sha = "main"
+          if sha != "main" and sha == STAND["sha"] and STAND["html"]:
+              return
+          try:
+              html = holen(f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{DATEI}", 30)
+              if b"Gridwerk" not in html:
+                  raise ValueError("unerwarteter Inhalt")
+              STAND.update(html=html, sha=sha, zeit=time.time())
+              try:
+                  with open(CACHE, "wb") as f:
+                      f.write(html)
+              except OSError:
+                  pass
+              print(f"Gridwerk-Stand {sha[:7]} geladen ({len(html)} Bytes)", flush=True)
+          except Exception as e:
+              print("Aktualisieren fehlgeschlagen:", e, flush=True)
+
+
+      def schleife():
+          while True:
+              aktualisieren()
+              time.sleep(600)
+
+
+      def cdn_datei(pfad):
+          """Datei aus jsDelivr (nur feste Versionen) – einmal laden, dann vom NUC."""
+          if ".." in pfad or not re.fullmatch(r"npm/(@[a-z0-9-]+/)?[a-z0-9.-]+@\d[\w.-]*/[\w@./+-]+", pfad, re.I):
+              return None
+          ziel = os.path.join(CDN, hashlib.sha1(pfad.encode()).hexdigest())
+          if not os.path.exists(ziel):
+              with CDN_SPERRE:
+                  if not os.path.exists(ziel):
+                      daten = holen("https://cdn.jsdelivr.net/" + pfad, 60)
+                      if len(daten) > 25 * 1024 * 1024:
+                          return None
+                      os.makedirs(CDN, exist_ok=True)
+                      with open(ziel + ".tmp", "wb") as f:
+                          f.write(daten)
+                      os.replace(ziel + ".tmp", ziel)
+          with open(ziel, "rb") as f:
+              return f.read()
+
+
+      def kurzlink(code):
+          try:
+              with open(LISTE, encoding="utf-8") as f:
+                  d = json.load(f)
+          except (OSError, ValueError):
+              return None
+          for e in d.get("liste", []):
+              if e.get("qrKurz") and str(e.get("qrCode", "")).lower() == code.lower():
+                  ziel = str(e.get("qr", "")).strip()
+                  if re.match(r"^https?://", ziel, re.I):
+                      return ziel
+          return None
+
+
+      class H(BaseHTTPRequestHandler):
+          protocol_version = "HTTP/1.1"
+
+          def log_message(self, *a):
+              pass
+
+          def senden(self, code, body, typ="application/json; charset=utf-8", kopf=None, cache="no-store"):
+              if isinstance(body, str):
+                  body = body.encode("utf-8")
+              self.send_response(code)
+              self.send_header("Content-Type", typ)
+              self.send_header("Content-Length", str(len(body)))
+              self.send_header("Cache-Control", cache)
+              for k, v in (kopf or {}).items():
+                  self.send_header(k, v)
+              self.end_headers()
+              self.wfile.write(body)
+
+          def do_GET(self):
+              p = self.path.split("?")[0]
+              pl = p.lower()
+              if pl in ("/", "/index.html"):
+                  if not STAND["html"]:
+                      return self.senden(503, "Gridwerk wird geladen – gleich neu laden.", "text/plain; charset=utf-8")
+                  return self.senden(200, STAND["html"], "text/html; charset=utf-8")
+              if pl == "/gesund":
+                  return self.senden(200 if STAND["html"] else 503, json.dumps({"ok": bool(STAND["html"]), "stand": STAND["sha"][:7]}))
+              if pl == "/api/liste":
+                  try:
+                      with open(LISTE, "rb") as f:
+                          return self.senden(200, f.read())
+                  except OSError:
+                      return self.senden(200, "{}")
+              if p.startswith("/cdn/"):
+                  pfad = p[5:]
+                  try:
+                      daten = cdn_datei(pfad)
+                  except Exception as e:
+                      return self.senden(502, f"Bibliothek nicht ladbar: {e}", "text/plain; charset=utf-8")
+                  if daten is None:
+                      return self.senden(404, "nicht erlaubt", "text/plain; charset=utf-8")
+                  typ = TYPEN.get(os.path.splitext(pfad)[1].lower(), "application/octet-stream")
+                  return self.senden(200, daten, typ, cache="public, max-age=31536000, immutable")
+              m = re.fullmatch(r"/q/([a-z0-9]{1,12})", pl)
+              if m:
+                  ziel = kurzlink(m.group(1))
+                  if ziel:
+                      return self.senden(302, "", "text/plain", {"Location": ziel})
+                  return self.senden(404, "Kurzlink unbekannt", "text/plain; charset=utf-8")
+              self.senden(404, '{"ok":false}')
+
+          def do_PUT(self):
+              if self.path.split("?")[0] != "/api/liste":
+                  return self.senden(404, '{"ok":false}')
+              n = int(self.headers.get("Content-Length") or 0)
+              if n > 16 * 1024 * 1024:
+                  return self.senden(413, '{"ok":false,"text":"zu groß"}')
+              daten = self.rfile.read(n)
+              try:
+                  json.loads(daten)
+              except ValueError:
+                  return self.senden(400, '{"ok":false}')
+              tmp = LISTE + ".tmp"
+              with open(tmp, "wb") as f:
+                  f.write(daten)
+              os.replace(tmp, LISTE)
+              self.senden(200, '{"ok":true}')
+
+
+      if __name__ == "__main__":
+          os.makedirs(DATEN, exist_ok=True)
+          if not os.path.exists(LISTE) and os.path.exists(ALT):
+              shutil.copyfile(ALT, LISTE)
+              print("Liste aus Rasterwerk übernommen", flush=True)
+          try:
+              with open(CACHE, "rb") as f:
+                  STAND["html"] = f.read()
+                  print("Zwischenstand aus", CACHE, flush=True)
+          except OSError:
+              pass
+          threading.Thread(target=schleife, daemon=True).start()
+          print(f"Gridwerk läuft auf Port {PORT}", flush=True)
+          ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+
+  etikettwerk_server:
+    content: |
+      """Etikettwerk als eigenständige Web-App (NUC).
+      Holt die Oberfläche aus dem Schichtlohn-Repo (homeassistant/etikettwerk-card.js),
+      liefert sie unter / aus und reicht /api/m20_druckbruecke/* an Home Assistant weiter.
+      Auf dem NUC bekommt die Seite das Aussehen von SchichtLohn (Kopfzeile, Logo, Farben)."""
+      import json, os, re, threading, time, urllib.error, urllib.request
+      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+      REPO = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+      DATEI = "homeassistant/etikettwerk-card.js"
+      HA_URL = os.environ.get("HA_URL", "http://192.168.1.66:8123").rstrip("/")
+      HA_TOKEN = os.environ.get("HA_TOKEN", "")
+      PORT = int(os.environ.get("PORT", "8096"))
+      CACHE = os.environ.get("CACHE", "/daten/etikettwerk.html")
+      MAX = 8 * 1024 * 1024
+      STAND = {"html": None, "sha": "", "zeit": 0}
+
+      STREIFEN = "".join(f'<rect y="{10 + i * 3.4:.1f}" width="48" height="2.4"/>' for i in range(9))
+      LOGO = ('<svg viewBox="0 0 48 48"><defs><linearGradient id="ewg" x1="0" y1="0" x2="1" y2="1">'
+              '<stop offset="0" stop-color="#19d36b"/><stop offset="1" stop-color="#00a845"/></linearGradient>'
+              '<mask id="ewm"><rect x="5" y="10" width="38" height="29" rx="5" fill="#fff"/>'
+              '<circle cx="5" cy="24.5" r="3.6"/><circle cx="43" cy="24.5" r="3.6"/></mask></defs>'
+              '<g mask="url(#ewm)" fill="url(#ewg)">' + STREIFEN + '</g></svg>')
+      FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10.5" fill="#1d1f23"/>'
+                 + LOGO[len('<svg viewBox="0 0 48 48">'):])
+      STIL = """
+      :root,:root[data-theme="dark"]{--bg:#232326;--panel:#2c2c30;--ink:#e8e8ea;--mute:#a7a7ae;--line:#3c3c42;--accent:#00ae42;--accent-ink:#fff;--soft:rgba(0,174,66,.2);--roll:#1f1f22;
+       --f-ui:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--f-mono:var(--f-ui)}
+      @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#232326;--panel:#2c2c30;--ink:#e8e8ea;--mute:#a7a7ae;--line:#3c3c42;--accent:#00ae42;--accent-ink:#fff;--soft:rgba(0,174,66,.2);--roll:#1f1f22}}
+      body{margin:0;-webkit-font-smoothing:antialiased}
+      .wrap{padding-top:0}
+      header{margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:#1b1b1d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:nowrap}
+      .brand{align-items:center;gap:12px;min-width:0}
+      .brand svg{width:40px;height:40px;flex:none}
+      .brand h1{font:700 26px/1.1 "Chakra Petch","Segoe UI",-apple-system,sans-serif;letter-spacing:.01em}
+      .brand span{display:block;font:500 11px/1 var(--f-ui);color:#7c7c84;letter-spacing:.08em;text-transform:uppercase;margin-top:4px;white-space:nowrap}
+      .status{background:#2c2c30;flex:none;white-space:nowrap}
+      .panel{border-radius:18px;padding:16px;gap:14px}
+      .panel h2{font-size:16px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--ink)}
+      .stage{border-radius:14px;background:#1f1f22}
+      .btn{border-radius:12px;padding:10px 14px;font-weight:600;background:#38383d;border-color:#3c3c42}
+      .btn:hover{border-color:#4c4c53}
+      .btn.primary{background:#00ae42;border-color:#00ae42;color:#fff}
+      select,input[type=text],input[type=number],textarea{border-radius:12px!important;background:#1f1f22!important;border-color:#3c3c42!important}
+      .el{border-radius:12px;padding:10px 12px;background:#38383d;border-color:#3c3c42}
+      .el .k,.el>span:first-child{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#a7a7ae}
+      .pbtn{border-radius:14px}.chip{border-radius:999px}
+      """
+
+
+      def holen(url, timeout=20):
+          req = urllib.request.Request(url, headers={"User-Agent": "etikettwerk-nuc", "Accept": "application/vnd.github.sha"})
+          with urllib.request.urlopen(req, timeout=timeout) as r:
+              return r.read()
+
+
+      def seite_bauen(js):
+          a = js.find("/*@@"); b = js.find("@@*/}", a)
+          if a < 0 or b < 0:
+              raise ValueError("Etikettwerk-Teil nicht gefunden")
+          body = js[a + 5:b]
+          # SchichtLohn-Kopfzeile: Logo + Titel + kleine Unterzeile
+          body = re.sub(r'<div class="brand"><h1>Etikettwerk</h1><span>[^<]*</span></div>',
+                        '<div class="brand">' + LOGO + '<div><h1>Etikettwerk</h1><span>M110 · M220 · M20 Pro</span></div></div>', body, count=1)
+          body = body.replace("</style>", STIL + "</style>", 1)
+          fav = "data:image/svg+xml," + urllib.request.quote(FAVICON)
+          kopf = ('<!doctype html><html lang="de"><head><meta charset="utf-8">'
+                  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+                  '<meta name="apple-mobile-web-app-capable" content="yes">'
+                  '<link rel="icon" href="' + fav + '">'
+                  '<title>Etikettwerk</title>'
+                  '<meta name="theme-color" content="#1b1b1d"></head><body>')
+          return kopf + body + "</body></html>"
+
+
+      def aktualisieren():
+          try:
+              sha = holen(f"https://api.github.com/repos/{REPO}/commits/main").decode().strip()
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  sha = "main"
+          except Exception:
+              sha = "main"
+          if sha != "main" and sha == STAND["sha"] and STAND["html"]:
+              return
+          try:
+              js = holen(f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{DATEI}", 30).decode("utf-8")
+              html = seite_bauen(js)
+              STAND.update(html=html, sha=sha, zeit=time.time())
+              try:
+                  os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+                  with open(CACHE, "w", encoding="utf-8") as f:
+                      f.write(html)
+              except OSError:
+                  pass
+              print(f"Etikettwerk-Stand {sha[:7]} geladen", flush=True)
+          except Exception as e:
+              print("Aktualisieren fehlgeschlagen:", e, flush=True)
+
+
+      def schleife():
+          while True:
+              aktualisieren()
+              time.sleep(600)
+
+
+      class H(BaseHTTPRequestHandler):
+          protocol_version = "HTTP/1.1"
+
+          def log_message(self, *a):
+              pass
+
+          def senden(self, code, body, typ="application/json; charset=utf-8"):
+              if isinstance(body, str):
+                  body = body.encode("utf-8")
+              self.send_response(code)
+              self.send_header("Content-Type", typ)
+              self.send_header("Content-Length", str(len(body)))
+              self.send_header("Cache-Control", "no-store")
+              self.end_headers()
+              self.wfile.write(body)
+
+          def bruecke(self, methode):
+              daten = None
+              if methode == "POST":
+                  n = int(self.headers.get("Content-Length") or 0)
+                  if n > MAX:
+                      return self.senden(413, json.dumps({"ok": False, "text": "Etikett zu groß"}))
+                  daten = self.rfile.read(n)
+              kopf = {"Content-Type": "application/json"}
+              if HA_TOKEN:
+                  kopf["Authorization"] = "Bearer " + HA_TOKEN
+              req = urllib.request.Request(HA_URL + self.path, data=daten, method=methode, headers=kopf)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      code, body, typ = r.status, r.read(), r.headers.get("Content-Type") or "application/json"
+              except urllib.error.HTTPError as e:
+                  code, body, typ = e.code, e.read(), e.headers.get("Content-Type") or "application/json"
+              except OSError as e:
+                  return self.senden(502, json.dumps({"ok": False, "text": "Home Assistant nicht erreichbar: " + str(getattr(e, "reason", e))}))
+              self.senden(code, body, typ)
+
+          def do_GET(self):
+              p = self.path.split("?")[0]
+              if p.startswith("/api/m20_druckbruecke/"):
+                  return self.bruecke("GET")
+              if p == "/gesund":
+                  return self.senden(200 if STAND["html"] else 503, json.dumps({"ok": bool(STAND["html"]), "stand": STAND["sha"][:7]}))
+              if p in ("/", "/index.html"):
+                  if not STAND["html"]:
+                      return self.senden(503, "Etikettwerk wird geladen – gleich neu laden.", "text/plain; charset=utf-8")
+                  return self.senden(200, STAND["html"], "text/html; charset=utf-8")
+              self.senden(404, json.dumps({"ok": False, "text": "Nicht gefunden"}))
+
+          def do_POST(self):
+              if self.path.split("?")[0].startswith("/api/m20_druckbruecke/"):
+                  return self.bruecke("POST")
+              self.senden(404, json.dumps({"ok": False, "text": "Nicht gefunden"}))
+
+
+      if __name__ == "__main__":
+          threading.Thread(target=schleife, daemon=True).start()
+          print(f"Etikettwerk läuft auf Port {PORT}, Druckbrücke über {HA_URL}", flush=True)
+          ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+
+  lichtwerk_server:
+    content: |
+      """Lichtwerk – Generator für Projektionslampen (KAPPLAKE) als Web-App (Proxmox-NUC).
+
+      Holt die Oberfläche aus dem Werke-Repo (lichtwerk/index.html, über jsDelivr, fest auf den
+      neuesten Commit) und speichert die Lampen in /daten/liste.json.
+      """
+      import hashlib, json, os, re, shutil, threading, time, urllib.request
+      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+      REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
+      DATEI = "lichtwerk/index.html"
+      PORT = int(os.environ.get("PORT", "8100"))
+      DATEN = os.environ.get("DATEN", "/daten")
+      CACHE = os.path.join(DATEN, "lichtwerk.html")
+      LISTE = os.path.join(DATEN, "liste.json")
+      STAND = {"html": None, "sha": "", "zeit": 0}
+      CDN = os.path.join(DATEN, "cdn")  # Bibliotheken und Schriften einmal holen, danach aus dem Heimnetz ausliefern
+      TYPEN = {".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".wasm": "application/wasm",
+               ".woff": "font/woff", ".woff2": "font/woff2", ".json": "application/json", ".css": "text/css"}
+      CDN_SPERRE = threading.Lock()
+
+
+      def holen(url, timeout=20):
+          req = urllib.request.Request(url, headers={"User-Agent": "lichtwerk-nuc", "Accept": "application/vnd.github.sha"})
+          with urllib.request.urlopen(req, timeout=timeout) as r:
+              return r.read()
+
+
+      def aktualisieren():
+          try:
+              sha = holen(f"https://api.github.com/repos/{REPO}/commits/main").decode().strip()
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  sha = "main"
+          except Exception:
+              sha = "main"
+          if sha != "main" and sha == STAND["sha"] and STAND["html"]:
+              return
+          try:
+              html = holen(f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{DATEI}", 30)
+              if b"Lichtwerk" not in html:
+                  raise ValueError("unerwarteter Inhalt")
+              STAND.update(html=html, sha=sha, zeit=time.time())
+              try:
+                  with open(CACHE, "wb") as f:
+                      f.write(html)
+              except OSError:
+                  pass
+              print(f"Lichtwerk-Stand {sha[:7]} geladen ({len(html)} Bytes)", flush=True)
+          except Exception as e:
+              print("Aktualisieren fehlgeschlagen:", e, flush=True)
+
+
+      def schleife():
+          while True:
+              aktualisieren()
+              time.sleep(600)
+
+
+      def cdn_datei(pfad):
+          """Datei aus jsDelivr (nur feste Versionen) – einmal laden, dann vom NUC."""
+          if ".." in pfad or not re.fullmatch(r"npm/(@[a-z0-9-]+/)?[a-z0-9.-]+@\d[\w.-]*/[\w@./+-]+", pfad, re.I):
+              return None
+          ziel = os.path.join(CDN, hashlib.sha1(pfad.encode()).hexdigest())
+          if not os.path.exists(ziel):
+              with CDN_SPERRE:
+                  if not os.path.exists(ziel):
+                      daten = holen("https://cdn.jsdelivr.net/" + pfad, 60)
+                      if len(daten) > 25 * 1024 * 1024:
+                          return None
+                      os.makedirs(CDN, exist_ok=True)
+                      with open(ziel + ".tmp", "wb") as f:
+                          f.write(daten)
+                      os.replace(ziel + ".tmp", ziel)
+          with open(ziel, "rb") as f:
+              return f.read()
+
+
+
+      class H(BaseHTTPRequestHandler):
+          protocol_version = "HTTP/1.1"
+
+          def log_message(self, *a):
+              pass
+
+          def senden(self, code, body, typ="application/json; charset=utf-8", kopf=None, cache="no-store"):
+              if isinstance(body, str):
+                  body = body.encode("utf-8")
+              self.send_response(code)
+              self.send_header("Content-Type", typ)
+              self.send_header("Content-Length", str(len(body)))
+              self.send_header("Cache-Control", cache)
+              for k, v in (kopf or {}).items():
+                  self.send_header(k, v)
+              self.end_headers()
+              self.wfile.write(body)
+
+          def do_GET(self):
+              p = self.path.split("?")[0]
+              pl = p.lower()
+              if pl in ("/", "/index.html"):
+                  if not STAND["html"]:
+                      return self.senden(503, "Lichtwerk wird geladen – gleich neu laden.", "text/plain; charset=utf-8")
+                  return self.senden(200, STAND["html"], "text/html; charset=utf-8")
+              if pl == "/gesund":
+                  return self.senden(200 if STAND["html"] else 503, json.dumps({"ok": bool(STAND["html"]), "stand": STAND["sha"][:7]}))
+              if pl == "/api/liste":
+                  try:
+                      with open(LISTE, "rb") as f:
+                          return self.senden(200, f.read())
+                  except OSError:
+                      return self.senden(200, "{}")
+              if p.startswith("/cdn/"):
+                  pfad = p[5:]
+                  try:
+                      daten = cdn_datei(pfad)
+                  except Exception as e:
+                      return self.senden(502, f"Bibliothek nicht ladbar: {e}", "text/plain; charset=utf-8")
+                  if daten is None:
+                      return self.senden(404, "nicht erlaubt", "text/plain; charset=utf-8")
+                  typ = TYPEN.get(os.path.splitext(pfad)[1].lower(), "application/octet-stream")
+                  return self.senden(200, daten, typ, cache="public, max-age=31536000, immutable")
+              self.senden(404, '{"ok":false}')
+
+          def do_PUT(self):
+              if self.path.split("?")[0] != "/api/liste":
+                  return self.senden(404, '{"ok":false}')
+              n = int(self.headers.get("Content-Length") or 0)
+              if n > 16 * 1024 * 1024:
+                  return self.senden(413, '{"ok":false,"text":"zu groß"}')
+              daten = self.rfile.read(n)
+              try:
+                  json.loads(daten)
+              except ValueError:
+                  return self.senden(400, '{"ok":false}')
+              tmp = LISTE + ".tmp"
+              with open(tmp, "wb") as f:
+                  f.write(daten)
+              os.replace(tmp, LISTE)
+              self.senden(200, '{"ok":true}')
+
+
+      if __name__ == "__main__":
+          os.makedirs(DATEN, exist_ok=True)
+          try:
+              with open(CACHE, "rb") as f:
+                  STAND["html"] = f.read()
+                  print("Zwischenstand aus", CACHE, flush=True)
+          except OSError:
+              pass
+          threading.Thread(target=schleife, daemon=True).start()
+          print(f"Lichtwerk läuft auf Port {PORT}", flush=True)
+          ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
