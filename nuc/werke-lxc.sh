@@ -3,7 +3,7 @@
 # (Startseite, Server-Verwaltung, Claude-Schnittstelle). Alles andere richtet Claude danach über Werke ein.
 #
 # Auf dem Proxmox-Host als root ausführen:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/nuc/werke-lxc.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/nuc/werke-lxc.sh)
 #
 # Einstellbar: CTID (Standard 110), KERNE (2), RAM (1024), DISK (8)
 set -euo pipefail
@@ -12,7 +12,7 @@ CTID=${CTID:-110}
 KERNE=${KERNE:-2}
 RAM=${RAM:-1024}
 DISK=${DISK:-8}
-REPO=https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main
+REPO=https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main
 KNOTEN=$(hostname)
 HOST_IP=$(hostname -I | awk '{print $1}')
 

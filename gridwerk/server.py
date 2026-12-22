@@ -1,13 +1,13 @@
 """Gridwerk – Gridfinity-Generator als Web-App (Proxmox-NUC).
 
-Holt die Oberfläche aus dem Schichtlohn-Repo (gridwerk/index.html, über jsDelivr, fest auf den
+Holt die Oberfläche aus dem Werke-Repo (gridwerk/index.html, über jsDelivr, fest auf den
 neuesten Commit), speichert Listen/Einstellungen in /daten/liste.json und leitet QR-Kurzlinks
 (/q/<code>) auf die hinterlegte Adresse weiter.
 """
 import hashlib, json, os, re, shutil, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-REPO = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
 DATEI = "gridwerk/index.html"
 PORT = int(os.environ.get("PORT", "8099"))
 DATEN = os.environ.get("DATEN", "/daten")

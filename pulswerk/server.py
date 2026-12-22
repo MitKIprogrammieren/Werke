@@ -2136,7 +2136,7 @@ def nw_laden():
         return
     for name in NW_DATEIEN:
         try:
-            req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Schichtlohn@{sha}/pulswerk/{name}",
+            req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Werke@{sha}/pulswerk/{name}",
                                          headers={"User-Agent": "pulswerk-nuc"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 inhalt = r.read()

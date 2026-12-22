@@ -1,9 +1,9 @@
-# Stack „bauwerk“ – Bauwerk 2, baut direkt aus dem Schichtlohn-Repo (Ordner bauwerk/)
+# Stack „bauwerk“ – Bauwerk 2, baut direkt aus dem Werke-Repo (Ordner bauwerk/)
 name: bauwerk
 services:
   bauwerk:
     build:
-      context: https://github.com/MitKIprogrammieren/schichtlohn.git#main:bauwerk
+      context: https://github.com/MitKIprogrammieren/Werke.git#main:bauwerk
     image: bauwerk:lokal
     ports:
       - "${BAUWERK_PORT:-8061}:8088"

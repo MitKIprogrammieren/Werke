@@ -856,7 +856,7 @@ function stromZeigen(){
   if(document.activeElement!==$('sWart')&&kf.wartezeit_min){if(![...$('sWart').options].some(o=>o.value==kf.wartezeit_min))$('sWart').add(new Option('nach '+kf.wartezeit_min+' Minuten',kf.wartezeit_min));$('sWart').value=kf.wartezeit_min}
   $('sProbe').textContent=w.probe?'Probelauf abbrechen':'Probelauf (ohne Herunterfahren)';
   $('sLog').innerHTML=(w.log||[]).map(x=>`<div class="slog">${esc(x)}</div>`).join('')||'<div class="leer">Noch nichts passiert.</div>'}
- else $('sQuellen').innerHTML='<div class="leer">Einmal auf dem Proxmox-Host (Shell) ausführen, dann ist der Wächter da:</div><code class="code">bash &lt;(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/pulswerk/sensor-installieren.sh)</code>';
+ else $('sQuellen').innerHTML='<div class="leer">Einmal auf dem Proxmox-Host (Shell) ausführen, dann ist der Wächter da:</div><code class="code">bash &lt;(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/pulswerk/sensor-installieren.sh)</code>';
  // MQTT
  const mq=l.mqtt||{},nm=mq.namen||[];
  $('sMqI').style.setProperty('--c',mq.verbunden?F.gut:k.mqtt_host?F.hoch:'#7c7c84');
@@ -936,7 +936,7 @@ function stFrueher(d){const f=(d.frueher||[]).slice().reverse();if(!f.length)ret
 function stZeigen(){
  const d=ST,box=$('stInhalt');if(!d)return;
  if(d.fehlt){box.innerHTML=`<div class="erkl" style="margin:0">Dafür braucht der Messdienst auf dem Proxmox-Host ein Update. Einmal in der Proxmox-Shell (pve10) ausführen:</div>
-  <code class="st-code">bash &lt;(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/pulswerk/sensor-installieren.sh)</code>`;return}
+  <code class="st-code">bash &lt;(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/pulswerk/sensor-installieren.sh)</code>`;return}
  if(d.ok===false&&!d.verlauf){box.innerHTML=`<div class="erkl" style="margin:0">${esc(d.text||'Messdienst nicht erreichbar.')}</div>`;return}
  const v=d.verlauf||[],letzt=v[v.length-1],ziel=`alle ${d.threads||'?'} Threads`;
  if(d.laeuft){const rest=d.ende-d.jetzt,ges=d.minuten*60,p=Math.min(100,(ges-rest)/ges*100);

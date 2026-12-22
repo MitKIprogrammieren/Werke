@@ -1,9 +1,9 @@
-"""Startet den ModelBrowser: holt server.py und index.html aus dem Schichtlohn-Repo (jsDelivr,
+"""Startet den ModelBrowser: holt server.py und index.html aus dem Werke-Repo (jsDelivr,
 fest auf den neuesten Commit von main) und startet dann den Server. Ohne Internet läuft der
 zuletzt geladene Stand aus /daten/.code weiter."""
 import os, re, sys, urllib.request
 
-REPO = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
 ZIEL = os.path.join(os.environ.get("DATEN", "/daten"), ".code")
 DATEIEN = ("server.py", "index.html")
 

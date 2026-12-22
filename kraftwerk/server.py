@@ -1,12 +1,12 @@
 """Kraftwerk – Träger und Schrauben nachrechnen (Web-App auf dem Proxmox-NUC).
 
-Holt die Oberfläche aus dem Schichtlohn-Repo (kraftwerk/index.html, über jsDelivr, fest auf den neuesten
+Holt die Oberfläche aus dem Werke-Repo (kraftwerk/index.html, über jsDelivr, fest auf den neuesten
 Commit), prüft alle 10 Minuten auf einen neuen Stand und speichert die Rechnungen in /daten/projekte.json.
 """
 import json, os, re, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-REPO = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
 DATEI = "kraftwerk/index.html"
 PORT = int(os.environ.get("PORT", "8074"))
 DATEN = os.environ.get("DATEN", "/daten")

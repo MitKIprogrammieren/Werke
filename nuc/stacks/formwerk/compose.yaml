@@ -2,7 +2,7 @@ name: formwerk
 services:
   formwerk:
     build:
-      context: https://github.com/MitKIprogrammieren/schichtlohn.git#formwerk:formwerk
+      context: https://github.com/MitKIprogrammieren/Werke.git#main:formwerk
     image: formwerk:e46631e
     ports:
       - "8092:8092"

@@ -1,12 +1,12 @@
 """Backwerk – Generator für Lebkuchen-Anhänger als Web-App (Proxmox-NUC).
 
-Holt die Oberfläche aus dem Schichtlohn-Repo (backwerk/index.html, über jsDelivr, fest auf den
+Holt die Oberfläche aus dem Werke-Repo (backwerk/index.html, über jsDelivr, fest auf den
 neuesten Commit) und speichert die Anhänger in /daten/liste.json.
 """
 import hashlib, json, os, re, shutil, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-REPO = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
 DATEI = "backwerk/index.html"
 PORT = int(os.environ.get("PORT", "8106"))
 DATEN = os.environ.get("DATEN", "/daten")

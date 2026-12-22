@@ -1,6 +1,6 @@
 name: meldewerk
 # Meldewerk – WhatsApp-Meldungen für SchichtLohn, Home Assistant und alle Werke.
-# Holt sich beim Start die neueste Fassung aus dem Schichtlohn-Repo (Ordner meldewerk/). Ohne Internet bleibt der zuletzt geladene Stand.
+# Holt sich beim Start die neueste Fassung aus dem Werke-Repo (Ordner meldewerk/). Ohne Internet bleibt der zuletzt geladene Stand.
 # Update = Stack neu starten. In der .env: MW_PORT (Standard 8077), HA_URL und HA_TOKEN für Home Assistant.
 services:
   meldewerk:
@@ -12,7 +12,7 @@ services:
       - -c
       - |
         for f in server.mjs index.html package.json; do
-          wget -q -T 20 -O /tmp/$$f https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/meldewerk/$$f && [ -s /tmp/$$f ] && cp /tmp/$$f /app/$$f
+          wget -q -T 20 -O /tmp/$$f https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/meldewerk/$$f && [ -s /tmp/$$f ] && cp /tmp/$$f /app/$$f
         done
         [ -f /app/server.mjs ] || { echo "Meldewerk: keine Programmdateien – Internet prüfen"; exit 1; }
         if ! cmp -s package.json .pkg-stand || [ ! -d node_modules/baileys ]; then

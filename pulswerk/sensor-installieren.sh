@@ -1,10 +1,10 @@
 #!/bin/bash
 # Installiert oder aktualisiert den Pulswerk-Messdienst (mit Strom-Wächter) auf dem Proxmox-Host.
 # Aufruf auf dem Host (als root):
-#   bash <(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/pulswerk/sensor-installieren.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/pulswerk/sensor-installieren.sh)
 set -euo pipefail
 
-QUELLE="https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/pulswerk/sensor.py"
+QUELLE="https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/pulswerk/sensor.py"
 [ "$(id -u)" = 0 ] || { echo "Bitte als root ausführen."; exit 1; }
 
 # Läuft der Messdienst schon irgendwo? Dann genau diese Datei ersetzen.

@@ -6325,7 +6325,7 @@ class H(BaseHTTPRequestHandler):
         if not os.path.exists(f):
             try:
                 sha = open(os.path.join(ordner, "STAND")).read().strip()
-                repo = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+                repo = os.environ.get("REPO", "MitKIprogrammieren/Werke")
                 req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/{repo}@{sha}/modelbrowser/{name}", headers={"User-Agent": UA})
                 with urllib.request.urlopen(req, timeout=20) as r:
                     daten = r.read()
@@ -7328,7 +7328,7 @@ def patreon_cults_verknuepfen(g="Matmire Makes"):
     links = {}
     try:  # Links aus dem Repo (Patreon-Beitrag ist nur für Mitglieder lesbar)
         sha = open(os.path.join(DATEN, ".code", "STAND")).read().strip() or "main"
-        req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Schichtlohn@{sha}/modelbrowser/cults_links.txt",
+        req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Werke@{sha}/modelbrowser/cults_links.txt",
                                      headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=30) as r:
             for z in r.read().decode("utf-8").splitlines():
@@ -7884,7 +7884,7 @@ def cults_inhalt_laden():
     """ZIP-Inhalte laut Cults-Seite (über Chrome geholt, im Repo: modelbrowser/cults_inhalt.txt, „Modell=Datei|Datei“)."""
     try:
         sha = open(os.path.join(DATEN, ".code", "STAND")).read().strip() or "main"
-        req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Schichtlohn@{sha}/modelbrowser/cults_inhalt.txt",
+        req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Werke@{sha}/modelbrowser/cults_inhalt.txt",
                                      headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=30) as r:
             t = r.read().decode("utf-8")
@@ -8206,7 +8206,7 @@ def bonus_sammel_ausblenden(g, sammel_infos=()):
 
 def bonus_liste_laden():
     sha = open(os.path.join(DATEN, ".code", "STAND")).read().strip() or "main"
-    req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Schichtlohn@{sha}/modelbrowser/bonus_liste.txt",
+    req = urllib.request.Request(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Werke@{sha}/modelbrowser/bonus_liste.txt",
                                  headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         t = r.read().decode("utf-8")

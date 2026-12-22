@@ -48,7 +48,7 @@ Pulswerk-Messdienst (Port 9105) läuft seit 04.12.2026 auf pve10.
 2. Auf DsCLoud (.4) und DS1819+ (.2) die NFS-Freigaben zusätzlich für `192.168.1.6` freigeben.
 3. Auf dem neuen Proxmox (Shell) ausführen:
    ```
-   bash <(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/nuc/werke-lxc.sh)
+   bash <(curl -fsSL https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/nuc/werke-lxc.sh)
    ```
    Danach Tailscale anmelden (Befehl steht am Ende der Ausgabe) und die Claude-Schnittstelle in claude.ai eintragen.
 4. Ab hier übernimmt Claude über Werke: NFS-Speicher anlegen, LXCs anlegen, Stacks Gruppe für Gruppe

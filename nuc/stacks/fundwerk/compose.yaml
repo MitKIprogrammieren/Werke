@@ -9,7 +9,7 @@ services:
       - |
         import urllib.request,runpy
         try:
-            d=urllib.request.urlopen('https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/fundwerk/server.py',timeout=30).read()
+            d=urllib.request.urlopen('https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/fundwerk/server.py',timeout=30).read()
             assert b'Fundwerk' in d
             open('/daten/server.py','wb').write(d)
         except Exception as e:

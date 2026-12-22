@@ -3,9 +3,7 @@ name: Düsenwerk (Container)
 # Baut das Düsenwerk (Bambu Studio + OrcaSlicer als Kommandozeile) für den Proxmox-NUC und legt es unter
 # ghcr.io/mitkiprogrammieren/duesenwerk ab. Der NUC holt nur noch das fertige Bild.
 on:
-  push:
-    branches: [main]
-    paths: ["duesenwerk/**", ".github/workflows/duesenwerk.yml"]
+  # Nur von Hand: Der NUC baut das Düsenwerk selbst aus diesem Repo (Stack „druckwerk“).
   workflow_dispatch:
 
 permissions:
@@ -36,7 +34,7 @@ jobs:
             ghcr.io/mitkiprogrammieren/duesenwerk:latest
             ghcr.io/mitkiprogrammieren/duesenwerk:${{ github.sha }}
           labels: |
-            org.opencontainers.image.source=https://github.com/MitKIprogrammieren/Schichtlohn
+            org.opencontainers.image.source=https://github.com/MitKIprogrammieren/Werke
             org.opencontainers.image.description=Düsenwerk: vom Handy slicen und an Bambu-Drucker schicken
             org.opencontainers.image.licenses=AGPL-3.0
       - name: Schnelltest im fertigen Bild

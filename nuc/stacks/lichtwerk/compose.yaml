@@ -28,13 +28,13 @@ configs:
     content: |
       """Lichtwerk – Generator für Projektionslampen (KAPPLAKE) als Web-App (Proxmox-NUC).
 
-      Holt die Oberfläche aus dem Schichtlohn-Repo (lichtwerk/index.html, über jsDelivr, fest auf den
+      Holt die Oberfläche aus dem Werke-Repo (lichtwerk/index.html, über jsDelivr, fest auf den
       neuesten Commit) und speichert die Lampen in /daten/liste.json.
       """
       import hashlib, json, os, re, shutil, threading, time, urllib.request
       from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-      REPO = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+      REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
       DATEI = "lichtwerk/index.html"
       PORT = int(os.environ.get("PORT", "8100"))
       DATEN = os.environ.get("DATEN", "/daten")

@@ -1,7 +1,7 @@
 name: fernwerk
 # Fernwerk – Fernbedienung für LG-TV, Apple TV, WLED, Zigbee-Licht/-Steckdosen und Plex (direkt, ohne Home Assistant).
 # In der .env: MQTT_USER, MQTT_PASS (Mosquitto-Login „fernwerk“), optional PLEX_TOKEN.
-# Holt sich beim Start die neueste Fassung aus dem Schichtlohn-Repo (Ordner fernwerk/). Update = Stack neu starten.
+# Holt sich beim Start die neueste Fassung aus dem Werke-Repo (Ordner fernwerk/). Update = Stack neu starten.
 # network_mode host: nötig für Wake-on-LAN (TV einschalten) und das Finden der Geräte im Heimnetz.
 services:
   fernwerk:
@@ -17,7 +17,7 @@ services:
         # Neuester Stand über die Commit-Nummer holen (der main-Link ist bei GitHub bis zu 5 Minuten zwischengespeichert)
         sha = "main"
         try:
-            r = urllib.request.Request("https://api.github.com/repos/MitKIprogrammieren/Schichtlohn/commits/main", headers={"Accept": "application/vnd.github.sha", "User-Agent": "fernwerk"})
+            r = urllib.request.Request("https://api.github.com/repos/MitKIprogrammieren/Werke/commits/main", headers={"Accept": "application/vnd.github.sha", "User-Agent": "fernwerk"})
             t = urllib.request.urlopen(r, timeout=15).read().decode().strip()
             if re.fullmatch(r"[0-9a-f]{40}", t):
                 sha = t
@@ -26,7 +26,7 @@ services:
         print("Fernwerk: lade Stand", sha[:7])
         for f in ("server.py", "index.html", "icon.png", "manifest.webmanifest", "requirements.txt"):
             try:
-                d = urllib.request.urlopen("https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/" + sha + "/fernwerk/" + f, timeout=20).read()
+                d = urllib.request.urlopen("https://raw.githubusercontent.com/MitKIprogrammieren/Werke/" + sha + "/fernwerk/" + f, timeout=20).read()
                 if d:
                     open("/app/" + f, "wb").write(d)
             except Exception as e:

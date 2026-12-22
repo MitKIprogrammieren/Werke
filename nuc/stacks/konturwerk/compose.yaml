@@ -2,7 +2,7 @@ name: konturwerk
 services:
   konturwerk:
     build:
-      context: https://github.com/MitKIprogrammieren/Schichtlohn.git#konturwerk:konturwerk
+      context: https://github.com/MitKIprogrammieren/Werke.git#main:konturwerk
     image: konturwerk:464b763
     ports:
       - "8089:8089"

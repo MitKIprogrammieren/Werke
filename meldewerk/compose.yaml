@@ -12,7 +12,7 @@ services:
       - -c
       - |
         for f in server.mjs index.html package.json; do
-          wget -q -T 20 -O /tmp/$$f https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/meldewerk/$$f && [ -s /tmp/$$f ] && cp /tmp/$$f /app/$$f
+          wget -q -T 20 -O /tmp/$$f https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/meldewerk/$$f && [ -s /tmp/$$f ] && cp /tmp/$$f /app/$$f
         done
         [ -f /app/server.mjs ] || { echo "Meldewerk: keine Programmdateien – Internet prüfen"; exit 1; }
         if ! cmp -s package.json .pkg-stand || [ ! -d node_modules/baileys ]; then

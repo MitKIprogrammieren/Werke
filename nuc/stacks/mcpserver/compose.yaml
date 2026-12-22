@@ -1,5 +1,5 @@
 # mcpserver – Claude-Schnittstelle für Proxmox, unabhängig von Werke (eigener LXC 108, 192.168.1.154)
-# Der Dienst wird bei jedem Start frisch aus dem Schichtlohn-Repo (mcpserver/server.py) geholt;
+# Der Dienst wird bei jedem Start frisch aus dem Werke-Repo (mcpserver/server.py) geholt;
 # ohne Internet läuft der zuletzt geladene Stand. PVE_TOKEN kommt aus der Kopie der Werke-.env.
 services:
   server:
@@ -11,7 +11,7 @@ services:
       - sh
       - -c
       - |
-        python3 -c 'import sys,urllib.request; d=urllib.request.urlopen(sys.argv[1], timeout=20).read(); assert b"mcpserver" in d; open("/daten/server.py","wb").write(d)' https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/mcpserver/server.py || echo "Kein Internet – nehme letzten Stand"
+        python3 -c 'import sys,urllib.request; d=urllib.request.urlopen(sys.argv[1], timeout=20).read(); assert b"mcpserver" in d; open("/daten/server.py","wb").write(d)' https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/mcpserver/server.py || echo "Kein Internet – nehme letzten Stand"
         exec python3 -u /daten/server.py
     env_file:
       - ./werke-kopie/werke/.env

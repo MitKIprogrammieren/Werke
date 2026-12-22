@@ -17,7 +17,7 @@ services:
       - -c
       - |
         for f in server.py index.html symbol.png; do
-          wget -q -T 20 -O /tmp/$$f "https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/netzplatte/$$f" && [ -s /tmp/$$f ] && cp /tmp/$$f /app/$$f
+          wget -q -T 20 -O /tmp/$$f "https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/netzplatte/$$f" && [ -s /tmp/$$f ] && cp /tmp/$$f /app/$$f
         done
         exec python3 -u /app/server.py
     healthcheck:

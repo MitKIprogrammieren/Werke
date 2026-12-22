@@ -1,4 +1,4 @@
-# Stack „kraftwerk“ – Träger und Schrauben nachrechnen. Code im Schichtlohn-Repo (kraftwerk/).
+# Stack „kraftwerk“ – Träger und Schrauben nachrechnen. Code im Werke-Repo (kraftwerk/).
 name: kraftwerk
 services:
   kraftwerk:
@@ -7,7 +7,7 @@ services:
       - sh
       - -c
       - |
-        wget -q -T 20 -O /tmp/s.py https://raw.githubusercontent.com/MitKIprogrammieren/Schichtlohn/main/kraftwerk/server.py && grep -q Kraftwerk /tmp/s.py && cp /tmp/s.py /daten/server.py
+        wget -q -T 20 -O /tmp/s.py https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/kraftwerk/server.py && grep -q Kraftwerk /tmp/s.py && cp /tmp/s.py /daten/server.py
         exec python3 -u /daten/server.py
     ports:
       - "8074:8074"

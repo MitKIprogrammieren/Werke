@@ -1,7 +1,7 @@
 """Fundwerk – Modelle entdecken wie in 3Drop: ein Feed aus Printables, MakerWorld, Thingiverse, Cults 3D, Thangs
 und eigenen Quellen (RSS-Feeds, Links). Läuft als Stack auf dem Proxmox-NUC.
 
-Holt die Oberfläche aus dem Schichtlohn-Repo (fundwerk/index.html über jsDelivr, fest auf den neuesten Commit).
+Holt die Oberfläche aus dem Werke-Repo (fundwerk/index.html über jsDelivr, fest auf den neuesten Commit).
 Ein Modell lässt sich mit einem Knopf an den ModelBrowser übergeben (dessen /api/import).
 Daten: /daten/einstellungen.json (Schlüssel, nur lesbar für den Server), merkliste.json, archiviert.json, bilder/.
 """
@@ -9,7 +9,7 @@ import base64, concurrent.futures, hashlib, ipaddress, json, os, re, socket, thr
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-REPO = os.environ.get("REPO", "MitKIprogrammieren/Schichtlohn")
+REPO = os.environ.get("REPO", "MitKIprogrammieren/Werke")
 DATEI = "fundwerk/index.html"
 PORT = int(os.environ.get("PORT", "8107"))
 DATEN = os.environ.get("DATEN", "/daten")
