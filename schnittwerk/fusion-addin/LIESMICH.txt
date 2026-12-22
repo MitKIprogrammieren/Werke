@@ -1,0 +1,16 @@
+Schnittwerk – Fusion-360-Add-in
+================================
+
+Einrichten (einmal):
+1. ZIP entpacken. Den Ordner „Schnittwerk“ an einen festen Ort legen
+   (z. B. Dokumente/Fusion-Addins/Schnittwerk).
+2. Fusion 360: Dienstprogramme → Add-Ins (Umschalt+S) → Reiter „Add-Ins“ → „+“
+   → den Ordner „Schnittwerk“ wählen → „Ausführen“ und „Beim Start ausführen“ anhaken.
+
+Benutzen:
+1. Im Schnittwerk-Reiter „Schnitt-Generator“ die Schnitte erzeugen und das ZIP laden.
+2. In Fusion: Konstruktion → Einfügen → „Schnittwerk-Schnitte“ → ZIP (oder schnitte.json) wählen.
+3. Es entsteht eine neue Komponente mit einer Skizze je Schnitt – an der richtigen Stelle im Raum,
+   aus Linien und Bögen. Darauf kannst du extrudieren, Profile verbinden (Erhebung) usw.
+
+Die Einheit ist immer mm. Geneigte Schnitte werden ebenfalls richtig platziert.

@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "addin",
+  "id": "d047874f-6f82-4794-9b5c-55fb3f041090",
+  "author": "MitKIprogrammieren",
+  "description": {
+    "": "Schnittwerk: DXF-Schnitte aus dem Schnitt-Generator als Skizzen an der richtigen Stelle einfügen"
+  },
+  "version": "1.0.0",
+  "runOnStartup": true,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0e10">
+<title>Schnittwerk – STL zu STEP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0e10'/%3E%3Cpath d='M7 22 L16 7 L25 22 Z' fill='none' stroke='%235DCAA5' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M5 17 H27' stroke='%23D85A30' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d0e10;--p1:#141619;--p2:#1b1d21;--p3:#24272c;--li:#2c2f35;--li2:#3a3e45;--tx:#e8e8e6;--tx2:#a5a7ab;--tx3:#6f7277;--ak:#5DCAA5;--ak2:#9FE1CB;--rot:#e2675f;--gelb:#EF9F27;
+--k-ebene:#378ADD;--k-zyl:#D85A30;--k-kegel:#1D9E75;--k-kugel:#7F77DD;--k-torus:#EF9F27;--k-frei:#D4537E;--k-facette:#c2423c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--li2);border-radius:8px;padding:8px 12px;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover{background:var(--p3);border-color:#4a4f57}button:active{transform:scale(.98)}
+button.haupt{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}button.haupt:hover{background:#fff}
+button.akzent{border-color:var(--ak);color:var(--ak2)}button.an{background:var(--p3);border-color:var(--ak);color:var(--ak2)}
+button:disabled{opacity:.4;cursor:default}
+select,input[type=number],input[type=text]{background:var(--p2);border:1px solid var(--li2);border-radius:8px;padding:7px 9px;min-width:0}
+input[type=range]{accent-color:var(--ak);width:100%}
+header{display:flex;align-items:center;gap:18px;padding:12px 18px;border-bottom:1px solid var(--li);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:650;font-size:17px;letter-spacing:.2px}
+.logo small{font-weight:400;color:var(--tx3);font-size:12px;margin-left:4px}
+.reiter{display:flex;gap:6px;margin-left:auto}
+.reiter button{border-color:var(--li)}.reiter button.an{border-color:var(--ak)}
+main{display:grid;grid-template-columns:380px 1fr;height:calc(100% - 59px)}
+.seite{overflow:auto;border-right:1px solid var(--li);padding:14px;display:flex;flex-direction:column;gap:12px}
+.schritt{border:1px solid var(--li);border-radius:12px;padding:12px;background:var(--p1)}
+.schritt h3{margin:0 0 9px;font-size:12px;font-weight:500;color:var(--tx3);display:flex;justify-content:space-between;align-items:center;letter-spacing:.3px}
+.schritt h3 b{color:var(--tx2);font-weight:500}
+.ablage{border:1.5px dashed var(--li2);border-radius:10px;padding:18px 12px;text-align:center;color:var(--tx2);cursor:pointer;transition:border-color .15s,background .15s}
+.ablage.drueber{border-color:var(--ak);background:#5dcaa510}
+.ablage .datei{color:var(--tx);font-weight:500;word-break:break-all}
+.zeile{display:flex;gap:8px;align-items:center;margin-top:8px}.zeile>*{flex:1}.zeile label{flex:0 0 auto;color:var(--tx2);font-size:13px;min-width:74px}
+.knoepfe{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.knoepfe button{flex:1}
+.balken{height:6px;background:var(--p3);border-radius:3px;overflow:hidden;margin-top:10px}.balken i{display:block;height:100%;width:0;background:var(--ak);transition:width .2s}
+.klein{font-size:12px;color:var(--tx3)}.fehler{color:var(--rot);font-size:13px;margin-top:8px}
+.karte{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:10px;font-size:13px}
+.karte span{display:flex;align-items:center;gap:6px;color:var(--tx2)}.karte b{margin-left:auto;color:var(--tx);font-weight:500}
+.punkt{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 10px}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.wert{background:var(--p2);border-radius:8px;padding:7px 8px}.wert div{font-size:11px;color:var(--tx3)}.wert b{font-weight:550;font-size:15px}
+.liste{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--tx2)}.liste li{padding:3px 0;border-top:1px solid var(--li)}.liste li:first-child{border-top:0}
+.liste li.warn{color:var(--gelb)}
+.werkzeuge{display:grid;grid-template-columns:1fr 1fr;gap:6px}.werkzeuge button{display:flex;align-items:center;gap:6px;justify-content:flex-start;font-size:13px;padding:7px 9px}
+.werkzeuge svg{width:16px;height:16px;flex:0 0 16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.optionen{margin-top:8px;padding:9px;border-radius:8px;background:var(--p2);display:none}.optionen.an{display:block}
+.ansicht{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1a1c20 0%,#0f1012 70%)}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.leiste{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.leiste>*{pointer-events:auto}.leiste button{background:#16181bcc;backdrop-filter:blur(6px);font-size:12px;padding:5px 9px;border-color:var(--li)}
+.leiste .rechts{margin-left:auto}
+.hinweis{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--tx3);pointer-events:none}
+.status{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--tx2);background:#16181bcc;padding:5px 9px;border-radius:7px;display:none}
+.leer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tx3);text-align:center;pointer-events:none;font-size:15px}
+.leer svg{width:56px;height:56px;stroke:var(--li2);fill:none;stroke-width:1.3;display:block;margin:0 auto 10px}
+#menue{position:absolute;display:none;background:var(--p2);border:1px solid var(--li2);border-radius:10px;padding:5px;min-width:190px;z-index:5;box-shadow:0 10px 30px #0008}
+#menue button{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:7px 10px;font-size:13px}
+#menue hr{border:0;border-top:1px solid var(--li);margin:4px 0}
+.mess{position:absolute;pointer-events:none;background:#0d0e10e6;border:1px solid var(--ak);color:var(--ak2);font-size:12px;padding:3px 7px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-130%)}
+.unten{font-size:12px;color:var(--tx3);line-height:1.5;padding:2px 2px 8px}.unten a{color:var(--tx2)}
+.versteckt{display:none!important}
+.hinweisbox{margin-top:10px;padding:10px;border-radius:8px;border:1px solid #EF9F2766;background:#EF9F2714;color:#f3c37a;font-size:13px}
+#fallen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#0d0e10cc;border:3px dashed var(--ak);font-size:20px;color:var(--ak2);pointer-events:none}
+.ablage.laedt{border-color:var(--ak);color:var(--ak2)}
+code{background:var(--p3);padding:1px 5px;border-radius:4px;font-size:12px}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:52vh auto;height:auto}.ansicht{order:-1;height:52vh}.seite{border-right:0;overflow:visible}.reiter{margin-left:0;width:100%}.reiter button{flex:1}.hinweis{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="24" height="24" viewBox="0 0 32 32"><path d="M7 22 L16 7 L25 22 Z" fill="none" stroke="#5DCAA5" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 17 H27" stroke="#D85A30" stroke-width="2.4" stroke-linecap="round"/></svg>
+    Schnittwerk <small>STL → STEP · v{{VERSION}}</small>
+  </div>
+  <div class="reiter">
+    <button id="r-solid" class="an">STL zu Volumenkörper</button>
+    <button id="r-schnitt">Schnitt-Generator</button>
+  </div>
+</header>
+<main>
+  <aside class="seite" id="seite-solid">
+    <section class="schritt">
+      <h3><span>01 · DEIN NETZ</span><b id="netz-info"></b></h3>
+      <label class="ablage" id="ablage" for="datei" style="display:block">
+        <div id="ablage-text">STL hier ablegen oder <u>Datei wählen</u></div>
+        <div class="klein" style="margin-top:4px">Binär oder Text · bis 120.000 Dreiecke · 3MF geht auch</div>
+      </label>
+      <input type="file" id="datei" hidden>
+      <div class="fehler versteckt" id="netz-fehler"></div>
+      <div class="hinweisbox versteckt" id="zu-gross">
+        <div id="zu-gross-text"></div>
+        <div class="knoepfe"><button class="akzent" id="vereinfachen">Auf 110.000 Dreiecke vereinfachen</button></div>
+      </div>
+      <div class="werte versteckt" id="masse"></div>
+    </section>
+
+    <section class="schritt">
+      <h3><span>02 · UMWANDLUNG</span><b id="umw-zeit"></b></h3>
+      <div class="zeile"><label>Flächen</label>
+        <select id="modus"><option value="komplett">Ebenen, Zylinder, Kegel, Tori</option><option value="ebenen">nur Ebenen</option><option value="facetten">nur Facetten</option></select></div>
+      <div class="zeile"><label>Toleranz</label><input type="range" id="tol" min="0" max="40" step="1" value="0"><span id="tol-wert" style="flex:0 0 74px;text-align:right" class="klein">automatisch</span></div>
+      <div class="klein" style="margin-top:4px">Automatisch folgt die Toleranz der Modellgröße. Maßstab bleibt erhalten, STEP in mm.</div>
+      <div class="knoepfe"><button class="haupt" id="umwandeln" disabled>STL → STEP</button><button id="abbrechen" class="versteckt">Abbrechen</button></div>
+      <div class="balken versteckt" id="balken"><i></i></div>
+      <div class="klein versteckt" id="schritt-text" style="margin-top:6px"></div>
+      <div class="fehler versteckt" id="umw-fehler"></div>
+      <div id="bericht" class="versteckt">
+        <div class="werte">
+          <div class="wert"><div>Flächen</div><b id="w-fl">–</b></div>
+          <div class="wert"><div>Körper</div><b id="w-kp">–</b></div>
+          <div class="wert"><div>Abweichung</div><b id="w-ab">–</b></div>
+        </div>
+        <div class="karte" id="karte"></div>
+        <ul class="liste" id="b-liste"></ul>
+      </div>
+    </section>
+
+    <section class="schritt">
+      <h3><span>03 · BEARBEITEN</span><b>optional</b></h3>
+      <div class="klein" style="margin-bottom:8px">Flächen anklicken, prüfen und reparieren, dann <b>Bauen</b>. Rechtsklick in der Ansicht öffnet alle Werkzeuge.</div>
+      <div class="knoepfe" style="margin-top:0"><button id="bearbeiten" disabled>STL bearbeiten</button></div>
+      <div id="werkzeugbox" class="versteckt" style="margin-top:10px">
+        <div class="werkzeuge">
+          <button data-wz="waehlen"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></svg>Fläche wählen</button>
+          <button data-wz="messen"><svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4-14 14z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Messen</button>
+          <button data-wz="schneiden"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg>Schneiden</button>
+          <button data-wz="bohrung"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="6" ry="2.5"/><path d="M6 6v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6"/></svg>Bohrung</button>
+          <button data-wz="zapfen"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="10" rx="1"/><path d="M3 20h18M12 14v6"/></svg>Zapfen</button>
+          <button id="wz-loeschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Fläche löschen</button>
+          <button id="wz-ebene"><svg viewBox="0 0 24 24"><path d="M3 15l9-5 9 5-9 5z"/><path d="M12 3v7"/></svg>Als Ebene glätten</button>
+          <button id="wz-loecher"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>Löcher schließen</button>
+        </div>
+        <div class="optionen" id="opt-schneiden">
+          <div class="zeile"><label>Ebene</label><select id="sn-achse"><option value="z">quer zu Z</option><option value="y">quer zu Y</option><option value="x">quer zu X</option><option value="flaeche">an gewählter Fläche</option></select></div>
+          <div class="zeile"><label>Lage</label><input type="range" id="sn-lage" min="0" max="1000" value="500"><input type="number" id="sn-zahl" step="0.1" style="flex:0 0 84px"></div>
+          <div class="zeile"><label>Behalten</label><select id="sn-seite"><option value="unten">Seite darunter</option><option value="oben">Seite darüber</option></select></div>
+          <div class="knoepfe"><button class="akzent" id="sn-los">Schneiden</button></div>
+        </div>
+        <div class="optionen" id="opt-bohrung">
+          <div class="klein">Auf eine Fläche tippen, die Bohrung läuft senkrecht hinein.</div>
+          <div class="zeile"><label>Ø mm</label><input type="number" id="bo-d" value="5" step="0.1" min="0.2"><label style="min-width:auto">Tiefe</label><input type="number" id="bo-t" value="10" step="0.5" min="0.2"></div>
+          <label class="klein" style="display:flex;gap:6px;margin-top:8px"><input type="checkbox" id="bo-durch"> durchgehend</label>
+        </div>
+        <div class="optionen" id="opt-zapfen">
+          <div class="klein">Auf eine Fläche tippen, der Zapfen wächst senkrecht heraus.</div>
+          <div class="zeile"><label>Ø mm</label><input type="number" id="za-d" value="8" step="0.1" min="0.2"><label style="min-width:auto">Höhe</label><input type="number" id="za-h" value="10" step="0.5" min="0.2"></div>
+        </div>
+        <div class="klein" id="auswahl-info" style="margin-top:8px">Keine Fläche gewählt</div>
+        <div class="knoepfe"><button id="rueck" disabled>Rückgängig</button><button id="stl-laden">STL laden</button><button class="akzent" id="bauen">Bauen</button></div>
+      </div>
+    </section>
+
+    <section class="schritt">
+      <h3><span>04 · DOWNLOAD</span><b id="dl-info"></b></h3>
+      <div class="knoepfe" style="margin-top:0"><button class="haupt" id="step-laden" disabled>STEP laden</button></div>
+      <div class="klein" style="margin-top:8px">Für Fusion 360, SolidWorks und FreeCAD. Nicht erkannte Bereiche bleiben als Facetten im Volumenkörper.</div>
+    </section>
+    <div class="unten">Kostenlos, ohne Konto. Alles läuft auf deinem Server – Dateien werden nach einer Stunde vergessen. Kern: Mesh2STEP.</div>
+  </aside>
+
+  <aside class="seite versteckt" id="seite-schnitt">
+    <section class="schritt">
+      <h3><span>01 · DEIN NETZ</span><b id="s-netz-info"></b></h3>
+      <label class="ablage" id="s-ablage" for="s-datei" style="display:block"><div id="s-ablage-text">STL hier ablegen oder <u>Datei wählen</u></div><div class="klein" style="margin-top:4px">Das Netz wird in Schnitte zerlegt, die du in CAD nachzeichnest.</div></label>
+      <input type="file" id="s-datei" hidden>
+      <div class="fehler versteckt" id="s-netz-fehler"></div>
+      <div class="zeile"><label>Einheit</label><select id="s-einheit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">Zoll</option></select></div>
+    </section>
+    <section class="schritt">
+      <h3><span>02 · SCHNITTE</span><b id="s-anzahl-info"></b></h3>
+      <div class="zeile"><label>Ebene</label><select id="s-achse"><option value="XY">XY (entlang Z)</option><option value="XZ">XZ (entlang Y)</option><option value="YZ">YZ (entlang X)</option></select></div>
+      <div class="zeile"><label>Anzahl</label><input type="range" id="s-anzahl" min="1" max="60" value="8"><span id="s-anzahl-wert" style="flex:0 0 34px;text-align:right">8</span></div>
+      <div class="zeile"><label>Von / bis</label><input type="number" id="s-von" step="0.1"><input type="number" id="s-bis" step="0.1"></div>
+      <div class="zeile"><label>Lagen</label><input type="text" id="s-lagen" placeholder="oder selbst: 2; 7,5; 12"></div>
+      <div class="zeile"><label>Neigung</label><input type="number" id="s-nx" value="0" step="1" title="um X (Grad)"><input type="number" id="s-ny" value="0" step="1" title="um Y (Grad)"></div>
+      <div class="knoepfe"><button class="haupt" id="s-los" disabled>Schnitte erzeugen</button></div>
+      <div class="fehler versteckt" id="s-fehler"></div>
+      <ul class="liste" id="s-liste"></ul>
+    </section>
+    <section class="schritt">
+      <h3><span>03 · DOWNLOAD</span></h3>
+      <div class="knoepfe" style="margin-top:0"><button class="haupt" id="s-zip" disabled>DXF-Schnitte laden (ZIP)</button></div>
+      <div class="klein" style="margin-top:8px">Enthält eine DXF je Schnitt, alle Schnitte als 3D-DXF, ein Fusion-Skript und <code>schnitte.json</code>.</div>
+      <div class="knoepfe"><button id="s-addin">Fusion-360-Add-in laden</button></div>
+      <div class="klein" style="margin-top:8px">Add-in einmal in Fusion unter <i>Dienstprogramme → Add-Ins → +</i> hinzufügen. Danach: <i>Einfügen → Schnittwerk-Schnitte</i>, ZIP wählen – alle Schnitte liegen als Skizzen an der richtigen Stelle.</div>
+    </section>
+  </aside>
+
+  <section class="ansicht" id="ansicht">
+    <canvas id="c"></canvas>
+    <div class="leer" id="leer"><div><svg viewBox="0 0 48 48"><path d="M8 34 L24 8 L40 34 Z"/><path d="M4 26 H44"/></svg>Lege links eine STL-Datei ab</div></div>
+    <div class="leiste">
+      <button data-ansicht="kanten" class="an">Schattiert mit Kanten</button>
+      <button data-ansicht="schattiert">Schattiert</button>
+      <button data-ansicht="draht">Drahtgitter</button>
+      <button id="t-netz">Netz zeigen</button>
+      <button id="t-karte" class="an">Umwandlungskarte</button>
+      <button id="t-fit" class="rechts" title="Alles zeigen">Einpassen</button>
+    </div>
+    <div class="hinweis">Ziehen: drehen · Shift + Ziehen: schieben · Rad: zoomen · Rechtsklick: Werkzeuge</div>
+    <div class="status" id="status"></div>
+    <div class="mess" id="mess"></div>
+    <div id="menue"></div>
+  </section>
+</main>
+<div id="fallen">Datei loslassen</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[package]
+name = "schnittwerk"
+version = "1.0.1"
+edition = "2021"
+license = "MIT"
+description = "Schnittwerk – STL zu STEP im Browser (Cutaway-Nachbau) auf dem Mesh2STEP-Kern"
+
+# Eigener Workspace: der Mesh2STEP-Kern liegt nicht in diesem Repo, sondern wird beim Bauen
+# aus dem privaten Repo mesh2step neben diesen Ordner geholt (siehe Dockerfile und README).
+[workspace]
+
+[dependencies]
+mesh2step-core = { path = "../mesh2step/core" }
+tiny_http = "0.12"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
