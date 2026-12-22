@@ -19,6 +19,6 @@ Export als Bambu-Studio-3MF (ein Teil je Farbe, AMS-Fach schon zugewiesen), alle
 
 - `src/keks.js` – Geometrie (Manifold), `src/vorlage.js` – Vorlage lesen/Name und Jahr tauschen/bemalte 3MF schreiben, `src/app.html` – Oberfläche
 - `build.py` – baut daraus `index.html` (eine Datei)
-- `server.py` – kleiner Server im Stack `backwerk` (`nuc/stacks/backwerk`): liefert die Seite aus (jsDelivr, neuester Commit), speichert die Anhänger unter `/daten/liste.json`
+- `server.py` – kleiner Server im Stack `generatorwerk` (`nuc/stacks/generatorwerk`): liefert die Seite aus (jsDelivr, neuester Commit), speichert die Anhänger unter `/daten/liste.json`
 
 Nach Änderungen in `src/` immer `python3 backwerk/build.py` ausführen und `index.html` mit committen. Der Selbsttest baut sieben Varianten und prüft Teig, Farbteile (ohne Überschneidung) und das Loch der Öse.
