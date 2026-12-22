@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konturwerk – Werkzeugeinsatz mit TPU-Auskleidung</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{
+  --akz:#D85A30;--akz-h:#C24E27;--akz-bg:#FBEDE7;--bg:#F4F4F2;--panel:#FFFFFF;--panel2:#F7F7F5;--line:#E2E1DC;
+  --text:#24262A;--muted:#6E6E6A;--hart:#7A8089;--hart2:#8E949C;--tasche:#2B2F36;--ok:#2E9E5B;--warn:#B8740F;--err:#D32F2F;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --akz-bg:#3A2219;--bg:#1C1D20;--panel:#26272B;--panel2:#2E3034;--line:#3A3C42;--text:#ECECEE;--muted:#A2A3A8;--hart:#5D636B;--hart2:#6B717A;--tasche:#16181C;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+input[type=number],input[type=text],select{height:28px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:0 7px;width:100%;font-family:var(--mono);font-size:12px}
+input:focus,select:focus{outline:none;border-color:var(--akz)}
+input[type=range]{width:100%;accent-color:var(--akz)}
+input[type=checkbox]{accent-color:var(--akz);width:16px;height:16px}
+.kopf{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kopf h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.2px}
+.kopf .sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--akz)}
+.btn.prim{background:var(--akz);border-color:var(--akz);color:#fff;font-weight:600}
+.btn.prim:hover{background:var(--akz-h)}
+.btn.an{background:var(--text);border-color:var(--text);color:var(--panel)}
+.btn.k{padding:3px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.haupt{display:flex;height:calc(100% - 52px)}
+.seite{width:330px;min-width:330px;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:4px 14px 30px}
+.arbeit{flex:1;display:flex;flex-direction:column;min-width:0}
+.abschnitt{padding:12px 0;border-bottom:1px solid var(--line)}
+.abschnitt h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;font-family:var(--mono)}
+.abschnitt h2 b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;background:var(--text);color:var(--panel);font-size:11px;letter-spacing:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--panel2)}
+.seg div{flex:1;text-align:center;padding:5px 6px;cursor:pointer;font-weight:600;font-size:12px;user-select:none}
+.seg div.an{background:var(--text);color:var(--panel)}
+.feld{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.raster2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.raster3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+.hilfe{font-size:11.5px;color:var(--muted);margin:6px 0}
+.drop{border:1.5px dashed var(--line);border-radius:8px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:8px}
+.drop:hover,.drop.ueber{border-color:var(--akz);color:var(--text)}
+.drop b{color:var(--text)}
+.liste{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.wz{border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 12px;background:var(--panel2);position:relative;cursor:pointer}
+.wz::before{content:"";position:absolute;left:4px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--ok)}
+.wz.warn::before{background:var(--err)}
+.wz.sel{border-color:var(--akz);box-shadow:0 0 0 1px var(--akz)}
+.wz .z1{display:grid;grid-template-columns:1fr 54px 26px;gap:6px;align-items:center}
+.wz .z1 input[type=text]{background:var(--panel)}
+.wz .z2{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px}
+.x{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;color:var(--muted);padding:0}
+.x:hover{border-color:var(--err);color:var(--err)}
+.reiter{display:flex;gap:4px;padding:8px 12px 0;background:var(--panel);border-bottom:1px solid var(--line)}
+.reiter div{padding:6px 14px;cursor:pointer;color:var(--muted);border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;font-weight:600;user-select:none}
+.reiter div.an{color:var(--text);background:var(--bg);border-color:var(--line)}
+.leiste{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.leiste .tr{width:1px;height:22px;background:var(--line);margin:0 2px}
+.leiste input[type=number]{width:62px}
+.leiste label{color:var(--muted);font-size:12px}
+.blatt{display:none;flex:1;flex-direction:column;min-height:0}
+.blatt.an{display:flex}
+.ansicht{position:relative;flex:1;min-height:300px;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
+.ansicht svg,.ansicht canvas.voll{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hinw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted);text-align:center;pointer-events:none;max-width:80%}
+.fuss{display:flex;gap:14px;align-items:center;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.fuss b{color:var(--text);font-family:var(--mono)}
+.legende{display:flex;gap:10px}
+.legende span{display:flex;align-items:center;gap:4px}
+.legende i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.lupe{position:absolute;top:12px;right:12px;width:150px;height:150px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;pointer-events:none}
+.busy{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.3);color:#fff;font-size:15px;z-index:9;text-align:center}
+.busy.an{display:grid}
+.spin{width:34px;height:34px;border:4px solid rgba(255,255,255,.35);border-top-color:var(--akz);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}
+@keyframes s{to{transform:rotate(360deg)}}
+.dateien{display:flex;flex-direction:column;gap:5px}
+.datei{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:7px;color:var(--text);text-decoration:none;background:var(--panel2);font-size:12px}
+.datei:hover{border-color:var(--akz)}
+.datei .n{flex:1;word-break:break-all}
+.datei .t{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;background:var(--akz-bg);color:var(--akz);font-weight:700}
+.meldung{font-size:12px;margin:4px 0}
+.meldung.warn{color:var(--warn)}.meldung.err{color:var(--err)}.meldung.ok{color:var(--ok)}
+@media (max-width:860px){
+  .haupt{flex-direction:column;height:auto}
+  .seite{width:100%;min-width:0;border-right:none;order:2}
+  .arbeit{order:1;height:72vh}
+  .kopf .sub{display:none}
+}
+</style>
+</head>
+<body>
+<div class="kopf">
+  <h1>Konturwerk</h1>
+  <span class="sub">Werkzeugeinsatz aus Foto, Taschen mit 1–2 mm TPU ausgekleidet, Export für Mehrmaterial-Druck</span>
+  <span class="spacer"></span>
+  <button class="btn k" id="projOeffnen">Projekt öffnen</button>
+  <button class="btn k" id="projSichern">Projekt sichern</button>
+  <button class="btn prim" id="export">Export (.zip mit 3MF + STL)</button>
+  <input type="file" id="projDatei" hidden accept=".json">
+</div>
+<div class="haupt">
+<aside class="seite">
+
+  <div class="abschnitt">
+    <h2><b>1</b>Foto</h2>
+    <div class="drop" id="drop"><input type="file" id="datei" hidden accept="image/*,.heic,.heif">
+      <div id="dropText"><b>Foto aufnehmen oder wählen</b><br>Werkzeuge auf weißem Blatt, senkrecht von oben (wenig Schatten).</div>
+    </div>
+    <div class="raster2">
+      <label class="feld">Papierformat<select id="papier"><option value="a4">A4</option><option value="a3">A3</option><option value="a5">A5</option><option value="letter">Letter</option><option value="legal">Legal</option></select></label>
+      <label class="feld">Erkennung<select id="modus"><option value="klassisch">Automatisch</option><option value="ki">Mit KI</option></select></label>
+    </div>
+    <label class="feld" id="modellFeld" style="display:none;margin-top:8px">KI-Modell<select id="modell"><option value="schnell">Schnell</option><option value="genau">Genau</option></select></label>
+    <button class="btn k" id="alleNeu" style="margin-top:8px;width:100%">Alle Werkzeuge neu erkennen</button>
+  </div>
+
+  <div class="abschnitt">
+    <h2><b>2</b>Werkzeuge</h2>
+    <div class="seg" id="werkzeugModus"><div data-v="zauber" class="an">Zauberstab</div><div data-v="polygon">Polygon</div><div data-v="bearbeiten">Bearbeiten</div></div>
+    <div id="mZauber">
+      <label class="feld" style="margin-top:8px">Zauberstab-Empfindlichkeit <span id="empfW" style="font-family:var(--mono)">50</span><input type="range" id="empf" min="0" max="100" value="50"></label>
+      <div class="hilfe">Im Foto auf ein Werkzeug tippen – es wird erkannt und übernommen. Antippen eines vorhandenen Umrisses wählt ihn aus.</div>
+    </div>
+    <div id="mPolygon" style="display:none">
+      <div class="hilfe">Im Foto Punkt für Punkt um das Werkzeug tippen. Auf den ersten Punkt tippen (oder „Fertig“) schließt den Umriss.</div>
+      <div style="display:flex;gap:6px"><button class="btn k" id="polyFertig">Fertig</button><button class="btn k" id="polyWeg">Abbrechen</button></div>
+    </div>
+    <div id="mBearbeiten" style="display:none">
+      <div class="hilfe">Werkzeug wählen, dann im Foto über Schatten malen (Radieren) oder fehlende Stellen übermalen (Ergänzen).</div>
+      <div class="seg" id="pinselArt"><div data-v="minus" class="an">Radieren</div><div data-v="plus">Ergänzen</div></div>
+      <div class="raster2" style="margin-top:8px">
+        <label class="feld">Pinsel (mm)<input type="number" id="pinsel" value="3" min="0.5" max="20" step="0.5"></label>
+        <label class="feld">Umriss rundum<span style="display:flex;gap:4px"><button class="btn k" id="enger" style="flex:1">−0,5</button><button class="btn k" id="weiter" style="flex:1">+0,5</button></span></label>
+      </div>
+    </div>
+    <div class="liste" id="wzListe"></div>
+    <label class="feld" style="margin-top:10px">Standardtiefe neuer Taschen (mm)<input type="number" id="stdTiefe" value="15" min="1" step="0.5"></label>
+    <div id="meldungen"></div>
+  </div>
+
+  <div class="abschnitt">
+    <h2><b>3</b>Einsatz</h2>
+    <div class="seg" id="typ"><div data-v="gridfinity" class="an">Gridfinity</div><div data-v="platte">Freie Platte</div></div>
+    <div id="gridBox" class="raster3" style="margin-top:8px">
+      <label class="feld">Breite (Raster)<input type="number" id="rx" min="1" max="12" value="3"></label>
+      <label class="feld">Tiefe (Raster)<input type="number" id="ry" min="1" max="12" value="2"></label>
+      <label class="feld">Höhe (×7 mm)<input type="number" id="hu" min="2" max="20" value="4"></label>
+    </div>
+    <div id="platteBox" class="raster3" style="margin-top:8px;display:none">
+      <label class="feld">Breite (mm)<input type="number" id="pb" value="200"></label>
+      <label class="feld">Tiefe (mm)<input type="number" id="pt" value="120"></label>
+      <label class="feld">Höhe (mm)<input type="number" id="ph" value="20" step="0.5"></label>
+    </div>
+    <label class="check" id="magnetZeile"><input type="checkbox" id="magnete">Magnetlöcher 6×2 mm</label>
+    <label class="check" id="randZeile"><input type="checkbox" id="rand" checked>Stapelrand</label>
+    <label class="check"><input type="checkbox" id="autoGr" checked>Größe und Höhe automatisch an Werkzeuge anpassen</label>
+    <div class="raster2"><label class="feld">Boden (mm)<input type="number" id="boden" value="1.2" step="0.2" min="0.6"></label><label class="feld">Name<input type="text" id="name" value="Werkzeugeinsatz"></label></div>
+  </div>
+
+  <div class="abschnitt">
+    <h2><b>4</b>TPU-Auskleidung</h2>
+    <div class="seg" id="inlay"><div data-v="aus">Aus</div><div data-v="kombiniert" class="an">Ein Druck</div><div data-v="separat">Separat</div></div>
+    <div id="tpuOpt">
+      <div class="seg" id="inlayForm" style="margin-top:8px"><div data-v="kontur" class="an">Nur Kontur</div><div data-v="block">Ganzer Einsatz</div></div>
+      <div class="raster2" style="margin-top:8px" id="konturFelder">
+        <label class="feld">Wand TPU (mm)<input type="number" id="kw" value="1.5" step="0.1" min="0.6"></label>
+        <label class="feld">Boden TPU (mm)<input type="number" id="kb" value="1.2" step="0.1" min="0"></label>
+        <label class="feld">Spiel zum Werkzeug<input type="number" id="tol" value="0.3" step="0.1" min="0"></label>
+        <label class="feld">Fuge Körper↔TPU<input type="number" id="fuge" value="0" step="0.05" min="0"></label>
+      </div>
+      <div class="raster2" style="margin-top:8px;display:none" id="blockFelder">
+        <label class="feld">Spiel zur Wand<input type="number" id="spiel" value="0.3" step="0.05" min="0"></label>
+        <label class="feld">TPU unter Tasche<input type="number" id="tpuB" value="1.0" step="0.2" min="0.4"></label>
+      </div>
+    </div>
+    <label class="feld" id="tolOhne" style="margin-top:8px;display:none">Spiel zum Werkzeug (mm)<input type="number" id="tol2" value="1.0" step="0.1" min="0"></label>
+  </div>
+
+  <div class="abschnitt" id="exportBox" style="display:none">
+    <h2><b>5</b>Export</h2>
+    <div class="dateien" id="dateien"></div>
+    <div id="expMeld"></div>
+  </div>
+</aside>
+
+<section class="arbeit">
+  <div class="reiter"><div data-r="foto" class="an">Foto</div><div data-r="layout">Layout</div><div data-r="d3">3D-Vorschau</div></div>
+
+  <div class="blatt an" data-r="foto">
+    <div class="leiste">
+      <div class="seg" id="fotoAnsicht" style="width:auto"><div data-v="foto" class="an" style="padding:4px 12px">Foto</div><div data-v="blatt" style="padding:4px 12px">Entzerrt</div></div>
+      <span id="fotoInfo" style="color:var(--muted);font-size:12px">Ecken des grünen Rahmens ziehen, um das Blatt anzupassen</span>
+    </div>
+    <div class="ansicht" id="vFoto"><svg id="svgFoto"></svg><canvas class="lupe" id="lupe" width="300" height="300"></canvas><div class="hinw" id="hFoto">Foto links laden – die Werkzeuge werden automatisch erkannt.</div></div>
+    <div class="fuss"><span id="fotoFuss">Kein Foto</span></div>
+  </div>
+
+  <div class="blatt" data-r="layout">
+    <div class="leiste">
+      <button class="btn k" id="rotL">⟲ 15°</button><button class="btn k" id="rotR">⟳ 15°</button><button class="btn k" id="rot90">⟳ 90°</button><button class="btn k" id="spieg">Spiegeln</button>
+      <label>Winkel</label><input type="number" id="winkel" step="1">
+      <input type="range" id="winkelR" min="0" max="359" step="1" style="width:120px">
+      <label>X</label><input type="number" id="posX" step="0.5"><label>Y</label><input type="number" id="posY" step="0.5"><label>mm</label>
+      <span class="tr"></span>
+      <button class="btn k" id="muldeSetzen">Griffmulde setzen</button><label>Ø</label><input type="number" id="muldeD" value="20" min="8" max="40" step="1"><label>mm</label>
+      <div class="seg" id="muldeForm" style="width:auto"><div data-v="rund" class="an" style="padding:3px 10px">Rund</div><div data-v="oval" style="padding:3px 10px">Oval</div></div>
+      <button class="btn k" id="muldeWeg">Mulde entfernen</button>
+      <button class="btn k" id="koppeln">Mulden koppeln</button>
+      <span class="tr"></span>
+      <button class="btn k" id="anordnen">Automatisch anordnen</button><button class="btn k" id="groesse">Größe anpassen</button>
+      <button class="btn k" id="dupl">Duplizieren</button><button class="btn k" id="entf">Entfernen</button>
+    </div>
+    <div class="ansicht" id="vLayout"><svg id="svgLayout"></svg><div class="hinw" id="hLayout">Noch keine Werkzeuge.</div></div>
+    <div class="fuss"><span class="legende"><span><i style="background:var(--hart)"></i>Hartteil</span><span><i style="background:var(--akz)"></i>TPU</span><span><i style="background:var(--tasche)"></i>Tasche</span></span><b id="layoutMass"></b><span id="layoutHinweis"></span></div>
+  </div>
+
+  <div class="blatt" data-r="d3">
+    <div class="leiste"><button class="btn k an" id="anheben">TPU anheben</button><button class="btn k" id="schnitt">Schnitt</button><button class="btn k" id="neuRechnen">Neu berechnen</button><span id="d3Info" style="color:var(--muted);font-size:12px"></span></div>
+    <div class="ansicht" id="v3d"><canvas class="voll" id="cv"></canvas><div class="hinw" id="h3d">Vorschau wird berechnet …</div></div>
+    <div class="fuss"><b id="d3Mass"></b><span id="d3Hinweis"></span></div>
+  </div>
+</section>
+</div>
+<div class="busy" id="busy"><div><div class="spin"></div><div id="busyText">Rechne …</div></div></div>
+
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from '/vendor/STLLoader.js';
+import { OrbitControls } from '/vendor/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const r1 = v => (Math.round(v * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const FARBEN = ['#2E9E5B', '#2F8FD8', '#F2A93B', '#D9534F', '#8E6BD8', '#1FB5A8', '#E07BB0', '#7A8A99', '#C6B23B', '#5BC26B'];
+
+// ================= Zustand =================
+const S = {
+  datei: null, erk: null, rahmen: null, fotoAnsicht: 'foto', reiter: 'foto',
+  modus: 'zauber', pinselArt: 'minus', poly: [], sel: null, setzModus: false,
+  teile: [], // {uid, art:'wz', name, punkte, umriss, x, y, winkel, spiegeln, tiefe, farbe} | {uid, art:'griff', wz, s, d, form, partner}
+  e: { typ: 'gridfinity', raster_x: 3, raster_y: 2, hoehe_u: 4, platte_b: 200, platte_t: 120, platte_h: 20, toleranz: 0.3, boden: 1.2, magnete: false, stapelrand: true, inlay: 'kombiniert', inlay_form: 'kontur', kontur_wand: 1.5, kontur_boden: 1.2, kontur_fuge: 0, inlay_spiel: 0.3, tpu_boden: 1.0, name: 'Werkzeugeinsatz' },
+  auto: true, stdTiefe: 15, ergebnis: null, dirty: true,
+};
+let uidZ = 1;
+const neuUid = () => uidZ++;
+const werkzeuge = () => S.teile.filter(t => t.art === 'wz');
+const teil = uid => S.teile.find(t => t.uid === uid);
+function speichern() { try { localStorage.setItem('konturwerk2', JSON.stringify({ teile: S.teile, e: S.e, auto: S.auto, stdTiefe: S.stdTiefe })); } catch (_) {} S.dirty = true; }
+function laden() {
+  try {
+    const d = JSON.parse(localStorage.getItem('konturwerk2') || 'null');
+    if (d) { S.teile = d.teile || []; Object.assign(S.e, d.e || {}); S.auto = d.auto !== false; S.stdTiefe = d.stdTiefe || 15; uidZ = Math.max(1, ...S.teile.map(t => t.uid + 1)); }
+  } catch (_) {}
+}
+
+// ================= Allgemein =================
+function busy(an, t) { $('busy').classList.toggle('an', an); if (t) $('busyText').textContent = t; }
+async function api(url, opt) {
+  const r = await fetch(url, opt);
+  const j = await r.json().catch(() => ({ error: 'Antwort nicht lesbar' }));
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+}
+const postJson = (url, body) => api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+function seg(id, wert, cb) {
+  const s = $(id);
+  const set = v => s.querySelectorAll('div').forEach(d => d.classList.toggle('an', d.dataset.v === v));
+  set(wert);
+  s.querySelectorAll('div').forEach(d => d.onclick = () => { set(d.dataset.v); cb(d.dataset.v); });
+  return set;
+}
+function meldungen(box, liste, art = 'warn') { $(box).innerHTML = ''; (liste || []).forEach(t => { const d = document.createElement('div'); d.className = 'meldung ' + art; d.textContent = t; $(box).appendChild(d); }); }
+function svgPunkt(svg, ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+function pfad(pts) { return pts.length ? 'M' + pts.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join('L') + 'Z' : ''; }
+function grenzen(pts) { const b = [1e9, 1e9, -1e9, -1e9]; pts.forEach(p => { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); }); return b; }
+function ladeDatei(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+// ================= Reiter =================
+function reiter(r) {
+  S.reiter = r;
+  document.querySelectorAll('.reiter div').forEach(d => d.classList.toggle('an', d.dataset.r === r));
+  document.querySelectorAll('.blatt').forEach(d => d.classList.toggle('an', d.dataset.r === r));
+  if (r === 'foto') zeichneFoto();
+  if (r === 'layout') zeichneLayout();
+  if (r === 'd3') { setTimeout(groesse3d, 0); if (S.dirty || !S.ergebnis) erzeugen(false); else if (!gruppe.children.length) ladeVorschau(S.ergebnis.vorschau); }
+}
+document.querySelectorAll('.reiter div').forEach(d => d.onclick = () => reiter(d.dataset.r));
+
+// ================= Geometrie =================
+function huelle(pts) {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const kr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const q of p) { while (lo.length >= 2 && kr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (hi.length >= 2 && kr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  lo.pop(); hi.pop(); return lo.concat(hi);
+}
+function drehe(pts, a) { const c = Math.cos(a), s = Math.sin(a); return pts.map(p => [p[0] * c - p[1] * s, p[0] * s + p[1] * c]); }
+// Umriss lokal: kleinstes umschließendes Rechteck, liegend, um die Mitte
+function lokal(pts) {
+  const h = huelle(pts);
+  let best = { f: Infinity, a: 0, w: 0, h: 0 };
+  for (let i = 0; i < h.length; i++) {
+    const q = h[(i + 1) % h.length], a = -Math.atan2(q[1] - h[i][1], q[0] - h[i][0]);
+    const g = grenzen(drehe(h, a)), f = (g[2] - g[0]) * (g[3] - g[1]);
+    if (f < best.f - 1e-6) best = { f, a, w: g[2] - g[0], h: g[3] - g[1] };
+  }
+  let a = best.a; if (best.h > best.w) a += Math.PI / 2;
+  const q = drehe(pts, a), g = grenzen(q), mx = (g[0] + g[2]) / 2, my = (g[1] + g[3]) / 2;
+  return q.map(p => [p[0] - mx, p[1] - my]);
+}
+function innen(p, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function punktStrecke(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+  return [Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t), t];
+}
+function abstand(P, Q) {
+  if (!P.length || !Q.length) return Infinity;
+  if (innen(P[0], Q) || innen(Q[0], P)) return 0;
+  let m = Infinity;
+  for (const [A, B] of [[P, Q], [Q, P]]) for (const p of A) for (let i = 0; i < B.length; i++) { const d = punktStrecke(p, B[i], B[(i + 1) % B.length])[0]; if (d < m) m = d; }
+  return m;
+}
+function laengen(pts) { const c = [0]; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; c.push(c[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); } return c; }
+function homographie(src, dst) {
+  const A = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]); A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]); }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    const d = A[c][c] || 1e-12; for (let k = c; k < 9; k++) A[c][k] /= d;
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c]; for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k]; }
+  }
+  const h = A.map(r => r[8]); h.push(1);
+  return p => { const z = h[6] * p[0] + h[7] * p[1] + 1; return [(h[0] * p[0] + h[1] * p[1] + h[2]) / z, (h[3] * p[0] + h[4] * p[1] + h[5]) / z]; };
+}
+
+// ================= Einsatz-Maße =================
+function mass() { const e = S.e; return e.typ === 'platte' ? [e.platte_b, e.platte_t] : [42 * e.raster_x - 0.5, 42 * e.raster_y - 0.5]; }
+function hoehe() { const e = S.e; return e.typ === 'platte' ? e.platte_h : e.hoehe_u * 7; }
+function wand() { const e = S.e; return e.typ === 'platte' ? 2.0 : e.stapelrand ? 2.6 : 1.6; }
+const kontur = () => S.e.inlay !== 'aus' && S.e.inlay_form === 'kontur';
+const block = () => S.e.inlay !== 'aus' && S.e.inlay_form !== 'kontur';
+function innenAbstand() { return wand() + (block() ? 1.2 : 0) + 0.5; }
+function rand(t) { return t.art === 'wz' ? S.e.toleranz + (kontur() ? S.e.kontur_wand + S.e.kontur_fuge : 0) : 0; }
+
+// ================= Layout-Geometrie =================
+function transform(pts, x, y, winkel, spiegeln) {
+  const a = winkel * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return pts.map(p => { const px = spiegeln ? -p[0] : p[0]; return [x + px * c - p[1] * s, y + px * s + p[1] * c]; });
+}
+function formPunkte(art, b, h) {
+  const out = [];
+  if (art === 'kreis') { for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; out.push([b / 2 * Math.cos(a), b / 2 * Math.sin(a)]); } return out; }
+  const r = Math.min(b, h) / 2, lx = b / 2 - r, ly = h / 2 - r;
+  for (let i = 0; i <= 12; i++) { const a = -Math.PI / 2 + i / 12 * Math.PI; out.push([lx + r * Math.cos(a), ly + r * Math.sin(a)]); }
+  for (let i = 0; i <= 12; i++) { const a = Math.PI / 2 + i / 12 * Math.PI; out.push([-lx + r * Math.cos(a), -ly + r * Math.sin(a)]); }
+  return out;
+}
+function griffForm(g) { return g.form === 'oval' ? formPunkte('langloch', g.d * 1.7, g.d) : formPunkte('kreis', g.d, g.d); }
+function welt(t) {
+  if (t.art === 'griff') { const l = griffLage(t); return l ? transform(griffForm(t), l.x, l.y, l.winkel, false) : []; }
+  return transform(t.umriss, t.x, t.y, t.winkel, t.spiegeln);
+}
+// ---- Griffmulden: angedockt an die Werkzeugkante ----
+const griffeVon = uid => S.teile.filter(t => t.art === 'griff' && t.wz === uid);
+function griffLage(g, s = g.s) {
+  const wz = teil(g.wz); if (!wz) return null;
+  const pts = welt(wz), c = laengen(pts), L = c[c.length - 1];
+  const ziel = (((s % 1) + 1) % 1) * L; let i = 0;
+  while (i < pts.length - 1 && c[i + 1] < ziel) i++;
+  const a = pts[i], b = pts[(i + 1) % pts.length], sl = (c[i + 1] - c[i]) || 1, f = (ziel - c[i]) / sl;
+  const p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  const tx = (b[0] - a[0]) / sl, ty = (b[1] - a[1]) / sl;
+  let n = [ty, -tx];
+  if (innen([p[0] + n[0] * 0.3, p[1] + n[1] * 0.3], pts)) n = [-n[0], -n[1]];
+  const tl = S.e.toleranz;
+  return { x: p[0] + n[0] * tl, y: p[1] + n[1] * tl, winkel: Math.atan2(ty, tx) * 180 / Math.PI, tiefe: wz.tiefe, rand: p, n };
+}
+function sAufKante(wz, p) {
+  const pts = welt(wz), c = laengen(pts); let best = [Infinity, 0];
+  for (let i = 0; i < pts.length; i++) { const [d, t] = punktStrecke(p, pts[i], pts[(i + 1) % pts.length]); if (d < best[0]) best = [d, (c[i] + t * (c[i + 1] - c[i])) / c[c.length - 1]]; }
+  return best[1];
+}
+function abstandZuKante(wz, p) { const pts = welt(wz); let m = Infinity; for (let i = 0; i < pts.length; i++) m = Math.min(m, punktStrecke(p, pts[i], pts[(i + 1) % pts.length])[0]); return m; }
+function griffOk(g, s = g.s, ohne = null) {
+  const P = welt({ ...g, s }); if (!P.length) return false;
+  const [w, d] = mass(), m = innenAbstand();
+  if (P.some(q => q[0] < m || q[1] < m || q[0] > w - m || q[1] > d - m)) return false;
+  for (const t of S.teile) {
+    if (t === g || t === ohne || t.uid === g.uid || t.uid === g.partner) continue;
+    if (t.art === 'wz') { if (t.uid !== g.wz && abstand(P, welt(t)) < rand(t) + 2.5) return false; }
+    else if (abstand(P, welt(t)) < 3) return false;
+  }
+  return true;
+}
+// Gegenstelle quer über das Werkzeug (senkrecht zur Längsachse), außen am Werkzeug
+function gegenueber(g) {
+  const wz = teil(g.wz), l = griffLage(g); if (!wz || !l) return null;
+  const a = wz.winkel * Math.PI / 180;
+  let d = [-Math.sin(a), Math.cos(a)]; // lokale y-Achse = quer
+  if (d[0] * -l.n[0] + d[1] * -l.n[1] < 0) d = [-d[0], -d[1]];
+  const pts = welt(wz); let tMax = -1;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length], e = [q[0] - p[0], q[1] - p[1]];
+    const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) continue;
+    const w0 = [p[0] - l.rand[0], p[1] - l.rand[1]];
+    const t = (w0[0] * e[1] - w0[1] * e[0]) / den, u = (w0[0] * d[1] - w0[1] * d[0]) / den;
+    if (t > 0.5 && u >= 0 && u <= 1 && t > tMax) tMax = t;
+  }
+  if (tMax < 0) return null;
+  return sAufKante(wz, [l.rand[0] + d[0] * tMax, l.rand[1] + d[1] * tMax]);
+}
+function partnerNachziehen() { S.teile.forEach(g => { if (g.art === 'griff' && g.partner && g.uid < g.partner) { const p = teil(g.partner); const s = gegenueber(g); if (p && s != null) { p.s = s; p.d = g.d; p.form = g.form; } } }); }
+function griffPlatzieren(g, nahe) {
+  const wz = teil(g.wz); if (!wz) return false;
+  const pts = welt(wz), N = Math.min(400, Math.max(60, Math.round(laengen(pts).at(-1))));
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  const andere = griffeVon(g.wz).filter(x => x !== g).map(x => griffLage(x)).filter(Boolean);
+  let best = null;
+  for (let i = 0; i < N; i++) {
+    const s = i / N; if (!griffOk(g, s)) continue;
+    const l = griffLage(g, s);
+    let score;
+    if (nahe != null) { const dd = Math.abs(s - nahe); score = Math.min(dd, 1 - dd); }
+    else { score = Math.hypot(l.rand[0] - cx, l.rand[1] - cy); for (const o of andere) score -= 0.6 * Math.min(40, Math.hypot(o.x - l.x, o.y - l.y)); }
+    if (!best || score < best.score) best = { s, score };
+  }
+  if (best) { g.s = best.s; return true; }
+  return false;
+}
+function griffeReparieren() { partnerNachziehen(); S.teile.filter(t => t.art === 'griff' && !t.partner).forEach(g => { if (!griffOk(g)) griffPlatzieren(g, g.s); }); }
+function zuNah(t) {
+  if (t.art === 'griff') return !griffOk(t);
+  const [w, d] = mass(), m = innenAbstand() + rand(t);
+  return welt(t).some(p => p[0] < m || p[1] < m || p[0] > w - m || p[1] > d - m);
+}
+
+// ================= Werkzeuge anlegen/ändern =================
+function neuesWerkzeug(u, name) {
+  const t = { uid: neuUid(), art: 'wz', name: name || `Werkzeug ${werkzeuge().length + 1}`, punkte: u.punkte, umriss: lokal(u.punkte), x: 0, y: 0, winkel: 0, spiegeln: false, tiefe: S.stdTiefe, farbe: FARBEN[werkzeuge().length % FARBEN.length] };
+  const namen = new Set(werkzeuge().map(x => x.name)); let n = werkzeuge().length + 1;
+  while (namen.has(t.name)) t.name = `Werkzeug ${++n}`;
+  S.teile.push(t);
+  return t;
+}
+function umrissSetzen(t, u) { t.punkte = u.punkte; t.umriss = lokal(u.punkte); }
+function ueberdeckung(a, b) { const x = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), y = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (x <= 0 || y <= 0) return 0; const f = q => (q[2] - q[0]) * (q[3] - q[1]); return x * y / (f(a) + f(b) - x * y); }
+function nachAenderung(neuAnordnen) { if (neuAnordnen && S.auto) autoAnordnen(); else { if (S.auto) autoGroesse(); griffeReparieren(); } speichern(); liste(); zeichneFoto(); zeichneLayout(); }
+
+// ================= 1 Foto =================
+const drop = $('drop');
+drop.onclick = ev => { if (ev.target.id !== 'datei') $('datei').click(); };
+$('datei').onchange = e => e.target.files[0] && waehle(e.target.files[0]);
+for (const z of [drop, $('vFoto')]) {
+  z.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('ueber'); });
+  z.addEventListener('dragleave', () => drop.classList.remove('ueber'));
+  z.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('ueber'); e.dataTransfer.files[0] && waehle(e.dataTransfer.files[0]); });
+}
+async function alsJpeg(f) {
+  if (!/\.(heic|heif)$/i.test(f.name) && !/hei[cf]/i.test(f.type)) return f;
+  try {
+    const url = URL.createObjectURL(f); const img = new Image(); img.src = url; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(url);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.93));
+    return blob ? new File([blob], f.name.replace(/\.(heic|heif)$/i, '') + '.jpg', { type: 'image/jpeg' }) : f;
+  } catch (_) { return f; }
+}
+async function waehle(f) {
+  f = await alsJpeg(f); S.datei = f;
+  $('dropText').innerHTML = `<b></b><br>${(f.size / 1e6).toFixed(1)} MB – zum Ändern tippen`; $('dropText').querySelector('b').textContent = f.name;
+  await erkennen(null, true);
+}
+$('modus').onchange = () => { $('modellFeld').style.display = $('modus').value === 'ki' ? '' : 'none'; };
+$('alleNeu').onclick = () => { if (!S.datei) return $('datei').click(); if (werkzeuge().length && !confirm('Alle Werkzeuge neu erkennen? Bisherige Umrisse werden ersetzt.')) return; erkennen(S.rahmen, true); };
+const empf = () => +$('empf').value / 100;
+$('empf').oninput = () => $('empfW').textContent = $('empf').value;
+async function erkennen(ecken, ersetzen) {
+  if (!S.datei) return;
+  const fd = new FormData();
+  fd.append('file', S.datei);
+  fd.append('params', JSON.stringify({ papier: $('papier').value, modus: $('modus').value, modell: $('modell').value, empfindlichkeit: empf(), min_flaeche: 150, ecken }));
+  busy(true, ecken ? 'Erkenne mit neuem Rahmen …' : $('modus').value === 'ki' ? 'Erkenne mit KI … (beim ersten Mal wird das Modell geladen)' : 'Erkenne Blatt und Werkzeuge …');
+  try {
+    const r = await api('/api/erkennen', { method: 'POST', body: fd });
+    S.erk = r; S.rahmen = r.ecken.map(p => [...p]); fotoLaden(r.foto_bild);
+    if (ersetzen) {
+      const alt = werkzeuge();
+      // Namen/Tiefen eindeutig über die größte Überdeckung übernehmen
+      const paare = [];
+      r.umrisse.forEach((u, i) => alt.forEach((a, j) => { if (!a.punkte) return; const q = ueberdeckung(u.grenzen, grenzen(a.punkte)); if (q > 0.3) paare.push([q, i, j]); }));
+      paare.sort((a, b) => b[0] - a[0]);
+      const zu = new Map(), vergeben = new Set();
+      for (const [, i, j] of paare) if (!zu.has(i) && !vergeben.has(j)) { zu.set(i, alt[j]); vergeben.add(j); }
+      const behalten = new Set([...zu.values()].map(v => v.uid));
+      S.teile = S.teile.filter(t => (t.art === 'wz' && behalten.has(t.uid)) || (t.art === 'griff' && behalten.has(t.wz)));
+      if (S.sel && !teil(S.sel)) S.sel = null;
+      r.umrisse.forEach((u, i) => { const v = zu.get(i); if (v) umrissSetzen(v, u); else neuesWerkzeug(u); });
+      nachAenderung(true);
+    }
+    const h = [...(r.hinweise || [])]; if (r.ki_fehler) h.unshift(r.ki_fehler);
+    meldungen('meldungen', h);
+    reiter('foto');
+  } catch (e) { alert(e.message); }
+  busy(false);
+}
+const fotoImg = new Image();
+function fotoLaden(url) { if (url && fotoImg.dataset.url !== url) { fotoImg.dataset.url = url; fotoImg.src = url; } }
+seg('fotoAnsicht', 'foto', v => { S.fotoAnsicht = v; zeichneFoto(); });
+function blattEcken() { const { breite_mm: w, hoehe_mm: h } = S.erk; return [[0, 0], [w, 0], [w, h], [0, h]]; }
+const mmZuFoto = () => homographie(blattEcken(), S.erk.ecken);
+const fotoZuMm = () => homographie(S.erk.ecken, blattEcken());
+const imFoto = () => S.fotoAnsicht === 'foto' && S.erk?.foto_bild;
+const svgFoto = $('svgFoto');
+function massstab() { return imFoto() ? Math.max(...S.erk.foto) / 300 : 1; }
+function zeichneFoto() {
+  svgFoto.innerHTML = '';
+  $('hFoto').style.display = S.erk ? 'none' : '';
+  if (!S.erk) { $('fotoFuss').textContent = werkzeuge().length ? `${werkzeuge().length} Werkzeuge aus Projekt – für Zauberstab und Bearbeiten das Foto erneut laden` : 'Kein Foto'; return; }
+  const { breite_mm: w, hoehe_mm: h } = S.erk, foto = imFoto(), abb = foto ? mmZuFoto() : p => p, k = massstab();
+  if (foto) {
+    const [fw, fh] = S.erk.foto;
+    svgFoto.setAttribute('viewBox', `0 0 ${fw} ${fh}`);
+    el('image', { href: S.erk.foto_bild, x: 0, y: 0, width: fw, height: fh, preserveAspectRatio: 'none' }, svgFoto);
+    el('path', { d: pfad(S.rahmen), fill: 'rgba(255,255,255,.15)', stroke: '#2E9E5B', 'stroke-width': 1.2 * k, style: 'pointer-events:none' }, svgFoto);
+  } else {
+    svgFoto.setAttribute('viewBox', `-6 -6 ${w + 12} ${h + 12}`);
+    el('image', { href: S.erk.bild, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none' }, svgFoto);
+  }
+  if (!S.rahmenZug) werkzeuge().filter(t => t.punkte).forEach(t => {
+    const sel = S.sel === t.uid;
+    el('path', { d: pfad(t.punkte.map(abb)), fill: t.farbe, 'fill-opacity': sel ? 0.45 : 0.25, stroke: sel ? '#fff' : t.farbe, 'stroke-width': (sel ? 1.4 : 0.8) * k, 'stroke-linejoin': 'round', 'data-wz': t.uid, style: 'cursor:pointer' }, svgFoto);
+    const g = grenzen(t.punkte), m = abb([(g[0] + g[2]) / 2, (g[1] + g[3]) / 2]);
+    const tx = el('text', { x: m[0], y: m[1], 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 6 * k, fill: '#fff', stroke: '#000', 'stroke-width': 0.4 * k, 'paint-order': 'stroke', style: 'pointer-events:none;font-weight:600' }, svgFoto);
+    tx.textContent = t.name;
+  });
+  if (S.poly.length) {
+    const pp = S.poly.map(abb);
+    el('path', { d: 'M' + pp.map(q => q.join(',')).join('L'), fill: 'none', stroke: '#D85A30', 'stroke-width': 1 * k, style: 'pointer-events:none' }, svgFoto);
+    pp.forEach((q, i) => el('circle', { cx: q[0], cy: q[1], r: (i ? 2 : 3.5) * k, fill: i ? '#D85A30' : '#fff', stroke: '#D85A30', 'stroke-width': 0.8 * k, 'data-poly0': i === 0 ? 1 : null }, svgFoto));
+  }
+  if (foto) S.rahmen.forEach((p, i) => el('circle', { cx: p[0], cy: p[1], r: 6 * k, fill: 'rgba(255,255,255,.95)', stroke: '#2E9E5B', 'stroke-width': 1.6 * k, 'data-ecke': i, style: 'cursor:grab' }, svgFoto));
+  $('fotoInfo').textContent = { zauber: 'Zauberstab: auf ein Werkzeug tippen', polygon: 'Polygon: Punkte um das Werkzeug setzen', bearbeiten: S.pinselArt === 'minus' ? 'Radieren: über Schatten oder Reste malen' : 'Ergänzen: über fehlende Stellen malen' }[S.modus] + (foto ? ' · Ecken ziehen = Blatt anpassen' : '');
+  $('fotoFuss').textContent = `Blatt ${w} × ${h} mm · ${werkzeuge().length} Werkzeuge`;
+}
+function lupe(p) {
+  const c = $('lupe');
+  if (!p || !fotoImg.complete || !fotoImg.naturalWidth) { c.style.display = 'none'; return; }
+  const ctx = c.getContext('2d'), sk = fotoImg.naturalWidth / S.erk.foto[0], zoom = 3, r = 150 / zoom;
+  c.style.display = 'block';
+  const links = p[0] > S.erk.foto[0] / 2; c.style.left = links ? '12px' : 'auto'; c.style.right = links ? 'auto' : '12px';
+  ctx.clearRect(0, 0, 300, 300); ctx.save(); ctx.beginPath(); ctx.arc(150, 150, 150, 0, Math.PI * 2); ctx.clip();
+  ctx.drawImage(fotoImg, p[0] * sk - r, p[1] * sk - r, 2 * r, 2 * r, 0, 0, 300, 300);
+  const zu = q => [150 + (q[0] - p[0]) * sk * zoom, 150 + (q[1] - p[1]) * sk * zoom];
+  ctx.strokeStyle = '#2E9E5B'; ctx.lineWidth = 3; ctx.beginPath(); S.rahmen.forEach((q, i) => { const z = zu(q); i ? ctx.lineTo(z[0], z[1]) : ctx.moveTo(z[0], z[1]); }); ctx.closePath(); ctx.stroke();
+  ctx.strokeStyle = '#D32F2F'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(150, 135); ctx.lineTo(150, 165); ctx.moveTo(135, 150); ctx.lineTo(165, 150); ctx.stroke(); ctx.restore();
+}
+const inMm = p => imFoto() ? fotoZuMm()(p) : p;
+svgFoto.addEventListener('pointerdown', async ev => {
+  if (!S.erk) return;
+  const p = svgPunkt(svgFoto, ev);
+  if (ev.target.dataset.ecke !== undefined) {
+    const i = +ev.target.dataset.ecke; S.rahmenZug = { i, dx: S.rahmen[i][0] - p[0], dy: S.rahmen[i][1] - p[1] };
+    svgFoto.setPointerCapture(ev.pointerId); zeichneFoto(); lupe(S.rahmen[i]); return;
+  }
+  const q = inMm(p), getroffen = ev.target.dataset.wz ? +ev.target.dataset.wz : null;
+  if (S.modus === 'zauber') {
+    if (getroffen) { waehlen(getroffen); return; }
+    busy(true, 'Zauberstab …');
+    try {
+      const r = await postJson('/api/zauberstab', { id: S.erk.id, punkt: q, empfindlichkeit: empf(), ki: $('modus').value === 'ki', modell: $('modell').value });
+      if (!r.umriss) alert('Hier wurde kein Werkzeug gefunden. Empfindlichkeit erhöhen oder mit Polygon nachzeichnen.');
+      else {
+        const vor = werkzeuge().find(t => t.punkte && ueberdeckung(grenzen(t.punkte), r.umriss.grenzen) > 0.5);
+        if (vor) { umrissSetzen(vor, r.umriss); S.sel = vor.uid; nachAenderung(false); }
+        else { const t = neuesWerkzeug(r.umriss); S.sel = t.uid; nachAenderung(true); }
+      }
+    } catch (e) { alert(e.message); }
+    busy(false); return;
+  }
+  if (S.modus === 'polygon') {
+    if (ev.target.dataset.poly0 && S.poly.length >= 3) { polygonFertig(); return; }
+    S.poly.push(q); zeichneFoto(); return;
+  }
+  if (S.modus === 'bearbeiten') {
+    let ziel = getroffen ? teil(getroffen) : teil(S.sel);
+    if (!ziel || ziel.art !== 'wz' || !ziel.punkte) {
+      ziel = null; let best = Infinity;
+      werkzeuge().filter(t => t.punkte).forEach(t => { const g = grenzen(t.punkte), d = Math.hypot(Math.max(g[0] - q[0], 0, q[0] - g[2]), Math.max(g[1] - q[1], 0, q[1] - g[3])); if (d < best) { best = d; ziel = t; } });
+    }
+    if (!ziel) return;
+    S.sel = ziel.uid;
+    const sk = imFoto() ? (() => { const f = mmZuFoto(), a = f(q), b = f([q[0] + 1, q[1]]); return Math.hypot(b[0] - a[0], b[1] - a[1]); })() : 1;
+    S.pinselZug = { ziel, mm: [q], pts: [p], el: el('path', { d: '', fill: 'none', stroke: S.pinselArt === 'minus' ? 'rgba(211,47,47,.55)' : 'rgba(46,158,91,.6)', 'stroke-width': (+$('pinsel').value || 3) * sk, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: 'pointer-events:none' }, svgFoto) };
+    svgFoto.setPointerCapture(ev.pointerId);
+  }
+});
+svgFoto.addEventListener('pointermove', ev => {
+  if (!S.rahmenZug && !S.pinselZug) return;
+  const p = svgPunkt(svgFoto, ev);
+  if (S.rahmenZug) { const [fw, fh] = S.erk.foto, z = S.rahmenZug; S.rahmen[z.i] = [Math.max(0, Math.min(fw, p[0] + z.dx)), Math.max(0, Math.min(fh, p[1] + z.dy))]; zeichneFoto(); lupe(S.rahmen[z.i]); return; }
+  const z = S.pinselZug; z.pts.push(p); z.mm.push(inMm(p)); z.el.setAttribute('d', 'M' + z.pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L'));
+});
+svgFoto.addEventListener('pointerup', () => {
+  if (S.rahmenZug) { S.rahmenZug = null; lupe(null); erkennen(S.rahmen.map(p => [...p]), true); return; }
+  if (S.pinselZug) { const z = S.pinselZug; S.pinselZug = null; umrissAendern(z.ziel, { [S.pinselArt]: [z.mm] }); }
+});
+async function umrissAendern(t, extra) {
+  try { const r = await postJson('/api/umriss', { punkte: t.punkte, pinsel: +$('pinsel').value || 3, ...extra }); umrissSetzen(t, r.umriss); nachAenderung(false); }
+  catch (e) { alert(e.message); zeichneFoto(); }
+}
+function polygonFertig() {
+  if (S.poly.length < 3) { S.poly = []; zeichneFoto(); return; }
+  const t = neuesWerkzeug({ punkte: S.poly.slice() }); S.poly = []; S.sel = t.uid; nachAenderung(true);
+}
+$('polyFertig').onclick = polygonFertig;
+$('polyWeg').onclick = () => { S.poly = []; zeichneFoto(); };
+seg('werkzeugModus', S.modus, v => { S.modus = v; S.poly = []; $('mZauber').style.display = v === 'zauber' ? '' : 'none'; $('mPolygon').style.display = v === 'polygon' ? '' : 'none'; $('mBearbeiten').style.display = v === 'bearbeiten' ? '' : 'none'; if (S.reiter !== 'foto') reiter('foto'); else zeichneFoto(); });
+seg('pinselArt', S.pinselArt, v => { S.pinselArt = v; zeichneFoto(); });
+const gewaehltesWz = () => { const t = teil(S.sel); return t && t.art === 'wz' ? t : null; };
+$('enger').onclick = () => { const t = gewaehltesWz(); if (!t?.punkte) return alert('Erst ein Werkzeug wählen.'); umrissAendern(t, { versatz: -0.5 }); };
+$('weiter').onclick = () => { const t = gewaehltesWz(); if (!t?.punkte) return alert('Erst ein Werkzeug wählen.'); umrissAendern(t, { versatz: 0.5 }); };
+
+// ================= Werkzeugliste =================
+function waehlen(uid) { S.sel = uid; liste(); zeichneFoto(); zeichneLayout(); werteLeiste(); }
+function liste() {
+  const L = $('wzListe'); L.innerHTML = '';
+  werkzeuge().forEach(t => {
+    const g = grenzen(t.umriss), mulden = griffeVon(t.uid).length;
+    const d = document.createElement('div'); d.className = 'wz' + (S.sel === t.uid || griffeVon(t.uid).some(x => x.uid === S.sel) ? ' sel' : '') + (zuNah(t) ? ' warn' : '');
+    d.innerHTML = `<div class="z1"><input type="text"><input type="number" min="1" step="0.5" title="Tiefe (mm)"><button class="x" title="Entfernen">✕</button></div><div class="z2"></div>`;
+    const [nm, tf] = d.querySelectorAll('input');
+    nm.value = t.name; tf.value = t.tiefe;
+    d.querySelector('.z2').textContent = `${Math.round(g[2] - g[0])} × ${Math.round(g[3] - g[1])} mm · Tiefe ${r1(t.tiefe)} mm · ${mulden} ${mulden === 1 ? 'Mulde' : 'Mulden'}`;
+    nm.onchange = () => { t.name = nm.value; speichern(); zeichneFoto(); zeichneLayout(); };
+    tf.onchange = () => { t.tiefe = Math.max(1, +tf.value || S.stdTiefe); nachAenderung(false); };
+    d.querySelector('.x').onclick = ev => { ev.stopPropagation(); entfernen(t); };
+    d.onclick = ev => { if (ev.target.tagName === 'INPUT') return; waehlen(t.uid); };
+    L.appendChild(d);
+  });
+  if (!werkzeuge().length) L.innerHTML = '<div class="hilfe">Noch keine Werkzeuge – Foto laden, mit dem Zauberstab antippen oder ein Polygon zeichnen.</div>';
+}
+function entfernen(t) {
+  const weg = new Set([t.uid]);
+  if (t.art === 'wz') griffeVon(t.uid).forEach(g => weg.add(g.uid));
+  if (t.art === 'griff' && t.partner) { const p = teil(t.partner); if (p) p.partner = null; }
+  S.teile = S.teile.filter(x => !weg.has(x.uid));
+  if (weg.has(S.sel)) S.sel = null;
+  nachAenderung(false); werteLeiste();
+}
+$('stdTiefe').onchange = () => { S.stdTiefe = Math.max(1, +$('stdTiefe').value || 15); speichern(); };
+
+// ================= 3 Einsatz + 4 TPU =================
+const setTyp = seg('typ', S.e.typ, v => { S.e.typ = v; formular(); nachAenderung(false); });
+const setInlay = seg('inlay', S.e.inlay, v => { S.e.inlay = v; formular(); nachAenderung(false); });
+const setForm = seg('inlayForm', S.e.inlay_form, v => { S.e.inlay_form = v; formular(); nachAenderung(false); });
+function formular() {
+  const e = S.e, platte = e.typ === 'platte';
+  $('gridBox').style.display = platte ? 'none' : ''; $('platteBox').style.display = platte ? '' : 'none';
+  $('magnetZeile').style.display = platte ? 'none' : ''; $('randZeile').style.display = platte ? 'none' : '';
+  $('tpuOpt').style.display = e.inlay === 'aus' ? 'none' : ''; $('tolOhne').style.display = e.inlay === 'aus' ? '' : 'none';
+  $('konturFelder').style.display = kontur() ? '' : 'none'; $('blockFelder').style.display = block() ? '' : 'none';
+  $('rx').value = e.raster_x; $('ry').value = e.raster_y; $('hu').value = e.hoehe_u;
+  $('pb').value = e.platte_b; $('pt').value = e.platte_t; $('ph').value = e.platte_h;
+  $('magnete').checked = e.magnete; $('rand').checked = e.stapelrand; $('autoGr').checked = S.auto;
+  $('boden').value = e.boden; $('name').value = e.name;
+  $('kw').value = e.kontur_wand; $('kb').value = e.kontur_boden; $('tol').value = e.toleranz; $('tol2').value = e.toleranz; $('fuge').value = e.kontur_fuge;
+  $('spiel').value = e.inlay_spiel; $('tpuB').value = e.tpu_boden; $('stdTiefe').value = S.stdTiefe;
+}
+const zahl = (id, key, autoAus) => $(id).onchange = () => { S.e[key] = $(id).type === 'number' ? +$(id).value : $(id).value; if (autoAus) S.auto = false; formular(); nachAenderung(false); };
+zahl('rx', 'raster_x', true); zahl('ry', 'raster_y', true); zahl('hu', 'hoehe_u', true); zahl('pb', 'platte_b', true); zahl('pt', 'platte_t', true); zahl('ph', 'platte_h', true);
+zahl('boden', 'boden'); zahl('name', 'name'); zahl('kw', 'kontur_wand'); zahl('kb', 'kontur_boden'); zahl('tol', 'toleranz'); zahl('tol2', 'toleranz'); zahl('fuge', 'kontur_fuge'); zahl('spiel', 'inlay_spiel'); zahl('tpuB', 'tpu_boden');
+$('magnete').onchange = () => { S.e.magnete = $('magnete').checked; nachAenderung(false); };
+$('rand').onchange = () => { S.e.stapelrand = $('rand').checked; nachAenderung(false); };
+$('autoGr').onchange = () => { S.auto = $('autoGr').checked; nachAenderung(false); };
+
+// ================= Automatik =================
+function autoHoehe() {
+  const e = S.e, wz = werkzeuge(); if (!wz.length) return;
+  const maxT = Math.max(...wz.map(t => t.tiefe));
+  const extra = block() ? e.tpu_boden : kontur() ? e.kontur_boden : 0;
+  if (e.typ === 'platte') e.platte_h = Math.ceil((maxT + e.boden + extra) * 2) / 2;
+  else e.hoehe_u = Math.max(2, Math.ceil((5 + e.boden + maxT + extra) / 7));
+}
+function autoGroesse() {
+  if (!S.teile.length) return;
+  const e = S.e, m = innenAbstand(), b = [1e9, 1e9, -1e9, -1e9];
+  S.teile.forEach(t => { const g = grenzen(welt(t)), tt = rand(t); if (g[0] > 1e8) return; b[0] = Math.min(b[0], g[0] - tt); b[1] = Math.min(b[1], g[1] - tt); b[2] = Math.max(b[2], g[2] + tt); b[3] = Math.max(b[3], g[3] + tt); });
+  if (b[0] > 1e8) return;
+  const bw = b[2] - b[0] + 2 * m, bd = b[3] - b[1] + 2 * m;
+  if (e.typ === 'platte') { e.platte_b = Math.ceil(bw); e.platte_t = Math.ceil(bd); }
+  else { e.raster_x = Math.max(1, Math.ceil((bw + 0.5) / 42)); e.raster_y = Math.max(1, Math.ceil((bd + 0.5) / 42)); }
+  const [w, d] = mass(), dx = w / 2 - (b[0] + b[2]) / 2, dy = d / 2 - (b[1] + b[3]) / 2;
+  werkzeuge().forEach(t => { t.x += dx; t.y += dy; });
+  autoHoehe(); formular();
+}
+function gruppenGrenzen(t) {
+  const g = grenzen(welt(t)).map((v, i) => v + (i < 2 ? -rand(t) : rand(t)));
+  griffeVon(t.uid).forEach(x => { const q = grenzen(welt(x)); if (q[0] < 1e8) { g[0] = Math.min(g[0], q[0]); g[1] = Math.min(g[1], q[1]); g[2] = Math.max(g[2], q[2]); g[3] = Math.max(g[3], q[3]); } });
+  return g;
+}
+function autoAnordnen() {
+  const wz = werkzeuge(), luft = 5;
+  wz.forEach(t => { t.winkel = 0; t.spiegeln = false; t.x = 0; t.y = 0; });
+  partnerNachziehen();
+  const gr = wz.map(t => { const g = gruppenGrenzen(t); return { t, w: g[2] - g[0], h: g[3] - g[1], g }; }).sort((a, b) => b.w - a.w);
+  const breit = Math.max(gr.length ? gr[0].w : 0, Math.sqrt(gr.reduce((s, x) => s + (x.w + luft) * (x.h + luft), 0)) * 1.25);
+  let x = 0, y = 0, zh = 0;
+  for (const it of gr) { if (x > 0 && x + it.w > breit) { x = 0; y += zh + luft; zh = 0; } it.t.x = x - it.g[0]; it.t.y = y - it.g[1]; x += it.w + luft; zh = Math.max(zh, it.h); }
+  autoGroesse(); griffeReparieren();
+}
+$('anordnen').onclick = () => { S.auto = true; autoAnordnen(); nachAenderung(false); };
+$('groesse').onclick = () => { const a = S.auto; S.auto = true; autoGroesse(); S.auto = a; nachAenderung(false); };
+
+// ================= Layout =================
+const svgLayout = $('svgLayout');
+let muldeForm = 'rund';
+function muldeFormNeu() {
+  const g = teil(S.sel);
+  seg('muldeForm', g?.art === 'griff' ? g.form : muldeForm, v => {
+    muldeForm = v; const g = teil(S.sel);
+    if (g?.art === 'griff') { const alt = g.form; g.form = v; if (!griffOk(g) && !griffPlatzieren(g, g.s)) { g.form = alt; alert('Dafür ist an dieser Kante kein Platz.'); } partnerNachziehen(); nachAenderung(false); muldeFormNeu(); }
+  });
+}
+function zeichneLayout() {
+  svgLayout.innerHTML = '';
+  $('hLayout').style.display = werkzeuge().length ? 'none' : '';
+  const [w, d] = mass(), e = S.e, r = e.typ === 'platte' ? 4 : 3.75;
+  svgLayout.setAttribute('viewBox', `-12 -14 ${w + 24} ${d + 26}`);
+  el('rect', { x: 0, y: 0, width: w, height: d, rx: r, fill: 'var(--hart)', stroke: 'var(--tasche)', 'stroke-width': 0.6 }, svgLayout);
+  if (e.typ !== 'platte') {
+    for (let i = 1; i < e.raster_x; i++) el('line', { x1: i * 42 - 0.25, y1: 0, x2: i * 42 - 0.25, y2: d, stroke: 'var(--hart2)', 'stroke-width': 0.35 }, svgLayout);
+    for (let i = 1; i < e.raster_y; i++) el('line', { x1: 0, y1: i * 42 - 0.25, x2: w, y2: i * 42 - 0.25, stroke: 'var(--hart2)', 'stroke-width': 0.35 }, svgLayout);
+  }
+  const wd = wand();
+  if (block()) el('rect', { x: wd, y: wd, width: w - 2 * wd, height: d - 2 * wd, rx: Math.max(0.5, r - wd), fill: 'var(--akz)', 'fill-opacity': 0.8 }, svgLayout);
+  else el('rect', { x: wd, y: wd, width: w - 2 * wd, height: d - 2 * wd, rx: Math.max(0.5, r - wd), fill: 'none', stroke: 'var(--tasche)', 'stroke-opacity': 0.4, 'stroke-width': 0.3, 'stroke-dasharray': '2 1.5' }, svgLayout);
+  // Ebenen: Fuge → TPU-Rand → Kontur → Fläche → Beschriftung (Werkzeug und Mulde verschmelzen sauber)
+  const fugeG = el('g', {}, svgLayout), ring = el('g', {}, svgLayout), kanten = el('g', {}, svgLayout), flaechen = el('g', {}, svgLayout), oben = el('g', { style: 'pointer-events:none' }, svgLayout);
+  const sel = teil(S.sel), selWz = sel ? (sel.art === 'griff' ? sel.wz : sel.uid) : null;
+  for (const t of [...werkzeuge(), ...S.teile.filter(x => x.art === 'griff')]) {
+    const pts = welt(t); if (!pts.length) continue;
+    const d0 = pfad(pts), nah = zuNah(t), gruppe = (t.art === 'wz' ? t.uid : t.wz) === selWz;
+    if (t.art === 'wz' && kontur()) {
+      const tpu = e.kontur_wand + e.toleranz;
+      if (e.kontur_fuge > 0) el('path', { d: d0, fill: 'none', stroke: 'var(--tasche)', 'stroke-opacity': 0.7, 'stroke-width': 2 * (tpu + e.kontur_fuge), 'stroke-linejoin': 'round' }, fugeG);
+      el('path', { d: d0, fill: 'none', stroke: 'var(--akz)', 'stroke-width': 2 * tpu, 'stroke-linejoin': 'round' }, ring);
+    }
+    el('path', { d: d0, fill: nah ? 'var(--err)' : kontur() ? 'var(--akz)' : 'var(--tasche)', stroke: nah ? 'var(--err)' : gruppe ? '#fff' : kontur() ? 'var(--akz)' : 'var(--tasche)', 'stroke-width': gruppe ? 1.6 : 0.8, 'stroke-dasharray': gruppe ? '2 1.2' : null, 'stroke-linejoin': 'round' }, kanten);
+    el('path', { d: d0, fill: 'var(--tasche)', 'data-uid': t.uid, style: t.art === 'griff' ? 'cursor:ew-resize' : 'cursor:move' }, flaechen);
+    if (t.art === 'wz') {
+      const a = el('text', { x: t.x, y: t.y - 1.5, 'text-anchor': 'middle', 'font-size': 4.2, fill: '#fff', style: 'font-weight:700' }, oben); a.textContent = t.name;
+      const b = el('text', { x: t.x, y: t.y + 3.8, 'text-anchor': 'middle', 'font-size': 3.4, fill: '#C9CCD1', style: 'font-family:var(--mono)' }, oben); b.textContent = `${r1(t.tiefe)} mm tief`;
+    }
+  }
+  // gekoppelte Mulden: Verbindungslinie
+  S.teile.filter(g => g.art === 'griff' && g.partner && g.uid < g.partner).forEach(g => { const a = griffLage(g), p = teil(g.partner), b = p && griffLage(p); if (a && b) el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#FAC775', 'stroke-width': 0.4, 'stroke-dasharray': '1.5 1' }, oben); });
+  if (sel && sel.art === 'wz') {
+    const b = grenzen(welt(sel)), hx = (b[0] + b[2]) / 2, hy = b[1] - 8;
+    el('line', { x1: hx, y1: b[1] - 1, x2: hx, y2: hy, stroke: 'var(--akz)', 'stroke-width': 0.4, style: 'pointer-events:none' }, svgLayout);
+    el('circle', { cx: hx, cy: hy, r: 2.8, fill: 'var(--panel)', stroke: 'var(--akz)', 'stroke-width': 0.7, 'data-dreh': 1, 'data-uid': sel.uid, style: 'cursor:grab' }, svgLayout);
+  }
+  if (sel && sel.art === 'griff') { const l = griffLage(sel); if (l) el('circle', { cx: l.x, cy: l.y, r: 1.3, fill: '#fff', style: 'pointer-events:none' }, svgLayout); }
+  const typ = e.typ === 'platte' ? 'Platte' : `Gridfinity ${e.raster_x}×${e.raster_y}×${e.hoehe_u}`;
+  $('layoutMass').textContent = `${typ} · ${r1(w)} × ${r1(d)} × ${r1(hoehe() + (e.typ !== 'platte' && e.stapelrand ? 4.4 : 0))} mm · ${werkzeuge().length} Werkzeuge`;
+  $('layoutHinweis').textContent = S.setzModus ? 'Griffmulde setzen: an eine Werkzeugkante tippen' : sel?.art === 'griff' ? 'Mulde gewählt: ziehen = entlang der Kante verschieben' : sel ? 'Werkzeug ziehen oder mit Pfeiltasten verschieben (Shift = 5 mm) · oranger Griff = drehen' : 'Werkzeug antippen zum Bearbeiten';
+  $('koppeln').textContent = sel?.art === 'griff' && sel.partner ? 'Kopplung lösen' : 'Mulden koppeln';
+  $('koppeln').classList.toggle('an', !!(sel?.art === 'griff' && sel.partner));
+  $('muldeSetzen').classList.toggle('an', S.setzModus);
+}
+function werteLeiste() {
+  const t = teil(S.sel), wz = t?.art === 'wz' ? t : null;
+  for (const id of ['winkel', 'winkelR', 'posX', 'posY']) $(id).disabled = !wz;
+  if (wz) { $('winkel').value = Math.round(wz.winkel); $('winkelR').value = Math.round(wz.winkel); $('posX').value = Math.round(wz.x * 10) / 10; $('posY').value = Math.round(wz.y * 10) / 10; }
+  if (t?.art === 'griff') $('muldeD').value = t.d;
+  muldeFormNeu();
+}
+const drehen = g => { const t = gewaehltesWz(); if (!t) return; t.winkel = ((t.winkel + g) % 360 + 360) % 360; nachAenderung(false); werteLeiste(); };
+$('rotL').onclick = () => drehen(-15); $('rotR').onclick = () => drehen(15); $('rot90').onclick = () => drehen(90);
+$('spieg').onclick = () => { const t = gewaehltesWz(); if (t) { t.spiegeln = !t.spiegeln; nachAenderung(false); } };
+$('winkel').onchange = () => { const t = gewaehltesWz(); if (t) { t.winkel = ((+$('winkel').value % 360) + 360) % 360; nachAenderung(false); werteLeiste(); } };
+$('winkelR').oninput = () => { const t = gewaehltesWz(); if (t) { t.winkel = +$('winkelR').value; $('winkel').value = t.winkel; partnerNachziehen(); zeichneLayout(); } };
+$('winkelR').onchange = () => nachAenderung(false);
+$('posX').onchange = () => { const t = gewaehltesWz(); if (t) { t.x = +$('posX').value; nachAenderung(false); } };
+$('posY').onchange = () => { const t = gewaehltesWz(); if (t) { t.y = +$('posY').value; nachAenderung(false); } };
+$('muldeD').onchange = () => { const g = teil(S.sel); if (g?.art !== 'griff') return; const alt = g.d; g.d = Math.max(8, +$('muldeD').value || 20); if (!griffOk(g) && !griffPlatzieren(g, g.s)) { g.d = alt; $('muldeD').value = alt; alert('Dafür ist an dieser Kante kein Platz.'); } partnerNachziehen(); nachAenderung(false); };
+$('muldeSetzen').onclick = () => {
+  // gewähltes Werkzeug: automatisch an die beste Stelle; sonst Setzmodus (an Kante tippen)
+  const t = gewaehltesWz();
+  if (t && !S.setzModus) {
+    const g = { uid: neuUid(), art: 'griff', wz: t.uid, s: 0, d: +$('muldeD').value || 20, form: muldeForm, partner: null }; S.teile.push(g);
+    if (griffPlatzieren(g)) { S.sel = g.uid; nachAenderung(false); werteLeiste(); } else { S.teile.pop(); alert('An diesem Werkzeug ist kein Platz für eine Mulde.'); }
+    return;
+  }
+  S.setzModus = !S.setzModus; zeichneLayout();
+};
+$('muldeWeg').onclick = () => { const g = teil(S.sel); if (g?.art === 'griff') entfernen(g); else alert('Erst eine Mulde antippen.'); };
+$('koppeln').onclick = () => {
+  const g = teil(S.sel); if (g?.art !== 'griff') return alert('Erst eine Mulde antippen.');
+  if (g.partner) { const p = teil(g.partner); if (p) p.partner = null; g.partner = null; nachAenderung(false); return; }
+  const s = gegenueber(g); if (s == null) return alert('Auf der Gegenseite wurde keine Kante gefunden.');
+  const p = { uid: neuUid(), art: 'griff', wz: g.wz, s, d: g.d, form: g.form, partner: g.uid };
+  g.partner = p.uid; S.teile.push(p);
+  if (!griffOk(p)) meldungen('meldungen', ['Die gekoppelte Mulde liegt zu nah an etwas anderem – Werkzeug etwas verschieben.']);
+  nachAenderung(false);
+};
+$('dupl').onclick = () => {
+  const t = gewaehltesWz(); if (!t) return;
+  const n = JSON.parse(JSON.stringify(t)); n.uid = neuUid(); n.x += 10; n.y += 10; n.name = t.name + ' (2)'; S.teile.push(n);
+  griffeVon(t.uid).forEach(g => { if (!g.partner) S.teile.push({ ...g, uid: neuUid(), wz: n.uid }); });
+  S.sel = n.uid; nachAenderung(false);
+};
+$('entf').onclick = () => { const t = teil(S.sel); if (t) entfernen(t); };
+addEventListener('keydown', ev => {
+  if (S.reiter !== 'layout' || ev.target.tagName === 'INPUT') return;
+  const t = teil(S.sel); if (!t) return;
+  const sch = ev.shiftKey ? 5 : 0.5;
+  if (ev.key === 'Delete' || ev.key === 'Backspace') entfernen(t);
+  else if (ev.key === 'r') drehen(ev.shiftKey ? -15 : 15);
+  else if (ev.key.startsWith('Arrow') && t.art === 'wz') { t.x += ev.key === 'ArrowLeft' ? -sch : ev.key === 'ArrowRight' ? sch : 0; t.y += ev.key === 'ArrowUp' ? -sch : ev.key === 'ArrowDown' ? sch : 0; partnerNachziehen(); zeichneLayout(); werteLeiste(); speichern(); }
+  else return;
+  ev.preventDefault();
+});
+let zug = null;
+svgLayout.addEventListener('pointerdown', ev => {
+  const p = svgPunkt(svgLayout, ev);
+  if (S.setzModus) {
+    let best = null; werkzeuge().forEach(t => { const d = abstandZuKante(t, p); if (!best || d < best.d) best = { t, d }; });
+    if (best && best.d < 15) {
+      const g = { uid: neuUid(), art: 'griff', wz: best.t.uid, s: sAufKante(best.t, p), d: +$('muldeD').value || 20, form: muldeForm, partner: null }; S.teile.push(g);
+      if (!griffOk(g) && !griffPlatzieren(g, g.s)) { S.teile.pop(); alert('Hier ist kein Platz für eine Mulde.'); } else S.sel = g.uid;
+    }
+    S.setzModus = false; nachAenderung(false); werteLeiste(); return;
+  }
+  const hit = ev.target.closest('[data-uid]');
+  if (!hit) { S.sel = null; liste(); zeichneLayout(); werteLeiste(); return; }
+  const t = teil(+hit.dataset.uid); if (!t) return;
+  S.sel = t.uid;
+  if (t.art === 'griff') zug = { t, griff: true };
+  else zug = ev.target.dataset.dreh ? { t, dreh: true, w0: t.winkel, a0: Math.atan2(p[1] - t.y, p[0] - t.x) } : { t, dx: t.x - p[0], dy: t.y - p[1] };
+  svgLayout.setPointerCapture(ev.pointerId); liste(); zeichneLayout(); werteLeiste();
+});
+svgLayout.addEventListener('pointermove', ev => {
+  if (!zug) return;
+  const p = svgPunkt(svgLayout, ev), t = zug.t;
+  if (zug.griff) {
+    const wz = teil(t.wz); if (!wz) return;
+    const s = sAufKante(wz, p);
+    if (t.partner) {
+      const p2 = teil(t.partner), alt = t.s; t.s = s; const s2 = gegenueber(t);
+      if (p2 && s2 != null && griffOk(t) && griffOk({ ...p2, s: s2 }, s2, t)) p2.s = s2; else t.s = alt;
+    } else if (griffOk(t, s)) t.s = s;
+  } else if (zug.dreh) { let w = zug.w0 + (Math.atan2(p[1] - t.y, p[0] - t.x) - zug.a0) * 180 / Math.PI; if (!ev.shiftKey) w = Math.round(w / 5) * 5; t.winkel = ((w % 360) + 360) % 360; partnerNachziehen(); }
+  else { t.x = Math.round((p[0] + zug.dx) * 2) / 2; t.y = Math.round((p[1] + zug.dy) * 2) / 2; partnerNachziehen(); }
+  zeichneLayout(); werteLeiste();
+});
+svgLayout.addEventListener('pointerup', () => { if (zug) { const war = zug; zug = null; if (!war.griff) griffeReparieren(); nachAenderung(false); } });
+
+// ================= Erzeugen / Export =================
+function layoutDaten() {
+  partnerNachziehen();
+  return {
+    werkzeuge: werkzeuge().map(t => ({ name: t.name, umriss: t.umriss, x: t.x, y: t.y, winkel: t.winkel, spiegeln: t.spiegeln, tiefe: t.tiefe })),
+    formen: S.teile.filter(t => t.art === 'griff').map(g => { const l = griffLage(g); if (!l) return null; return g.form === 'oval' ? { art: 'langloch', x: l.x, y: l.y, b: g.d * 1.7, h: g.d, winkel: l.winkel, tiefe: l.tiefe } : { art: 'kreis', x: l.x, y: l.y, b: g.d, h: g.d, winkel: 0, tiefe: l.tiefe }; }).filter(Boolean),
+    einstellungen: S.e,
+  };
+}
+async function erzeugen(herunterladen) {
+  if (!werkzeuge().length) { if (herunterladen) alert('Es gibt noch keine Werkzeuge.'); $('h3d').textContent = 'Noch keine Werkzeuge.'; return null; }
+  busy(true, 'Erzeuge Einsatz …');
+  try {
+    const r = await postJson('/api/erzeugen', layoutDaten());
+    S.ergebnis = r; S.dirty = false;
+    const D = $('dateien'); D.innerHTML = '';
+    const art = { zip: 'Alles', '3mf': 'Bambu Studio', stl: 'STL', svg: 'Laser/Schaumstoff', dxf: 'CAD' };
+    r.dateien.forEach(f => {
+      const a = document.createElement('a'); a.className = 'datei'; a.href = f.url; a.download = f.name;
+      a.innerHTML = `<span class="t"></span><span class="n"></span><span style="color:var(--muted);font-size:11px"></span>`;
+      a.querySelector('.t').textContent = f.art.toUpperCase(); a.querySelector('.n').textContent = f.name;
+      a.lastChild.textContent = `${art[f.art] || ''} · ${f.groesse > 1e6 ? (f.groesse / 1e6).toFixed(1) + ' MB' : Math.round(f.groesse / 1e3) + ' kB'}`;
+      D.appendChild(a);
+    });
+    $('exportBox').style.display = '';
+    const tipps = [];
+    if (S.e.inlay === 'kombiniert') tipps.push('3MF: Teil „TPU“ ist Filament 2 – TPU über externe Spule bzw. zweite Düse (H2C), nicht aus dem AMS.');
+    if (S.e.inlay === 'separat') tipps.push('3MF: TPU-Teile liegen flach auf eigener Platte, nach dem Druck einsetzen.');
+    meldungen('expMeld', [...(r.hinweise || []), ...tipps]);
+    const [w, d, h] = r.mass;
+    $('d3Mass').textContent = `${r1(w)} × ${r1(d)} × ${r1(h)} mm`;
+    $('d3Info').textContent = `berechnet in ${r.sekunden.toFixed(2).replace('.', ',')} s`;
+    if (S.reiter === 'd3') await ladeVorschau(r.vorschau);
+    if (herunterladen) { const z = r.dateien.find(f => f.art === 'zip'); if (z) { const a = document.createElement('a'); a.href = z.url; a.download = z.name; document.body.appendChild(a); a.click(); a.remove(); } }
+    return r;
+  } catch (e) { alert(e.message); return null; }
+  finally { busy(false); }
+}
+$('export').onclick = () => erzeugen(true);
+$('neuRechnen').onclick = () => erzeugen(false);
+
+// ================= Projekt =================
+$('projSichern').onclick = () => {
+  const daten = { programm: 'Konturwerk', version: 2, e: S.e, auto: S.auto, stdTiefe: S.stdTiefe, teile: S.teile };
+  ladeDatei(new Blob([JSON.stringify(daten)], { type: 'application/json' }), `${(S.e.name || 'konturwerk').replace(/[^\wäöüÄÖÜß-]+/g, '_')}.konturwerk.json`);
+};
+$('projOeffnen').onclick = () => $('projDatei').click();
+$('projDatei').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.teile)) throw new Error('Keine Konturwerk-Projektdatei.');
+    S.teile = d.teile; Object.assign(S.e, d.e || {}); S.auto = d.auto !== false; S.stdTiefe = d.stdTiefe || 15;
+    uidZ = Math.max(1, ...S.teile.map(t => t.uid + 1)); S.sel = null; S.erk = null;
+    formular(); setTyp(S.e.typ); setInlay(S.e.inlay); setForm(S.e.inlay_form); nachAenderung(false); reiter('layout');
+  } catch (e) { alert('Projekt nicht lesbar: ' + e.message); }
+  ev.target.value = '';
+};
+
+// ================= 3D =================
+const cv = $('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.localClippingEnabled = true;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 1, 20000); camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, cv); controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 1.6));
+const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1, -1.5, 2); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffffff, 0.5); dl2.position.set(-1, 1, 0.5); scene.add(dl2);
+const dunkel = matchMedia('(prefers-color-scheme: dark)').matches;
+scene.background = new THREE.Color(dunkel ? 0x1c1d20 : 0xf0f0ee);
+let gruppe = new THREE.Group(); scene.add(gruppe);
+const schnittEbene = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+let angehoben = true, schnitt = false;
+function groesse3d() { const r = cv.parentElement.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener('resize', groesse3d);
+async function ladeVorschau(liste_) {
+  scene.remove(gruppe); gruppe = new THREE.Group(); scene.add(gruppe);
+  const loader = new STLLoader();
+  for (const v of liste_) {
+    const geo = loader.parse(await (await fetch(v.url)).arrayBuffer()); geo.computeVertexNormals();
+    const tpu = v.filament === 2;
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: tpu ? 0xd85a30 : 0x8e949c, roughness: tpu ? 0.85 : 0.55, metalness: 0.05, side: THREE.DoubleSide, clippingPlanes: schnitt ? [schnittEbene] : [] }));
+    m.userData.tpu = tpu; gruppe.add(m);
+  }
+  anheben(); passend(); $('h3d').style.display = 'none';
+}
+function anheben() { gruppe.children.forEach(m => { if (m.userData.tpu) m.position.z = angehoben ? 25 : 0; }); }
+function passend() {
+  const b = new THREE.Box3().expandByObject(gruppe), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length() || 100;
+  controls.target.copy(c); camera.position.set(c.x + s * 0.55, c.y - s * 0.9, c.z + s * 0.75); camera.near = s / 100; camera.far = s * 20; camera.updateProjectionMatrix(); schnittEbene.constant = c.y;
+}
+$('anheben').onclick = () => { angehoben = !angehoben; $('anheben').classList.toggle('an', angehoben); anheben(); };
+$('schnitt').onclick = () => { schnitt = !schnitt; $('schnitt').classList.toggle('an', schnitt); gruppe.children.forEach(m => { m.material.clippingPlanes = schnitt ? [schnittEbene] : []; m.material.needsUpdate = true; }); };
+(function loop() { requestAnimationFrame(loop); if (S.reiter === 'd3') { controls.update(); renderer.render(scene, camera); } })();
+
+// ================= Start =================
+laden();
+setTyp(S.e.typ); setInlay(S.e.inlay); setForm(S.e.inlay_form); formular();
+liste(); zeichneFoto(); zeichneLayout(); werteLeiste();
+if (werkzeuge().length) reiter('layout');
+</script>
+</body>
+</html>
