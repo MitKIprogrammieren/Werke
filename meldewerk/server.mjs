@@ -215,6 +215,14 @@ function alexaStatus() {
   return { mediaplayer: ALEXA.mediaplayer, ruhe: a.ruhe || '', quellen: a.quellen || {},
     geraete: ALEXA.geraete.map(g => ({ ...g, an: !!(a.geraete || {})[g.id] })) };
 }
+// Allgemeine Nachtruhe aus Home Assistant (Zeitplan-Helfer, Standard schedule.nachtruhe): „on“ = keine Ansagen.
+// Gibt es den Helfer nicht oder antwortet Home Assistant nicht, zählt nur die Nachtruhe aus den Meldewerk-Einstellungen.
+const RUHE_ENTITAET = process.env.RUHE_ENTITAET || 'schedule.nachtruhe';
+async function haNachtruhe() {
+  if (!RUHE_ENTITAET || !HA.verbunden) return false;
+  try { return (await haApi('/api/states/' + encodeURIComponent(RUHE_ENTITAET))).state === 'on'; }
+  catch { return false; }
+}
 function nachtruhe() {
   const m = /^(\d{1,2})-(\d{1,2})$/.exec((EIN.alexa || {}).ruhe || '');
   if (!m) return false;
@@ -237,7 +245,7 @@ async function alexaAnsagen(e, probe) {
   if (!ziele.length) return 'im Meldewerk ist kein Echo eingeschaltet';
   if (!probe && (a.quellen || {})[e.quelle] === false) return 'Ansagen für diese Quelle sind im Meldewerk aus';
   if (e.quelle === 'test' && !e.alexa_test) return 'Test ohne Ansage';
-  if (!probe && nachtruhe()) return 'Nachtruhe';
+  if (!probe && (nachtruhe() || await haNachtruhe())) return 'Nachtruhe';
   await alexaLaden();
   if (!ALEXA.mediaplayer) return 'Alexa Media Player fehlt in Home Assistant';
   const text = (e.ansage || e.text).replace(/\*([^*\n]+)\*/g, '$1').replace(/\n+/g, '. ').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim();
