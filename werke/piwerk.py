@@ -33,7 +33,7 @@ APT_INTERVALL = 6 * 3600  # Paketlisten alle 6 Stunden auffrischen
 
 START_PIS = [
     {"id": "nextcloud", "name": "Nextcloud", "host": "192.168.1.140", "user": "pi", "url": "https://192.168.1.140/"},
-    {"id": "pihole", "name": "Pi-hole", "host": "192.168.1.250", "user": "pi", "url": "http://192.168.1.250/admin/"},
+    {"id": "pihole", "name": "AdGuard-Pi", "host": "192.168.1.250", "user": "pi", "url": "http://192.168.1.250/"},
     {"id": "immich", "name": "Immich", "host": "", "user": "pi", "url": ""},
 ]
 

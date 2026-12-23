@@ -415,7 +415,7 @@ const MODUL_ZEICHEN={schild:'<path d="M27 17.5 21 20v4.5c0 3.6 2.6 6.7 6 8 3.4-1
 const SYMBOLE={};
 function symbolFuer(d){const n=(d.name+' '+(d.rolle||'')).toLowerCase();
  if(d.art==='router'||/fritz/.test(n))return'router';if(/ds1819/.test(n))return'nas8';if(d.art==='nas'||/dscloud|synology/.test(n))return'nas2';
- if(d.art==='usv'||/usv|zinto/.test(n))return'usv';if(d.art==='pi'||/pi-hole|raspberry/.test(n))return'pi';
+ if(d.art==='usv'||/usv|zinto/.test(n))return'usv';if(d.art==='pi'||/adguard-pi|pi-hole|raspberry/.test(n))return'pi';
  if(d.art==='ha'||/home assistant/.test(n))return'mini';if(d.art==='server'||/nuc|proxmox/.test(n))return'nuc';
  if(/bambu|drucker/.test(n))return'drucker';if(/plex|kino|film/.test(n))return'tv';if(/schichtlohn/.test(n))return'spule';
  if(/adguard/.test(n))return'modul:schild';if(/werke|pulswerk/.test(n))return'modul:werke';return'modul'}

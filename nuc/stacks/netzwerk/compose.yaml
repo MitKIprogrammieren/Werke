@@ -206,7 +206,6 @@ configs:
           "192.168.1.37": "JDownloader",
           "192.168.1.43": "Werke",
           "192.168.1.46": "Spurwerk",
-          "192.168.1.55": "NUC8 · Proxmox (alt)",
           "192.168.1.59": "Bambu H2S",
           "192.168.1.66": "Home Assistant",
           "192.168.1.81": "Mac",
@@ -214,7 +213,7 @@ configs:
           "192.168.1.92": "iPhone 17 Pro Max",
           "192.168.1.99": "BT-Proxy",
           "192.168.1.140": "NextcloudPi",
-          "192.168.1.250": "Pi-hole",
+          "192.168.1.250": "AdGuard-Pi",
       }
       # Frühere feste Namen – werden ersetzt, solange sie niemand von Hand geändert hat
       FRUEHER = {"192.168.1.27": "Amazon-Gerät"}

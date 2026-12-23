@@ -251,17 +251,16 @@ PLAN = {
             "url": "http://192.168.1.3"
         },
         {
-            "id": "pihole",
-            "name": "Pi-hole",
-            "rolle": "Raspberry Pi · abgeschaltet",
+            "id": "adguard-pi",
+            "name": "AdGuard-Pi",
+            "rolle": "Raspberry Pi 4 · Werbeblocker & DNS",
             "ip": "192.168.1.250",
             "ports": [
                 80,
                 53
             ],
             "art": "pi",
-            "aus": True,
-            "url": "http://192.168.1.250/admin"
+            "url": "http://192.168.1.250"
         },
         {
             "id": "kind",
