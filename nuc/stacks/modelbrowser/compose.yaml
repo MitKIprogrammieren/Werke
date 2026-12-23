@@ -1,5 +1,5 @@
 name: modelbrowser
-# Läuft seit 19.12.2026 im eigenen LXC 109 (192.168.1.155); Werke leitet 192.168.1.43:8091 hierher weiter.
+# Läuft seit 19.12.2026 im eigenen LXC 109 (192.168.1.154); Werke leitet 192.168.1.43:8091 hierher weiter.
 services:
   modelbrowser:
     build:

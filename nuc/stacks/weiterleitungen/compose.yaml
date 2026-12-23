@@ -1,5 +1,5 @@
 # Stack „weiterleitungen“ – hält die alten Adressen von Werken gültig, die in einen eigenen LXC umgezogen sind.
-# ModelBrowser: LXC 109 (192.168.1.155) – 192.168.1.43:8091 / nuc-werke:8091 (Werke-Kachel, Fundwerk, SchichtLohn, Claude-Werkzeuge)
+# ModelBrowser: LXC 109 (192.168.1.154) – 192.168.1.43:8091 / nuc-werke:8091 (Werke-Kachel, Fundwerk, SchichtLohn, Claude-Werkzeuge)
 # Spurwerk: LXC 100 (192.168.1.46) – 192.168.1.43:8084 / nuc-werke:8084 (App, Browser) und :8002 (Valhalla)
 name: weiterleitungen
 services:
@@ -9,6 +9,8 @@ services:
     ports:
       - "8091:80"
     mem_limit: 64m
+    environment:
+      - ZIEL=192.168.1.154  # bei neuer Adresse mit ändern, sonst wird der Container nicht neu erstellt
     configs:
       - source: modelbrowser_nginx
         target: /etc/nginx/conf.d/default.conf
@@ -32,7 +34,7 @@ configs:
         listen 80;
         client_max_body_size 0;
         location / {
-          proxy_pass http://192.168.1.155:8091;
+          proxy_pass http://192.168.1.154:8091;
           proxy_http_version 1.1;
           proxy_set_header Host $$host;
           proxy_set_header X-Real-IP $$remote_addr;
