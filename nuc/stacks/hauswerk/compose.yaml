@@ -155,7 +155,7 @@ configs:
        {"id":"pihole","name":"Pi-hole","rolle":"Raspberry Pi · abgeschaltet","ip":"192.168.1.250","ports":[80,53],"art":"pi","aus":true,"url":"http://192.168.1.250/admin"}],
        "gaeste":{
         "100":{"rolle":"Spurwerk · Fahrten & Valhalla","ip":"192.168.1.46","url":"http://192.168.1.46:8084","fern":"https://nuc-werke.tail293912.ts.net:8084"},
-        "101":{"rolle":"AdGuard · Werbeblocker & DNS","ip":"192.168.1.34","url":"http://192.168.1.34","fern":"http://100.124.111.62"},
+        "101":{"rolle":"AdGuard (alt, gestoppt) · läuft jetzt auf dem Pi","ip":"192.168.1.34","url":"http://192.168.1.34","fern":"http://100.71.31.123"},
         "102":{"rolle":"JDownloader · Downloads auf die DsCLoud","ip":"192.168.1.37","url":"http://192.168.1.37:5800"},
         "103":{"rolle":"Plex · Filme & Serien","ip":"192.168.1.21","url":"http://192.168.1.21:32400/web","fern":"https://app.plex.tv/desktop"},
         "104":{"rolle":"SchichtLohn","ip":"192.168.1.30","url":"http://sl.home:8093","fern":"https://schichtlohn.tail293912.ts.net"},
@@ -167,7 +167,7 @@ configs:
         {"name":"nuc-schichtlohn","ip":"100.82.144.96","wozu":"Werke (alter NUC)","url":"http://100.82.144.96:8090"},
         {"name":"schichtlohn","ip":"tailscale","wozu":"SchichtLohn","url":"https://schichtlohn.tail293912.ts.net"},
         {"name":"Home Assistant","ip":"100.124.54.78","wozu":"per Nabu Casa mit https","url":"https://c7osy10jh4ql0b3av6r04w42vurwv8nz.ui.nabu.casa"},
-        {"name":"adguard","ip":"100.124.111.62","wozu":"Werbeblocker unterwegs","url":"http://100.124.111.62"}]}
+        {"name":"adguard-pi","ip":"100.71.31.123","wozu":"Werbeblocker unterwegs","url":"http://100.71.31.123"}]}
   puls_start:
     content: |
       """Startet das Pulswerk: holt server.py und index.html aus dem Werke-Repo (jsDelivr,
