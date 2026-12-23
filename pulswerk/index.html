@@ -1162,13 +1162,18 @@ $('s-pis').addEventListener('click',async e=>{
 setInterval(()=>{if(SEITE==='pis'&&pwSchicht.hidden)piHolen()},5000);
 
 // ---------- Live, AdGuard (mit Skripte), Geräte und Speedtest kommen aus der Netzwerk-App (eingebettet) ----------
+// Der Rahmen bleibt immer an derselben Stelle: Umhängen lädt ihn neu (in Safari blieb er dann leer).
+var rZiel,rPuls; // var ohne Wert: seite() kann beim Start schon vorher laufen
+function rahmenLaden(){rPuls=Date.now();$('nRahmen').src='netzwerk?eingebettet=1&t='+rPuls+'#'+rZiel}
 function rahmenZeigen(s){const r=$('nRahmen'),ziel={live:'live',ag:'adguard',ger:'geraete'}[s];
- if(!ziel){r.hidden=true;return}
- $('s-'+s).appendChild(r);r.hidden=false;
- if(!r.src)r.src='netzwerk?eingebettet=1#'+ziel;else{try{r.contentWindow.location.hash=ziel}catch(e){}}
- if(s==='netz')return}
+ r.hidden=!ziel;if(!ziel)return;
+ rZiel=ziel;r.style.height='400px';const da=r.contentWindow&&r.contentWindow.reiterAusHash;
+ if(da){rPuls=Date.now();r.contentWindow.location.hash=ziel}else rahmenLaden()}
+// Meldet sich die eingebettete Seite nicht (Verbindung weg, leer geblieben), wird sie neu geladen
+setInterval(()=>{if(document.hidden||$('nRahmen').hidden){rPuls=Date.now();return}if(Date.now()-rPuls>8000)rahmenLaden()},2000);
 function speedLadenRahmen(){const sp=$('nSpeed');if(!sp.src)sp.src='netzwerk?eingebettet=1#speed'}
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.netzHoehe)return;
+ if($('nRahmen').contentWindow===e.source)rPuls=Date.now();
  for(const f of [$('nRahmen'),$('nSpeed')])if(f.contentWindow===e.source)f.style.height=Math.max(e.data.netzHoehe,f.id==='nSpeed'?200:400)+'px'});
 if(SEITE==='netz')speedLadenRahmen();
 </script>
