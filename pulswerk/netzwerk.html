@@ -43,6 +43,14 @@ h1{font:700 34px/1.15 -apple-system,"SF Pro Display",sans-serif;margin:10px 4px 
 .pfeil{font-size:13px;color:var(--schrift2);display:block;margin-bottom:2px;font-weight:500}
 .segmente{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--fuell);margin-top:14px}
 .segmente i{flex:1}.segmente i.an{background:var(--blau)}
+/* Wer macht gerade was: eine Kachel pro Gerät */
+.wer{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.wer button{background:var(--blech);color:var(--schrift);border-radius:14px;padding:12px;text-align:left;min-width:0;border:1.5px solid transparent;display:block}
+.wer button[aria-pressed=true]{border-color:var(--blau)}
+.wer .was{font-weight:600;margin:2px 0 1px}.wer .ruhig .was{color:var(--schrift2)}
+.wer .balken{display:flex;align-items:flex-end;gap:3px;height:26px;margin:9px 0 6px}
+.wer .balken i{flex:1;min-height:2px;border-radius:1.5px;background:var(--blau)}.wer .ruhig .balken i{background:var(--schrift3)}
+.wer .weg{color:var(--rot)}
 /* iOS-Schalter */
 .kipp{position:relative;width:51px;height:31px;flex:none;display:inline-block;cursor:pointer}
 .kipp input{position:absolute;opacity:0;width:0;height:0}
@@ -203,7 +211,9 @@ html.eingebettet .blatt>div>button{background:#38383d}
  <div style="text-align:right"><span class="pfeil">Upload</span><span class="z klein2" id="lUp">--</span><span class="e">Mbit/s</span></div></div>
  <svg class="kurve" id="chartLive" viewBox="0 0 320 44" style="margin-bottom:0"></svg>
 </div>
-<div style="height:14px"></div>
+<div class="etikett">Wer macht gerade was</div>
+<div class="wer" id="werKacheln"></div>
+<div class="etikett" id="werListe">Anfragen</div>
 <div class="wahl" id="liveSeg"><button class="an" data-v="">Alle</button><button data-v="b">Blockiert</button></div>
 <div class="such"><input id="lSuche" placeholder="Domain oder Gerät" autocapitalize="off" autocorrect="off" oninput="liveZeichnen()"><select id="lGer" onchange="liveZeichnen()"><option value="">Alle Geräte</option></select></div>
 <div id="lFehler" class="fehler"></div>
@@ -491,10 +501,35 @@ async function liveHolen(){
   $('lDown').textContent=mbit(raten.at(-1)?.down);$('lUp').textContent=mbit(raten.at(-1)?.up);
   kurven($('chartLive'),raten,320,44,false,getComputedStyle(document.documentElement).getPropertyValue('--blau'),getComputedStyle(document.documentElement).getPropertyValue('--gruen'));if(reiter==='live')liveZeichnen()}
  catch(e){$('lFehler').textContent=e.message}}
+// Aus dem Namen der Adresse wird ein Dienst. AdGuard sieht nur, welche Adressen ein Gerät nachschlägt, nicht was dort passiert.
+const WER_DIENST=[[/(^|\.)(youtube|ytimg|googlevideo|youtubei\.googleapis|youtube-nocookie)\./,'YouTube','Video'],[/(^|\.)(netflix|nflxvideo|nflxso|nflximg)\./,'Netflix','Video'],
+ [/(^|\.)(disney-?plus|disneystreaming|bamgrid|dssott)\./,'Disney+','Video'],[/(^|\.)(primevideo|aiv-cdn|aiv-delivery|amazonvideo)\./,'Prime Video','Video'],[/(^|\.)(plex\.tv|plex\.direct|plexapp\.com)$/,'Plex','Filme und Serien'],
+ [/(^|\.)(ard|ardmediathek|zdf|zdf-cdn|kika|arte)\.(de|tv)$/,'Mediathek','Video'],[/(^|\.)(twitch|ttvnw|jtvnw)\./,'Twitch','Video'],[/(^|\.)(spotify|scdn|spotifycdn)\./,'Spotify','Musik'],[/(^|\.)(tiktok|tiktokcdn|tiktokv|byteoversea|ibytedtos)\b/,'TikTok','Soziales Netz'],
+ [/(^|\.)(instagram|cdninstagram)\./,'Instagram','Soziales Netz'],[/(^|\.)(facebook|fbcdn)\./,'Facebook','Soziales Netz'],[/(^|\.)whatsapp\./,'WhatsApp','Nachrichten'],[/(^|\.)(telegram|t)\.(org|me)$/,'Telegram','Nachrichten'],[/(^|\.)(discord|discordapp|discord-attachments)\./,'Discord','Nachrichten'],
+ [/(^|\.)(claude|anthropic)\./,'Claude','KI'],[/(^|\.)(openai|chatgpt|oaistatic|oaiusercontent)\./,'ChatGPT','KI'],[/(^|\.)(makerworld|bblmw)\./,'MakerWorld','3D-Modelle'],[/(^|\.)printables\./,'Printables','3D-Modelle'],[/(^|\.)thingiverse\./,'Thingiverse','3D-Modelle'],[/(^|\.)cults3d\./,'Cults 3D','3D-Modelle'],[/(^|\.)bambulab\./,'Bambu Lab','Drucker und Cloud'],
+ [/(^|\.)(github|githubusercontent|githubassets)\./,'GitHub','Entwicklung'],[/(^|\.)(docker\.(io|com))$/,'Docker','Updates'],[/(^|\.)(ebay|ebayimg|ebaystatic|kleinanzeigen)\./,'eBay und Kleinanzeigen','Einkaufen'],[/(^|\.)(aliexpress|alicdn)\./,'AliExpress','Einkaufen'],[/(^|\.)(amazon|media-amazon|ssl-images-amazon)\./,'Amazon','Einkaufen'],
+ [/(^|\.)(playstation|nintendo|xboxlive|steampowered|steamcontent|roblox|rbxcdn|supercell|epicgames)\./,'Spiele','Spielen'],[/(^|\.)(home-assistant\.io|nabu\.casa)$/,'Home Assistant','Smart Home'],[/(^|\.)(synology|quickconnect|myds)\./,'Synology','NAS']];
+// Läuft bei jedem Gerät von allein und sagt nichts darüber, was jemand tut
+const WER_NEBENBEI=/(^|\.)(apple|icloud|icloud-content|mzstatic|aaplimg|apple-dns|cdn-apple|push|gstatic|googleapis|google|gvt[123]|crashlytics|app-measurement|microsoft|msftconnecttest|windowsupdate|windows|akamai|akamaized|akamaiedge|edgekey|cloudfront|cloudflare|fastly|amazonaws|azure|digicert|letsencrypt|lencr|tailscale|ntp|pool|quad9|adguard|debian|proxmox|fritz|avm|sentry|datadoghq)\.|\.(arpa|local|home|lan|box|internal)$|^[^.]+$/;
+const WER_ZWEITEILIG=/\.(co|com|org|net|gov|ac)\.[a-z]{2}$/;
+function werDienst(d){d=d.toLowerCase().replace(/\.$/,'');for(const [m,n,a] of WER_DIENST)if(m.test(d))return{name:n,art:a};
+ if(WER_NEBENBEI.test(d))return null;return{name:d.split('.').slice(WER_ZWEITEILIG.test(d)?-3:-2).join('.'),art:'Webseite oder App'}}
+function werStand(){const jetzt=Math.max(Date.now(),+new Date(eintraege[0]?.ts||0)),je={};
+ for(const e of eintraege){const alter=(jetzt-new Date(e.ts))/1000;if(!(alter<300))continue;
+  const g=je[e.geraet]??={geraet:e.geraet,n:0,weg:0,balken:Array(8).fill(0),dienste:{}};if(alter>=120)continue;
+  g.n++;if(e.blockiert)g.weg++;g.balken[7-Math.min(7,Math.floor(Math.max(0,alter)/15))]++;
+  const d=e.blockiert?null:werDienst(e.domain);if(d)(g.dienste[d.name]??={...d,n:0}).n++}
+ return Object.values(je).map(g=>({...g,dienst:Object.values(g.dienste).sort((a,b)=>b.n-a.n)[0]})).sort((a,b)=>!!b.dienst-!!a.dienst||geraetName(a.geraet).localeCompare(geraetName(b.geraet),'de'))}
+let werGeraete=[];
+function werZeichnen(){const minuten=Math.min(120,Math.max(15,(Date.now()-new Date(eintraege.at(-1)?.ts||0))/1000))/60,l=werStand(),hoch=Math.max(4,...l.flatMap(g=>g.balken)),g=$('lGer').value;werGeraete=l.map(x=>x.geraet);
+ $('werKacheln').innerHTML=l.map((x,i)=>`<button class="${x.dienst?'':'ruhig'}" aria-pressed="${x.geraet===g}" onclick="werWahl(${i})"><div class="klein name">${esc(geraetName(x.geraet))}</div><div class="name was">${esc(x.dienst?x.dienst.name:'Ruhig')}</div><div class="klein name">${esc(x.dienst?x.dienst.art:x.n?'Nur im Hintergrund':'Gerade keine Anfragen')}</div><div class="balken" aria-hidden="true">${x.balken.map(b=>`<i style="height:${Math.round(b/hoch*100)}%"></i>`).join('')}</div><div class="klein">${zahl(Math.round(x.n/minuten))} pro Minute</div><div class="klein${x.weg?' weg':''}">${x.weg?zahl(x.weg)+' gesperrt':'nichts gesperrt'}</div></button>`).join('')||'<div class="klein" style="padding:4px 16px">Warte auf Anfragen …</div>';
+ $('werListe').textContent=g?'Anfragen von '+geraetName(g):'Anfragen'}
+function werWahl(i){const s=$('lGer'),n=werGeraete[i];s.value=s.value===n?'':n;liveZeichnen()}
 function liveZeichnen(){
  const q=$('lSuche').value.toLowerCase(),g=$('lGer').value;
  const namen=[...new Set(eintraege.map(e=>e.geraet))].sort();const sel=$('lGer');
  if(sel.options.length-1!==namen.length){sel.innerHTML='<option value="">Alle Geräte</option>'+namen.map(n=>`<option value="${esc(n)}">${esc(geraetName(n))}</option>`).join('');sel.value=g}
+ werZeichnen();
  $('liveSeg').children[0].textContent=`Alle (${eintraege.length})`;$('liveSeg').children[1].textContent=`Blockiert (${eintraege.filter(e=>e.blockiert).length})`;
  const l=eintraege.filter(e=>(!nurBlock||e.blockiert)&&(!g||e.geraet===g)&&(!q||e.domain.toLowerCase().includes(q)||e.geraet.toLowerCase().includes(q))).slice(0,250);
  const gruppen=[];for(const e of l){const v=gruppen[gruppen.length-1];
