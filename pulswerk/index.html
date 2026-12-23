@@ -256,6 +256,29 @@ a.zeile2 .zn::after{content:" ↗";color:var(--txt3);font-weight:400;font-size:1
 .tbox .xterm{height:100%;padding:8px 4px 8px 10px}.tbox .xterm-viewport{background:#16161a!important}
 .tasten .pk{padding:6px 10px;font-size:12.5px}
 nav.unten button{font-size:10.5px}nav.unten svg{width:22px;height:22px}
+/* Netzplan */
+#s-plan .np{padding:14px 0 12px;overflow:hidden;background-color:#222327;background-image:radial-gradient(#ffffff0b 1px,transparent 1.2px);background-size:18px 18px;background-position:center}
+.nk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}.nk .t{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;min-width:0}.nk .t::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--f,var(--txt3));flex:none}
+.umsch{display:flex;background:#0000003d;border-radius:999px;padding:3px;flex:none}.umsch button{border:0;background:none;color:var(--txt2);font:600 12.5px "IBM Plex Sans",-apple-system,sans-serif;padding:8px 11px;border-radius:999px;cursor:pointer}.umsch button.an{background:#ffffff1f;color:var(--txt)}
+.nm{position:relative;width:100%;margin-top:8px}.nm>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nm>svg path{fill:none;stroke:#55585f;stroke-width:1.500}.nm>svg path.w{stroke-dasharray:3 4}.nm>svg path.sel{stroke:#4797ff;stroke-width:2}.nm>svg path.aus{stroke:var(--rot)}
+.nm>svg path.pu{stroke:#19d36b;stroke-width:2.500;stroke-linecap:round;stroke-dasharray:7 93;stroke-dashoffset:7;animation:npu 2.6s linear infinite;opacity:.85}.nm>svg path.pu.sel{stroke:#cfe3ff;stroke-width:3;opacity:1;filter:drop-shadow(0 0 3px #4797ff)}@keyframes npu{to{stroke-dashoffset:-93}}@media(prefers-reduced-motion:reduce){.nm>svg path.pu{display:none}}
+.prt{display:block;width:max-content;max-width:100%;margin:-3px auto 0;color:#6fb0ff;font-size:11.500px;font-weight:600;line-height:1;text-decoration:none;padding:4px 9px 5px;border-radius:99px;background:#4797ff1f}.nn.quer .prt{margin:1px 0 0}.prt:active{background:#4797ff55}
+.nn{position:absolute;transform:translateX(-50%);text-align:center;cursor:pointer}.nn .o{position:relative;width:46px;height:46px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;background:#33353a;border:1.500px solid #4b4e55;color:#dfe1e5}.nn .o svg,.pic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
+.nn .o .pp{position:absolute;right:0;bottom:0;width:12px;height:12px;border:2.500px solid #222327}.nn.gw .o{width:62px;height:46px;border-radius:14px}.nn.ast2 .o{border-radius:14px}.nn.sel .o{border-color:#4797ff;background:#1f3557;color:#fff}.nn.aus .o{border-color:var(--rot)}
+.nn .cnt{position:absolute;right:-9px;top:-8px;min-width:20px;height:20px;border-radius:99px;background:#dfe1e5;color:#1b1b1d;font-size:11.500px;font-weight:700;display:grid;place-items:center;padding:0 5px}.nn.sel .cnt{background:#4797ff;color:#fff}
+.nn b{display:block;font-size:12px;font-weight:600;line-height:1.200;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipb{display:block;margin:0 auto;border:0;background:none;color:var(--txt2);font:500 11px/1 "IBM Plex Sans",-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;padding:4px 2px 8px;cursor:pointer;max-width:100%}.nn small{display:block;color:var(--txt2);font-size:11px;padding-top:2px}
+.nn.quer{display:flex;align-items:flex-start;gap:10px;transform:none;text-align:left}.nn.quer .o{margin:0}.nn.quer b{font-size:15px}.nn.quer .ipb{font-size:13px;padding:4px 0 4px;margin:0}
+.nport{position:absolute;transform:translate(-50%,-50%);background:#222327;color:var(--txt3);font-size:10px;font-weight:600;padding:1px 4px;white-space:nowrap}
+.nfuss{display:flex;justify-content:center;padding:2px 14px 4px}.nfuss button{border:0;background:#ffffff0f;color:var(--txt2);font:500 13px "IBM Plex Sans",-apple-system,sans-serif;border-radius:999px;padding:9px 15px;cursor:pointer}
+.nurh{opacity:.38}
+.pp{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c2);flex:none}
+#plBlatt{position:fixed;inset:0;z-index:40;background:#000000a0;display:flex;align-items:flex-end;justify-content:center}#plBlatt[hidden]{display:none}#plBlatt>div{width:100%;max-width:560px;max-height:84vh;overflow:auto;background:#2b2b2f;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));animation:ho .22s ease-out}@keyframes ho{from{transform:translateY(40px);opacity:.4}}
+.gr{width:38px;height:5px;border-radius:9px;background:#ffffff2e;margin:0 auto 16px}.bk{display:flex;align-items:center;gap:14px;margin-bottom:10px}.bk .pic{width:50px;height:50px;border-radius:15px;background:#3a3a40;color:#e8e8ea;display:grid;place-items:center;flex:none}.bk b{font-size:20px;display:block;line-height:1.2}.bk small{color:var(--txt2);font-size:13.500px}
+.zl{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-top:1px solid #ffffff12;padding:12px 2px;color:inherit;font:inherit;text-align:left;cursor:pointer}.zl span{color:var(--txt2);font-size:14px;flex:none}.zl b{font-weight:500;font-size:14.500px;text-align:right;overflow-wrap:anywhere;display:flex;align-items:center;gap:9px}.zl b.m{font-family:ui-monospace,Menlo,monospace;letter-spacing:-.02em}.zl svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--txt3);stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}div.zl{cursor:default}
+.zu2{font-size:13px;font-weight:600;color:var(--txt2);margin:18px 2px 6px}.zd{display:flex;width:100%;justify-content:space-between;gap:12px;background:none;border:0;border-top:1px solid #ffffff12;padding:12px 2px;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}.zd span:last-child{color:var(--txt3);font-size:13px;white-space:nowrap}.zd span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pch{display:flex;flex-wrap:wrap;gap:7px}.pch a,.pch div{display:flex;align-items:center;gap:7px;background:#3a3a40;border-radius:999px;padding:8px 13px;font-size:13.500px;color:inherit;text-decoration:none}
+.bt{display:grid;gap:9px;margin-top:14px}.bt a,.bt button{display:block;text-align:center;border:0;border-radius:14px;padding:13px;font:600 15px "IBM Plex Sans",-apple-system,sans-serif;text-decoration:none;color:var(--txt);background:#ffffff14;cursor:pointer}.bt .h{background:var(--gruen);color:#fff}
+#plToast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e8e8ea;color:#1b1b1d;font-weight:600;font-size:14px;border-radius:999px;padding:10px 18px;z-index:50;white-space:nowrap}#plToast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -345,35 +368,10 @@ nav.unten button{font-size:10.5px}nav.unten svg{width:22px;height:22px}
 <iframe id="nRahmen" class="nrahmen" title="Netzwerk" hidden></iframe>
 
 <section id="s-plan" hidden>
-<div class="karte zustand"><div class="ampel" id="plAmpel">✓</div><div><b id="plTitel">Plan wird geladen …</b><span id="plText"></span></div></div>
-<div class="fragen">
- <div class="karte frage"><div class="q">Geräte erreichbar?</div><div class="a" id="plGer">–</div><div class="d" id="plGerD"></div></div>
- <div class="karte frage"><div class="q">Werke laufen?</div><div class="a" id="plWerk">–</div><div class="d" id="plWerkD"></div></div>
-</div>
-<div class="karte">
- <h2>So hängt alles zusammen</h2>
- <div class="tabs" id="plModus"><button data-m="lokal">🏠 Zuhause</button><button data-m="fern">🌍 Unterwegs</button></div>
- <div class="erkl" id="plModusT" style="margin:-4px 0 12px"></div>
- <div class="oben"><span class="pille">🌍 Internet</span><div class="senk"></div></div>
- <div id="plBaum"></div>
- <div class="lg2"><span style="--d:5px">2,5 Gbit/s</span><span style="--d:4px">1 Gbit/s</span><span style="--d:2px">100 Mbit/s</span><span class="f" style="--d:2px">WLAN</span></div>
- <div class="erkl">Antippen öffnet die Oberfläche des Geräts (↗) oder zeigt, welche Seiten es aufruft (›). Dicke Linie = schnelle Verbindung. Grüner Punkt = Gerät ist gerade da. Daten von der FritzBox, alle 30 Sekunden neu.</div>
-</div>
-<div class="karte">
- <h2>Wie kommen Filme zu Plex?</h2>
- <div class="fluss" id="plFluss"></div>
-</div>
-<div class="karte">
- <h2>Wie läuft eine Internet-Anfrage?</h2>
- <div class="fluss" id="plDns"></div>
-</div>
-<div class="karte">
- <h2>Von unterwegs erreichbar</h2>
- <div id="plWeg"></div>
- <div class="erkl">Über Tailscale – ohne offene Ports an der FritzBox.</div>
-</div>
+<div class="karte np"><div class="nk"><div class="t" id="plTitel">Plan wird geladen …</div><div class="umsch" id="plModus"><button data-m="lokal">Zuhause</button><button data-m="fern">Unterwegs</button></div></div><div class="nm" id="plNetz"></div><div class="nfuss" id="plFuss"></div></div>
 </section>
 
+<div id="plBlatt" hidden><div></div></div><div id="plToast" hidden></div>
 <section id="s-prot" hidden>
 <div class="karte">
  <h2>Welche Seiten wurden aufgerufen?</h2>
@@ -697,7 +695,6 @@ try{const s0=localStorage.getItem('pw_seite');if(s0&&s0!=='nuc')seite(s0)}catch(
 if(['#netz','#plan','#prot'].includes(location.hash))seite(location.hash.slice(1));
 
 // ================= Plan =================
-const PL_ICON={router:'📡',nas:'🗄️',server:'🖥️',ha:'🏠',usv:'🔋',pi:'🍓',handy:'📱'};
 const PL_PORT={etikettwerk:8096,formwerk:8092,gridwerk:8099,konturwerk:8089,meldewerk:8077,modelbrowser:8091,netzwerk:8098,
  ordnerwerk:8086,schichtlohn:8093,'skizze-zeichnung':8095,stoppseite:80,tracefinity:8087,werke:8090,zeichnemichnach:8094,schaltwerk:8080,pulswerk:8088};
 const PL_NAME={'skizze-zeichnung':['Skizze-Zeichnung',''],zeichnemichnach:['Zeichnemichnach',''],tracefinity:['Tracefinity','Werkzeugumrisse'],
@@ -707,7 +704,7 @@ const plTs=/^100\.|\.ts\.net$/.test(location.hostname);
 let PL_MODUS=(()=>{try{return localStorage.getItem('pw_modus')}catch(e){}})()||(plTs?'fern':'lokal');
 const plU=o=>o?(PL_MODUS==='fern'?o.fern:o.url)||null:null;
 function plModusZeigen(){document.querySelectorAll('#plModus button').forEach(b=>b.classList.toggle('an',b.dataset.m===PL_MODUS));
- $('plModusT').textContent=PL_MODUS==='fern'?'Links gehen über Tailscale bzw. https. Was nur zuhause geht, ist ausgegraut.':'Links gehen direkt ins Heimnetz.'}
+}
 document.querySelectorAll('#plModus button').forEach(b=>b.onclick=()=>{PL_MODUS=b.dataset.m;try{localStorage.setItem('pw_modus',PL_MODUS)}catch(e){}plModusZeigen();if(PLAN)planZeigen(PLAN)});
 plModusZeigen();
 const plTempo=m=>!m?'':m>=1000?z(m/1000,m%1000?1:0)+' Gbit/s':m+' Mbit/s';
@@ -726,70 +723,106 @@ function plWerke(d){
  for(const c of alle){if(c.zustand==='running'){const v=laufen[c.nn[0]];if(!v||(!v.port&&c.port))laufen[c.nn[0]]=c}else if(c.zustand==='exited'&&/Exited \(0\)/.test(c.status||''))aus.push(c);else laufen['!'+c.nn[0]]=c}
  return {laufen:Object.values(laufen).sort((a,b)=>a.nn[0].localeCompare(b.nn[0])),aus};
 }
+const PL_SVG={router:'<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M17 13V8M14 6a4.2 4.2 0 0 1 6 0M12 3.5a7.5 7.5 0 0 1 10 0"/>',nas:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9.3 3v18M14.7 3v18M6.6 17h.01M12 17h.01M17.3 17h.01"/>',server:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>',ha:'<path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M12 20v-6M12 14l-3-2.5M12 16l3-2.5"/>',usv:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 10.5v3M12 8.8 9 12.2h4l-3 3.3"/>',pi:'<path d="M12 3 5 6v5.5c0 4.300 2.900 7.500 7 9.500 4.100-2 7-5.200 7-9.500V6z"/><path d="m9 12 2.200 2.200L15.200 10"/>',kabel:'<path d="M9 3v5M15 3v5M6.500 8h11v3.500a5.500 5.500 0 0 1-11 0zM12 17v4"/>',wlan:'<path d="M2.500 9a14 14 0 0 1 19 0M5.700 12.600a9.200 9.200 0 0 1 12.600 0M8.900 16a4.500 4.500 0 0 1 6.200 0M12 19.500h.01"/>',weg:'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',gast:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/>',werke:'<rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/>',laden:'<path d="M12 3v12M7 10.500l5 5 5-5M4 20.500h16"/>',film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',tv:'<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M8.500 20.500h7M12 16.500v4"/>',handy:'<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',schloss:'<rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',welt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.800 6 3.800 9s-.800 6-3.800 9c-3-3-3.800-6-3.800-9s.800-6 3.800-9z"/>'};
+const plPic=(k,f,extra)=>`<div class="pic" style="--c:${f||'#a7a7ae'}"><svg viewBox="0 0 24 24">${PL_SVG[k]||PL_SVG.kabel}</svg>${extra||''}</div>`;
+const plPkt=on=>`<i class="pp" style="--c2:${plLampe(on)}"></i>`;
+const plAuf=u=>u?`a href="${esc(u)}" target="_blank" rel="noopener"`:'div',plZu=u=>u?'a':'div';
+const PL_CT={jdownloader:'JDownloader',schichtlohn:'SchichtLohn',mcpserver:'MCP-Server',modelbrowser:'ModelBrowser'};
+const PL_KOP='<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11.500" height="11.500" rx="2.500"/><path d="M15 9V6a2.500 2.500 0 0 0-2.500-2.500H6A2.500 2.500 0 0 0 3.500 6v6.500A2.500 2.500 0 0 0 6 15h3"/></svg>';
+var PL_WAN,plToastZ,PL_DING; // var: seite() ruft den Plan beim Start schon vorher auf
+const PL_CIC={spurwerk:['weg2','#4a8df0'],jdownloader:['laden','#a566f0'],plex:['film','#e39a22'],schichtlohn:['geld','#12b35a'],netzweg:['wege','#2aa5b8'],netzplatte:['nas','#a566f0'],mcpserver:['server','#f0704e'],modelbrowser:['wuerfel','#e39a22'],werke:['ha2','#4a8df0']};
+Object.assign(PL_SVG,{switch:'<rect x="2.500" y="8" width="19" height="8.500" rx="2"/><path d="M6 12.200h1.500M10 12.200h1.500M14 12.200h1.500M18 12.200h.2"/>',rechner:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',licht:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.100 1 1.900h5c0-.8.4-1.400 1-1.900A6 6 0 0 0 12 3z"/>',laut:'<rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M12 7h.01"/>',druck:'<path d="M4 4h16v16H4zM4 8h16M12 8v3.500M10 11.500h4l-2 2.500zM8 17h8"/>',chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.500V7M14 3.500V7M10 17v3.500M14 17v3.500M3.500 10H7M3.500 14H7M17 10h3.500M17 14h3.500"/>',ha2:'<path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/>',weg2:'<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',geld:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',wege:'<circle cx="6" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.500 6H14a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 4h5.500"/>',wuerfel:'<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'});
+function plToast(x){const e=$('plToast');e.textContent=x;e.hidden=false;clearTimeout(plToastZ);plToastZ=setTimeout(()=>e.hidden=true,1600)}
+// Kopieren geht auch ohne https (im Heimnetz sperrt der Browser die neue Schnittstelle)
+async function plKopieren(x){let ok=false;try{if(navigator.clipboard&&isSecureContext){await navigator.clipboard.writeText(x);ok=true}}catch(e){}
+ if(!ok){const f=document.createElement('textarea');f.value=x;f.readOnly=true;f.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.appendChild(f);f.select();f.setSelectionRange(0,x.length);try{ok=document.execCommand('copy')}catch(e){}f.remove()}
+ plToast(ok?x+' kopiert':'Kopieren ging nicht')}
+const plSeit=s=>!s?'–':s>=172800?Math.floor(s/86400)+' Tage':s>=7200?Math.floor(s/3600)+' Std.':Math.max(1,Math.round(s/60))+' Min.';
+const plZeile=(l,w,kop)=>!w?'':kop?`<button class="zl" data-kop="${esc(w)}"><span>${l}</span><b class="m">${esc(w)}${PL_KOP}</b></button>`:`<div class="zl"><span>${l}</span><b>${esc(w)}</b></div>`;
+function plBlatt(id){const x=PL_DING[id];if(!x)return;const host=u=>{try{return new URL(u).hostname}catch(e){return''}},ts=x.fern?host(x.fern):'',u=PL_MODUS==='fern'?x.fern:x.url;
+ $('plBlatt').firstElementChild.innerHTML=`<div class="gr"></div><div class="bk">${plPic(x.ic)}<div><b>${esc(x.name)}</b><small>${esc(x.rolle||'')}</small></div></div>`
+ +(x.was?`<div class="erk">${esc(x.was)}</div>`:'')+(x.zeilen||'')+plZeile('IP-Adresse',x.ip,1)+plZeile('Adresse unterwegs',ts,1)+plZeile('Port',(u=>{try{const y=new URL(u);return y.port||(y.protocol==='https:'?'443':'80')}catch(e){return''}})(u))+plZeile('Anschluss',x.verb)+plZeile('MAC-Adresse',x.mac,1)+plZeile('Arbeitsspeicher',x.ram)
+ +`<div class="bt">${u?`<a class="h" href="${esc(u)}" target="_blank" rel="noopener">Öffnen</a>`:''}${x.ip?`<a href="#prot" data-ip="${esc(x.ip)}">Was macht es gerade im Netz?</a>`:''}</div>${x.unten||''}<div class="bt">${x.von?`<button data-ding="${x.von}">Zurück</button>`:''}<button data-zu="1">Schließen</button></div>`;$('plBlatt').firstElementChild.scrollTop=0;
+ $('plBlatt').hidden=false}
+document.addEventListener('click',e=>{const k=e.target.closest('[data-kop]');if(k){e.stopPropagation();e.preventDefault();return plKopieren(k.dataset.kop)}
+ if(e.target.closest('a.prt'))return;
+ if(e.target.id==='plBlatt'||e.target.closest('#plBlatt [data-zu],#plBlatt a')){$('plBlatt').hidden=true;return}
+ const a=e.target.closest('[data-ast]');if(a){plAst=a.dataset.ast;if(PLAN)planZeigen(PLAN);return}
+ const d=e.target.closest('[data-ding]');if(d)plBlatt(d.dataset.ding)});
+async function plWanHolen(){try{PL_WAN=(await (await fetch('api/app/uebersicht',{cache:'no-store'})).json()).wan||null;if(PLAN&&SEITE==='plan')planZeigen(PLAN)}catch(e){}}
+const PL_WAS={fritz:'Dein Router',dscloud:'Dateien und Backups',ds2:'Filme und Serien',pve:'Server für alles',ha:'Smart Home',usv:'Notstrom','adguard-pi':'Blockt Werbung',
+ spurwerk:'Merkt sich deine gefahrenen Strecken.',jdownloader:'Lädt Dateien herunter und legt sie auf der NAS ab.',plex:'Spielt deine Filme und Serien ab.',schichtlohn:'Filamentlager und Preisrechner für deine Drucke.',netzweg:'Hier läuft der Datenverkehr durch und wird aufgezeichnet.',netzplatte:'Schnelle Festplatte im Netz.',mcpserver:'Darüber kann Claude den Server steuern.',modelbrowser:'Dein Archiv für 3D-Modelle.',werke:'Startseite und Zuhause für deine Werke.'};
+var plAst='';
+const plArt=g=>{const n=(g.name+' '+(g.fritzname||'')).toLowerCase();return /iphone|handy|galaxy|pixel \d/.test(n)?'handy':/apple ?tv|fernseher|webos/.test(n)?'tv':/mac|windows|laptop|book|\bpc\b/.test(n)?'rechner':/gs1900|switch/.test(n)?'switch':/x1c|h2s|h2c|p1s|a1mini|bambu/.test(n)?'druck':/alexa|echo|sonos/.test(n)?'laut':/wled|licht|lamp|blled/.test(n)?'licht':/nextcloud/.test(n)?'nas':'chip'};
+let plNetzAlt='';
 function planZeigen(d){
- const ger=d.geraete||[],gepr=ger.filter(g=>g.online!=null&&!g.aus),an=gepr.filter(g=>g.online),weg=gepr.filter(g=>!g.online);
- const W=plWerke(d),gest=W.laufen.filter(c=>c.zustand!=='running');
- const st=weg.length||gest.length?(weg.some(g=>['fritz','pve','dscloud'].includes(g.id))?'hoch':'mittel'):'gut';
- $('plAmpel').style.setProperty('--f',F[st]);$('plAmpel').textContent=st==='gut'?'✓':'!';
- $('plTitel').textContent=st==='gut'?'Alles erreichbar':weg.length?(weg.length===1?weg[0].name+' antwortet nicht':weg.length+' Geräte antworten nicht'):'Ein Werk hat ein Problem';
- $('plText').textContent=st==='gut'?'Jedes Gerät und jedes Werk meldet sich.':(weg.map(g=>g.name).concat(gest.map(c=>c.nn[0])).join(', ')+' – kurz nachsehen.');
- $('plGer').textContent=`${an.length} von ${gepr.length}`;$('plGer').style.setProperty('--f',weg.length?F.mittel:F.gut);
- $('plGerD').textContent=weg.length?'nicht da: '+weg.map(g=>g.name).join(', '):'alle antworten';
- const werkAn=W.laufen.filter(c=>c.zustand==='running').length;
- $('plWerk').textContent=`${werkAn} laufen`;$('plWerk').style.setProperty('--f',gest.length?F.mittel:F.gut);
- $('plWerkD').textContent=(gest.length?gest.length+' mit Problem · ':'')+(W.aus.length?W.aus.length+' fertige Hilfsjobs':'keine Hilfsjobs');
- // Baum
- const fritz=ger.find(g=>g.id==='fritz')||{name:'FritzBox',ip:'192.168.1.1'};
- let h=`<div class="oben" style="align-items:stretch">${plKnoten(PL_ICON.router,fritz.name,esc(fritz.rolle||''),fritz.ip,fritz.online,true,'#19d36b',plU(fritz))}</div><div class="baum">`;
- for(const g of ger){if(g.id==='fritz')continue;
-  const fi=((d.fritz||{}).geraete||[]).find(x=>x.ip===g.ip),wl=fi&&fi.art==='wlan';
-  if(g.online==null&&fi&&!g.aus)g.online=fi.aktiv;
-  const unter=esc(g.rolle||'')+(fi?' · '+(wl?'WLAN':'Kabel'+(fi.port?' LAN '+esc(fi.port):''))+(fi.tempo?' · '+plTempo(fi.tempo):''):'');
-  h+=`<div class="ast${g.online?' an':''}${wl?' funk':''}${PL_MODUS==='fern'&&!g.fern?' nurheim':''}" style="--d:${fi?plDicke(fi.tempo,wl):2}px;--lc:${g.online?'color-mix(in srgb,var(--gruen) 60%,var(--rand))':'var(--rand)'}">${plKnoten(PL_ICON[g.art]||'•',g.name,unter,g.ip,g.aus?null:g.online,false,g.art==='server'?'#f2b84b':g.art==='nas'?'#6aa9ff':'#c58bff',plU(g),PL_MODUS==='fern'&&!g.fern?null:g.ip)}`;
-  if(g.id==='pve'){
-   h+='<div class="innen">'+(d.gaeste||[]).map(x=>{const ram=x.ram?gb(x.ram)+' GB':'';
-    const wk=x.werke||(!(d.gaeste||[]).some(y=>y.werke)&&x.name==='werke'),xu=plU(x),lk=xu&&!wk;let s=`<${lk?`a href="${esc(xu)}" target="_blank" rel="noopener"`:'div'} class="ct2"><div class="k">${wk&&xu?`<a href="${esc(xu)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">CT ${x.id} · ${esc(x.name)} <small style="color:var(--gruen2)">Werke ↗</small></a>`:`<span>CT ${x.id} · ${esc(x.name)}</span>`}<small>${esc(x.ip||'')}</small></div><div class="u">${esc(x.rolle||'')}${ram?' · '+ram+' RAM':''}${x.cpu!=null?' · '+z(x.cpu,1)+' %':''}</div>`;
-    if(wk){const L=plOffen?W.laufen:W.laufen.slice(0,8);
-     s+=`<div class="werke">${L.map(c=>`<${c.port?`a href="http://${(d.werke_host||{})[PL_MODUS]||location.hostname}:${c.port}" target="_blank" rel="noopener"`:'div'} class="werk" style="--c:${c.zustand==='running'?'#19d36b':'#ff6b5e'}" title="${esc(c.nn[1]||c.status||'')}"><i></i><span>${esc(c.nn[0])}</span><small>${c.port?':'+c.port:''}</small></${c.port?'a':'div'}>`).join('')}</div>`;
-     if(W.laufen.length>8)s+=`<button class="auf" id="plAuf">${plOffen?'Weniger zeigen':'Alle '+W.laufen.length+' Werke zeigen'}</button>`}
-    return s+(lk?'</a>':'</div>')}).join('')+(d.sensor?'':'<div class="erkl">Messdienst auf dem Proxmox-Host antwortet nicht – Container fehlen.</div>')+'</div>'}
-  h+='</div>'}
- // weitere Geräte aus der FritzBox
- const fb=d.fritz||{},fest=new Set([...ger.map(g=>g.ip),...(d.gaeste||[]).map(x=>x.ip)]);
- if(fb.ok){const rest=fb.geraete.filter(g=>g.ip&&!fest.has(g.ip)),da=rest.filter(g=>g.aktiv),weg2=rest.filter(g=>!g.aktiv);
-  const lan=da.filter(g=>g.art!=='wlan'&&!g.gast),wl=da.filter(g=>g.art==='wlan'&&!g.gast),gast=da.filter(g=>g.gast);
-  const sort=a=>a.sort((x,y)=>(x.port||'9').localeCompare(y.port||'9')||x.name.localeCompare(y.name));
-  if(lan.length){const ports={};lan.forEach(g=>(ports[g.port||'?']=ports[g.port||'?']||[]).push(g));
-   const alleP={};fb.geraete.filter(g=>g.aktiv&&g.art==='lan'&&g.port).forEach(g=>alleP[g.port]=(alleP[g.port]||0)+1);const sw=Object.entries(alleP).filter(([p,n])=>n>1).map(([p])=>'LAN '+p);
-   h+=`<div class="ast an" style="--d:4px"><div class="gruppe">🔌 Per Kabel<small>${lan.length} weitere Geräte</small></div>${sw.length?`<div class="erkl" style="margin:6px 0 0 4px">Mehrere Geräte an ${sw.join(', ').replace(/, (?=[^,]*$)/,' und ')} – dort hängt ein Switch.</div>`:''}<div class="innen baum klein" style="margin-left:17px;padding-left:22px">${sort(lan).map(plGer).join('')}</div></div>`}
-  if(wl.length||fb.wlan.length){const netze=fb.wlan.filter(w=>w.an&&w.ssid);const ss=[...new Set(netze.map(w=>w.ssid))];
-   h+=`<div class="ast an funk"><div class="gruppe">📶 WLAN<small>${wl.length} Geräte · ${netze.map(w=>esc(w.band||w.standard||'')).filter(Boolean).join(' · ')}</small></div>${ss.length?`<div style="margin:6px 0 0 4px">${ss.map(x=>`<span class="ssid">${esc(x)}</span>`).join('')}</div>`:''}<div class="innen baum klein" style="margin-left:17px;padding-left:22px">${wl.sort((x,y)=>(y.tempo||0)-(x.tempo||0)).map(plGer).join('')}</div></div>`}
-  if(gast.length)h+=`<div class="ast an funk"><div class="gruppe">👋 Gäste<small>${gast.length} Geräte</small></div><div class="innen baum klein" style="margin-left:17px;padding-left:22px">${gast.map(plGer).join('')}</div></div>`;
-  if(weg2.length)h+=`<div class="ast"><div class="gruppe">💤 Gerade nicht da<small>${weg2.length} ${weg2.length===1?'bekanntes Gerät':'bekannte Geräte'}</small></div>${plWegOffen?`<div class="innen baum klein" style="margin-left:17px;padding-left:22px">${weg2.sort((x,y)=>x.name.localeCompare(y.name)).map(plGer).join('')}</div>`:''}<button class="auf" id="plWegAuf">${plWegOffen?'Ausblenden':'Anzeigen'}</button></div>`;
- }else if(fb.fehler)h+=`<div class="ast"><div class="gruppe">⚠️ FritzBox-Liste fehlt<small>${esc(fb.fehler)}</small></div></div>`;
- $('plBaum').innerHTML=h+'</div>';
- if($('plWegAuf'))$('plWegAuf').onclick=()=>{plWegOffen=!plWegOffen;planZeigen(PLAN)};
- if($('plAuf'))$('plAuf').onclick=()=>{plOffen=!plOffen;planZeigen(PLAN)};
- // Medienweg
- const g=id=>ger.find(x=>x.id===id)||{},ct=id=>(d.gaeste||[]).find(x=>x.id===id)||{};
- $('plFluss').innerHTML=plKnoten('⬇️','JDownloader','lädt herunter · CT 102',ct(102).ip,!!ct(102).name,false,'#c58bff',plU(ct(102)))
-  +'<div class="pfeil">speichert per Netzlaufwerk</div>'
-  +plKnoten('🗄️','DsCLoud & DS1819+','Downloads, Musik, Filme, Serien','.4 · .2',g('dscloud').online&&g('ds2').online,false,'#6aa9ff',plU(g('dscloud')))
-  +'<div class="pfeil">Plex liest mit (nur lesend)</div>'
-  +plKnoten('🎬','Plex','spielt direkt ab · CT 103',ct(103).ip,!!ct(103).name,true,'#f2b84b',plU(ct(103)))
-  +'<div class="pfeil">auf iPhone, Mac und Fernseher</div>';
- $('plDns').innerHTML=plKnoten('📱','Ein Gerät fragt','„Wo ist google.de?“ · zum Protokoll','',null,false,'#c58bff',null,' ')
-  +'<div class="pfeil">FritzBox schickt alle zu AdGuard</div>'
-  +plKnoten('🛡️','AdGuard','filtert Werbung · CT 101',ct(101).ip,!!ct(101).name,false,'#19d36b',plU(ct(101)))
-  +'<div class="pfeil">verschlüsselt weiter</div>'
-  +plKnoten('🌍','Quad9','Antwort aus dem Internet','DoH',null,false,'#6aa9ff')
-  +'<div class="erkl" style="text-align:center">Ist ein Gerät gesperrt, zeigt AdGuard stattdessen die Stoppseite.</div>';
- $('plWeg').innerHTML=(d.unterwegs||[]).map(u=>`<${u.url?`a href="${esc(u.url)}" target="_blank" rel="noopener"`:'div'} class="zeile2"><div class="av" style="--c:#c58bff">${esc(u.name[0].toUpperCase())}</div><div class="zn">${esc(u.name)}</div><div class="zr mono">${esc(u.ip)}</div><div class="zu">${esc(u.wozu)}</div><div></div></${u.url?'a':'div'}>`).join('');
+ const ger=d.geraete||[],gepr=ger.filter(g=>g.online!=null&&!g.aus),weg=gepr.filter(g=>!g.online),fb=d.fritz||{},gaeste=d.gaeste||[],w=PL_WAN||{};
+ const W=plWerke(d),gest=W.laufen.filter(c=>c.zustand!=='running'),probl=weg.map(g=>g.name.split(' · ')[0]).concat(gest.map(c=>gross1(c.nn[0])));
+ const st=!probl.length?'gut':weg.some(g=>['fritz','pve','dscloud'].includes(g.id))?'hoch':'mittel';
+ $('plTitel').style.setProperty('--f',F[st]);$('plTitel').textContent=!probl.length?'Alles läuft':probl.length===1?probl[0]+' fehlt':probl.length+' fehlen';
+ const fritz=ger.find(g=>g.id==='fritz')||{id:'fritz',name:'FritzBox',ip:'192.168.1.1',art:'router'},alleF=(fb.geraete||[]).filter(g=>g.ip);
+ const fbg=ip=>alleF.find(x=>x.ip===ip&&x.aktiv)||alleF.find(x=>x.ip===ip)||{},nh=x=>PL_MODUS==='fern'&&!x.fern;
+ const verb=ip=>{const f=fbg(ip);return !f.aktiv?'':(f.art==='wlan'?'WLAN':f.art==='lan'?'Kabel'+(f.port&&f.port!=='0'?' · LAN '+f.port:''):'')+(f.tempo?' · '+plTempo(f.tempo):'')};
+ const rate=v=>v==null?'–':mbitS(v),dns=ger.find(g=>g.art==='pi'),host=(d.werke_host||{})[PL_MODUS]||location.hostname;
+ const zd=(k,n,r)=>`<button class="zd" data-ding="${k}"><span>${esc(n)}</span><span>${esc(r||'')} ›</span></button>`;
+ for(const x of gaeste)if(!x.ip){const p=alleF.filter(g=>g.name.toLowerCase()===x.name),f=p.find(g=>g.aktiv)||p[0];if(f)x.ip=f.ip}
+ for(const x of gaeste)if(!x.url&&x.ip&&x.web)x.url=`http://${x.ip}:${x.web}`;
+ // Was beim Antippen aufgeht
+ PL_DING={};
+ for(const g of ger)PL_DING[g.id]={...g,ic:g.art,mac:fbg(g.ip).mac,verb:verb(g.ip)};
+ for(const x of gaeste)PL_DING['ct'+x.id]={...x,ic:(PL_CIC[x.name]||['server'])[0],name:x.name==='werke'?'Werke-Startseite':PL_CT[x.name]||gross1(x.name),rolle:'läuft auf dem NUC',was:PL_WAS[x.name],mac:x.ip?fbg(x.ip).mac:'',ram:x.ram?gb(x.ram)+' GB':'',von:'pve'};
+ PL_DING.alleWerke={ic:'werke',name:'Deine Werke',rolle:gest.length?gest.length+' mit Problem':'alle '+W.laufen.length+' laufen',von:'pve',zeilen:`<div class="pch">${W.laufen.map(c=>`<${plAuf(c.port?`http://${host}:${c.port}`:'')}>${plPkt(c.zustand==='running')}${esc(gross1(c.nn[0]))}</${plZu(c.port)}>`).join('')}</div>`};
+ if(PL_DING.pve)PL_DING.pve.unten='<div class="zu2">Darauf läuft</div>'+gaeste.map(x=>zd('ct'+x.id,PL_DING['ct'+x.id].name,x.ip)).join('')+zd('alleWerke','Alle Werke',W.laufen.length);
+ PL_DING.wan={ic:'welt',name:'Internet',rolle:w.verbunden===false?'nicht verbunden':'über die FritzBox',zeilen:plZeile('WAN-IP',w.ip,1)+plZeile('Gerade',`↓ ${rate(w.down)}  ↑ ${rate(w.up)}`)+plZeile('Leitung',w.max_down?`↓ ${rate(w.max_down)}  ↑ ${rate(w.max_up)}`:'')+plZeile('Online seit',plSeit(w.online_sek))+(dns?plZeile('DNS (AdGuard)',dns.ip,1):'')};
+ const fest=new Set([...ger.map(g=>g.ip),...gaeste.map(x=>x.ip)]),rest=alleF.filter(g=>!fest.has(g.ip)).sort((a,b)=>a.name.localeCompare(b.name)),da=rest.filter(g=>g.aktiv);
+ rest.forEach((g,i)=>{g.k='fb'+i;PL_DING[g.k]={ic:plArt(g),name:g.name,rolle:g.aktiv?'gerade da':'gerade nicht da',ip:g.ip,mac:g.mac,verb:verb(g.ip),von:g.aktiv?'':'rest',url:!g.aktiv?'':/nextcloud/i.test(g.name)?'https://'+g.ip:/wled|shelly|blled|gs1900|zigbee/i.test(g.name)?'http://'+g.ip:''}});
+ const gr=(ti,L)=>L.length?`<div class="zu2">${ti} (${L.length})</div>`+L.map(g=>zd(g.k,g.name,g.ip)).join(''):'';
+ const fort=rest.filter(g=>!g.aktiv);PL_DING.rest={ic:'weg',name:'Gerade nicht da',rolle:fort.length+' bekannte Geräte',zeilen:fort.map(g=>zd(g.k,g.name,g.ip)).join('')};
+ // Der Plan: Internet → FritzBox → Anschlüsse → Geräte (die Anschlüsse meldet die FritzBox)
+ const ist=g=>({k:g.k||g.id,name:g.name.split(' · ')[0],ip:g.ip,on:g.aus?null:g.online!=null?g.online:g.aktiv,ic:PL_SVG[g.art]?g.art:plArt(g),nur:g.id?nh(g):PL_MODUS==='fern'});
+ const ports={},funk=[],lxc=g=>/^BC:24:11/i.test(g.mac||'');
+ const rein=(p,x)=>(ports[p]=ports[p]||[]).push(x);
+ for(const g of ger){if(g.id==='fritz')continue;const f=fbg(g.ip);if(f.aktiv&&f.art==='wlan')funk.push(ist(g));else rein(f.aktiv&&f.port&&f.port!=='0'?f.port:'?',ist(g))}
+ for(const g of da){if(lxc(g))continue;const x={...ist({...g,art:''}),ic:plArt(g)};if(g.art==='wlan')funk.push(x);else rein(g.port&&g.port!=='0'?g.port:'?',x)}
+ if(ports['?']){const v=Object.keys(ports).filter(p=>p!=='?').sort((a,b)=>ports[b].length-ports[a].length)[0]||'1';ports[v]=(ports[v]||[]).concat(ports['?']);delete ports['?']}
+ const aeste=Object.keys(ports).sort().map(p=>{const L=ports[p],nuc=L.find(x=>x.k==='pve');
+  if(nuc)return {...nuc,ast:'p'+p,port:'LAN '+p,kinder:gaeste.map(x=>({k:'ct'+x.id,name:x.name==='werke'?'Werke':x.name==='modelbrowser'?'Modelle':PL_DING['ct'+x.id].name,ip:x.ip,on:true,ic:PL_DING['ct'+x.id].ic,nur:nh(x)})).concat(L.filter(x=>x!==nuc))};
+  if(L.length===1)return {...L[0],port:'LAN '+p};
+  const sw=L.find(x=>x.ic==='switch');return {...(sw||{name:'Switch',ic:'switch',on:true}),name:'Switch',ast:'p'+p,port:'LAN '+p,kinder:L.filter(x=>x!==sw)}});
+ if(funk.length)aeste.push({name:'WLAN',ic:'wlan',on:true,ast:'wlan',port:'Funk',w:1,kinder:funk});
+ const auf=aeste.find(a=>a.ast&&a.ast===plAst)||aeste.filter(a=>a.ast).sort((a,b)=>(b.ic==='switch')-(a.ic==='switch'))[0]||{};
+ const B=$('plNetz').clientWidth||360,mx=Math.round(B/2),R=9,L2=[],YI=8,YF=88,YB=166,YA=194;let h='';
+ // rechtwinklige Linie mit runden Ecken: runter bis yb, quer, runter bis y2
+ const eck=(x1,y1,yb,x2,y2)=>{const s=x2>x1?1:-1,r=Math.min(R,Math.abs(x2-x1)/2);return r<1?`M${x1} ${y1}V${y2}`:`M${x1} ${y1}V${yb-r}Q${x1} ${yb} ${x1+s*r} ${yb}H${x2-s*r}Q${x2} ${yb} ${x2} ${yb+r}V${y2}`};
+ const ipk=ip=>ip?`<button class="ipb" data-kop="${esc(ip)}">${esc(ip)}</button>`:'',ico=(x,mehr)=>`<div class="o"><svg viewBox="0 0 24 24">${PL_SVG[x.ic]||PL_SVG.chip}</svg>${mehr||''}${x.on==null?'':plPkt(x.on)}</div>`;
+ const portVon=u=>{try{const x=new URL(u);return x.port||(x.protocol==='https:'?'443':'80')}catch(e){return''}};
+ const prt=k=>{const x=PL_DING[k],u=x&&plU(x);return u?`<a class="prt" href="${esc(u)}" target="_blank" rel="noopener">:${portVon(u)} ↗</a>`:''};
+ const quer=(k,x,y)=>`<div class="nn gw quer${x.on===false?' aus':''}" style="left:${mx-31}px;top:${y}px" role="button" data-ding="${k}">${ico(x)}<div><b>${esc(x.name)}</b>${ipk(x.ip)}${prt(k)}</div></div>`;
+ h+=quer('wan',{ic:'welt',name:'Internet',on:w.verbunden,ip:w.ip},YI)+quer('fritz',{ic:'router',name:'FritzBox',on:fritz.online,ip:fritz.ip},YF);
+ L2.push([w.verbunden===false?'aus':'',`M${mx} ${YI+46}V${YF}`]);
+ const n=aeste.length||1,bw=B/n;let ax=mx;
+ aeste.forEach((a,i)=>{const x=Math.round(bw*(i+.5)),s=a.ast&&a.ast===auf.ast;if(s)ax=x;
+  L2.push([(s?'sel':'')+(a.w?' w':'')+(a.on===false?' aus':''),eck(mx,YF+46,YB,x,YA)]);
+  h+=`<div class="nport" style="left:${x}px;top:${YB+14}px">${esc(a.port)}</div><div class="nn ast2${s?' sel':''}${a.on===false?' aus':''}${a.nur&&!a.ast?' nurh':''}" style="left:${x}px;top:${YA}px;width:${Math.floor(bw)-2}px" role="button" ${a.ast?`data-ast="${a.ast}"`:`data-ding="${esc(a.k)}"`}>${ico(a,a.ast?`<span class="cnt">${a.kinder.length}</span>`:'')}<b>${esc(a.name.replace(/-Stick$/,''))}</b>${a.ip?ipk(a.ip)+prt(a.k):`<small>${a.kinder?a.kinder.length+' Geräte':''}</small>`}</div>`});
+ L2.sort((a,b)=>/sel/.test(a[0])-/sel/.test(b[0]));
+ let hoehe=YA+110;
+ if(auf.kinder){const sp=B>560?7:4,kb=(B-16)/sp,K=auf.kinder,Y1=YA+122,ZH=127,links=8;
+  K.forEach((x,i)=>{const r=Math.floor(i/sp),c=i%sp,cx=Math.round(16+kb*(c+.5)-4),yb=Y1+r*ZH,yo=yb+14,cl='sel'+(auf.w?' w':'')+(x.on===false?' aus':'');
+   if(r===0)L2.push([cl,eck(ax,YA+103,yb,cx,yo)]);else L2.push([cl,`M${r===Math.ceil(K.length/sp)-1?links+R:links} ${yb}H${cx-R}Q${cx} ${yb} ${cx} ${yb+R}V${yo}`]);
+   h+=`<div class="nn${x.on===false?' aus':''}${x.nur?' nurh':''}" style="left:${cx}px;top:${yo}px;width:${Math.floor(kb)-3}px" role="button" data-ding="${esc(x.k)}">${ico(x)}<b>${esc(x.name.replace('USV Zinto 1000','USV Zinto').replace('Home Assistant','Home Assist.').replace(' (Windows)',''))}</b>${ipk(x.ip)}${prt(x.k)}</div>`});
+  const rz=Math.ceil(K.length/sp);if(rz>1){const u=Y1+(rz-1)*ZH,cl='sel'+(auf.w?' w':'');L2.push([cl,`M${Math.round(16+kb*.5-4)} ${Y1}H${links+R}Q${links} ${Y1} ${links} ${Y1+R}V${u-R}Q${links} ${u} ${links+R} ${u}`])}
+  hoehe=Y1+rz*ZH+4}
+ h=`<svg viewBox="0 0 ${B} ${hoehe}">${L2.map(([k,p])=>`<path class="${k}" d="${p}"/>`).join('')}${L2.map(([k,p],i)=>/aus/.test(k)?'':`<path class="pu${/sel/.test(k)?' sel':''}" pathLength="100" style="animation-delay:-${(i*.37%2.6).toFixed(2)}s" d="${p}"/>`).join('')}</svg>`+h;
+ if(h!==plNetzAlt){plNetzAlt=h;$('plNetz').style.height=hoehe+'px';$('plNetz').innerHTML=h}
+ const details=auf.k?`<button data-ding="${esc(auf.k)}">Mehr zum ${esc(auf.name)}</button>`:'';
+ $('plFuss').innerHTML=details+(fort.length?`<button data-ding="rest" style="margin-left:8px">${fort.length} gerade nicht da</button>`:'');
 }
-async function planHolen(){if(SEITE!=='plan')return;
+addEventListener('resize',()=>{if(PLAN&&SEITE==='plan')planZeigen(PLAN)});
+const gross1=n=>n?n[0].toUpperCase()+n.slice(1):'';
+async function planHolen(){if(SEITE!=='plan')return;if(!PL_WAN)plWanHolen();
  try{PLAN=await (await fetch('api/plan',{cache:'no-store'})).json();planZeigen(PLAN)}
- catch(e){$('plTitel').textContent='Plan nicht erreichbar';$('plAmpel').style.setProperty('--f',F.hoch)}}
-setInterval(planHolen,15000);
+ catch(e){$('plTitel').textContent='Plan nicht erreichbar';$('plTitel').style.color=F.hoch}}
+setInterval(planHolen,15000);setInterval(()=>{if(SEITE==='plan'&&!document.hidden)plWanHolen()},5000);
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-ip]');if(!a||a.getAttribute('href')!=='#prot')return;e.preventDefault();
  const ip=a.dataset.ip.trim();pFilter=ip;const f=$('pFilter');if(ip&&![...f.options].some(o=>o.value===ip))f.add(new Option(ip,ip));f.value=ip;seite('live')});
 
