@@ -158,7 +158,7 @@ configs:
         "102":{"rolle":"JDownloader · Downloads auf die DsCLoud","ip":"192.168.1.37","url":"http://192.168.1.37:5800"},
         "103":{"rolle":"Plex · Filme & Serien","ip":"192.168.1.21","url":"http://192.168.1.21:32400/web","fern":"https://app.plex.tv/desktop"},
         "104":{"rolle":"SchichtLohn","ip":"192.168.1.30","url":"http://sl.home:8093","fern":"https://schichtlohn.tail293912.ts.net"},
-        "106":{"rolle":"Netzweg · zählt den Datenverkehr","ip":"192.168.1.28"},
+        "106":{"rolle":"Netzweg · zählt den Datenverkehr","ip":"192.168.1.28","url":"http://192.168.1.28:3000"},
         "107":{"rolle":"Netzplatte · schnelle Festplatte im Netz","ip":"192.168.1.151","url":"http://192.168.1.151"},
         "108":{"rolle":"MCP-Server · Claudes Zugang zum Server"},
         "109":{"rolle":"ModelBrowser · 3D-Modelle","web":8091,"fern":"http://nuc-werke.tail293912.ts.net:8091"},
