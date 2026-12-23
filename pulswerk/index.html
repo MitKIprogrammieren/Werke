@@ -484,14 +484,14 @@ function zeiger(id,p){$(id).style.left=p+'%'}
 const NAMEN={plex:['Plex','Filme & Serien'],schichtlohn:['SchichtLohn','Lager & Preise'],jdownloader:['JDownloader','Downloads'],
  'netzwerk-ntopng-1':['Netzwerk','Datenverkehr messen'],ntopng:['Netzwerk','Datenverkehr messen'],pulswerk:['Pulswerk','diese Seite'],
  modelbrowser:['ModelBrowser','Modellarchiv'],etikettwerk:['Etikettwerk','Etiketten'],werke:['Werke','Startseite'],
- headscale:['Headscale','Fernzugriff'],tailscale:['Tailscale','Fernzugriff'],schaltwerk:['Schaltwerk','Server-Steuerung'],gridwerk:['Gridwerk','Gridfinity'],
+ tailscale:['Tailscale','Fernzugriff'],schaltwerk:['Schaltwerk','Server-Steuerung'],gridwerk:['Gridwerk','Gridfinity'],
  formwerk:['Formwerk','Großformat'],konturwerk:['Konturwerk','Werkzeugeinsätze']};
 const PROG=[[/^Plex Transcod/i,'Plex wandelt Video um','gerade beim Abspielen'],[/^Plex Media Scan/i,'Plex durchsucht die Bibliothek','neue Filme einlesen'],
  [/^Plex Media Serv/i,'Plex Server','liefert Filme aus'],[/^Plex Script/i,'Plex holt Infos','Cover & Beschreibungen'],[/^Plex Tuner/i,'Plex TV-Empfang',''],
  [/^Plex Media Fing|^Plex Media Ana|^Plex Rel/i,'Plex analysiert Dateien','Vorschaubilder, Kapitel'],[/^EAE/i,'Plex Ton-Umwandlung',''],
  [/^ntopng/i,'Netzwerk-Messung','zählt Datenverkehr'],[/^redis/i,'Netzwerk-Speicher','Hilfsprogramm von ntopng'],
  [/^intel_gpu_top/i,'Pulswerk-Messung','misst die Grafik'],[/^java/i,'JDownloader','Downloads'],[/^AdGuard/i,'AdGuard','Werbeblocker'],
- [/^pvestatd|^pvedaemon|^pveproxy|^pve-/i,'Proxmox selbst','Verwaltung'],[/^kvm|^qemu/i,'Virtuelle Maschine',''],[/^tailscaled|^headscale/i,'Fernzugriff',''],
+ [/^pvestatd|^pvedaemon|^pveproxy|^pve-/i,'Proxmox selbst','Verwaltung'],[/^kvm|^qemu/i,'Virtuelle Maschine',''],[/^tailscaled/i,'Fernzugriff',''],
  [/^dockerd|^containerd/i,'Docker','startet die Werke'],[/^python/i,'Python-Programm','eins der Werke'],[/^chrom/i,'Browser im ModelBrowser','Seiten speichern'],
  [/^kworker|^ksoftirq|^rcu_|^kthread/i,'Linux-Kernel','Grundsystem'],[/^nfs|^rpc/i,'Netzlaufwerk (NAS)','liest Dateien von der DsCLoud']];
 function prog(n){for(const [r,a,b] of PROG)if(r.test(n))return [a,b];return [n,'']}
@@ -697,7 +697,7 @@ if(['#netz','#plan','#prot'].includes(location.hash))seite(location.hash.slice(1
 
 // ================= Plan =================
 const PL_ICON={router:'📡',nas:'🗄️',server:'🖥️',ha:'🏠',usv:'🔋',pi:'🍓',handy:'📱'};
-const PL_PORT={etikettwerk:8096,formwerk:8092,gridwerk:8099,headscale:8097,konturwerk:8089,meldewerk:8077,modelbrowser:8091,netzwerk:8098,
+const PL_PORT={etikettwerk:8096,formwerk:8092,gridwerk:8099,konturwerk:8089,meldewerk:8077,modelbrowser:8091,netzwerk:8098,
  ordnerwerk:8086,schichtlohn:8093,'skizze-zeichnung':8095,stoppseite:80,tracefinity:8087,werke:8090,zeichnemichnach:8094,schaltwerk:8080,pulswerk:8088};
 const PL_NAME={'skizze-zeichnung':['Skizze-Zeichnung',''],zeichnemichnach:['Zeichnemichnach',''],tracefinity:['Tracefinity','Werkzeugumrisse'],
  ordnerwerk:['Ordnerwerk','Dateimanager'],meldewerk:['Meldewerk','WhatsApp-Meldungen'],stoppseite:['Stoppseite','Kindersicherung'],piwerk:['Piwerk','Raspberry Pis'],netzwerk:['Netzwerk','Datenverkehr'],pulswerk:['Pulswerk','diese Seite']};

@@ -41,7 +41,7 @@ Pulswerk-Messdienst (Port 9105) läuft seit 04.12.2026 auf pve10.
 | **spurwerk** | spurwerk, spurwerk-valhalla |
 | **kinowerk** | kinowerk, kinowerk-sicherung |
 | **wolkenwerk** | wolkenwerk |
-| **netzwerk** | netzwerk (Headscale wird nicht mehr gebraucht und zieht nicht mit um) |
+| **netzwerk** | netzwerk |
 | adguard, jdownloader, plex | aus den Proxmox-Sicherungen vom 30.11.2026 wiederherstellen |
 | **home-assistant** (VM) | Home Assistant OS, 2 Kerne, 4 GB RAM, 32 GB Disk, feste IP `192.168.1.66` – Umzug per HA-Sicherung; Zigbee (SLZB) hängt am LAN, nichts durchzureichen |
 
@@ -65,6 +65,5 @@ Pulswerk-Messdienst (Port 9105) läuft seit 04.12.2026 auf pve10.
 
 - Werke kann bisher nur Docker im eigenen LXC steuern. Für die Aufteilung bekommt es eine Erweiterung,
   die die Stacks in den anderen LXCs per SSH mitverwaltet.
-- `start.py` spricht Headscale per `docker exec` an. Headscale fällt weg – die Netz-Werkzeuge melden dann nur „nicht da“.
 - Viele Stacks verweisen fest auf `192.168.1.30` (z. B. Spurwerk → Valhalla, Werke → Piwerk).
   Diese Adressen werden beim Umzug auf die neuen LXCs angepasst.
