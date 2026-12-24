@@ -445,7 +445,7 @@ def plan():
         info = p.get("gaeste", {}).get(str(x["id"]), {})
         gaeste.append({"id": x["id"], "name": x["name"], "ram": x.get("ram"), "cpu": x.get("cpu"), **info})
     daten = {"zeit": round(time.time()), "geraete": geraete, "gaeste": sorted(gaeste, key=lambda x: x["id"]),
-             "container": docker_alle(), "unterwegs": p.get("unterwegs", []), "werke_host": p.get("werke_host", {}), "sensor": bool(s), "fritz": fritz()}
+             "container": docker_alle(), "unterwegs": p.get("unterwegs", []), "werke_host": p.get("werke_host", {}), "switches": p.get("switches", []), "sensor": bool(s), "fritz": fritz()}
     PLAN_CACHE.update(zeit=time.time(), daten=daten)
     return daten
 

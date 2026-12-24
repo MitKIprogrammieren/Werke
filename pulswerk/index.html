@@ -753,7 +753,7 @@ async function plWanHolen(){try{PL_WAN=(await (await fetch('api/app/uebersicht',
 const PL_WAS={fritz:'Dein Router',dscloud:'Dateien und Backups',ds2:'Filme und Serien',pve:'Server für alles',ha:'Smart Home',usv:'Notstrom','adguard-pi':'Blockt Werbung',
  spurwerk:'Merkt sich deine gefahrenen Strecken.',jdownloader:'Lädt Dateien herunter und legt sie auf der NAS ab.',plex:'Spielt deine Filme und Serien ab.',schichtlohn:'Filamentlager und Preisrechner für deine Drucke.',netzweg:'Hier läuft der Datenverkehr durch und wird aufgezeichnet.',netzplatte:'Schnelle Festplatte im Netz.',mcpserver:'Darüber kann Claude den Server steuern.',modelbrowser:'Dein Archiv für 3D-Modelle.',werke:'Startseite und Zuhause für deine Werke.'};
 var plAst='';
-const plArt=g=>{const n=(g.name+' '+(g.fritzname||'')).toLowerCase();return /iphone|handy|galaxy|pixel \d/.test(n)?'handy':/apple ?tv|fernseher|webos/.test(n)?'tv':/mac|windows|laptop|book|\bpc\b/.test(n)?'rechner':/gs1900|switch/.test(n)?'switch':/x1c|h2s|h2c|p1s|a1mini|bambu/.test(n)?'druck':/alexa|echo|sonos/.test(n)?'laut':/wled|licht|lamp|blled/.test(n)?'licht':/nextcloud/.test(n)?'nas':'chip'};
+const plArt=g=>{const n=(g.name+' '+(g.fritzname||'')).toLowerCase();return /iphone|handy|galaxy|pixel \d/.test(n)?'handy':/apple ?tv|fernseher|webos/.test(n)?'tv':/mac|windows|laptop|book|\bpc\b/.test(n)?'rechner':/gs1900|netgear|switch/.test(n)?'switch':/x1c|h2s|h2c|p1s|a1mini|bambu/.test(n)?'druck':/alexa|echo|sonos/.test(n)?'laut':/wled|licht|lamp|blled/.test(n)?'licht':/nextcloud/.test(n)?'nas':'chip'};
 let plNetzAlt='';
 function planZeigen(d){
  const ger=d.geraete||[],gepr=ger.filter(g=>g.online!=null&&!g.aus),weg=gepr.filter(g=>!g.online),fb=d.fritz||{},gaeste=d.gaeste||[],w=PL_WAN||{};
@@ -775,18 +775,28 @@ function planZeigen(d){
  if(PL_DING.pve)PL_DING.pve.unten='<div class="zu2">Darauf läuft</div>'+gaeste.map(x=>zd('ct'+x.id,PL_DING['ct'+x.id].name,x.ip)).join('')+zd('alleWerke','Alle Werke',W.laufen.length);
  PL_DING.wan={ic:'welt',name:'Internet',rolle:w.verbunden===false?'nicht verbunden':'über die FritzBox',zeilen:plZeile('WAN-IP',w.ip,1)+plZeile('Gerade',`↓ ${rate(w.down)}  ↑ ${rate(w.up)}`)+plZeile('Leitung',w.max_down?`↓ ${rate(w.max_down)}  ↑ ${rate(w.max_up)}`:'')+plZeile('Online seit',plSeit(w.online_sek))+(dns?plZeile('DNS (AdGuard)',dns.ip,1):'')};
  const fest=new Set([...ger.map(g=>g.ip),...gaeste.map(x=>x.ip)]),rest=alleF.filter(g=>!fest.has(g.ip)).sort((a,b)=>a.name.localeCompare(b.name)),da=rest.filter(g=>g.aktiv);
- rest.forEach((g,i)=>{g.k='fb'+i;PL_DING[g.k]={ic:plArt(g),name:g.name,rolle:g.aktiv?'gerade da':'gerade nicht da',ip:g.ip,mac:g.mac,verb:verb(g.ip),von:g.aktiv?'':'rest',url:!g.aktiv?'':/nextcloud/i.test(g.name)?'https://'+g.ip:/wled|shelly|blled|gs1900|zigbee/i.test(g.name)?'http://'+g.ip:''}});
+ rest.forEach((g,i)=>{g.k='fb'+i;PL_DING[g.k]={ic:plArt(g),name:g.name,rolle:g.aktiv?'gerade da':'gerade nicht da',ip:g.ip,mac:g.mac,verb:verb(g.ip),von:g.aktiv?'':'rest',url:!g.aktiv?'':/nextcloud/i.test(g.name)?'https://'+g.ip:/wled|shelly|blled|gs1900|netgear|zigbee/i.test(g.name)?'http://'+g.ip:''}});
  const gr=(ti,L)=>L.length?`<div class="zu2">${ti} (${L.length})</div>`+L.map(g=>zd(g.k,g.name,g.ip)).join(''):'';
  const fort=rest.filter(g=>!g.aktiv);PL_DING.rest={ic:'weg',name:'Gerade nicht da',rolle:fort.length+' bekannte Geräte',zeilen:fort.map(g=>zd(g.k,g.name,g.ip)).join('')};
  // Der Plan: Internet → FritzBox → Anschlüsse → Geräte (die Anschlüsse meldet die FritzBox)
- const ist=g=>({k:g.k||g.id,name:g.name.split(' · ')[0],ip:g.ip,on:g.aus?null:g.online!=null?g.online:g.aktiv,ic:PL_SVG[g.art]?g.art:plArt(g),nur:g.id?nh(g):PL_MODUS==='fern'});
+ const ist=g=>({mac:(g.mac||fbg(g.ip).mac||'').toUpperCase(),k:g.k||g.id,name:g.name.split(' · ')[0],ip:g.ip,on:g.aus?null:g.online!=null?g.online:g.aktiv,ic:PL_SVG[g.art]?g.art:plArt(g),nur:g.id?nh(g):PL_MODUS==='fern'});
  const ports={},funk=[],lxc=g=>/^BC:24:11/i.test(g.mac||'');
  const rein=(p,x)=>(ports[p]=ports[p]||[]).push(x);
  for(const g of ger){if(g.id==='fritz')continue;const f=fbg(g.ip);if(f.aktiv&&f.art==='wlan')funk.push(ist(g));else rein(f.aktiv&&f.port&&f.port!=='0'?f.port:'?',ist(g))}
  for(const g of da){if(lxc(g))continue;const x={...ist({...g,art:''}),ic:plArt(g)};if(g.art==='wlan')funk.push(x);else rein(g.port&&g.port!=='0'?g.port:'?',x)}
  if(ports['?']){const v=Object.keys(ports).filter(p=>p!=='?').sort((a,b)=>ports[b].length-ports[a].length)[0]||'1';ports[v]=(ports[v]||[]).concat(ports['?']);delete ports['?']}
+ // Was an einem weiteren Switch steckt, sieht die FritzBox nicht – das steht im Plan unter „switches“
+ const SW={};
+ for(const s of d.switches||[]){const macs=s.geraete.map(m=>m.toUpperCase()),dran=[];let selbst=null;
+  for(const p of Object.keys(ports)){ports[p]=ports[p].filter(x=>{if(s.mac&&x.mac===s.mac.toUpperCase()){selbst=x;return false}if(macs.includes(x.mac)){dran.push(x);return false}return true});if(!ports[p].length)delete ports[p]}
+  for(const g of fort)if(macs.includes((g.mac||'').toUpperCase()))dran.unshift({...ist({...g,art:''}),ic:plArt(g),on:null,ruht:1});
+  for(const x of dran)if(PL_DING[x.k])PL_DING[x.k].verb=(PL_DING[x.k].verb||'').replace(/LAN \d/,'am '+s.name);
+  SW[s.lan]={...s,selbst,dran};ports[s.lan]=ports[s.lan]||[]}
  const aeste=Object.keys(ports).sort().map(p=>{const L=ports[p],nuc=L.find(x=>x.k==='pve');
   if(nuc)return {...nuc,ast:'p'+p,port:'LAN '+p,kinder:gaeste.map(x=>({k:'ct'+x.id,name:x.name==='werke'?'Werke':x.name==='modelbrowser'?'Modelle':PL_DING['ct'+x.id].name,ip:x.ip,on:true,ic:PL_DING['ct'+x.id].ic,nur:nh(x)})).concat(L.filter(x=>x!==nuc))};
+  const haupt=L=>{const s=L.find(x=>x.ic==='switch');return {...(s||{name:'Switch',ic:'switch',on:true}),name:s?s.name:'Switch',kinder:L.filter(x=>x!==s)}};
+  const zs=SW[p];
+  if(zs){const rest=L;return {...(zs.selbst||{ic:'switch',on:true}),ic:'switch',name:zs.name,ast:'p'+p,port:'LAN '+p,text:zs.text,kinder:zs.dran.concat(rest.length>1?[haupt(rest)]:rest)}}
   if(L.length===1)return {...L[0],port:'LAN '+p};
   const sw=L.find(x=>x.ic==='switch');return {...(sw||{name:'Switch',ic:'switch',on:true}),name:'Switch',ast:'p'+p,port:'LAN '+p,kinder:L.filter(x=>x!==sw)}});
  if(funk.length)aeste.push({name:'WLAN',ic:'wlan',on:true,ast:'wlan',port:'Funk',w:1,kinder:funk});
@@ -803,15 +813,18 @@ function planZeigen(d){
  const n=aeste.length||1,bw=B/n;let ax=mx;
  aeste.forEach((a,i)=>{const x=Math.round(bw*(i+.5)),s=a.ast&&a.ast===auf.ast;if(s)ax=x;
   L2.push([(s?'sel':'')+(a.w?' w':'')+(a.on===false?' aus':''),eck(mx,YF+46,YB,x,YA)]);
-  h+=`<div class="nport" style="left:${x}px;top:${YB+14}px">${esc(a.port)}</div><div class="nn ast2${s?' sel':''}${a.on===false?' aus':''}${a.nur&&!a.ast?' nurh':''}" style="left:${x}px;top:${YA}px;width:${Math.floor(bw)-2}px" role="button" ${a.ast?`data-ast="${a.ast}"`:`data-ding="${esc(a.k)}"`}>${ico(a,a.ast?`<span class="cnt">${a.kinder.length}</span>`:'')}<b>${esc(a.name.replace(/-Stick$/,''))}</b>${a.ip?ipk(a.ip)+prt(a.k):`<small>${a.kinder?a.kinder.length+' Geräte':''}</small>`}</div>`});
+  h+=`<div class="nport" style="left:${x}px;top:${YB+14}px">${esc(a.port)}</div><div class="nn ast2${s?' sel':''}${a.on===false?' aus':''}${a.nur&&!a.ast?' nurh':''}" style="left:${x}px;top:${YA}px;width:${Math.floor(bw)-2}px" role="button" ${a.ast?`data-ast="${a.ast}"`:`data-ding="${esc(a.k)}"`}>${ico(a,a.ast?`<span class="cnt">${a.kinder.length}</span>`:'')}<b>${esc(a.name.replace(/-Stick$/,''))}</b>${a.ip?ipk(a.ip)+prt(a.k):`<small>${esc(a.text||(a.kinder?a.kinder.length+' Geräte':''))}</small>`}</div>`});
  L2.sort((a,b)=>/sel/.test(a[0])-/sel/.test(b[0]));
  let hoehe=YA+110;
- if(auf.kinder){const sp=B>560?7:4,kb=(B-16)/sp,K=auf.kinder,Y1=YA+122,ZH=127,links=8;
-  K.forEach((x,i)=>{const r=Math.floor(i/sp),c=i%sp,cx=Math.round(16+kb*(c+.5)-4),yb=Y1+r*ZH,yo=yb+14,cl='sel'+(auf.w?' w':'')+(x.on===false?' aus':'');
-   if(r===0)L2.push([cl,eck(ax,YA+103,yb,cx,yo)]);else L2.push([cl,`M${r===Math.ceil(K.length/sp)-1?links+R:links} ${yb}H${cx-R}Q${cx} ${yb} ${cx} ${yb+R}V${yo}`]);
-   h+=`<div class="nn${x.on===false?' aus':''}${x.nur?' nurh':''}" style="left:${cx}px;top:${yo}px;width:${Math.floor(kb)-3}px" role="button" data-ding="${esc(x.k)}">${ico(x)}<b>${esc(x.name.replace('USV Zinto 1000','USV Zinto').replace('Home Assistant','Home Assist.').replace(' (Windows)',''))}</b>${ipk(x.ip)}${prt(x.k)}</div>`});
-  const rz=Math.ceil(K.length/sp);if(rz>1){const u=Y1+(rz-1)*ZH,cl='sel'+(auf.w?' w':'');L2.push([cl,`M${Math.round(16+kb*.5-4)} ${Y1}H${links+R}Q${links} ${Y1} ${links} ${Y1+R}V${u-R}Q${links} ${u} ${links+R} ${u}`])}
-  hoehe=Y1+rz*ZH+4}
+ // Geräte hinter einem Anschluss; steckt darin noch ein Switch, folgt seine Reihe darunter
+ const reihen=(K,ax,y0,Y1,w)=>{const sp=B>560?7:4,kb=(B-16)/sp,ZH=127,links=8,wl=w?' w':'';let tiefer=null;
+  K.forEach((x,i)=>{const r=Math.floor(i/sp),cx=Math.round(16+kb*(i%sp+.5)-4),yb=Y1+r*ZH,yo=yb+14,cl='sel'+wl+(x.on===false?' aus':'');
+   if(r===0)L2.push([cl,eck(ax,y0,yb,cx,yo)]);else L2.push([cl,`M${r===Math.ceil(K.length/sp)-1?links+R:links} ${yb}H${cx-R}Q${cx} ${yb} ${cx} ${yb+R}V${yo}`]);
+   if(x.kinder)tiefer={x,cx,yo};
+   h+=`<div class="nn${x.kinder?' ast2 sel':''}${x.on===false?' aus':''}${x.nur||x.ruht?' nurh':''}" style="left:${cx}px;top:${yo}px;width:${Math.floor(kb)-3}px" role="button" ${x.k?`data-ding="${esc(x.k)}"`:''}>${ico(x,x.kinder?`<span class="cnt">${x.kinder.length}</span>`:'')}<b>${esc(x.name.replace('USV Zinto 1000','USV Zinto').replace('Home Assistant','Home Assist.').replace(' (Windows)','').replace('LG-Fernseher','Fernseher'))}</b>${ipk(x.ip)}${x.k?prt(x.k):''}</div>`});
+  const rz=Math.ceil(K.length/sp);if(rz>1){const u=Y1+(rz-1)*ZH;L2.push(['sel'+wl,`M${Math.round(16+kb*.5-4)} ${Y1}H${links+R}Q${links} ${Y1} ${links} ${Y1+R}V${u-R}Q${links} ${u} ${links+R} ${u}`])}
+  const ende=Y1+rz*ZH;return tiefer?reihen(tiefer.x.kinder,tiefer.cx,tiefer.yo+103,ende+8,w):ende+4};
+ if(auf.kinder)hoehe=reihen(auf.kinder,ax,YA+(auf.ip?103:86),YA+122,auf.w);
  h=`<svg viewBox="0 0 ${B} ${hoehe}">${L2.map(([k,p])=>`<path class="${k}" d="${p}"/>`).join('')}${L2.map(([k,p],i)=>/aus/.test(k)?'':`<path class="pu${/sel/.test(k)?' sel':''}" pathLength="100" style="animation-delay:-${(i*.37%2.6).toFixed(2)}s" d="${p}"/>`).join('')}</svg>`+h;
  if(h!==plNetzAlt){plNetzAlt=h;$('plNetz').style.height=hoehe+'px';$('plNetz').innerHTML=h}
  const details=auf.k?`<button data-ding="${esc(auf.k)}">Mehr zum ${esc(auf.name)}</button>`:'';

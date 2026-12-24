@@ -33,7 +33,7 @@ services:
       - TZ=Europe/Berlin
       - PORT=8088
       - SENSOR=http://192.168.1.5:9105/werte
-      - PLAN_STAND=7
+      - PLAN_STAND=8
       - MQTT_USER=${MQTT_USER:-}
       - MQTT_PASS=${MQTT_PASS:-}
     configs:
@@ -163,6 +163,7 @@ configs:
         "108":{"rolle":"MCP-Server · Claudes Zugang zum Server"},
         "109":{"rolle":"ModelBrowser · 3D-Modelle","web":8091,"fern":"http://nuc-werke.tail293912.ts.net:8091"},
         "110":{"werke":true,"rolle":"Werke · Startseite & Pulswerk","ip":"192.168.1.43","url":"http://192.168.1.43:8090","fern":"https://nuc-werke.tail293912.ts.net"}},
+       "switches":[{"name":"Netgear","mac":"BC:A5:11:A1:86:68","lan":2,"geraete":["20:17:42:ED:5D:56","90:DD:5D:D7:7C:12","D0:11:E5:12:43:4F"]}],
        "werke_host":{"lokal":"192.168.1.43","fern":"nuc-werke.tail293912.ts.net"},
        "unterwegs":[
         {"name":"DsCLoud","ip":"100.105.178.64","wozu":"DSM von unterwegs","url":"https://dscloud.tail293912.ts.net"},
