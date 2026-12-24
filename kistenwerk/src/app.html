@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kistenwerk</title>
+<meta name="claude:search" content="Kistenwerk ist ein Generator für Batteriekisten im Bierkasten-Look zum 3D-Drucken. Man wählt die Batterie (AAA, AA, C, D, 18650 oder eigene Fachweite), die Zahl der Fächer, Höhe, die Stapelform (Stapelrand, Ecknasen oder Original), Fenster und einen frei änderbaren Text auf den Seiten und sieht die Kiste als drehbares 3D-Modell mit Schnitt. Die Ausgabe erfolgt als 3MF oder STL. Deutsche Oberfläche, Bierkasten-Generator, Battery beer crate generator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Plan: Werkbank-Look wie beim Flechtwerk. Oben bzw. links die Kiste als Bühne, daneben die Regler in Gruppen; am Handy untereinander. Akzent: Kastenrot. */
+:root{--grund:#eef0ee;--flaeche:#fbfbf9;--tinte:#1c2a30;--leise:#5d6b70;--linie:#cfd5d3;--akzent:#b3261e;--akzent-hell:#f3d6d2;--buehne:#dfe4e2;--knopf:#ffffff;
+--anzeige:"Barlow Condensed","Arial Narrow",sans-serif;--text:"Barlow","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#141b1e;--flaeche:#1c2529;--tinte:#e6ecea;--leise:#97a6aa;--linie:#33414690;--akzent:#ff8a7d;--akzent-hell:#4a2622;--buehne:#0f1518;--knopf:#1e0b09}}
+:root[data-theme="dark"]{color-scheme:dark;--grund:#141b1e;--flaeche:#1c2529;--tinte:#e6ecea;--leise:#97a6aa;--linie:#33414690;--akzent:#ff8a7d;--akzent-hell:#4a2622;--buehne:#0f1518;--knopf:#1e0b09}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--grund);color:var(--tinte);font-family:var(--text);font-size:16px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:14px 16px 10px}
+.kopf h1{font-family:var(--anzeige);font-weight:700;font-size:30px;letter-spacing:.02em;margin:0;text-transform:uppercase}
+.kopf h1 span{color:var(--akzent)}
+.kopf p{margin:0;color:var(--leise);font-size:15px}
+</style>
+<header class="kopf">
+  <h1>Kisten<span>werk</span></h1>
+  <p>Batteriekisten im Bierkasten-Look für den 3D-Druck</p>
+</header>
+
+<style>
+.werk{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:0 16px 16px;align-items:start}
+@media (max-width:820px){.werk{grid-template-columns:minmax(0,1fr)}}
+.buehne{position:sticky;top:8px;background:var(--buehne);border:1px solid var(--linie);border-radius:10px;overflow:hidden;z-index:2}
+#ansicht{display:block;width:100%;height:min(62vh,560px);min-height:300px;touch-action:none}
+.leiste{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--linie);background:var(--flaeche);font-size:14px;color:var(--leise)}
+.leiste b{color:var(--tinte);font-weight:600;font-variant-numeric:tabular-nums}
+.hinweis3d{padding:10px 14px;font-size:14px;color:var(--leise);background:var(--flaeche);border-top:1px solid var(--linie)}
+@media (max-width:820px){.buehne{top:0;z-index:5;box-shadow:0 6px 14px -8px rgba(0,0,0,.45)}#ansicht{height:38vh;min-height:210px}.leiste{padding:6px 12px;font-size:13px;gap:2px 14px}}
+</style>
+<main class="werk">
+  <section class="buehne" aria-label="Vorschau">
+    <canvas id="ansicht"></canvas>
+    <div class="leiste">
+      <span>Größe <b id="aGroesse">–</b></span>
+      <span>Fächer <b id="aFaecher">–</b></span>
+      <span>Fachweite <b id="aFach">–</b></span>
+      <span>Material <b id="aGewicht">–</b></span>
+      <span>Dreiecke <b id="aDreiecke">–</b></span>
+    </div>
+    <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
+  </section>
+
+<style>
+.regler{display:flex;flex-direction:column;gap:12px}
+.gruppe{background:var(--flaeche);border:1px solid var(--linie);border-radius:10px;padding:12px 14px 14px}
+.gruppe h2{font-family:var(--anzeige);font-weight:600;font-size:19px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px;color:var(--akzent)}
+.formen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.formen.zweier{grid-template-columns:repeat(2,1fr)}
+.formen.sechser{grid-template-columns:repeat(6,1fr);gap:5px}
+.formen.sechser button{padding:9px 2px;font-size:15px}
+.formen.abstand{margin-top:12px}
+.formen button{border:1px solid var(--linie);background:transparent;border-radius:8px;padding:9px 4px;cursor:pointer;font-weight:500}
+.formen button[aria-pressed="true"]{background:var(--akzent-hell);border-color:var(--akzent);font-weight:600}
+.zeile{display:grid;grid-template-columns:1fr 98px;gap:2px 10px;align-items:center;margin-top:10px}
+.zeile label{grid-column:1/3;font-size:14px;color:var(--leise)}
+.zeile input[type=range]{width:100%;accent-color:var(--akzent);min-width:0}
+.zeile output{font-variant-numeric:tabular-nums;text-align:right;font-weight:600;font-size:15px}
+.zeile[hidden]{display:none}
+.textfeld{display:block;margin-top:10px}
+.textfeld span{display:block;font-size:14px;color:var(--leise);margin-bottom:3px}
+.textfeld input{width:100%;padding:9px 10px;border:1px solid var(--linie);border-radius:8px;background:transparent;font-weight:600;font-size:16px}
+.knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.knoepfe button{border:0;border-radius:8px;padding:12px 8px;font-weight:600;cursor:pointer;background:var(--akzent);color:var(--knopf)}
+.knoepfe button.zweit{background:transparent;color:var(--tinte);border:1px solid var(--linie)}
+.knoepfe button:disabled{opacity:.5;cursor:default}
+.meldung{margin:10px 0 0;font-size:14px;color:var(--leise);min-height:1.4em}
+.klein{margin:8px 0 0;font-size:13.5px;color:var(--leise)}
+.klein.fehler,.meldung.fehler{color:#b3261e;font-weight:500}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .klein.fehler,:root:not([data-theme="light"]) .meldung.fehler{color:#ffb4ab}}
+:root[data-theme="dark"] .klein.fehler,:root[data-theme="dark"] .meldung.fehler{color:#ffb4ab}
+.farben{display:flex;gap:8px;margin-top:10px}
+.farben button{width:34px;height:34px;border-radius:50%;border:2px solid var(--linie);cursor:pointer;padding:0}
+.farben button[aria-pressed="true"]{border-color:var(--tinte);box-shadow:0 0 0 2px var(--flaeche) inset}
+details.gruppe summary{font-family:var(--anzeige);font-weight:600;font-size:19px;letter-spacing:.04em;text-transform:uppercase;color:var(--akzent);cursor:pointer}
+</style>
+  <section class="regler" aria-label="Einstellungen">
+    <div class="gruppe">
+      <h2>Batterie</h2>
+      <div class="formen sechser" role="group" aria-label="Batterie wählen">
+        <button type="button" data-batterie="aaa">AAA</button>
+        <button type="button" data-batterie="aa">AA</button>
+        <button type="button" data-batterie="c">C</button>
+        <button type="button" data-batterie="d">D</button>
+        <button type="button" data-batterie="z18650">18650</button>
+        <button type="button" data-batterie="eigen">Eigene</button>
+      </div>
+      <div class="zeile" id="zFachX"><label for="fachX">Fachweite längs</label><input type="range" id="fachX" min="6" max="40" step="0.1"><output id="oFachX"></output></div>
+      <div class="zeile" id="zFachY"><label for="fachY">Fachweite quer</label><input type="range" id="fachY" min="6" max="40" step="0.1"><output id="oFachY"></output></div>
+      <div class="zeile"><label for="nx">Fächer längs</label><input type="range" id="nx" min="1" max="20" step="1"><output id="oNx"></output></div>
+      <div class="zeile"><label for="ny">Fächer quer</label><input type="range" id="ny" min="1" max="20" step="1"><output id="oNy"></output></div>
+      <p class="klein" id="tFaecher"></p>
+    </div>
+
+    <div class="gruppe">
+      <h2>Höhe</h2>
+      <div class="zeile"><label for="hoehe">Höhe der Kiste (ohne Stapelrand)</label><input type="range" id="hoehe" min="30" max="150" step="0.5"><output id="oHoehe"></output></div>
+      <div class="zeile"><label for="unterteil">Höhe des geschlossenen Unterteils</label><input type="range" id="unterteil" min="12" max="120" step="0.5"><output id="oUnterteil"></output></div>
+      <div class="zeile"><label for="trennhoehe">Höhe der Trennwände</label><input type="range" id="trennhoehe" min="4" max="120" step="0.5"><output id="oTrennhoehe"></output></div>
+      <p class="klein" id="tHoehe"></p>
+    </div>
+
+    <div class="gruppe">
+      <h2>Fuß</h2>
+      <div class="formen" role="group" aria-label="Fuß wählen">
+        <button type="button" data-fuss="stapel">Stapelrand</button>
+        <button type="button" data-fuss="nasen">Ecknasen</button>
+        <button type="button" data-fuss="original">Original</button>
+      </div>
+      <div class="zeile" id="zRand"><label for="randhoehe">Höhe von Stapelrand und Fuß</label><input type="range" id="randhoehe" min="1" max="5" step="0.5"><output id="oRand"></output></div>
+      <div class="zeile" id="zSpiel"><label for="stapelspiel">Spiel zwischen Fuß und Rand, je Seite</label><input type="range" id="stapelspiel" min="0.1" max="0.6" step="0.05"><output id="oSpiel"></output></div>
+      <p class="klein" id="tStapel"></p>
+    </div>
+
+    <div class="gruppe">
+      <h2>Schrift</h2>
+      <label class="textfeld"><span>Text auf den Längsseiten</span><input type="text" id="textLang" maxlength="28" autocomplete="off" spellcheck="false"></label>
+      <label class="textfeld"><span>Text auf den Stirnseiten</span><input type="text" id="textKurz" maxlength="28" autocomplete="off" spellcheck="false"></label>
+      <div class="zeile"><label for="textHoehe">Schrifthöhe (Großbuchstaben)</label><input type="range" id="textHoehe" min="3" max="20" step="0.5"><output id="oTextHoehe"></output></div>
+      <div class="zeile"><label for="textErhaben">Erhaben um</label><input type="range" id="textErhaben" min="0.2" max="1" step="0.1"><output id="oTextErhaben"></output></div>
+      <p class="klein" id="tSchrift"></p>
+    </div>
+
+    <div class="gruppe">
+      <h2>Fenster</h2>
+      <div class="zeile"><label for="fensterX">Fenster je Längsseite</label><input type="range" id="fensterX" min="0" max="8" step="1"><output id="oFensterX"></output></div>
+      <div class="zeile"><label for="fensterY">Fenster je Stirnseite</label><input type="range" id="fensterY" min="0" max="8" step="1"><output id="oFensterY"></output></div>
+      <div class="zeile"><label for="bogen">Bogenradius</label><input type="range" id="bogen" min="0.5" max="30" step="0.5"><output id="oBogen"></output></div>
+    </div>
+
+    <details class="gruppe">
+      <summary>Feinheiten</summary>
+      <div class="zeile"><label for="ecke">Eckenradius</label><input type="range" id="ecke" min="4" max="20" step="0.2"><output id="oEcke"></output></div>
+      <div class="zeile"><label for="trennwand">Stärke der Trennwände</label><input type="range" id="trennwand" min="0.4" max="2" step="0.1"><output id="oTrennwand"></output></div>
+      <div class="zeile"><label for="boden">Stärke des Gitterbodens</label><input type="range" id="boden" min="0.6" max="3" step="0.04"><output id="oBoden"></output></div>
+      <p class="klein">Wand und Rippen sind je 1,6 mm stark wie beim Original. Zusammen ergibt das 3,2 mm am Rand.</p>
+    </details>
+
+    <div class="gruppe">
+      <h2>Vorschau</h2>
+      <div class="formen zweier" role="group" aria-label="Zusätze in der Vorschau">
+        <button type="button" id="vBatterien">Batterien zeigen</button>
+        <button type="button" id="vZweite">Zweite Kiste stapeln</button>
+      </div>
+      <div class="farben" role="group" aria-label="Farbe der Vorschau">
+        <button type="button" data-farbe="#b3261e" style="background:#b3261e" aria-label="Rot"></button>
+        <button type="button" data-farbe="#e0a41b" style="background:#e0a41b" aria-label="Gelb"></button>
+        <button type="button" data-farbe="#2f7d4f" style="background:#2f7d4f" aria-label="Grün"></button>
+        <button type="button" data-farbe="#2a5db0" style="background:#2a5db0" aria-label="Blau"></button>
+        <button type="button" data-farbe="#4a4f52" style="background:#4a4f52" aria-label="Anthrazit"></button>
+        <button type="button" data-farbe="#e8e6df" style="background:#e8e6df" aria-label="Weiß"></button>
+      </div>
+      <div class="formen abstand" role="group" aria-label="Schnitt wählen">
+        <button type="button" data-schnitt="aus">Kein Schnitt</button>
+        <button type="button" data-schnitt="waagerecht">Waagerecht</button>
+        <button type="button" data-schnitt="senkrecht">Senkrecht</button>
+      </div>
+      <div class="zeile" id="zSchnitt"><label for="schnittlage" id="lSchnitt">Lage des Schnitts</label><input type="range" id="schnittlage" min="2" max="98" step="1"><output id="oSchnitt"></output></div>
+      <div class="zeile" id="zWinkel"><label for="schnittwinkel">Schnitt um die Mitte drehen</label><input type="range" id="schnittwinkel" min="0" max="355" step="5"><output id="oWinkel"></output></div>
+      <p class="klein">Farbe, Batterien, zweite Kiste und Schnitt gelten nur für die Vorschau. Die Datei enthält immer genau eine ganze Kiste.</p>
+    </div>
+
+    <div class="gruppe">
+      <h2>Ausgabe</h2>
+      <div class="knoepfe">
+        <button type="button" id="b3mf" disabled>3MF speichern</button>
+        <button type="button" id="bStl" class="zweit" disabled>STL speichern</button>
+      </div>
+      <p class="meldung" id="meldung" role="status"></p>
+      <p class="klein">Die Datei ist in Millimetern, die Kiste steht auf ihrem Boden. So wird sie auch gedruckt. Wände, Füllung und Material stellst du im Slicer ein. Bänder und Schrift haben 45°-Schrägen nach unten; über den Fenstern bleibt wie beim Original eine kurze Brücke.</p>
+      <div class="formen abstand" role="group" aria-label="Vorlagen">
+        <button type="button" data-vorlage="standard">Standard</button>
+        <button type="button" data-vorlage="aaa">Original AAA</button>
+        <button type="button" data-vorlage="aa">Original AA</button>
+      </div>
+      <div class="knoepfe" style="margin-top:8px"><button type="button" id="bAnsicht" class="zweit">Ansicht zurücksetzen</button><button type="button" id="bUnten" class="zweit">Von unten ansehen</button></div>
+    </div>
+  </section>
+</main>
+
+<script src="./cdn/npm/three@0.128.0/build/three.min.js"></script>
+<script src="./cdn/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*SCHRIFT*/
+</script>
+<script>
+/*KISTE*/
+</script>
+<script type="module">
+// Oberfläche: hält die Einstellungen, baut die Kiste neu und zeichnet die Vorschau.
+const $ = (id) => document.getElementById(id);
+const Kiste = window.Kiste, Schrift = window.KistenSchrift, THREE = window.THREE;
+const ZAHLEN = ['fachX', 'fachY', 'nx', 'ny', 'hoehe', 'unterteil', 'trennhoehe', 'stapelspiel', 'randhoehe', 'textHoehe', 'textErhaben', 'fensterX', 'fensterY', 'bogen', 'ecke', 'trennwand', 'boden'];
+const DICHTE = 1.25; // g/cm³, etwa PLA und PETG
+
+let zustand = {}, sicht = { farbe: '#b3261e', batterien: false, zweite: false };
+let schnitt = { art: 'aus', lage: 50, versatz: 0, winkel: 0 };
+let M = null, netz = null, fehlerText = '', status = '', speicher = null;
+let szene, kamera, renderer, steuerung, kiste = null, kanten = null, zweite = null, batterien = null, ebene = null, deckel = null, zaehler = [];
+let groesse3 = [70, 55, 54];
+
+const de = (x, stellen) => x.toFixed(stellen).replace('.', ',');
+
+function zeigeWerte() {
+  const z = zustand, eigen = z.batterie === 'eigen';
+  document.querySelectorAll('[data-batterie]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.batterie === z.batterie)));
+  $('zFachX').hidden = !eigen; $('zFachY').hidden = !eigen;
+  ZAHLEN.forEach((k) => { $(k).value = z[k]; });
+  $('oFachX').textContent = de(z.fachX, 1) + ' mm'; $('oFachY').textContent = de(z.fachY, 1) + ' mm';
+  $('oNx').textContent = String(z.nx); $('oNy').textContent = String(z.ny);
+  $('oHoehe').textContent = de(z.hoehe, 1) + ' mm'; $('oUnterteil').textContent = de(z.unterteil, 1) + ' mm'; $('oTrennhoehe').textContent = de(z.trennhoehe, 1) + ' mm';
+  const fuss = z.nasen ? 'nasen' : (z.stapel ? 'stapel' : 'original');
+  document.querySelectorAll('[data-fuss]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fuss === fuss)));
+  $('zRand').hidden = fuss !== 'stapel'; $('oRand').textContent = de(z.randhoehe, 1) + ' mm';
+  $('zSpiel').hidden = fuss !== 'stapel'; $('oSpiel').textContent = de(z.stapelspiel, 2) + ' mm';
+  if ($('textLang').value !== z.textLang) $('textLang').value = z.textLang;
+  if ($('textKurz').value !== z.textKurz) $('textKurz').value = z.textKurz;
+  $('oTextHoehe').textContent = de(z.textHoehe, 1) + ' mm'; $('oTextErhaben').textContent = de(z.textErhaben, 1) + ' mm';
+  $('oFensterX').textContent = z.fensterX > 0 ? String(z.fensterX) : 'automatisch'; $('oFensterY').textContent = z.fensterY > 0 ? String(z.fensterY) : 'automatisch';
+  $('oBogen').textContent = de(z.bogen, 1) + ' mm';
+  $('oEcke').textContent = de(z.ecke, 1) + ' mm'; $('oTrennwand').textContent = de(z.trennwand, 1) + ' mm'; $('oBoden').textContent = de(z.boden, 2) + ' mm';
+  $('vBatterien').setAttribute('aria-pressed', String(sicht.batterien)); $('vZweite').setAttribute('aria-pressed', String(sicht.zweite));
+  document.querySelectorAll('[data-farbe]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.farbe === sicht.farbe)));
+  document.querySelectorAll('[data-schnitt]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.schnitt === schnitt.art)));
+  const senk = schnitt.art === 'senkrecht';
+  $('zSchnitt').hidden = schnitt.art === 'aus'; $('zWinkel').hidden = !senk;
+  $('lSchnitt').textContent = senk ? 'Abstand des Schnitts von der Mittellinie' : 'Höhe des Schnitts';
+  $('schnittlage').min = senk ? -95 : 2; $('schnittlage').max = senk ? 95 : 98;
+  $('schnittlage').value = senk ? schnitt.versatz : schnitt.lage;
+  $('schnittwinkel').value = schnitt.winkel; $('oWinkel').textContent = schnitt.winkel + '°';
+}
+
+function meldungen() {
+  const m = $('meldung');
+  m.classList.toggle('fehler', !!fehlerText);
+  m.textContent = fehlerText || status;
+}
+
+// Texte unter den Reglern: was die Einstellung für Batterien, Stapeln und Schrift bedeutet
+function hinweise() {
+  if (!netz) return;
+  const m = netz.masse, b = m.batterie, anzahl = m.nx * m.ny;
+  let fachText = anzahl + (anzahl === 1 ? ' Fach' : ' Fächer') + (b.d ? ' für ' + b.name + ' (Durchmesser ' + de(b.d, 1) + ' mm, Fach ' + de(m.cx, 1) + (Math.abs(m.cx - m.cy) > 0.05 ? ' × ' + de(m.cy, 1) : '') + ' mm). ' : '. ');
+  fachText += 'Die Kiste wächst mit der Fächerzahl.';
+  $('tFaecher').textContent = fachText;
+  const th = $('tHoehe');
+  th.classList.remove('fehler');
+  if (b.l) {
+    const luft = m.H - m.bodenT - b.l;
+    if (luft < 0.2) { th.classList.add('fehler'); th.textContent = 'Die Batterien (' + de(b.l, 1) + ' mm lang) ragen ' + de(Math.max(0, -luft), 1) + ' mm über die Kiste. Gestapelt würde die obere Kiste auf ihnen stehen. Stell die Höhe auf mindestens ' + de(Math.ceil((b.l + m.bodenT + 0.4) * 2) / 2, 1) + ' mm.'; }
+    else th.textContent = 'Die Batterien (' + de(b.l, 1) + ' mm lang) enden ' + de(luft, 1) + ' mm unter der Oberkante. Die Fenster sind ' + de(m.winH, 1) + ' mm hoch.';
+  } else th.textContent = 'Die Fenster sind ' + de(m.winH, 1) + ' mm hoch.';
+  $('tStapel').textContent = m.nasen
+    ? 'Oben sitzt an jeder Ecke eine 1,5 mm hohe Nase, unten die passende Aussparung. Die Form ist an deiner Datei des stapelbaren Thingiverse-Modells ausgemessen. Die Kiste wird ' + de(m.gesamtH, 1) + ' mm hoch, im Stapel zählt jede Kiste ' + de(m.stapelSchritt, 2) + ' mm. Damit sich Kisten aus Kistenwerk mit deinen gedruckten mischen lassen, müssen Länge, Breite und Eckenradius gleich sein: Vorlage „Original AA“ oder „Original AAA“ wählen, dann „Ecknasen“.'
+    : m.stapel
+    ? 'Oben sitzt ein ' + de(m.lipH, 1) + ' mm hoher Rand, unten ein zurückgesetzter Fuß mit 45°-Schräge. Die Kiste wird dadurch ' + de(m.gesamtH, 1) + ' mm hoch, im Stapel zählt jede Kiste ' + de(m.H, 1) + ' mm. Ob das Spiel zu deinem Drucker passt, zeigt der Probedruck.'
+    : 'Ohne Stapelrand hat die Kiste die Form der Originaldatei.';
+  const ts = $('tSchrift');
+  ts.textContent = netz.hinweis.length ? netz.hinweis.join(' ') : 'Die Buchstaben sind von unten mit 45° angefast, damit sie ohne Stützen drucken sollen. Leeres Feld = keine Schrift.';
+}
+
+function baue() {
+  if (!M) return;
+  let neu;
+  const t0 = performance.now();
+  try { neu = Kiste.erzeuge(M, zustand, Schrift); }
+  catch (e) {
+    if (!e || !e.kiste) { fehlerText = 'Diese Einstellung lässt sich nicht bauen. Nimm die letzte Änderung zurück.'; console.error(e); }
+    else fehlerText = e.message;
+    if (netz) fehlerText += ' Die Vorschau zeigt noch die letzte gültige Kiste.';
+    meldungen(); return;
+  }
+  fehlerText = ''; status = ''; netz = neu;
+  const m = netz.masse, g = netz.groesse;
+  $('aGroesse').textContent = de(g[0], 1) + ' × ' + de(g[1], 1) + ' × ' + de(g[2], 1) + ' mm';
+  $('aFaecher').textContent = m.nx + ' × ' + m.ny;
+  $('aFach').textContent = Math.abs(m.cx - m.cy) < 0.005 ? de(m.cx, 1) + ' mm' : de(m.cx, 1) + ' × ' + de(m.cy, 1) + ' mm';
+  $('aGewicht').textContent = 'rund ' + de(netz.volumen / 1000 * DICHTE, 0) + ' g';
+  $('aDreiecke').textContent = netz.dreiecke.toLocaleString('de-DE');
+  $('b3mf').disabled = !speicher; $('bStl').disabled = !speicher;
+  hinweise(); meldungen();
+  groesse3 = [g[0], g[1], g[2] + (sicht.zweite ? m.H : 0)];
+  if (!szene) return;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(netz.pos, 3));
+  geo.setIndex(new THREE.BufferAttribute(netz.idx, 1));
+  geo.computeVertexNormals();
+  if (kiste) { szene.remove(kiste); kiste.geometry.dispose(); szene.remove(kanten); kanten.geometry.dispose(); }
+  kiste = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: sicht.farbe, roughness: 0.55, metalness: 0, flatShading: true, clippingPlanes: [], side: THREE.DoubleSide }));
+  szene.add(kiste);
+  // Kanten wie in der Zeichnung: nur dort, wo Flächen deutlich abknicken
+  kanten = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, clippingPlanes: [] }));
+  szene.add(kanten);
+  zaehler.forEach((zm) => { zm.geometry = geo; });
+  zusaetze(); schneide();
+  console.debug('Kiste gebaut in', Math.round(performance.now() - t0), 'ms');
+}
+
+// Zweite Kiste und Batterien für die Vorschau
+function zusaetze() {
+  if (!szene || !netz) return;
+  const m = netz.masse;
+  if (zweite) { szene.remove(zweite); zweite.material.dispose(); zweite = null; }
+  if (batterien) { szene.remove(batterien); batterien.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); batterien = null; }
+  if (sicht.zweite && (m.stapel || m.nasen)) {
+    zweite = new THREE.Mesh(kiste.geometry, new THREE.MeshStandardMaterial({ color: sicht.farbe, roughness: 0.55, flatShading: true, transparent: true, opacity: 0.45, depthWrite: false, clippingPlanes: kiste.material.clippingPlanes }));
+    zweite.position.z = m.stapelSchritt; szene.add(zweite);
+  }
+  if (sicht.batterien) {
+    const b = m.batterie, d = b.d || Math.max(3, Math.min(m.cx, m.cy) - 0.9), l = b.l || m.H - 4, anzahl = m.nx * m.ny;
+    batterien = new THREE.Group();
+    const rumpf = new THREE.CylinderGeometry(d / 2, d / 2, l * 0.97, 28); rumpf.rotateX(Math.PI / 2); rumpf.translate(0, 0, l * 0.97 / 2);
+    const pol = new THREE.CylinderGeometry(d * 0.19, d * 0.19, l * 0.03, 16); pol.rotateX(Math.PI / 2); pol.translate(0, 0, l * 0.985);
+    const ring = new THREE.CylinderGeometry(d / 2 + 0.02, d / 2 + 0.02, l * 0.16, 28); ring.rotateX(Math.PI / 2); ring.translate(0, 0, l * 0.86);
+    const teile = [[rumpf, 0x2e3a3f, 0.45, 0.2], [ring, 0xc88a2b, 0.4, 0.5], [pol, 0xcfd4d6, 0.3, 0.8]];
+    const lage = new THREE.Matrix4();
+    teile.forEach((t) => {
+      const im = new THREE.InstancedMesh(t[0], new THREE.MeshStandardMaterial({ color: t[1], roughness: t[2], metalness: t[3], clippingPlanes: kiste.material.clippingPlanes }), anzahl);
+      let n = 0;
+      for (let i = 0; i < m.nx; i++) for (let k = 0; k < m.ny; k++) { lage.makeTranslation((i - (m.nx - 1) / 2) * m.px, (k - (m.ny - 1) / 2) * m.py, m.bodenT); im.setMatrixAt(n++, lage); }
+      batterien.add(im);
+    });
+    szene.add(batterien);
+  }
+}
+
+// Schnitt: Ebene schneidet die Vorschau ab, die Schnittfläche wird über einen Zähler je Bildpunkt gefüllt
+function schneide() {
+  if (!szene || !netz || !kiste) return;
+  const an = schnitt.art !== 'aus', g = groesse3;
+  let text = '';
+  if (schnitt.art === 'waagerecht') {
+    const zh = g[2] * schnitt.lage / 100;
+    ebene.normal.set(0, 0, -1); ebene.constant = zh; text = de(zh, 1) + ' mm hoch';
+  } else if (schnitt.art === 'senkrecht') {
+    const w = schnitt.winkel * Math.PI / 180, halb = Math.max(g[0], g[1]) / 2, ab = halb * schnitt.versatz / 100;
+    ebene.normal.set(-Math.sin(w), Math.cos(w), 0); ebene.constant = -ab;
+    text = Math.abs(ab) < 0.05 ? 'Mittellinie' : (ab < 0 ? '−' : '+') + de(Math.abs(ab), 1) + ' mm';
+  }
+  $('oSchnitt').textContent = text;
+  const ebenen = an ? [ebene] : [];
+  [kiste, kanten, zweite].forEach((o) => { if (o) { o.material.clippingPlanes = ebenen; o.material.needsUpdate = true; } });
+  if (batterien) batterien.children.forEach((o) => { o.material.clippingPlanes = ebenen; o.material.needsUpdate = true; });
+  zaehler.forEach((zm) => { zm.visible = an; });
+  deckel.visible = an;
+  deckel.material.color.set(sicht.farbe).multiplyScalar(0.55);
+  if (an) {
+    ebene.coplanarPoint(deckel.position);
+    deckel.lookAt(deckel.position.x - ebene.normal.x, deckel.position.y - ebene.normal.y, deckel.position.z - ebene.normal.z);
+  }
+  zeichne();
+}
+
+let warte = 0;
+function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 90); merken(); }
+function sofort() { clearTimeout(warte); baue(); merken(); }
+
+function ansichtSetzen(vonUnten) {
+  if (!kamera) return;
+  // Abstand so wählen, dass die Kugel um die Kiste ins Bild passt, im Hoch- wie im Querformat
+  const r = 0.5 * Math.hypot(groesse3[0], groesse3[1], groesse3[2]);
+  const hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
+  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.04, mitte = groesse3[2] * 0.5;
+  kamera.position.set(0.5 * d, -0.76 * d, mitte + (vonUnten === true ? -0.6 : 0.41) * d);
+  steuerung.target.set(0, 0, mitte);
+  steuerung.update(); zeichne();
+}
+function zeichne() { if (renderer) renderer.render(szene, kamera); }
+function groesse() {
+  const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight;
+  if (!b || !h) return;
+  renderer.setSize(b, h, false); kamera.aspect = b / h; kamera.updateProjectionMatrix(); zeichne();
+}
+
+function dreiD() {
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('ansicht'), antialias: true, alpha: true, stencil: true }); }
+  catch (e) { renderer = null; }
+  if (!renderer) return false;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  szene = new THREE.Scene();
+  kamera = new THREE.PerspectiveCamera(34, 1, 1, 8000);
+  kamera.up.set(0, 0, 1);
+  szene.add(new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.62));
+  const l1 = new THREE.DirectionalLight(0xffffff, 0.9); l1.position.set(260, -300, 320); szene.add(l1);
+  const l2 = new THREE.DirectionalLight(0xfff0d8, 0.35); l2.position.set(-260, 200, 120); szene.add(l2);
+  const raster = new THREE.GridHelper(600, 30, 0x8b9799, 0xb4bdbd); raster.rotation.x = Math.PI / 2;
+  raster.material.transparent = true; raster.material.opacity = 0.45; szene.add(raster);
+  renderer.localClippingEnabled = true;
+  ebene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 40);
+  [[THREE.BackSide, THREE.IncrementWrapStencilOp], [THREE.FrontSide, THREE.DecrementWrapStencilOp]].forEach((e) => {
+    const mat = new THREE.MeshBasicMaterial({ depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true,
+      stencilFunc: THREE.AlwaysStencilFunc, side: e[0], clippingPlanes: [ebene], stencilFail: e[1], stencilZFail: e[1], stencilZPass: e[1] });
+    const zm = new THREE.Mesh(new THREE.BufferGeometry(), mat); zm.renderOrder = 1; zm.visible = false; szene.add(zm); zaehler.push(zm);
+  });
+  deckel = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshBasicMaterial({ color: 0x6b1712, stencilWrite: true, stencilRef: 0,
+    stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
+  deckel.renderOrder = 1.1; deckel.visible = false;
+  deckel.onAfterRender = (r) => { r.clearStencil(); };
+  szene.add(deckel);
+  steuerung = new THREE.OrbitControls(kamera, renderer.domElement);
+  steuerung.addEventListener('change', zeichne);
+  window.addEventListener('resize', groesse);
+  if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
+  return true;
+}
+
+function name() {
+  const m = netz.masse, b = m.batterie;
+  return 'Batteriekiste_' + (b.d ? b.name : 'Fach' + Math.round(m.cx)) + '_' + m.nx + 'x' + m.ny + (m.stapel ? '_stapelbar' : '') + (m.nasen ? '_Ecknasen' : '');
+}
+function sagen(text) { status = text; meldungen(); }
+function sichern(art) {
+  if (!speicher) { sagen('Speichern ist in dieser Ansicht nicht möglich.'); return; }
+  if (fehlerText || !netz) return;
+  sagen('Die Datei wird erstellt …');
+  setTimeout(() => {
+    const daten = art === '3mf' ? Kiste.dreiMF(netz, name()) : Kiste.stl(netz);
+    const blob = new Blob([daten], { type: art === '3mf' ? 'model/3mf' : 'model/stl' });
+    Promise.resolve(speicher.save({ filename: name() + '.' + art, data: blob }))
+      .then(() => sagen('Gespeichert: ' + name() + '.' + art))
+      .catch(() => sagen('Das Speichern wurde abgebrochen oder abgelehnt. Tippe noch einmal auf den Knopf.'));
+  }, 30);
+}
+
+// Einstellungen im Browser merken, damit die Kiste beim nächsten Öffnen wieder da ist
+function merken() { try { localStorage.setItem('kistenwerk.zustand', JSON.stringify({ z: zustand, v: sicht })); } catch (e) { /* ohne Speicher geht es auch */ } }
+function gemerkt() { try { return JSON.parse(localStorage.getItem('kistenwerk.zustand') || 'null'); } catch (e) { return null; } }
+
+// Batterie wählen: Höhe und Unterteil passend zur Länge setzen, die Text-Vorgabe mitziehen
+function waehleBatterie(art) {
+  const alt = Kiste.BATTERIEN[zustand.batterie], b = Kiste.BATTERIEN[art];
+  if (art === 'eigen' && alt && alt.d) { zustand.fachX = Math.round((alt.d + Kiste.SPIEL_FACH) * 10) / 10; zustand.fachY = zustand.fachX; }
+  zustand.batterie = art;
+  if (b.l) {
+    zustand.hoehe = Math.max(52, Math.ceil((b.l + 1.5) * 2) / 2);
+    zustand.unterteil = Math.round(zustand.hoehe * 28 / 52 * 2) / 2;
+    zustand.trennhoehe = zustand.unterteil - 2;
+    if (!zustand.textKurz || (alt && zustand.textKurz === alt.name)) zustand.textKurz = b.name;
+  }
+}
+
+function start(altDaten) {
+  Object.assign(zustand, Kiste.STANDARD);
+  const alt = (altDaten && altDaten.z) ? altDaten : gemerkt();
+  if (alt && alt.z) for (const k in alt.z) if (k in zustand) zustand[k] = alt.z[k];
+  if (alt && alt.v) Object.assign(sicht, alt.v);
+  if (altDaten && altDaten.s && altDaten.s.art) schnitt = Object.assign(schnitt, altDaten.s);
+  zeigeWerte();
+  const hat3d = dreiD();
+  if (hat3d) { groesse(); ansichtSetzen(); }
+
+  ZAHLEN.forEach((feld) => {
+    $(feld).addEventListener('input', () => {
+      zustand[feld] = parseFloat($(feld).value);
+      if (feld === 'hoehe' || feld === 'unterteil') zustand.trennhoehe = Math.min(zustand.trennhoehe, zustand.unterteil);
+      zeigeWerte(); spaeter();
+    });
+  });
+  ['textLang', 'textKurz'].forEach((feld) => { $(feld).addEventListener('input', () => { zustand[feld] = $(feld).value; spaeter(); }); });
+  document.querySelectorAll('[data-batterie]').forEach((b) => b.addEventListener('click', () => { waehleBatterie(b.dataset.batterie); zeigeWerte(); sofort(); ansichtSetzen(); }));
+  document.querySelectorAll('[data-fuss]').forEach((b) => b.addEventListener('click', () => { zustand.stapel = b.dataset.fuss === 'stapel'; zustand.nasen = b.dataset.fuss === 'nasen'; if (!zustand.stapel && !zustand.nasen) sicht.zweite = false; zeigeWerte(); sofort(); ansichtSetzen(); }));
+  document.querySelectorAll('[data-farbe]').forEach((b) => b.addEventListener('click', () => {
+    sicht.farbe = b.dataset.farbe; zeigeWerte(); merken();
+    if (kiste) { kiste.material.color.set(sicht.farbe); if (zweite) zweite.material.color.set(sicht.farbe); schneide(); }
+  }));
+  $('vBatterien').addEventListener('click', () => { sicht.batterien = !sicht.batterien; zeigeWerte(); merken(); zusaetze(); schneide(); });
+  $('vZweite').addEventListener('click', () => {
+    sicht.zweite = !sicht.zweite;
+    if (sicht.zweite && !zustand.stapel && !zustand.nasen) { zustand.stapel = true; zeigeWerte(); sofort(); } else { zeigeWerte(); merken(); if (netz) groesse3[2] = netz.groesse[2] + (sicht.zweite ? netz.masse.H : 0); zusaetze(); schneide(); }
+    ansichtSetzen();
+  });
+  document.querySelectorAll('[data-schnitt]').forEach((b) => b.addEventListener('click', () => { schnitt.art = b.dataset.schnitt; zeigeWerte(); schneide(); }));
+  $('schnittlage').addEventListener('input', () => {
+    if (schnitt.art === 'senkrecht') schnitt.versatz = parseFloat($('schnittlage').value); else schnitt.lage = parseFloat($('schnittlage').value);
+    schneide();
+  });
+  $('schnittwinkel').addEventListener('input', () => { schnitt.winkel = parseFloat($('schnittwinkel').value); $('oWinkel').textContent = schnitt.winkel + '°'; schneide(); });
+  document.querySelectorAll('[data-vorlage]').forEach((b) => b.addEventListener('click', () => {
+    Object.assign(zustand, Kiste.STANDARD, b.dataset.vorlage === 'standard' ? {} : Kiste.ORIGINAL[b.dataset.vorlage]);
+    zeigeWerte(); sofort(); ansichtSetzen();
+  }));
+  $('b3mf').addEventListener('click', () => sichern('3mf'));
+  $('bStl').addEventListener('click', () => sichern('stl'));
+  $('bAnsicht').addEventListener('click', () => ansichtSetzen());
+  $('bUnten').addEventListener('click', () => ansichtSetzen(true));
+
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ z: zustand, v: sicht, s: schnitt }));
+  if (window.claude && window.claude.use) {
+    window.claude.use('downloads').then((d) => {
+      speicher = d;
+      if (d) { $('b3mf').disabled = !netz; $('bStl').disabled = !netz; }
+      else sagen('Speichern ist nur möglich, wenn du die Seite angemeldet in Claude öffnest.');
+    }).catch(() => {});
+  } else {
+    // auf dem NUC: Datei über einen Download-Link des Browsers ausgeben
+    speicher = { save: (o) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(o.data); a.download = o.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      return Promise.resolve();
+    } };
+  }
+
+  // Geometriekern laden: kommt einmal aus dem Netz und danach vom NUC (Zwischenspeicher unter ./cdn/)
+  const hin = $('hinweis3d');
+  import('./cdn/npm/manifold-3d@4.0.0/manifold.js').then(async (kern) => {
+    const modul = await kern.default();
+    modul.setup(); M = modul;
+    hin.hidden = hat3d;
+    if (!hat3d) hin.textContent = 'Die 3D-Vorschau lässt sich auf diesem Gerät nicht starten. Die Maße und die Ausgabe funktionieren trotzdem.';
+    baue();
+    if (hat3d) ansichtSetzen();
+  }).catch((e) => {
+    console.error(e);
+    hin.hidden = false; hin.textContent = 'Der Geometriekern konnte nicht geladen werden. Lade die Seite neu. Beim allerersten Aufruf braucht der NUC dafür Internet.';
+  });
+}
+
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+</script>
+</body>
+</html>

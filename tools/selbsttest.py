@@ -117,6 +117,38 @@ def backwerk_pruefen():
     pruefe("Backwerk baut Lebkuchen ohne Fehler, Vorlage tauscht Name und Jahr", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
 
 
+def kistenwerk_pruefen():
+    """Kistenwerk: index.html passt zu src/, die Seite ist gültiges JavaScript, der Stack liefert server.py aus, Kisten werden sauber gebaut."""
+    print("Kistenwerk")
+    ordner = os.path.join(REPO, "kistenwerk")
+    vorher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    subprocess.run([sys.executable, os.path.join(ordner, "build.py")], capture_output=True)
+    nachher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    pruefe("Kistenwerk: index.html ist aus src/ gebaut", vorher == nachher, "python3 kistenwerk/build.py ausführen und index.html mitcommitten")
+    import re as _re
+    skript = _re.findall(r'<script type="module">(.*?)</script>', nachher, _re.S)
+    tmp = os.path.join(tempfile.gettempdir(), "kistenwerk_check.mjs")
+    open(tmp, "w", encoding="utf-8").write(skript[0] if skript else "")
+    r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+    pruefe("Kistenwerk: Seite ist gültiges JavaScript", bool(skript) and r.returncode == 0, r.stderr[-600:])
+    quelle = open(os.path.join(ordner, "server.py"), encoding="utf-8").read()
+    stack = open(os.path.join(REPO, "nuc", "stacks", "generatorwerk", "compose.yaml"), encoding="utf-8").read()
+    eingerueckt = "".join(("      " + z if z.strip() else "") + "\n" for z in quelle.rstrip("\n").split("\n"))
+    pruefe("Kistenwerk: Stack generatorwerk enthält server.py und Port 8143", eingerueckt in stack and '"8143:8143"' in stack,
+           "server.py in nuc/stacks/generatorwerk/compose.yaml unter kistenwerk_server nachziehen")
+    nm = None
+    for wurzel in (os.path.join(REPO, "tools", "node_modules"), os.environ.get("NODE_PATH", "")):
+        k = os.path.join(wurzel, "manifold-3d", "package.json") if wurzel else ""
+        if k and os.path.exists(k) and json.load(open(k)).get("version", "").startswith("4."):
+            nm = wurzel
+            break
+    if not nm:
+        print("  (Geometrie-Test übersprungen – er braucht manifold-3d 4.x: NODE_PATH auf einen Ordner mit  npm i manifold-3d@4.0.0  setzen)")
+        return
+    r = subprocess.run(["node", os.path.join(REPO, "tools", "kistenwerk_test.mjs"), ordner, nm], capture_output=True, text=True, cwd=os.path.join(REPO, "tools"))
+    pruefe("Kistenwerk baut Kisten in allen Fußformen als geschlossenes Netz", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
+
+
 def piwerk_befehle_pruefen():
     """Piwerk: System-Befehle stehen oben, Repetier-Befehle nur bei erkanntem Repetier, Skripte sind gültiges bash."""
     print("Piwerk Befehle")
@@ -846,6 +878,7 @@ def main():
     kraftwerk_pruefen()
     lichtwerk_pruefen()
     backwerk_pruefen()
+    kistenwerk_pruefen()
     piwerk_befehle_pruefen()
     pulswerk_strom_pruefen()
     werke_fern_pruefen()

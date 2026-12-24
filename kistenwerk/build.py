@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Baut kistenwerk/index.html aus src/ (eine einzige Datei, die der NUC lädt)."""
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+html = open('src/app.html', encoding='utf-8').read()
+html = html.replace('/*SCHRIFT*/', open('src/schrift.js', encoding='utf-8').read())
+html = html.replace('/*KISTE*/', open('src/kiste.js', encoding='utf-8').read())
+open('index.html', 'w', encoding='utf-8').write(html)
+print(len(html), 'Bytes')
