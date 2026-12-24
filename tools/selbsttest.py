@@ -229,6 +229,54 @@ print(erg, all(erg))
            r.stdout[-600:] + r.stderr[-800:])
 
 
+def pulswerk_wache_pruefen():
+    """Wache: Ausfall erst nach drei Fehlversuchen, genau eine Meldung, Erholung, stumme Dienste; NAS, Sicherungen, Neustart."""
+    print("Pulswerk Wache")
+    code = r"""
+import sys, os, json, time, importlib.util
+os.environ["DATEN"] = sys.argv[1]
+spec = importlib.util.spec_from_file_location("server", os.path.join(%r, "server.py"))
+p = importlib.util.module_from_spec(spec); spec.loader.exec_module(p)
+erg = []
+def d(ok, i="c:plex"): return [{"id": i, "name": "Plex", "ok": ok, "grund": "" if ok else "Fehler 502"}, {"id": "x", "name": "X", "ok": True, "grund": ""}]
+z = [p.wache_auswerten(d(False), 1000 + 60 * i) for i in range(5)]
+erg.append(z[0] == z[1] == [] and len(z[2]) == 1 and "Plex" in z[2][0] and z[3] == z[4] == [])
+erg.append("läuft wieder" in p.wache_auswerten(d(True), 1600)[0] and p.WACHE["ausfaelle"] == {} and p.WACHE["protokoll"][-1]["name"] == "Plex")
+p.wache_auswerten(d(False)); p.wache_auswerten(d(True)); erg.append(p.WACHE["ausfaelle"] == {})          # kurzer Aussetzer zählt nicht
+p.WACHE["stumm"] = ["c:plex"]
+erg.append([p.wache_auswerten(d(False)) for _ in range(4)] == [[]] * 4 and "c:plex" in p.WACHE["ausfaelle"])
+erg.append(p.wache_auswerten([d(True)[1]]) == [] and p.WACHE["ausfaelle"] == {})                         # gelöschter Container
+p.WACHE["nacht"] = True
+erg.append(p.nachtruhe(time.mktime((2026, 1, 1, 23, 0, 0, 0, 0, -1))) and not p.nachtruhe(time.mktime((2026, 1, 1, 12, 0, 0, 0, 0, -1))))
+p.nas_eingang(json.dumps({"zeit": time.time(), "synology_volume_1_status": "degrade", "synology_volume_1_volume_nutzung": "63.0", "synology_volume_1_belegter_speicherplatz": "42.3", "synology_temperatur": "58",
+  **{f"synology_drive_{i}_status": "normal" for i in (1, 2, 4, 5, 6, 7, 8)}, "synology_drive_3_status": "unavailable", "ha_backup": "2020-01-01T04:00:00+00:00", "ha_versuch": "2020-02-01T04:00:00+00:00"}).encode())
+n = p.nas_daten()["nas"][1]
+erg.append([x["nr"] for x in n["platten"] if x["stufe"] != "gut"] == ["3"] and n["speicher"][0]["gesamt_tb"] == 67.1)
+jetzt = time.time()
+p.werke_api = lambda *a, **k: {"gaeste": [{"id": 103, "name": "plex", "zustand": "running", "sicherung": {"zeit": jetzt - 86400, "groesse": 5}, "lauf": {"start": jetzt - 86400, "status": "OK"}}, {"id": 104, "name": "sl", "zustand": "running", "sicherung": {"zeit": jetzt - 9e5}, "lauf": {"start": jetzt - 100, "status": "job errors"}}]}
+s = {x["name"]: x["stufe"] for x in p.sicherungen()["liste"]}
+erg.append(s == {"plex": "gut", "sl": "rot", "Home Assistant": "rot"})
+erg.append(len(p.sicherung_pruefen()) == 2 and p.sicherung_pruefen() == [])
+p.docker_alle = lambda: [{"name": "a", "ports": []}]
+for b in ({"container": "a"}, {"container": "../x", "sicher": True}, {"vmid": 999, "sicher": True}):
+    try: p.neustart(b); erg.append(False)
+    except ValueError: erg.append(True)
+p.strom_speichern({"preis_ct": 30, "geraete": [{"name": "Server", "ort": "wand"}]}); gid = p.strom_konfig()["geraete"][0]["id"]
+p.STROM_VERLAUF.append([jetzt - 600, 100, {gid: 20}])
+k = p.stromkosten(); erg.append(k["usv"]["euro"] == 21.91 and k["posten"][0]["euro"] == 4.38 and k["summe"] == 26.29)
+print("ERGEBNIS", json.dumps(erg))
+os._exit(0)
+""" % os.path.join(REPO, "pulswerk")
+    tmp = tempfile.mkdtemp()
+    try:
+        r = subprocess.run([sys.executable, "-c", code, tmp], capture_output=True, text=True, timeout=60)
+        z = [x for x in r.stdout.splitlines() if x.startswith("ERGEBNIS")]
+        erg = json.loads(z[0][9:]) if z else []
+        pruefe("Wache, NAS, Sicherungen, Neustart, Stromkosten", len(erg) == 13 and all(erg), str(erg) + r.stderr[-600:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def werke_fern_pruefen():
     """Werke-Erweiterung „Fern-LXCs“: lädt, meldet ihre Werkzeuge an und steht in dateien.txt."""
     print("Werke Fern-LXCs")
@@ -881,6 +929,7 @@ def main():
     kistenwerk_pruefen()
     piwerk_befehle_pruefen()
     pulswerk_strom_pruefen()
+    pulswerk_wache_pruefen()
     werke_fern_pruefen()
     mcpserver_pruefen()
     duesenwerk_pruefen()

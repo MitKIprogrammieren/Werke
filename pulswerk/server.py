@@ -8,6 +8,7 @@ import json
 import os
 import re
 import socket
+import ssl
 import threading
 import time
 import urllib.error
@@ -33,7 +34,7 @@ class UnixVerbindung(http.client.HTTPConnection):
 
     def connect(self):
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.sock.settimeout(3)
+        self.sock.settimeout(self.timeout)
         self.sock.connect(SOCK)
 
 
@@ -331,7 +332,8 @@ def docker_alle():
     for x in liste:
         ports = sorted({p.get("PublicPort") or p.get("PrivatePort") for p in x.get("Ports") or [] if p.get("PublicPort") or p.get("PrivatePort")})
         erg.append({"name": x["Names"][0].lstrip("/"), "zustand": x.get("State"), "status": x.get("Status"),
-                    "projekt": (x.get("Labels") or {}).get("com.docker.compose.project", ""), "ports": ports})
+                    "projekt": (x.get("Labels") or {}).get("com.docker.compose.project", ""), "ports": ports,
+                    "offen": sorted({p["PublicPort"] for p in x.get("Ports") or [] if p.get("PublicPort") and p.get("Type") == "tcp"})})
     return erg
 
 
@@ -697,7 +699,8 @@ def mqtt_schleife():
                     code = d[1] if len(d) > 1 else -1
                     raise OSError({4: "Benutzer oder Passwort falsch", 5: "Zugang verweigert – MQTT-Benutzer eintragen"}.get(code, f"Anmeldung abgelehnt ({code})"))
                 s.sendall(_mqtt_paket(0x82, (1).to_bytes(2, "big") + _mqtt_text(basis + "/+") + b"\x00"
-                                      + _mqtt_text(basis + "/bridge/devices") + b"\x00"))
+                                      + _mqtt_text(basis + "/bridge/devices") + b"\x00"
+                                      + _mqtt_text("pulswerk/nas") + b"\x00"))
                 # aktuelle Werte der eingetragenen Stecker gleich anfragen (sonst erst beim nächsten Bericht)
                 for g in k.get("geraete", []):
                     name = g.get("z2m") or g.get("name")
@@ -719,6 +722,12 @@ def mqtt_schleife():
                     tl = int.from_bytes(d[:2], "big")
                     thema = d[2:2 + tl].decode("utf-8", "replace")
                     rest = d[2 + tl + (2 if (typ >> 1) & 3 else 0):]
+                    if thema == "pulswerk/nas":
+                        try:
+                            nas_eingang(rest)
+                        except (ValueError, TypeError):
+                            pass
+                        continue
                     name = thema[len(basis) + 1:]
                     if name == "bridge/devices":
                         # alle Messsteckdosen kennen – auch die, die gerade nichts melden (aus, offline)
@@ -1059,6 +1068,8 @@ class H(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
             try:
                 d = json.loads(self.rfile.read(min(n, 20000)) or b"{}")
+                if self.path.endswith("/neustart") and "application/json" not in (self.headers.get("Content-Type") or ""):
+                    raise ValueError("Nur aus Pulswerk heraus")   # fremde Webseiten können so nichts neu starten
                 erg = app_post(self.path.split("?")[0], d)
             except Exception as e:
                 return self.senden(400, json.dumps({"ok": False, "fehler": str(e)}).encode(), "application/json")
@@ -2099,6 +2110,479 @@ def geraet_speichern(d):
     return {"ok": True, "hinweis": hinweis or "Gespeichert"}
 
 
+# ================= Wache: Ausfälle melden, NAS, Sicherungen, Neustart, Zeitreise, Stromkosten =================
+WERKE_URL = os.environ.get("WERKE_URL", "http://192.168.1.43:8090").rstrip("/")
+MELDEWERK = os.environ.get("MELDEWERK", "http://192.168.1.43:8077").rstrip("/")
+WACHE_DATEI = os.path.join(DATEN, "wache.json")
+WACHE = {"an": False, "nacht": True, "stumm": [], "ausfaelle": {}, "protokoll": [], "offen": [], "sicher_rot": []}
+WACHE_STAND = {"zeit": 0, "dienste": [], "fehlversuche": {}, "beginn": time.time()}
+WACHE_SPERRE = threading.RLock()
+WACHE_RUNDEN = 3          # so viele Prüfungen (je Minute eine) müssen fehlschlagen, bevor es als Ausfall gilt
+NAS_ROH = {"zeit": 0, "daten": {}}
+SICHER = {"zeit": 0, "daten": None}
+PROJEKT_NAME = {}
+
+
+def wache_laden():
+    try:
+        with open(WACHE_DATEI) as f:
+            alt = json.load(f)
+        WACHE.update({k: alt[k] for k in WACHE if k in alt})
+    except (OSError, ValueError):
+        pass
+
+
+def wache_sichern():
+    with WACHE_SPERRE:
+        try:
+            with open(WACHE_DATEI + ".tmp", "w") as f:
+                json.dump(WACHE, f, ensure_ascii=False)
+            os.replace(WACHE_DATEI + ".tmp", WACHE_DATEI)
+        except OSError:
+            pass
+
+
+def http_lebt(url, timeout=6):
+    """Antwortet dahinter wirklich etwas? 502/503/504 heißt: nur der Verteiler davor lebt noch."""
+    ctx = ssl._create_unverified_context() if url.startswith("https") else None
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Pulswerk-Wache"}), timeout=timeout, context=ctx) as r:
+            r.read(1)
+        return True, ""
+    except urllib.error.HTTPError as e:
+        return (False, f"Fehler {e.code}") if e.code in (500, 502, 503, 504) else (True, "")
+    except http.client.HTTPException:
+        return True, ""                  # antwortet, spricht nur kein HTTP
+    except Exception as e:
+        grund = getattr(e, "reason", e)
+        if isinstance(grund, (TimeoutError, socket.timeout)):
+            return False, "antwortet nicht"
+        if isinstance(grund, ConnectionRefusedError):
+            return False, "nicht erreichbar"
+        return False, "keine Verbindung"
+
+
+NEUSTART_REGEL = {}
+
+
+def docker_api(methode, pfad, timeout=30):
+    c = UnixVerbindung()
+    c.timeout = timeout
+    c.request(methode, pfad, headers={"Content-Length": "0"} if methode == "POST" else {})
+    a = c.getresponse()
+    return a.status, a.read()
+
+
+def dauerlaeufer(name):
+    """Nur Container, die immer laufen sollen – Hilfs-Container, die einmal arbeiten und enden, zählen nicht."""
+    if name not in NEUSTART_REGEL:
+        try:
+            code, roh = docker_api("GET", f"/containers/{urllib.parse.quote(name)}/json", 6)
+            regel = json.loads(roh)["HostConfig"]["RestartPolicy"]["Name"] if code == 200 else ""
+        except Exception:
+            return False
+        NEUSTART_REGEL[name] = regel in ("always", "unless-stopped")
+    return NEUSTART_REGEL[name]
+
+
+def container_name(c):
+    n = re.sub(r"-\d+$", "", c["name"])
+    p = c.get("projekt") or ""
+    if p and n.startswith(p + "-"):
+        n = n[len(p) + 1:]
+    if n in ("server", "redis", "werke") and p and p != n:
+        n = f"{p} {n}"
+    n = {"immich_server": "Immich", "immich_machine_learning": "Immich Bilderkennung", "immich_postgres": "Immich Datenbank",
+         "immich_redis": "Immich Zwischenspeicher", "modelbrowser": "ModelBrowser", "icloudpd": "iCloud-Abgleich",
+         "gphotos": "Google-Fotos-Abgleich"}.get(n, n)
+    return n[:1].upper() + n[1:]
+
+
+def dienste_pruefen():
+    """Alle Geräte, Gäste und Werke einmal ansprechen. Liefert [{id,name,art,ok,grund,neu}]"""
+    p = plan_laden()
+    aufgaben = []
+    for g in p.get("geraete", []):
+        if g.get("ports") and not g.get("aus"):
+            aufgaben.append(({"id": "g:" + g["id"], "name": g["name"].split(" · ")[0], "art": "geraet", "ip": g["ip"]},
+                             lambda g=g: (lambda ok: (ok, "" if ok else "nicht erreichbar"))(erreichbar(g["ip"], g["ports"])[0])))
+    try:
+        with urllib.request.urlopen(SENSOR, timeout=3) as r:
+            laufend = {str(x["id"]): x for x in json.loads(r.read()).get("gaeste") or []}
+    except Exception:
+        laufend = None                   # Messdienst weg: dann über die Gäste keine Aussage
+    for vmid, g in (p.get("gaeste") or {}).items():
+        if g.get("aus") or "gestoppt" in (g.get("rolle") or ""):
+            continue
+        d = {"id": "ct:" + vmid, "name": (g.get("rolle") or vmid).split(" · ")[0], "art": "gast", "vmid": int(vmid), "ip": g.get("ip")}
+        if laufend is not None and vmid in laufend:
+            d["name"] = laufend[vmid]["name"]
+        ziel = g.get("url") or (f"http://{g['ip']}:{g['web']}" if g.get("ip") and g.get("web") else "")
+        if ziel:
+            aufgaben.append((d, lambda u=ziel: http_lebt(u)))
+        elif laufend is not None:
+            aufgaben.append((d, lambda v=vmid: (v in laufend, "" if v in laufend else "läuft nicht")))
+    for c in docker_alle():
+        if not dauerlaeufer(c["name"]):
+            continue
+        d = {"id": "c:" + c["name"], "name": container_name(c), "art": "werk", "container": c["name"], "port": (c["ports"] or [None])[0]}
+        st = c.get("status") or ""
+        if c["zustand"] != "running":
+            aufgaben.append((d, lambda: (False, "gestoppt")))
+        elif "unhealthy" in st:
+            aufgaben.append((d, lambda: (False, "meldet sich krank")))
+        elif c.get("offen"):
+            aufgaben.append((d, lambda q=c["offen"][0]: http_lebt(f"http://127.0.0.1:{q}/")))
+        else:
+            aufgaben.append((d, lambda: (True, "")))
+    aufgaben.append(({"id": "netz", "name": "Internet", "art": "netz"},
+                     lambda: (lambda ok: (ok, "" if ok else "keine Verbindung"))(erreichbar("1.1.1.1", [443])[0] or erreichbar("9.9.9.9", [443])[0])))
+
+    def lauf(a):
+        try:
+            a[0]["ok"], a[0]["grund"] = a[1]()
+        except Exception as e:
+            a[0]["ok"], a[0]["grund"] = False, str(e)[:80]
+        return a[0]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(12) as ex:
+        return list(ex.map(lauf, aufgaben))
+
+
+def dauer_text(sek):
+    m = max(1, round(sek / 60))
+    return f"{m} Min." if m < 120 else f"{m // 60} Std." if m < 2880 else f"{m // 1440} Tage"
+
+
+def melden(text):
+    """WhatsApp über das Meldewerk. Den Schlüssel gibt das Meldewerk im Heimnetz selbst heraus."""
+    with urllib.request.urlopen(MELDEWERK + "/api/status", timeout=8) as r:
+        schluessel = json.loads(r.read())["einstellungen"]["schluessel"]
+    req = urllib.request.Request(MELDEWERK + "/api/senden", method="POST",
+                                 data=json.dumps({"text": text, "titel": "Pulswerk", "quelle": "pulswerk"}).encode(),
+                                 headers={"Content-Type": "application/json", "X-Schluessel": schluessel})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        a = json.loads(r.read())
+    if not a.get("ok"):
+        raise OSError(a.get("fehler") or "Meldewerk hat nicht gesendet")
+
+
+def wache_auswerten(dienste, jetzt=None):
+    """Zählt Fehlversuche, erkennt neue Ausfälle und Erholungen. Liefert die Zeilen für eine Meldung."""
+    jetzt = jetzt or time.time()
+    zeilen, fv = [], WACHE_STAND["fehlversuche"]
+    with WACHE_SPERRE:
+        aus = WACHE["ausfaelle"]
+        da = {d["id"] for d in dienste}
+        for d in dienste:
+            i = d["id"]
+            if d["ok"]:
+                fv.pop(i, None)
+                if i in aus:
+                    a = aus.pop(i)
+                    WACHE["protokoll"].append({"name": a["name"], "grund": a["grund"], "von": a["seit"], "bis": round(jetzt)})
+                    if a.get("gemeldet"):
+                        zeilen.append(f"✅ {a['name']} läuft wieder (war {dauer_text(jetzt - a['seit'])} weg)")
+                continue
+            fv.setdefault(i, [0, round(jetzt)])[0] += 1
+            if fv[i][0] >= WACHE_RUNDEN and i not in aus:
+                stumm = i in WACHE["stumm"]
+                aus[i] = {"name": d["name"], "grund": d["grund"], "seit": fv[i][1], "gemeldet": not stumm}
+                if not stumm:
+                    zeilen.append(f"🔴 {d['name']}: {d['grund']}")
+        for i in [i for i in aus if i not in da]:      # Container wurde gelöscht oder umbenannt
+            aus.pop(i)
+        for i in [i for i in fv if i not in da]:
+            fv.pop(i)
+        WACHE["protokoll"] = WACHE["protokoll"][-60:]
+    return zeilen
+
+
+def nachtruhe(t=None):
+    h = time.localtime(t).tm_hour
+    return WACHE["nacht"] and (h >= 22 or h < 6)
+
+
+def wache_schleife():
+    wache_laden()
+    time.sleep(20)
+    while True:
+        t0 = time.time()
+        try:
+            dienste = dienste_pruefen()
+            zeilen = wache_auswerten(dienste)
+            WACHE_STAND.update(zeit=round(time.time()), dienste=dienste)
+            zeilen += sicherung_pruefen()
+            with WACHE_SPERRE:
+                if WACHE["an"]:
+                    WACHE["offen"] += [{"t": round(time.time()), "text": z} for z in zeilen]
+                else:
+                    WACHE["offen"] = []
+                offen = list(WACHE["offen"])
+            if offen and not nachtruhe():
+                kopf = "" if time.time() - offen[0]["t"] < 900 else "Seit der letzten Meldung passiert:\n"
+                melden(kopf + "\n".join(o["text"] + (time.strftime(" · %H:%M Uhr", time.localtime(o["t"])) if kopf else "") for o in offen[-25:]))
+                with WACHE_SPERRE:
+                    WACHE["offen"] = WACHE["offen"][len(offen):]
+            if zeilen or offen:
+                wache_sichern()
+        except Exception as e:           # z. B. Internet oder Meldewerk weg: Meldung bleibt liegen und geht später raus
+            WACHE_STAND["fehler"] = str(e)[:160]
+            wache_sichern()
+        else:
+            WACHE_STAND["fehler"] = ""
+        time.sleep(max(5, 60 - (time.time() - t0)))
+
+
+# ----- NAS-Gesundheit (kommt über Home Assistant per MQTT, Thema pulswerk/nas) -----
+def nas_eingang(roh):
+    d = json.loads(roh)
+    if isinstance(d, dict):
+        NAS_ROH.update(zeit=float(d.get("zeit") or time.time()), daten=d)
+
+
+def _zahl(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+NAS_BAU = [("dscloud", "DsCLoud", 2, 5), ("synology", "DS1819+", 8, 0)]
+NAS_WORT = {"normal": "gesund", "degrade": "läuft ohne Reserve", "crashed": "abgestürzt", "repairing": "wird repariert",
+            "expanding": "wird erweitert", "unavailable": "fehlt", "unknown": "fehlt", "": "fehlt"}
+
+
+def nas_daten():
+    d, erg = NAS_ROH["daten"], []
+    if not d:
+        return {"zeit": 0, "nas": []}
+    for vor, name, eigene, extra in NAS_BAU:
+        schaechte = [(f"{vor}_drive_{i}", str(i)) for i in range(1, eigene + 1)] + \
+                    [(f"{vor}_drive_{i}_dx517_1", f"E{i}") for i in range(1, extra + 1)]
+        platten = []
+        for k, nr in schaechte:
+            st = str(d.get(k + "_status", "unavailable"))
+            warn = [w for w in ("_max_fehlerhafte_sektoren_uberschritten", "_unterhalb_der_mindestrestlebensdauer") if d.get(k + w) == "on"]
+            platten.append({"nr": nr, "status": NAS_WORT.get(st, st), "temp": _zahl(d.get(k + "_temperatur")),
+                            "stufe": "rot" if st != "normal" else "gelb" if warn else "gut",
+                            "warnung": "Platte bald tauschen" if warn else ""})
+        speicher = []
+        for i in (1, 2, 3):
+            v = f"{vor}_volume_{i}"
+            if v + "_status" not in d:
+                continue
+            proz = _zahl(d.get(v + "_verwendetes_volumen", d.get(v + "_volume_nutzung")))
+            tb = _zahl(d.get(v + "_belegter_speicherplatz"))
+            st = str(d[v + "_status"])
+            speicher.append({"nr": i, "status": NAS_WORT.get(st, st), "prozent": proz, "belegt_tb": tb,
+                             "gesamt_tb": round(tb / proz * 100, 1) if tb and proz else None,
+                             "stufe": "gut" if st == "normal" and (proz or 0) < 85 else "gelb" if st in ("normal", "degrade", "repairing", "expanding") else "rot"})
+        temp = _zahl(d.get(vor + "_temperatur"))
+        erg.append({"id": vor, "name": name, "temp": temp, "temp_stufe": "gut" if (temp or 0) < 65 else "gelb" if temp < 72 else "rot",
+                    "platten": platten, "speicher": speicher, "da": bool(speicher) and speicher[0]["status"] != "fehlt"})
+    return {"zeit": round(NAS_ROH["zeit"]), "nas": erg, "alt": time.time() - NAS_ROH["zeit"] > 1800}
+
+
+# ----- Sicherungen -----
+def werke_api(methode, pfad, timeout=25):
+    req = urllib.request.Request(WERKE_URL + pfad, method=methode, data=b"{}" if methode == "POST" else None,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try:
+            text = json.loads(e.read()).get("fehler")
+        except Exception:
+            text = ""
+        raise OSError(text or f"Werke antwortet {e.code}")
+
+
+def iso_zeit(x):
+    import datetime
+    try:
+        return round(datetime.datetime.fromisoformat(str(x)).timestamp())
+    except ValueError:
+        return None
+
+
+SICHER_TAGE = 9          # gesichert wird wöchentlich, zwei Tage Luft
+
+
+def sicherungen():
+    if time.time() - SICHER["zeit"] > 300:
+        SICHER["zeit"] = time.time()
+        try:
+            SICHER["daten"], SICHER["fehler"] = werke_api("GET", "/api/sicherungen"), ""
+        except Exception as e:
+            SICHER["fehler"] = str(e)[:160]
+    d, jetzt, liste = SICHER["daten"], time.time(), []
+    for g in (d or {}).get("gaeste", []):
+        s, l = g.get("sicherung") or {}, g.get("lauf") or {}
+        t = s.get("zeit")
+        schief = bool(l) and l.get("status") not in ("OK", "läuft") and not str(l.get("status")).startswith("WARNINGS") and l.get("start", 0) > (t or 0)
+        liste.append({"id": f"pve:{g['id']}", "name": g["name"], "zeit": t, "groesse": s.get("groesse"), "aus": g.get("zustand") != "running",
+                      "stufe": "rot" if schief else "gelb" if not t or jetzt - t > SICHER_TAGE * 86400 else "gut",
+                      "text": "letzter Lauf fehlgeschlagen" if schief else "noch nie gesichert" if not t else ""})
+    n = NAS_ROH["daten"]
+    if n.get("ha_backup"):
+        t, v, mb = iso_zeit(n["ha_backup"]), iso_zeit(n.get("ha_versuch")), _zahl(n.get("ha_mb"))
+        schief = bool(t and v and v > t + 3600)
+        liste.append({"id": "ha", "name": "Home Assistant", "zeit": t, "groesse": round(mb * 1048576) if mb else None, "aus": False,
+                      "stufe": "rot" if schief else "gelb" if not t or jetzt - t > SICHER_TAGE * 86400 else "gut",
+                      "text": "letzter Lauf fehlgeschlagen" if schief else ""})
+    return {"liste": liste, "plan": (d or {}).get("plan", []), "fehler": SICHER.get("fehler", ""), "hinweise": (d or {}).get("fehler", [])}
+
+
+def sicherung_pruefen():
+    """Fehlgeschlagene Sicherung einmal melden."""
+    zeilen = []
+    s = sicherungen()
+    with WACHE_SPERRE:
+        war = set(WACHE["sicher_rot"])
+        rot = {x["id"]: x for x in s["liste"] if x["stufe"] == "rot"}
+        if s["liste"]:
+            zeilen = [f"💾 Sicherung von {x['name']} ist fehlgeschlagen" for i, x in rot.items() if i not in war]
+            WACHE["sicher_rot"] = list(rot)
+    return zeilen
+
+
+# ----- Gesamtzustand (Wache-Seite, Wandanzeige, Pixoo) -----
+def status(kurz=False):
+    dienste, jetzt = WACHE_STAND["dienste"], time.time()
+    with WACHE_SPERRE:
+        aus = {i: dict(a) for i, a in WACHE["ausfaelle"].items()}
+        stumm = list(WACHE["stumm"])
+        einst = {"an": WACHE["an"], "nacht": WACHE["nacht"]}
+        protokoll = WACHE["protokoll"][-12:][::-1]
+        wartend = len(WACHE["offen"])
+    nas, sich = nas_daten(), sicherungen()
+    probleme = [{"id": i, "name": a["name"], "text": a["grund"], "seit": a["seit"], "stumm": i in stumm} for i, a in aus.items()]
+    hinweise = []
+    for n in nas["nas"]:
+        for p in n["platten"]:
+            if p["stufe"] != "gut":
+                hinweise.append(f"{n['name']}: Platte {p['nr']} {p['warnung'] or p['status']}")
+        for s in n["speicher"]:
+            if s["stufe"] != "gut":
+                hinweise.append(f"{n['name']}: Speicher {s['nr']} " + (s["status"] if s["status"] != "gesund" else f"zu {s['prozent']:.0f} % voll"))
+        if n["temp_stufe"] != "gut":
+            hinweise.append(f"{n['name']}: {n['temp']:.0f} °C warm")
+    for s in sich["liste"]:
+        if s["stufe"] != "gut" and not s["aus"]:
+            hinweise.append(f"Sicherung {s['name']}: " + (s["text"] or f"{int((jetzt - s['zeit']) / 86400)} Tage alt"))
+    laut = [p for p in probleme if not p["stumm"]]
+    v = VERKEHR_JETZT()
+    erg = {"ok": True, "zeit": WACHE_STAND["zeit"], "ampel": "grau" if not WACHE_STAND["zeit"] else "rot" if laut else "gelb" if hinweise else "gruen",
+           "probleme": probleme, "hinweise": hinweise, "laufen": sum(1 for d in dienste if d["ok"]), "gesamt": len(dienste),
+           "down": v[0], "up": v[1]}
+    if kurz:
+        return erg
+    return {**erg, "dienste": dienste, "stumm": stumm, "einst": einst, "protokoll": protokoll, "wartend": wartend,
+            "meldefehler": WACHE_STAND.get("fehler", ""), "nas": nas, "sicherungen": sich}
+
+
+def VERKEHR_JETZT():
+    try:
+        w = app_verkehr().get("wan") or {}
+        return [w.get("down") or 0, w.get("up") or 0]
+    except Exception:
+        return [0, 0]
+
+
+def wache_einstellen(d):
+    with WACHE_SPERRE:
+        for k in ("an", "nacht"):
+            if k in d:
+                WACHE[k] = bool(d[k])
+        if d.get("stumm"):
+            i = str(d["stumm"])[:80]
+            WACHE["stumm"] = [x for x in WACHE["stumm"] if x != i] if i in WACHE["stumm"] else (WACHE["stumm"] + [i])[-60:]
+    wache_sichern()
+    if d.get("probe"):
+        melden("👍 Probe: So meldet sich die Wache, wenn etwas ausfällt.")
+    return status()
+
+
+# ----- Reparieren: einen Dienst neu starten -----
+def neustart(d):
+    if not d.get("sicher"):
+        raise ValueError("Bitte erst bestätigen")
+    if d.get("vmid"):
+        vmid = str(int(d["vmid"]))
+        if vmid not in {str(x) for x in (plan_laden().get("gaeste") or {})}:
+            raise ValueError("Unbekannt")
+        a = werke_api("POST", f"/api/gast/{vmid}/neustart")
+        return {"ok": True, "text": f"{a.get('name', vmid)} startet neu"}
+    name = str(d.get("container") or "")
+    if name not in {c["name"] for c in docker_alle()}:
+        raise ValueError("Unbekannt")
+
+    def los():
+        try:
+            docker_api("POST", f"/containers/{urllib.parse.quote(name)}/restart?t=10", 60)
+        except Exception as e:
+            print("Neustart", name, e, flush=True)
+    if name == "pulswerk":
+        threading.Timer(1, los).start()
+    else:
+        code, roh = docker_api("POST", f"/containers/{urllib.parse.quote(name)}/restart?t=10", 60)
+        if code not in (200, 204):
+            raise OSError(f"Docker antwortet {code}")
+    PLAN_CACHE["zeit"] = 0
+    return {"ok": True, "text": "Neu gestartet"}
+
+
+# ----- Zeitreise: stündlicher Verkehr je Gerät aus der Netzwerk-Aufzeichnung -----
+REISE = {"zeit": 0, "stunden": {}, "namen": {}}
+REISE_SPERRE = threading.Lock()
+
+
+def zeitreise(tage=14):
+    with REISE_SPERRE:
+        if time.time() - REISE["zeit"] > 300:
+            with urllib.request.urlopen(NETZ + "/api/export.csv", timeout=20) as r:
+                zeilen = r.read().decode("utf-8", "replace").splitlines()[1:]
+            ab = time.strftime("%Y-%m-%d %H", time.localtime(time.time() - tage * 86400))
+            std, namen = {}, {}
+            for z in zeilen:
+                if z[:13] < ab:
+                    continue
+                t = z.split(";")
+                if len(t) < 5 or t[1] in NETZWEG:
+                    continue
+                std.setdefault(t[0], {})[t[1]] = [int(float(t[-2])), int(float(t[-1]))]
+                namen[t[1]] = ";".join(t[2:-2])
+            REISE.update(zeit=time.time(), stunden=std, namen=namen)
+        return {"ok": True, "stunden": [[k, REISE["stunden"][k]] for k in sorted(REISE["stunden"])], "namen": REISE["namen"]}
+
+
+# ----- Stromkosten: aus den Messungen der letzten 7 Tage auf einen Monat gerechnet -----
+def stromkosten():
+    k = strom_konfig()
+    preis = float(k.get("preis_ct") or 30)
+    grenze = time.time() - 7 * 86400
+    with SPERRE:
+        pkt = [x for x in STROM_VERLAUF if x[0] >= grenze]
+    zw = [x[1] for x in pkt if x[1] is not None]
+    euro = lambda w: round(w * 730.5 / 1000 * preis / 100, 2)
+    erg = {"ok": True, "preis_ct": preis, "tage": round(len(pkt) / 288, 1), "posten": [], "usv": None}
+    if zw:
+        w = sum(zw) / len(zw)
+        erg["usv"] = {"watt": round(w, 1), "euro": euro(w)}
+    for g in k["geraete"]:
+        ws = [x[2][g["id"]] for x in pkt if g["id"] in x[2]]
+        if ws:
+            w = sum(ws) / len(ws)
+            erg["posten"].append({"id": g["id"], "name": g["name"], "ort": g.get("ort"), "watt": round(w, 1), "euro": euro(w)})
+        else:
+            erg["posten"].append({"id": g["id"], "name": g["name"], "ort": g.get("ort"), "watt": None, "euro": None})
+    erg["posten"].sort(key=lambda x: -(x["euro"] or 0))
+    erg["summe"] = round((erg["usv"] or {}).get("euro", 0) + sum(x["euro"] or 0 for x in erg["posten"] if x["ort"] == "wand"), 2)
+    return erg
+
+
 REIHENFOLGE = os.path.join(DATEN, "reihenfolge.json")
 
 
@@ -2127,6 +2611,12 @@ def app_get(pfad, query):
         return app_verkehr()
     if pfad == "/api/app/geraete":
         return app_geraete()
+    if pfad == "/api/app/status":
+        return status("kurz" in query)
+    if pfad == "/api/app/zeitreise":
+        return zeitreise()
+    if pfad == "/api/app/stromkosten":
+        return stromkosten()
     if pfad == "/api/app/speedtest":
         return speed_zustand()
     if pfad == "/api/app/regeln":
@@ -2144,6 +2634,10 @@ def app_get(pfad, query):
 
 
 def app_post(pfad, d):
+    if pfad == "/api/app/wache":
+        return wache_einstellen(d)
+    if pfad == "/api/app/neustart":
+        return neustart(d)
     if pfad == "/api/app/schutz":
         return app_schutz(d)
     if pfad == "/api/app/regel":
@@ -2216,5 +2710,6 @@ if __name__ == "__main__":
     threading.Thread(target=mqtt_schleife, daemon=True).start()
     threading.Thread(target=strom_schleife, daemon=True).start()
     threading.Thread(target=sk_pausen_schleife, daemon=True).start()
+    threading.Thread(target=wache_schleife, daemon=True).start()
     print(f"Pulswerk auf Port {PORT}, Messdienst {SENSOR}, Verlauf: {len(LANG)} Minuten", flush=True)
     StillerServer(("0.0.0.0", PORT), H).serve_forever()
