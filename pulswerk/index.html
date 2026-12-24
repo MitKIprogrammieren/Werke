@@ -706,7 +706,8 @@ const PL_NAME={'skizze-zeichnung':['Skizze-Zeichnung',''],zeichnemichnach:['Zeic
 let PLAN=null,plOffen=false,plWegOffen=false;
 const plTs=/^100\.|\.ts\.net$/.test(location.hostname);
 let PL_MODUS=(()=>{try{return localStorage.getItem('pw_modus')}catch(e){}})()||(plTs?'fern':'lokal');
-const plU=o=>o?(PL_MODUS==='fern'?o.fern:o.url)||null:null;
+// Unterwegs: eigene Tailscale-Adresse, sonst die normale – Home Assistant reicht als Tailscale-Brücke das ganze Heimnetz weiter
+const plU=o=>o?(PL_MODUS==='fern'&&o.fern||o.url)||null:null;
 function plModusZeigen(){document.querySelectorAll('#plModus button').forEach(b=>b.classList.toggle('an',b.dataset.m===PL_MODUS));
 }
 document.querySelectorAll('#plModus button').forEach(b=>b.onclick=()=>{PL_MODUS=b.dataset.m;try{localStorage.setItem('pw_modus',PL_MODUS)}catch(e){}plModusZeigen();if(PLAN)planZeigen(PLAN)});
@@ -757,7 +758,7 @@ async function plVerkehrHolen(){if(SEITE!=='plan'||document.hidden)return;
  try{const r=await fetch('api/app/verkehr',{cache:'no-store'}),d=await r.json();PL_V=r.ok&&d.ok?d:null}catch(e){PL_V=null}
  if(PL_V)plVerkehr();else{document.querySelectorAll('#plNetz .rt').forEach(x=>x.classList.remove('da'));if($('plWanV'))$('plWanV').textContent=''}}
 setInterval(plVerkehrHolen,2000);
-function plBlatt(id){const x=PL_DING[id];if(!x)return;const adr=(PLAN&&PLAN.adressen||{})[x.ip]||{};const host=u=>{try{return new URL(u).hostname}catch(e){return''}},ts=x.fern?host(x.fern):'',u=PL_MODUS==='fern'?x.fern:x.url;
+function plBlatt(id){const x=PL_DING[id];if(!x)return;const adr=(PLAN&&PLAN.adressen||{})[x.ip]||{};const host=u=>{try{return new URL(u).hostname}catch(e){return''}},ts=x.fern?host(x.fern):'',u=plU(x);
  $('plBlatt').firstElementChild.innerHTML=`<div class="gr"></div><div class="bk">${plPic(x.ic)}<div><b>${esc(x.name)}</b><small>${esc(x.rolle||'')}</small></div></div>`
  +(x.was?`<div class="erk">${esc(x.was)}</div>`:'')+(x.zeilen||'')+(id!=='wan'&&x.ip&&PL_V?`<div class="zl"><span>Internet gerade</span><b data-vt="${esc(x.ip)}"></b></div>`:'')+plZeile('IP-Adresse',x.ip,1)+plZeile('Tailscale-IP',adr.ts,1)+plZeile(adr.ts?'Tailscale-Name':'Adresse unterwegs',adr.tsn||ts,1)+plZeile('myDS-Adresse',adr.dd,1)+plZeile('Port',(u=>{try{const y=new URL(u);return y.port||(y.protocol==='https:'?'443':'80')}catch(e){return''}})(u))+plZeile('Anschluss',x.verb)+plZeile('MAC-Adresse',x.mac,1)+plZeile('Arbeitsspeicher',x.ram)
  +`<div class="bt">${u?`<a class="h" href="${esc(u)}" target="_blank" rel="noopener">Öffnen</a>`:''}${adr.ddu?`<a href="${esc(adr.ddu)}" target="_blank" rel="noopener">Über myDS öffnen</a>`:''}${x.ip?`<a href="#prot" data-ip="${esc(x.ip)}">Was macht es gerade im Netz?</a>`:''}</div>${x.unten||''}<div class="bt">${x.von?`<button data-ding="${x.von}">Zurück</button>`:''}<button data-zu="1">Schließen</button></div>`;$('plBlatt').firstElementChild.scrollTop=0;plVerkehr();
@@ -779,7 +780,7 @@ function planZeigen(d){
  const st=!probl.length?'gut':weg.some(g=>['fritz','pve','dscloud'].includes(g.id))?'hoch':'mittel';
  $('plTitel').style.setProperty('--f',F[st]);$('plTitel').textContent=!probl.length?'Alles läuft':probl.length===1?probl[0]+' fehlt':probl.length+' fehlen';
  const fritz=ger.find(g=>g.id==='fritz')||{id:'fritz',name:'FritzBox',ip:'192.168.1.1',art:'router'},alleF=(fb.geraete||[]).filter(g=>g.ip);
- const fbg=ip=>alleF.find(x=>x.ip===ip&&x.aktiv)||alleF.find(x=>x.ip===ip)||{},tsVon=ip=>((d.adressen||{})[ip]||{}).ts,nh=x=>PL_MODUS==='fern'&&!x.fern&&!tsVon(x.ip);
+ const fbg=ip=>alleF.find(x=>x.ip===ip&&x.aktiv)||alleF.find(x=>x.ip===ip)||{},tsVon=ip=>((d.adressen||{})[ip]||{}).ts,nh=()=>false;
  const verb=ip=>{const f=fbg(ip);return !f.aktiv?'':(f.art==='wlan'?'WLAN':f.art==='lan'?'Kabel'+(f.port&&f.port!=='0'?' · LAN '+f.port:''):'')+(f.tempo?' · '+plTempo(f.tempo):'')};
  const rate=v=>v==null?'–':mbitS(v),dns=ger.find(g=>g.art==='pi'),host=(d.werke_host||{})[PL_MODUS]||location.hostname;
  const zd=(k,n,r)=>`<button class="zd" data-ding="${k}"><span>${esc(n)}</span><span>${esc(r||'')} ›</span></button>`;
