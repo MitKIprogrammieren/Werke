@@ -262,9 +262,12 @@ nav.unten button{font-size:10.5px}nav.unten svg{width:22px;height:22px}
 .umsch{display:flex;background:#0000003d;border-radius:999px;padding:3px;flex:none}.umsch button{border:0;background:none;color:var(--txt2);font:600 12.5px "IBM Plex Sans",-apple-system,sans-serif;padding:8px 11px;border-radius:999px;cursor:pointer}.umsch button.an{background:#ffffff1f;color:var(--txt)}
 .nm{position:relative;width:100%;margin-top:8px}.nm>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nm>svg path{fill:none;stroke:#55585f;stroke-width:1.500}.nm>svg path.w{stroke-dasharray:3 4}.nm>svg path.sel{stroke:#4797ff;stroke-width:2}.nm>svg path.aus{stroke:var(--rot)}
 .nm>svg path.pu{stroke:#19d36b;stroke-width:2.500;stroke-linecap:round;stroke-dasharray:7 93;stroke-dashoffset:7;animation:npu 2.6s linear infinite;opacity:.85}.nm>svg path.pu.sel{stroke:#cfe3ff;stroke-width:3;opacity:1;filter:drop-shadow(0 0 3px #4797ff)}@keyframes npu{to{stroke-dashoffset:-93}}@media(prefers-reduced-motion:reduce){.nm>svg path.pu{display:none}}
+.nm>svg path.v1{stroke-width:2.200}.nm>svg path.v2{stroke-width:3}.nm>svg path.v3{stroke-width:4}.nm>svg path.v4{stroke-width:5.500}
+.nm>svg path.pu{animation-duration:4.500s;opacity:.35}.nm>svg path.pu.v1{animation-duration:2.600s;opacity:.9}.nm>svg path.pu.v2{animation-duration:1.600s;opacity:1;stroke-dasharray:12 88}.nm>svg path.pu.v3{animation-duration:1s;opacity:1;stroke-dasharray:18 82}.nm>svg path.pu.v4{animation-duration:.600s;opacity:1;stroke-dasharray:26 74}.nm>svg path.pu.hoch{animation-direction:reverse;stroke:#ffb454;filter:drop-shadow(0 0 3px #ff9a1f)}
+.rt{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#19d36b;color:#06260f;font-size:11px;font-weight:700;line-height:1;letter-spacing:-.02em;padding:3px 6px;border-radius:99px;border:2px solid #222327;white-space:nowrap;font-variant-numeric:tabular-nums}.rt.hoch{background:#ffb454;color:#3a2100}.rt.da{display:block}.rt.da~.pp{display:none}.rtw{color:var(--txt);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.nleg{display:flex;justify-content:center;gap:16px;color:var(--txt3);font-size:12px;padding:0 14px 10px}.nleg i{display:inline-block;width:16px;height:4px;border-radius:9px;margin-right:6px;vertical-align:middle}
 .prt{display:block;width:max-content;max-width:100%;margin:-3px auto 0;color:#6fb0ff;font-size:11.500px;font-weight:600;line-height:1;text-decoration:none;padding:4px 9px 5px;border-radius:99px;background:#4797ff1f}.nn.quer .prt{margin:1px 0 0}.prt:active{background:#4797ff55}
-.nn{position:absolute;transform:translateX(-50%);text-align:center;cursor:pointer}.nn .o{position:relative;width:46px;height:46px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;background:#33353a;border:1.500px solid #4b4e55;color:#dfe1e5}.nn .o svg,.pic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
-.nn .o .pp{position:absolute;right:0;bottom:0;width:12px;height:12px;border:2.500px solid #222327}.nn.gw .o{width:62px;height:46px;border-radius:14px}.nn.ast2 .o{border-radius:14px}.nn.sel .o{border-color:#4797ff;background:#1f3557;color:#fff}.nn.aus .o{border-color:var(--rot)}
+.nn{position:absolute;transform:translateX(-50%);text-align:center;cursor:pointer}.nn .o{position:relative;width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:#33353a;border:1.500px solid #4b4e55;color:#dfe1e5}.nn .o svg,.pic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
+.nn.quer .o{margin:0}.nn .o .pp{position:absolute;right:0;bottom:0;width:12px;height:12px;border:2.500px solid #222327}.nn.gw .o{width:62px;height:46px;border-radius:14px}.nn.ast2 .o{border-radius:14px}.nn.sel .o{border-color:#4797ff;background:#1f3557;color:#fff}.nn.aus .o{border-color:var(--rot)}
 .nn .cnt{position:absolute;right:-9px;top:-8px;min-width:20px;height:20px;border-radius:99px;background:#dfe1e5;color:#1b1b1d;font-size:11.500px;font-weight:700;display:grid;place-items:center;padding:0 5px}.nn.sel .cnt{background:#4797ff;color:#fff}
 .nn b{display:block;font-size:12px;font-weight:600;line-height:1.200;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipb{display:block;margin:0 auto;border:0;background:none;color:var(--txt2);font:500 11px/1 "IBM Plex Sans",-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;padding:4px 2px 8px;cursor:pointer;max-width:100%}.nn small{display:block;color:var(--txt2);font-size:11px;padding-top:2px}
 .nn.quer{display:flex;align-items:flex-start;gap:10px;transform:none;text-align:left}.nn.quer .o{margin:0}.nn.quer b{font-size:15px}.nn.quer .ipb{font-size:13px;padding:4px 0 4px;margin:0}
@@ -368,7 +371,7 @@ nav.unten button{font-size:10.5px}nav.unten svg{width:22px;height:22px}
 <iframe id="nRahmen" class="nrahmen" title="Netzwerk" hidden></iframe>
 
 <section id="s-plan" hidden>
-<div class="karte np"><div class="nk"><div class="t" id="plTitel">Plan wird geladen …</div><div class="umsch" id="plModus"><button data-m="lokal">Zuhause</button><button data-m="fern">Unterwegs</button></div></div><div class="nm" id="plNetz"></div><div class="nfuss" id="plFuss"></div></div>
+<div class="karte np"><div class="nk"><div class="t" id="plTitel">Plan wird geladen …</div><div class="umsch" id="plModus"><button data-m="lokal">Zuhause</button><button data-m="fern">Unterwegs</button></div></div><div class="nm" id="plNetz"></div><div class="nleg"><span><i style="background:#19d36b"></i>lädt herunter</span><span><i style="background:#ffb454"></i>lädt hoch</span></div><div class="nfuss" id="plFuss"></div></div>
 </section>
 
 <div id="plBlatt" hidden><div></div></div><div id="plToast" hidden></div>
@@ -739,10 +742,24 @@ async function plKopieren(x){let ok=false;try{if(navigator.clipboard&&isSecureCo
  plToast(ok?x+' kopiert':'Kopieren ging nicht')}
 const plSeit=s=>!s?'–':s>=172800?Math.floor(s/86400)+' Tage':s>=7200?Math.floor(s/3600)+' Std.':Math.max(1,Math.round(s/60))+' Min.';
 const plZeile=(l,w,kop)=>!w?'':kop?`<button class="zl" data-kop="${esc(w)}"><span>${l}</span><b class="m">${esc(w)}${PL_KOP}</b></button>`:`<div class="zl"><span>${l}</span><b>${esc(w)}</b></div>`;
+// Live-Verkehr: Bit pro Sekunde je Gerät, alle zwei Sekunden neu (gezählt wird alles, was ins Internet geht)
+var PL_V;
+const kurzR=b=>b>=1e8?z(b/1e6,0)+' M':b>=1e6?z(b/1e6,1)+' M':z(b/1e3,0)+' k';
+function plSumme(v){if(!PL_V||!v)return [0,0];if(v==='wan')return [PL_V.wan.down||0,PL_V.wan.up||0];let a=0,b=0;for(const ip of new Set(v.split(','))){const r=PL_V.geraete[ip];if(r){a+=r[0];b+=r[1]}}return [a,b]}
+function plVerkehr(){if(!PL_V)return;
+ document.querySelectorAll('#plNetz [data-v]').forEach(el=>{const [a,b]=plSumme(el.dataset.v),m=Math.max(a,b),hoch=b>a;
+  if(el.tagName==='path'){const s=m>=1e8?4:m>=1e7?3:m>=1e6?2:m>=2e4?1:0;for(let i=1;i<5;i++)el.classList.toggle('v'+i,i===s);el.classList.toggle('hoch',s>0&&hoch)}
+  else{const an=m>=2e4;el.classList.toggle('da',an);el.classList.toggle('hoch',hoch);if(an)el.textContent=(hoch?'↑ ':'↓ ')+kurzR(m)}});
+ const w=$('plWanV');if(w)w.textContent=`↓ ${kurzR(PL_V.wan.down||0)}  ↑ ${kurzR(PL_V.wan.up||0)}bit/s`;
+ document.querySelectorAll('#plBlatt [data-vt]').forEach(el=>{const [a,b]=plSumme(el.dataset.vt);el.textContent=`↓ ${mbitS(a)}  ↑ ${mbitS(b)}`})}
+async function plVerkehrHolen(){if(SEITE!=='plan'||document.hidden)return;
+ try{const r=await fetch('api/app/verkehr',{cache:'no-store'}),d=await r.json();PL_V=r.ok&&d.ok?d:null}catch(e){PL_V=null}
+ if(PL_V)plVerkehr();else{document.querySelectorAll('#plNetz .rt').forEach(x=>x.classList.remove('da'));if($('plWanV'))$('plWanV').textContent=''}}
+setInterval(plVerkehrHolen,2000);
 function plBlatt(id){const x=PL_DING[id];if(!x)return;const host=u=>{try{return new URL(u).hostname}catch(e){return''}},ts=x.fern?host(x.fern):'',u=PL_MODUS==='fern'?x.fern:x.url;
  $('plBlatt').firstElementChild.innerHTML=`<div class="gr"></div><div class="bk">${plPic(x.ic)}<div><b>${esc(x.name)}</b><small>${esc(x.rolle||'')}</small></div></div>`
- +(x.was?`<div class="erk">${esc(x.was)}</div>`:'')+(x.zeilen||'')+plZeile('IP-Adresse',x.ip,1)+plZeile('Adresse unterwegs',ts,1)+plZeile('Port',(u=>{try{const y=new URL(u);return y.port||(y.protocol==='https:'?'443':'80')}catch(e){return''}})(u))+plZeile('Anschluss',x.verb)+plZeile('MAC-Adresse',x.mac,1)+plZeile('Arbeitsspeicher',x.ram)
- +`<div class="bt">${u?`<a class="h" href="${esc(u)}" target="_blank" rel="noopener">Öffnen</a>`:''}${x.ip?`<a href="#prot" data-ip="${esc(x.ip)}">Was macht es gerade im Netz?</a>`:''}</div>${x.unten||''}<div class="bt">${x.von?`<button data-ding="${x.von}">Zurück</button>`:''}<button data-zu="1">Schließen</button></div>`;$('plBlatt').firstElementChild.scrollTop=0;
+ +(x.was?`<div class="erk">${esc(x.was)}</div>`:'')+(x.zeilen||'')+(id!=='wan'&&x.ip&&PL_V?`<div class="zl"><span>Internet gerade</span><b data-vt="${esc(x.ip)}"></b></div>`:'')+plZeile('IP-Adresse',x.ip,1)+plZeile('Adresse unterwegs',ts,1)+plZeile('Port',(u=>{try{const y=new URL(u);return y.port||(y.protocol==='https:'?'443':'80')}catch(e){return''}})(u))+plZeile('Anschluss',x.verb)+plZeile('MAC-Adresse',x.mac,1)+plZeile('Arbeitsspeicher',x.ram)
+ +`<div class="bt">${u?`<a class="h" href="${esc(u)}" target="_blank" rel="noopener">Öffnen</a>`:''}${x.ip?`<a href="#prot" data-ip="${esc(x.ip)}">Was macht es gerade im Netz?</a>`:''}</div>${x.unten||''}<div class="bt">${x.von?`<button data-ding="${x.von}">Zurück</button>`:''}<button data-zu="1">Schließen</button></div>`;$('plBlatt').firstElementChild.scrollTop=0;plVerkehr();
  $('plBlatt').hidden=false}
 document.addEventListener('click',e=>{const k=e.target.closest('[data-kop]');if(k){e.stopPropagation();e.preventDefault();return plKopieren(k.dataset.kop)}
  if(e.target.closest('a.prt'))return;
@@ -804,29 +821,30 @@ function planZeigen(d){
  const B=$('plNetz').clientWidth||360,mx=Math.round(B/2),R=9,L2=[],YI=8,YF=88,YB=166,YA=194;let h='';
  // rechtwinklige Linie mit runden Ecken: runter bis yb, quer, runter bis y2
  const eck=(x1,y1,yb,x2,y2)=>{const s=x2>x1?1:-1,r=Math.min(R,Math.abs(x2-x1)/2);return r<1?`M${x1} ${y1}V${y2}`:`M${x1} ${y1}V${yb-r}Q${x1} ${yb} ${x1+s*r} ${yb}H${x2-s*r}Q${x2} ${yb} ${x2} ${yb+r}V${y2}`};
- const ipk=ip=>ip?`<button class="ipb" data-kop="${esc(ip)}">${esc(ip)}</button>`:'',ico=(x,mehr)=>`<div class="o"><svg viewBox="0 0 24 24">${PL_SVG[x.ic]||PL_SVG.chip}</svg>${mehr||''}${x.on==null?'':plPkt(x.on)}</div>`;
+ const ipk=ip=>ip?`<button class="ipb" data-kop="${esc(ip)}">${esc(ip)}</button>`:'',ipsV=x=>[x.ip,...(x.kinder||[]).map(ipsV)].filter(Boolean).join(),ico=(x,mehr)=>`<div class="o"><svg viewBox="0 0 24 24">${PL_SVG[x.ic]||PL_SVG.chip}</svg>${mehr||''}${x.v===0?'':`<span class="rt" data-v="${ipsV(x)}"></span>`}${x.on==null?'':plPkt(x.on)}</div>`;
  const portVon=u=>{try{const x=new URL(u);return x.port||(x.protocol==='https:'?'443':'80')}catch(e){return''}};
  const prt=k=>{const x=PL_DING[k],u=x&&plU(x);return u?`<a class="prt" href="${esc(u)}" target="_blank" rel="noopener">:${portVon(u)} ↗</a>`:''};
- const quer=(k,x,y)=>`<div class="nn gw quer${x.on===false?' aus':''}" style="left:${mx-31}px;top:${y}px" role="button" data-ding="${k}">${ico(x)}<div><b>${esc(x.name)}</b>${ipk(x.ip)}${prt(k)}</div></div>`;
- h+=quer('wan',{ic:'welt',name:'Internet',on:w.verbunden,ip:w.ip},YI)+quer('fritz',{ic:'router',name:'FritzBox',on:fritz.online,ip:fritz.ip},YF);
- L2.push([w.verbunden===false?'aus':'',`M${mx} ${YI+46}V${YF}`]);
+ const quer=(k,x,y)=>`<div class="nn gw quer${x.on===false?' aus':''}" style="left:${mx-31}px;top:${y}px" role="button" data-ding="${k}">${ico(x)}<div><b>${esc(x.name)}</b>${ipk(x.ip)}${k==='wan'?'<div class="rtw" id="plWanV"></div>':prt(k)}</div></div>`;
+ h+=quer('wan',{v:0,ic:'welt',name:'Internet',on:w.verbunden,ip:w.ip},YI)+quer('fritz',{v:0,ic:'router',name:'FritzBox',on:fritz.online,ip:fritz.ip},YF);
+ L2.push([w.verbunden===false?'aus':'',`M${mx} ${YI+46}V${YF}`,'wan']);
  const n=aeste.length||1,bw=B/n;let ax=mx;
  aeste.forEach((a,i)=>{const x=Math.round(bw*(i+.5)),s=a.ast&&a.ast===auf.ast;if(s)ax=x;
-  L2.push([(s?'sel':'')+(a.w?' w':'')+(a.on===false?' aus':''),eck(mx,YF+46,YB,x,YA)]);
+  L2.push([(s?'sel':'')+(a.w?' w':'')+(a.on===false?' aus':''),eck(mx,YF+46,YB,x,YA),ipsV(a)]);
   h+=`<div class="nport" style="left:${x}px;top:${YB+14}px">${esc(a.port)}</div><div class="nn ast2${s?' sel':''}${a.on===false?' aus':''}${a.nur&&!a.ast?' nurh':''}" style="left:${x}px;top:${YA}px;width:${Math.floor(bw)-2}px" role="button" ${a.ast?`data-ast="${a.ast}"`:`data-ding="${esc(a.k)}"`}>${ico(a,a.ast?`<span class="cnt">${a.kinder.length}</span>`:'')}<b>${esc(a.name.replace(/-Stick$/,''))}</b>${a.ip?ipk(a.ip)+prt(a.k):`<small>${esc(a.text||(a.kinder?a.kinder.length+' Geräte':''))}</small>`}</div>`});
  L2.sort((a,b)=>/sel/.test(a[0])-/sel/.test(b[0]));
  let hoehe=YA+110;
  // Geräte hinter einem Anschluss; steckt darin noch ein Switch, folgt seine Reihe darunter
  const reihen=(K,ax,y0,Y1,w)=>{const sp=B>560?7:4,kb=(B-16)/sp,ZH=127,links=8,wl=w?' w':'';let tiefer=null;
   K.forEach((x,i)=>{const r=Math.floor(i/sp),cx=Math.round(16+kb*(i%sp+.5)-4),yb=Y1+r*ZH,yo=yb+14,cl='sel'+wl+(x.on===false?' aus':'');
-   if(r===0)L2.push([cl,eck(ax,y0,yb,cx,yo)]);else L2.push([cl,`M${r===Math.ceil(K.length/sp)-1?links+R:links} ${yb}H${cx-R}Q${cx} ${yb} ${cx} ${yb+R}V${yo}`]);
+   if(r===0)L2.push([cl,eck(ax,y0,yb,cx,yo),ipsV(x)]);else L2.push([cl,`M${r===Math.ceil(K.length/sp)-1?links+R:links} ${yb}H${cx-R}Q${cx} ${yb} ${cx} ${yb+R}V${yo}`,ipsV(x)]);
    if(x.kinder)tiefer={x,cx,yo};
    h+=`<div class="nn${x.kinder?' ast2 sel':''}${x.on===false?' aus':''}${x.nur||x.ruht?' nurh':''}" style="left:${cx}px;top:${yo}px;width:${Math.floor(kb)-3}px" role="button" ${x.k?`data-ding="${esc(x.k)}"`:''}>${ico(x,x.kinder?`<span class="cnt">${x.kinder.length}</span>`:'')}<b>${esc(x.name.replace('USV Zinto 1000','USV Zinto').replace('Home Assistant','Home Assist.').replace(' (Windows)','').replace('LG-Fernseher','Fernseher'))}</b>${ipk(x.ip)}${x.k?prt(x.k):''}</div>`});
-  const rz=Math.ceil(K.length/sp);if(rz>1){const u=Y1+(rz-1)*ZH;L2.push(['sel'+wl,`M${Math.round(16+kb*.5-4)} ${Y1}H${links+R}Q${links} ${Y1} ${links} ${Y1+R}V${u-R}Q${links} ${u} ${links+R} ${u}`])}
+  const rz=Math.ceil(K.length/sp);if(rz>1){const u=Y1+(rz-1)*ZH;L2.push(['sel'+wl,`M${Math.round(16+kb*.5-4)} ${Y1}H${links+R}Q${links} ${Y1} ${links} ${Y1+R}V${u-R}Q${links} ${u} ${links+R} ${u}`,K.slice(sp).map(ipsV).join()])}
   const ende=Y1+rz*ZH;return tiefer?reihen(tiefer.x.kinder,tiefer.cx,tiefer.yo+103,ende+8,w):ende+4};
  if(auf.kinder)hoehe=reihen(auf.kinder,ax,YA+(auf.ip?103:86),YA+122,auf.w);
- h=`<svg viewBox="0 0 ${B} ${hoehe}">${L2.map(([k,p])=>`<path class="${k}" d="${p}"/>`).join('')}${L2.map(([k,p],i)=>/aus/.test(k)?'':`<path class="pu${/sel/.test(k)?' sel':''}" pathLength="100" style="animation-delay:-${(i*.37%2.6).toFixed(2)}s" d="${p}"/>`).join('')}</svg>`+h;
+ h=`<svg viewBox="0 0 ${B} ${hoehe}">${L2.map(([k,p,v])=>`<path class="${k}" data-v="${v||''}" d="${p}"/>`).join('')}${L2.map(([k,p,v],i)=>/aus/.test(k)?'':`<path class="pu${/sel/.test(k)?' sel':''}" data-v="${v||''}" pathLength="100" style="animation-delay:-${(i*.37%2.6).toFixed(2)}s" d="${p}"/>`).join('')}</svg>`+h;
  if(h!==plNetzAlt){plNetzAlt=h;$('plNetz').style.height=hoehe+'px';$('plNetz').innerHTML=h}
+ plVerkehr();
  const details=auf.k?`<button data-ding="${esc(auf.k)}">Mehr zum ${esc(auf.name)}</button>`:'';
  $('plFuss').innerHTML=details+(fort.length?`<button data-ding="rest" style="margin-left:8px">${fort.length} gerade nicht da</button>`:'');
 }

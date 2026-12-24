@@ -1360,6 +1360,52 @@ def netz_stand():
     return d
 
 
+# ----- Live-Verkehr pro Gerät: ntopng auf dem Netzweg zählt mit, hier wird aus zwei Zählerständen ein Tempo -----
+NTOP = os.environ.get("NTOP_URL", "http://192.168.1.28:3000").rstrip("/")
+VERKEHR = {"proben": [], "fehler": "", "sperre": threading.Lock()}
+NETZWEG = ("192.168.1.28", "192.168.1.111")  # leitet nur weiter, sein eigener Zähler führt in die Irre
+
+
+def verkehr_probe():
+    with urllib.request.urlopen(NTOP + "/lua/rest/v2/get/host/active.lua?ifid=0&mode=local&perPage=1000&currentPage=1", timeout=6) as r:
+        d = json.loads(r.read())
+    return {x["ip"]: (int(x["bytes"]["recvd"]), int(x["bytes"]["sent"])) for x in (d.get("rsp") or {}).get("data") or []
+            if str(x.get("ip", "")).startswith("192.168.1.") and x["ip"] not in NETZWEG}
+
+
+def verkehr_tempo(proben):
+    """Tempo über etwa vier Sekunden: ntopng schreibt seine Zähler ruckweise, kürzere Abstände springen."""
+    if len(proben) < 2:
+        return {}
+    t1, neu = proben[-1]
+    t0, alt = next((x for x in reversed(proben[:-1]) if t1 - x[0] >= 3.5), proben[0])
+    if t1 - t0 < 1:
+        return {}
+    erg = {}
+    for ip, (rx, tx) in neu.items():
+        if ip in alt and rx >= alt[ip][0] and tx >= alt[ip][1]:
+            ab, auf = (int((n - a) * 8 / (t1 - t0)) for n, a in ((rx, alt[ip][0]), (tx, alt[ip][1])))
+            if ab or auf:
+                erg[ip] = [ab, auf]
+    return erg
+
+
+def app_verkehr():
+    v = VERKEHR
+    with v["sperre"]:
+        if not v["proben"] or time.time() - v["proben"][-1][0] > 1.5:
+            try:
+                neu = verkehr_probe()
+                v["proben"] = [x for x in v["proben"] if time.time() - x[0] < 12] + [(time.time(), neu)]
+                v["fehler"] = ""
+            except Exception as e:
+                v["proben"], v["fehler"] = [], "Zähler auf dem Netzweg antwortet nicht: " + str(e)
+        geraete, fehler = verkehr_tempo(v["proben"]), v["fehler"]
+    w = wan()
+    return {"ok": not fehler, "fehler": fehler, "zeit": time.time(), "geraete": geraete,
+            "wan": {"down": w.get("down") or 0, "up": w.get("up") or 0}}
+
+
 def app_uebersicht():
     erg = {}
     faeden = [threading.Thread(target=lambda k=k, f=f: erg.__setitem__(k, f()))
@@ -2077,6 +2123,8 @@ def app_get(pfad, query):
         return app_uebersicht()
     if pfad == "/api/app/live":
         return app_live(query.get("seit", [""])[0])
+    if pfad == "/api/app/verkehr":
+        return app_verkehr()
     if pfad == "/api/app/geraete":
         return app_geraete()
     if pfad == "/api/app/speedtest":
