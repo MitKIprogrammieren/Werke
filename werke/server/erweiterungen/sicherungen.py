@@ -29,7 +29,7 @@ def _gaeste(sw):
     erg = []
     for art in ("lxc", "qemu"):
         for g in sw.pve(f"/nodes/{sw.PVE_NODE}/{art}") or []:
-            erg.append({"id": int(g["vmid"]), "name": g.get("name") or str(g["vmid"]), "art": art, "zustand": g.get("status")})
+            erg.append({"id": int(g["vmid"]), "name": g.get("name") or str(g["vmid"]), "art": art, "zustand": g.get("status"), "ram": g.get("mem")})
     return sorted(erg, key=lambda g: g["id"])
 
 

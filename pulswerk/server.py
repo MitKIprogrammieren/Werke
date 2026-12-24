@@ -2490,7 +2490,15 @@ def status(kurz=False):
     if kurz:
         return erg
     return {**erg, "dienste": dienste, "stumm": stumm, "einst": einst, "protokoll": protokoll, "wartend": wartend,
-            "meldefehler": WACHE_STAND.get("fehler", ""), "nas": nas, "sicherungen": sich}
+            "meldefehler": WACHE_STAND.get("fehler", ""), "nas": nas, "sicherungen": sich,
+            "gaeste": [{"id": g["id"], "name": g["name"], "ram": g.get("ram")} for g in (SICHER["daten"] or {}).get("gaeste", []) if g.get("zustand") == "running"],
+            "usv_watt": usv_watt(), "strom_euro": stromkosten()["summe"]}
+
+
+def usv_watt():
+    with SPERRE:
+        zi = STROM_LIVE.get("zinto")
+    return zi.get("watt") if zi and zi.get("ok") else None
 
 
 def VERKEHR_JETZT():
@@ -2670,7 +2678,7 @@ def app_post(pfad, d):
 # ----- Netzwerk als Web-App für den Home-Bildschirm (/netzwerk) -----
 NW_DATEIEN = {"netzwerk.html": "text/html; charset=utf-8", "netzwerk-icon.png": "image/png",
               "nw-barlow-400.woff2": "font/woff2", "nw-barlow-500.woff2": "font/woff2",
-              "nw-barlow-cond-600.woff2": "font/woff2", "nw-doto-800.woff2": "font/woff2"}
+              "nw-barlow-cond-600.woff2": "font/woff2", "nw-doto-800.woff2": "font/woff2", "nw-hanken.woff2": "font/woff2"}
 NW_MANIFEST = json.dumps({"name": "Netzwerk", "short_name": "Netzwerk", "start_url": "/netzwerk", "display": "standalone",
                           "background_color": "#050706", "theme_color": "#050706",
                           "icons": [{"src": "/netzwerk-icon.png", "sizes": "512x512", "type": "image/png"}]}).encode()

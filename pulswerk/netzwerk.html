@@ -116,9 +116,9 @@ svg.kurve{display:block;width:100%;margin:12px 0 4px;color:var(--schrift2)}
 .skz>div{background:var(--blech);border-radius:12px;padding:10px 14px}.skz b{display:block;font:600 26px/1.15 ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-variant-numeric:tabular-nums}
 .zeile button.chip{flex:none}
 /* Eingebettet in Pulswerk (?eingebettet=1#reiter): ohne eigene Leiste, im Pulswerk-Aussehen (Karten, grün) */
-[data-stil=pulswerk]{--grund:#232326;--blech:#2c2c30;--falz:#3c3c42;--schrift:#e8e8ea;--schrift2:#a7a7ae;--schrift3:#7c7c84;
- --gruen:#19d36b;--gelb:#f2b84b;--orange:#f2b84b;--rot:#ff6b5e;--blau:#19d36b;--schalterAus:#4a4a50;--fuell:#38383d;--leiste:#1b1b1d}
-html.eingebettet,html.eingebettet body{font:15px/1.45 "IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0}
+[data-stil=pulswerk]{--grund:#1f2124;--blech:#1f2124;--falz:#ffffff17;--schrift:#f3f4f5;--schrift2:#b3b7be;--schrift3:#a0a5ad;
+ --gruen:#2fd27a;--gelb:#ffb949;--orange:#ffb949;--rot:#ff7466;--blau:#2fd27a;--schalterAus:#4a4a50;--fuell:#2f3237;--leiste:#191b1d}
+html.eingebettet,html.eingebettet body{font:15px/1.45 Hanken,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0}
 html.eingebettet body{padding:0 0 24px;min-height:0}
 html.eingebettet .leiste{display:none}
 /* Seitenkopf: kleine Zeile statt großer iPhone-Überschrift */
@@ -131,40 +131,48 @@ html.eingebettet .leuchten{margin:0 2px 12px;font-size:13px}
 html.eingebettet .feld{background:var(--blech);border:1px solid var(--falz);border-radius:18px;padding:4px 0 4px 18px}
 html.eingebettet .zeile{border-top:1px solid var(--falz);padding:12px 18px 12px 0;min-height:48px}
 html.eingebettet .zeile:first-child{border-top:0}
-html.eingebettet .etikett{font:700 16px/1.3 "IBM Plex Sans",-apple-system,sans-serif;text-transform:none;color:var(--schrift);margin:22px 4px 10px}
+html.eingebettet .etikett{font:700 16px/1.3 Hanken,-apple-system,sans-serif;text-transform:none;color:var(--schrift);margin:22px 4px 10px}
 html.eingebettet .etikett.erst{margin-top:4px}
 html.eingebettet .gruppe{text-transform:none;font-weight:600;color:var(--schrift2);margin:16px 4px 8px}
 html.eingebettet .klein{font-size:12.5px;color:var(--schrift3)}
 html.eingebettet .anzeige{border:1px solid var(--falz);border-radius:18px;padding:18px}
-html.eingebettet .anzeige .z{font-family:"IBM Plex Sans",-apple-system,sans-serif;font-weight:700}
-html.eingebettet .anzeige .reihe>div:first-child .z{color:#6aa9ff}
+html.eingebettet .anzeige .z{font-family:Hanken,-apple-system,sans-serif;font-weight:700}
+html.eingebettet .anzeige .reihe>div:first-child .z{color:#7fb4ff}
 html.eingebettet .skz>div{border:1px solid var(--falz);border-radius:14px}
-html.eingebettet .skz b{font-family:"IBM Plex Sans",-apple-system,sans-serif;font-weight:700;font-size:22px}
+html.eingebettet .skz b{font-family:Hanken,-apple-system,sans-serif;font-weight:700;font-size:22px}
 html.eingebettet .dienst{border:1px solid var(--falz);border-radius:14px}
 html.eingebettet .dienst img{filter:invert(1)}
-html.eingebettet .geraetbild{background:#38383d}
+html.eingebettet .geraetbild{background:#2f3237}
 /* Schalter: Pulswerk-Grün */
-html.eingebettet .kipp input:checked+i{background:#00ae42}
+html.eingebettet .kipp input:checked+i{background:#2fd27a}
 /* Knöpfe wie in Pulswerk statt blauer iPhone-Links */
-html.eingebettet button{font:600 14px "IBM Plex Sans",-apple-system,sans-serif;color:var(--schrift)}
-html.eingebettet .zeile button,html.eingebettet .such button,html.eingebettet .tasten button,html.eingebettet button.chip,html.eingebettet .kopf>button{background:#38383d;border:1px solid var(--falz);border-radius:10px;padding:8px 12px;color:var(--schrift)}
+html.eingebettet button{font:600 14px Hanken,-apple-system,sans-serif;color:var(--schrift)}
+html.eingebettet .zeile button,html.eingebettet .such button,html.eingebettet .tasten button,html.eingebettet button.chip,html.eingebettet .kopf>button{background:#2f3237;border:1px solid var(--falz);border-radius:10px;padding:8px 12px;color:var(--schrift)}
 html.eingebettet .zeile>button[style*="padding:0"]{padding:8px 12px!important}
 html.eingebettet button.rot{color:var(--rot)}
-html.eingebettet button.haupt{background:#00ae42;color:#fff;border:0;border-radius:12px;padding:12px;font-size:14px}
+html.eingebettet button.haupt{background:#2fd27a;color:#07230f;border:0;border-radius:12px;padding:12px;font-size:14px}
 html.eingebettet .tasten{gap:8px}
 /* Umschalter wie die Pulswerk-Reiter */
-html.eingebettet .wahl{background:#38383d;border-radius:12px;padding:3px;gap:4px}
+html.eingebettet .wahl{background:#2f3237;border-radius:12px;padding:3px;gap:4px}
 html.eingebettet .wahl button{border-radius:9px;color:var(--schrift2);font-size:13px;font-weight:500;padding:7px 4px;background:none;border:0}
-html.eingebettet .wahl button.an{background:#00ae42;color:#fff;font-weight:600;box-shadow:none}
+html.eingebettet .wahl button.an{background:#2fd27a;color:#07230f;font-weight:600;box-shadow:none}
 /* Eingaben wie in Pulswerk */
-html.eingebettet input,html.eingebettet select{font:15px "IBM Plex Sans",-apple-system,sans-serif;background:#1b1b1d;border:1px solid var(--falz);border-radius:10px;padding:9px 11px}
-html.eingebettet input:focus,html.eingebettet select:focus{border-color:#00ae42}
+html.eingebettet input,html.eingebettet select{font:15px Hanken,-apple-system,sans-serif;background:#191b1d;border:1px solid var(--falz);border-radius:10px;padding:9px 11px}
+html.eingebettet input:focus,html.eingebettet select:focus{border-color:#2fd27a}
 html.eingebettet textarea{font:12.5px/1.45 ui-monospace,Menlo,monospace}
 html.eingebettet #s-skripte.unter{margin-top:30px}
-html.eingebettet #s-skripte.unter::before{content:"Skripte – Sperre pro Gerät";display:block;font:700 18px/1.3 "IBM Plex Sans",-apple-system,sans-serif;color:var(--schrift);margin:0 4px 10px;padding-top:18px;border-top:1px solid var(--falz)}
-html.eingebettet .meldung{bottom:24px;background:#38383d;border:1px solid var(--falz)}
-html.eingebettet .blatt>div{background:#2c2c30;border:1px solid var(--falz)}
-html.eingebettet .blatt>div>button{background:#38383d}
+html.eingebettet #s-skripte.unter::before{content:"Skripte – Sperre pro Gerät";display:block;font:700 18px/1.3 Hanken,-apple-system,sans-serif;color:var(--schrift);margin:0 4px 10px;padding-top:18px;border-top:1px solid var(--falz)}
+html.eingebettet .meldung{bottom:24px;background:#2f3237;border:1px solid var(--falz)}
+html.eingebettet .blatt>div{background:#2a2d31;border:1px solid var(--falz)}
+html.eingebettet .blatt>div>button{background:#2f3237}
+/* Passend zum Geräteregal: flache Abschnitte statt Karten */
+@font-face{font-family:Hanken;src:url(nw-hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html.eingebettet,html.eingebettet body{font-size:16px;font-variant-numeric:tabular-nums}
+html.eingebettet .feld{border:0;border-radius:0;padding:0}html.eingebettet .zeile{padding:13px 0;min-height:54px}
+html.eingebettet .anzeige,html.eingebettet .skz>div,html.eingebettet .dienst{border:0;background:#2a2d31;border-radius:14px}
+html.eingebettet .etikett{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:28px 0 8px}html.eingebettet .gruppe{margin-left:0}
+html.eingebettet .wahl button.an{background:#474b52;color:#f3f4f5}html.eingebettet .klein{font-size:14px;color:var(--schrift2)}
+html.eingebettet button.haupt{font-size:16px;padding:14px;min-height:48px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 

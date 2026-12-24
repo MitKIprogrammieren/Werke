@@ -10,11 +10,11 @@
 <style>
 :root{--bg:#232326;--fl:#2c2c30;--fl2:#38383d;--rand:#3c3c42;--txt:#e8e8ea;--txt2:#a7a7ae;--txt3:#7c7c84;--gruen:#00ae42;--gruen2:#19d36b;--gelb:#f2b84b;--rot:#ff6b5e;--blau:#6aa9ff}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;font:15px/1.45 "IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;font:15px/1.45 Hanken,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 header{display:flex;align-items:center;gap:12px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:#1b1b1d;border-bottom:1px solid var(--rand);position:sticky;top:0;z-index:5}
 header svg{width:40px;height:40px;flex:none}
-header h1{font:700 26px/1.1 "Chakra Petch","Segoe UI",-apple-system,sans-serif;margin:0}
-header h1 small{display:block;font:500 11px/1 "IBM Plex Sans",-apple-system,sans-serif;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+header h1{font:700 26px/1.1 Hanken,"Segoe UI",-apple-system,sans-serif;margin:0}
+header h1 small{display:block;font:500 11px/1 Hanken,-apple-system,sans-serif;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
 #live{margin-left:auto;font-size:12px;color:var(--txt2);display:flex;align-items:center;gap:6px;background:var(--fl);border:1px solid var(--rand);border-radius:999px;padding:5px 10px;white-space:nowrap}
 #live i{width:8px;height:8px;border-radius:50%;background:var(--gruen2)}
 main{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:14px}
@@ -98,7 +98,7 @@ main>section{display:grid;gap:14px}main>section[hidden]{display:none}
 .pi-strom span{display:block;color:var(--txt2);font-weight:400;font-size:13px;margin-top:2px}
 @media(max-width:520px){.pi-werte{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav.unten{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#1b1b1d;border-top:1px solid var(--rand);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-nav.unten button{flex:1;background:none;border:0;color:var(--txt3);font:600 12px "IBM Plex Sans",-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;position:relative}
+nav.unten button{flex:1;background:none;border:0;color:var(--txt3);font:600 12px Hanken,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;position:relative}
 nav.unten svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.unten svg circle{fill:currentColor;stroke:none}
 nav.unten button.an{color:var(--gruen2)}
@@ -119,7 +119,7 @@ nav.unten button.an::before{content:"";position:absolute;top:-7px;left:30%;right
 .feld:focus{border-color:var(--gruen)}
 a.link{display:inline-block;margin-top:12px;color:var(--gruen2);font-size:14px;font-weight:600;text-decoration:none}
 .log{max-height:520px;overflow:auto;-webkit-overflow-scrolling:touch}
-.lmin{position:sticky;top:0;background:var(--fl);font:600 12px "IBM Plex Sans",sans-serif;color:var(--txt3);padding:10px 0 4px;z-index:1}
+.lmin{position:sticky;top:0;background:var(--fl);font:600 12px Hanken,sans-serif;color:var(--txt3);padding:10px 0 4px;z-index:1}
 .zeile2.block .zn{color:var(--rot);text-decoration:line-through}
 .zeile2.block .av{--c:var(--rot)!important}
 .chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
@@ -223,7 +223,7 @@ a.zeile2 .zn::after{content:" ↗";color:var(--txt3);font-weight:400;font-size:1
 .nrahmen{width:100%;border:0;display:block;min-height:200px;background:transparent;color-scheme:dark}
 .pi-leiste{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
 #piListe{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.pi-leiste>*{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:var(--fl2);border:1px solid var(--rand);color:var(--txt);border-radius:12px;padding:9px 4px;font:600 11.5px "IBM Plex Sans",-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-decoration:none}
+.pi-leiste>*{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:var(--fl2);border:1px solid var(--rand);color:var(--txt);border-radius:12px;padding:9px 4px;font:600 11.5px Hanken,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-decoration:none}
 .pi-leiste>*:disabled{opacity:.35;cursor:default}
 .pi-leiste svg{width:20px;height:20px;fill:none;stroke:var(--gruen2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .knopf.zweit{background:var(--fl2);color:var(--txt);border:1px solid var(--rand)}
@@ -259,7 +259,7 @@ nav.unten button{font-size:10.5px}nav.unten svg{width:22px;height:22px}
 /* Netzplan */
 #s-plan .np{padding:14px 0 12px;overflow:hidden;background-color:#222327;background-image:radial-gradient(#ffffff0b 1px,transparent 1.2px);background-size:18px 18px;background-position:center}
 .nk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}.nk .t{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;min-width:0}.nk .t::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--f,var(--txt3));flex:none}
-.umsch{display:flex;background:#0000003d;border-radius:999px;padding:3px;flex:none}.umsch button{border:0;background:none;color:var(--txt2);font:600 12.5px "IBM Plex Sans",-apple-system,sans-serif;padding:8px 11px;border-radius:999px;cursor:pointer}.umsch button.an{background:#ffffff1f;color:var(--txt)}
+.umsch{display:flex;background:#0000003d;border-radius:999px;padding:3px;flex:none}.umsch button{border:0;background:none;color:var(--txt2);font:600 12.5px Hanken,-apple-system,sans-serif;padding:8px 11px;border-radius:999px;cursor:pointer}.umsch button.an{background:#ffffff1f;color:var(--txt)}
 .nm{position:relative;width:100%;margin-top:8px}.nm>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nm>svg path{fill:none;stroke:#55585f;stroke-width:1.500}.nm>svg path.w{stroke-dasharray:3 4}.nm>svg path.sel{stroke:#4797ff;stroke-width:2}.nm>svg path.aus{stroke:var(--rot)}
 .nm>svg path.pu{stroke:#19d36b;stroke-width:2.500;stroke-linecap:round;stroke-dasharray:7 93;stroke-dashoffset:7;animation:npu 2.6s linear infinite;opacity:.85}.nm>svg path.pu.sel{stroke:#cfe3ff;stroke-width:3;opacity:1;filter:drop-shadow(0 0 3px #4797ff)}@keyframes npu{to{stroke-dashoffset:-93}}@media(prefers-reduced-motion:reduce){.nm>svg path.pu{display:none}}
 .nm>svg path.v1{stroke-width:2.200}.nm>svg path.v2{stroke-width:3}.nm>svg path.v3{stroke-width:4}.nm>svg path.v4{stroke-width:5.500}
@@ -270,10 +270,10 @@ nav.unten button{font-size:10.5px}nav.unten svg{width:22px;height:22px}
 .nn{position:absolute;transform:translateX(-50%);text-align:center;cursor:pointer}.nn .o{position:relative;width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:#33353a;border:1.500px solid #4b4e55;color:#dfe1e5}.nn .o svg,.pic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
 .nn.quer .o{margin:0}.nn .o .pp{position:absolute;right:0;bottom:0;width:12px;height:12px;border:2.500px solid #222327}.nn.gw .o{width:62px;height:46px;border-radius:14px}.nn.ast2 .o{border-radius:14px}.nn.sel .o{border-color:#4797ff;background:#1f3557;color:#fff}.nn.aus .o{border-color:var(--rot)}
 .nn .cnt{position:absolute;right:-9px;top:-8px;min-width:20px;height:20px;border-radius:99px;background:#dfe1e5;color:#1b1b1d;font-size:11.500px;font-weight:700;display:grid;place-items:center;padding:0 5px}.nn.sel .cnt{background:#4797ff;color:#fff}
-.nn b{display:block;font-size:12px;font-weight:600;line-height:1.200;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipb{display:block;margin:0 auto;border:0;background:none;color:var(--txt2);font:500 11px/1 "IBM Plex Sans",-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;padding:4px 2px 8px;cursor:pointer;max-width:100%}.nn small{display:block;color:var(--txt2);font-size:11px;padding-top:2px}
+.nn b{display:block;font-size:12px;font-weight:600;line-height:1.200;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipb{display:block;margin:0 auto;border:0;background:none;color:var(--txt2);font:500 11px/1 Hanken,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;padding:4px 2px 8px;cursor:pointer;max-width:100%}.nn small{display:block;color:var(--txt2);font-size:11px;padding-top:2px}
 .nn.quer{display:flex;align-items:flex-start;gap:10px;transform:none;text-align:left}.nn.quer .o{margin:0}.nn.quer b{font-size:15px}.nn.quer .ipb{font-size:13px;padding:4px 0 4px;margin:0}
 .nport{position:absolute;transform:translate(-50%,-50%);background:#222327;color:var(--txt3);font-size:10px;font-weight:600;padding:1px 4px;white-space:nowrap}
-.nfuss{gap:8px;flex-wrap:wrap;display:flex;justify-content:center;padding:2px 14px 4px}.nfuss button{border:0;background:#ffffff0f;color:var(--txt2);font:500 13px "IBM Plex Sans",-apple-system,sans-serif;border-radius:999px;padding:9px 15px;cursor:pointer}
+.nfuss{gap:8px;flex-wrap:wrap;display:flex;justify-content:center;padding:2px 14px 4px}.nfuss button{border:0;background:#ffffff0f;color:var(--txt2);font:500 13px Hanken,-apple-system,sans-serif;border-radius:999px;padding:9px 15px;cursor:pointer}
 .nurh{opacity:.38}
 .pp{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c2);flex:none}
 #plBlatt{position:fixed;inset:0;z-index:40;background:#000000a0;display:flex;align-items:flex-end;justify-content:center}#plBlatt[hidden]{display:none}#plBlatt>div{width:100%;max-width:560px;max-height:84vh;overflow:auto;background:#2b2b2f;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));animation:ho .22s ease-out}@keyframes ho{from{transform:translateY(40px);opacity:.4}}
@@ -281,28 +281,81 @@ nav.unten button{font-size:10.5px}nav.unten svg{width:22px;height:22px}
 .zl{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-top:1px solid #ffffff12;padding:12px 2px;color:inherit;font:inherit;text-align:left;cursor:pointer}.zl span{color:var(--txt2);font-size:14px;flex:none}.zl b{font-weight:500;font-size:14.500px;text-align:right;overflow-wrap:anywhere;display:flex;align-items:center;gap:9px}.zl b.m{font-family:ui-monospace,Menlo,monospace;letter-spacing:-.02em}.zl svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--txt3);stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}div.zl{cursor:default}
 .zu2{font-size:13px;font-weight:600;color:var(--txt2);margin:18px 2px 6px}.zd{display:flex;width:100%;justify-content:space-between;gap:12px;background:none;border:0;border-top:1px solid #ffffff12;padding:12px 2px;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}.zd span:last-child{color:var(--txt3);font-size:13px;white-space:nowrap}.zd span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pch{display:flex;flex-wrap:wrap;gap:7px}.pch a,.pch div{display:flex;align-items:center;gap:7px;background:#3a3a40;border-radius:999px;padding:8px 13px;font-size:13.500px;color:inherit;text-decoration:none}
-.bt{display:grid;gap:9px;margin-top:14px}.bt a,.bt button{display:block;text-align:center;border:0;border-radius:14px;padding:13px;font:600 15px "IBM Plex Sans",-apple-system,sans-serif;text-decoration:none;color:var(--txt);background:#ffffff14;cursor:pointer}.bt .h{background:var(--gruen);color:#fff}
+.bt{display:grid;gap:9px;margin-top:14px}.bt a,.bt button{display:block;text-align:center;border:0;border-radius:14px;padding:13px;font:600 15px Hanken,-apple-system,sans-serif;text-decoration:none;color:var(--txt);background:#ffffff14;cursor:pointer}.bt .h{background:var(--gruen);color:#fff}
 #plToast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e8e8ea;color:#1b1b1d;font-weight:600;font-size:14px;border-radius:999px;padding:10px 18px;z-index:50;white-space:nowrap}#plToast[hidden]{display:none}
 /* Wache */
 nav.unten{padding-left:2px;padding-right:2px}nav.unten button{font-size:10px;min-width:0;letter-spacing:-.01em}
 .wz{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--rand)}.wz:first-of-type{border-top:0}.wz>div{flex:1;min-width:0}.wz b{font-weight:600;display:block;overflow-wrap:anywhere}.wz small{color:var(--txt3);font-size:13px;display:block}.wz>span{color:var(--txt2);font-size:13px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
-.wz>button{flex:none;border:0;border-radius:11px;background:var(--fl2);color:var(--txt);font:600 13.5px "IBM Plex Sans",-apple-system,sans-serif;padding:11px 14px;cursor:pointer}
+.wz>button{flex:none;border:0;border-radius:11px;background:var(--fl2);color:var(--txt);font:600 13.5px Hanken,-apple-system,sans-serif;padding:11px 14px;cursor:pointer}
 .whin{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px}.whin::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gelb);flex:none;margin-top:6px}
 .nask{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}.nask h2{margin:0}.nask span{font-size:13px;color:var(--c,var(--txt2))}
 .nasb{display:flex;gap:5px;background:#1f1f22;border:1px solid var(--rand);border-radius:12px;padding:8px}.nasb i{width:1px;background:var(--rand);margin:0 2px;flex:none}
 .nasp{flex:1;min-width:0;height:78px;border-radius:6px;background:var(--fl2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 0 6px;font-style:normal}.nasp::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}.nasp b{font-size:13px;font-variant-numeric:tabular-nums}.nasp small{font-size:10.5px;color:var(--txt3)}.nasp.weg{background:repeating-linear-gradient(135deg,#ff6b5e1f 0 5px,transparent 5px 10px);outline:1.5px dashed var(--rot);outline-offset:-1.5px}.nasp.weg b{color:var(--rot);font-size:11px}
 .nasv{margin-top:14px}.nasv div:first-child{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}.nasv div:first-child span{color:var(--txt2);font-variant-numeric:tabular-nums}.nasv .bar{height:9px;border-radius:9px;background:var(--fl2);overflow:hidden}.nasv .bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
-.wdi{display:flex;flex-wrap:wrap;gap:7px}.wdi[hidden]{display:none}.wdi button{display:flex;align-items:center;gap:7px;background:var(--fl2);border:0;border-radius:999px;padding:9px 13px;font:500 13.5px "IBM Plex Sans",-apple-system,sans-serif;color:inherit;cursor:pointer}
+.wdi{display:flex;flex-wrap:wrap;gap:7px}.wdi[hidden]{display:none}.wdi button{display:flex;align-items:center;gap:7px;background:var(--fl2);border:0;border-radius:999px;padding:9px 13px;font:500 13.5px Hanken,-apple-system,sans-serif;color:inherit;cursor:pointer}
 .bt .rs{background:#ff6b5e26;color:#ff9a90}.bt button:disabled{opacity:.6}
 /* Zeitreise */
-.zr{margin:12px 14px 0;background:#0000002e;border-radius:14px;padding:11px 14px 9px}.zr>div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:30px}.zr b{font-size:14px;font-weight:600;color:var(--txt)}.zr button{border:0;border-radius:999px;background:#4797ff;color:#fff;font:600 12.5px "IBM Plex Sans",-apple-system,sans-serif;padding:7px 13px;cursor:pointer}.zr button[hidden]{display:none}
+.zr{margin:12px 14px 0;background:#0000002e;border-radius:14px;padding:11px 14px 9px}.zr>div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:30px}.zr b{font-size:14px;font-weight:600;color:var(--txt)}.zr button{border:0;border-radius:999px;background:#4797ff;color:#fff;font:600 12.5px Hanken,-apple-system,sans-serif;padding:7px 13px;cursor:pointer}.zr button[hidden]{display:none}
 .zr input{width:100%;height:30px;margin:2px 0 0;accent-color:#4797ff;cursor:pointer;display:block}.zr canvas{height:34px;margin-top:4px}.zrl{margin:4px 14px 10px}.zrz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:8px 0;font-size:14px;border-top:1px solid #ffffff12}.zrz:first-child{border-top:0}.zrz span:nth-child(2){color:var(--txt2);font-variant-numeric:tabular-nums}.zrz i{grid-column:1/3;height:4px;border-radius:9px;background:#4797ff}
 /* Wandanzeige */
 #wKopf{display:none}body.wand{overflow:hidden}body.wand header,body.wand nav.unten,body.wand .nk,body.wand .nleg,body.wand .nfuss,body.wand .zr,body.wand .zrl{display:none!important}
 body.wand main{max-width:none;padding:0;display:block}body.wand #s-plan .np{border:0;border-radius:0;background-color:#17181b;min-height:100vh;padding:0 0 10px;display:flex;flex-direction:column}
 body.wand .nn .o .pp,body.wand .rt{border-color:#17181b}body.wand .nport{background:#17181b}body.wand #plNetz{margin:auto 0;flex:none}
-body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px}#wKopf .wa{width:60px;height:60px;border-radius:50%;background:var(--f);display:grid;place-items:center;color:#10240f;font-size:32px;font-weight:800;flex:none}#wKopf .wt{flex:1;min-width:0}#wKopf .wt b{display:block;font:700 32px/1.1 "Chakra Petch","Segoe UI",sans-serif}#wKopf .wt span{color:var(--txt2);font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wKopf .wv{font-size:20px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4}#wUhr{font:700 52px/1 "Chakra Petch","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}#wZu{border:0;background:none;color:var(--txt3);font-size:26px;padding:12px;cursor:pointer}
+body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px}#wKopf .wa{width:60px;height:60px;border-radius:50%;background:var(--f);display:grid;place-items:center;color:#10240f;font-size:32px;font-weight:800;flex:none}#wKopf .wt{flex:1;min-width:0}#wKopf .wt b{display:block;font:700 32px/1.1 Hanken,"Segoe UI",sans-serif}#wKopf .wt span{color:var(--txt2);font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wKopf .wv{font-size:20px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4}#wUhr{font:700 52px/1 Hanken,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}#wZu{border:0;background:none;color:var(--txt3);font-size:26px;padding:12px;cursor:pointer}
 @media(max-width:700px){body.wand #wKopf{gap:14px;padding:16px;flex-wrap:wrap}#wUhr{font-size:32px}#wKopf .wt b{font-size:24px}#wKopf .wv{font-size:15px}}
+/* ===== Geräteregal: neue Oberfläche (24.12.2026) ===== */
+@font-face{font-family:Hanken;src:url(nw-hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#1f2124;--fl:#2a2d31;--fl2:#34383d;--rand:#ffffff17;--txt:#f3f4f5;--txt2:#b3b7be;--txt3:#a0a5ad;--gruen:#2fd27a;--gruen2:#2fd27a;--gelb:#ffb949;--rot:#ff7466;--blau:#7fb4ff;--tief:#191b1d}
+html,body{font-size:16px;font-variant-numeric:tabular-nums}button{font-family:Hanken,sans-serif}::selection{background:#2fd27a55}:focus-visible{outline:2px solid var(--gruen);outline-offset:2px}
+header{display:none!important}
+main{padding:max(26px,calc(env(safe-area-inset-top) + 14px)) 20px calc(104px + env(safe-area-inset-bottom));gap:0}
+main>section{gap:0}main>section>*{min-width:0}
+h1.gt{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}.gs{color:var(--txt2);margin:6px 0 0;font-size:16px}.gs:empty{display:none}
+.zur{display:inline-flex;align-items:center;gap:7px;border:0;background:none;color:var(--gruen);font:600 16px Hanken,sans-serif;padding:10px 14px 10px 0;margin:-14px 0 2px;cursor:pointer;justify-self:start}.zur svg{width:9px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;background:var(--fl);border-radius:12px;padding:3px;margin:16px 0 18px}.seg[hidden]{display:none}.seg button{flex:1;border:0;background:none;padding:10px 0;border-radius:9.5px;font:600 15px Hanken,sans-serif;color:var(--txt2);cursor:pointer}.seg button.an{background:#474b52;color:var(--txt)}
+/* Karten werden ruhige Abschnitte */
+.karte{background:none;border:0;border-top:1px solid var(--rand);border-radius:0;padding:24px 0 26px}.karte:first-child,h1+.karte,.gs+.karte{border-top:0}
+h2,.nzwisch{font-size:19px!important;font-weight:650;letter-spacing:-.01em;margin:0 0 12px}
+.hinweis{background:#3b3220;border:0;border-radius:14px;padding:14px 16px;color:#ffe2ad;margin-top:14px}
+.knopf,.bt .h{background:var(--gruen);color:#07230f}.knopf,.mehr{font:650 16px Hanken,sans-serif;border-radius:13px;padding:14px;min-height:48px}.mehr{background:var(--fl)}.knopf.zweit{background:var(--fl)!important;color:var(--txt)!important}
+.tabs{background:var(--fl)}.tabs button{font-size:14px;font-weight:600;padding:9px 0}.tabs button.an{background:#474b52;color:var(--txt)}
+.schalter{background:#4a4e55}.schalter.an{background:var(--gruen)}
+.feld{background:var(--tief);border-color:#ffffff24}.lmin{background:var(--bg)}
+.pf.rein{background:#7fb4ff22}.pf.raus{background:#2fd27a22}
+nav.unten{background:var(--tief);border-top:1px solid var(--rand);padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:center}nav.unten button{font:600 12px Hanken,sans-serif;color:var(--txt2);max-width:150px;padding:4px 0;letter-spacing:0}nav.unten button.an::before{display:none}nav.unten svg{width:26px;height:26px;stroke-width:1.8}
+/* Zeilen */
+.gz{display:flex;width:100%;align-items:center;gap:12px;min-height:56px;border:0;border-top:1px solid var(--rand);background:none;color:inherit;font:500 16px/1.35 Hanken,sans-serif;text-align:left;padding:8px 0;cursor:pointer}.gz:first-child{border-top:0}.gz b{font-weight:600}.gz span{margin-left:auto;color:var(--txt2);text-align:right}.gz>svg.gi{width:26px;height:26px;fill:none;stroke:var(--txt2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.gz svg.pfl{width:8px;height:14px;fill:none;stroke:var(--txt3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}div.gz{cursor:default}.gz:active,.dg:active{opacity:.6}
+#s-mehr .gz{min-height:64px;font-size:17px}
+.auft{background:var(--fl);border-radius:16px;padding:14px 14px 14px 18px;display:flex;align-items:center;gap:12px;margin-top:12px}.auft>div{flex:1;min-width:0}.auft b{display:block;font-weight:650}.auft small{color:var(--txt2);font-size:14px;display:block}.auft button{flex:none;border:0;background:var(--gruen);color:#07230f;font:700 15.5px Hanken,sans-serif;border-radius:12px;padding:14px 16px;cursor:pointer}.auft.g b{color:var(--gelb)}
+/* Regal */
+#regal{margin:22px -20px 6px}#regal svg{display:block;width:100%;max-width:520px;margin:0 auto;overflow:visible}#regal text,.gross-g text{font-family:Hanken,sans-serif}.dg{cursor:pointer}
+.gross-g{margin:14px -20px 0}.gross-g svg{display:block;width:100%;max-width:520px;margin:0 auto;overflow:visible}
+.bala{height:10px;border-radius:3px;background:var(--fl);overflow:hidden}.bala i{display:block;height:100%;border-radius:3px;background:var(--c,var(--gruen))}
+.trio{display:flex;gap:10px;text-align:center;margin:22px 0 24px}.trio>div{flex:1}.trio b{display:block;font-size:22px;font-weight:650;color:var(--f,var(--txt))}.trio span{color:var(--txt2);font-size:14.5px}
+.gast{display:grid;grid-template-columns:9px minmax(0,1fr) 92px 58px;gap:12px;align-items:center;width:100%;min-height:48px;border:0;border-top:1px solid var(--rand);background:none;color:inherit;font:600 16px Hanken,sans-serif;text-align:left;padding:0;cursor:pointer}.gast .bala{height:7px}.gast span{text-align:right;color:var(--txt2);font-weight:500}
+/* NUC-Seite: Fragen als Zeilen */
+#s-nuc .fragen{display:block;border-top:1px solid var(--rand)}#s-nuc .frage,#s-netz .frage{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:baseline;border-top:1px solid var(--rand);padding:14px 0}#s-nuc .frage:first-child,#s-netz .frage:first-child{border-top:0}
+#s-netz .fragen{display:block}.frage .q{font-size:16px;font-weight:600;color:var(--txt)}.frage .a{font-size:16px;font-weight:600;margin:0;text-align:right}.frage .d{grid-column:1/3;font-size:14px;color:var(--txt2)}.frage .skala{display:none}
+.netzk .pfeile,.netzk canvas{grid-column:1/3}.temp{grid-template-columns:1fr auto}.temp .ic{display:none}.temp .skala,.kerne{grid-column:1/3}.temp .w small{font-weight:600}.kerne{gap:8px}.kern{background:var(--fl);border-top:0}
+.werke2{display:block}.wdi button{background:var(--fl);font:500 15px Hanken,sans-serif;padding:11px 15px}
+/* Pis bekommen ihr Bild */
+.pi-k .kopf{gap:16px}.pi-k .kopf b{font-size:18px;font-weight:650}.pi-k .kopf small{font-size:14.5px;color:var(--txt2)}
+.pi-k .punkt{position:relative;width:60px;height:26px;border-radius:5px;background:linear-gradient(#fff,#c9ccd1);box-shadow:0 5px 9px #0008}.pi-k .punkt::before{content:"";position:absolute;left:8px;top:9px;width:28px;height:9px;background:linear-gradient(90deg,#33363b 0 12px,transparent 12px 16px,#33363b 16px)}.pi-k .punkt::after{content:"";position:absolute;right:7px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--f)}
+.pi-werte div{background:none;padding:6px 0}.pi-werte small{font-size:14px;color:var(--txt2)}.pi-werte b{font-weight:600}
+/* Strom */
+.usvz{display:flex;align-items:center;gap:20px;margin:18px 0 4px}.usvz svg{width:92px;height:128px;flex:none;overflow:visible}.usvz b{display:block;font-size:19px;font-weight:650;color:var(--f)}.usvz span{color:var(--txt2)}
+#sKost .zrz{padding:10px 0 11px;font-size:16px;border:0;gap:8px 12px}#sKost .zrz span:first-child{font-weight:600}#sKost .zrz i{height:10px;border-radius:3px;background:var(--gruen)!important}
+.dose{background:var(--fl)}
+.aufk{border-top:1px solid var(--rand)}.aufk>summary{display:flex;align-items:center;min-height:58px;font-size:17px;font-weight:600;color:var(--txt);list-style:none}.aufk>summary::-webkit-details-marker{display:none}.aufk>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--txt3);border-bottom:2px solid var(--txt3);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}.aufk[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}.aufk>.karte:first-of-type{border-top:0;padding-top:8px}
+/* Netzplan auf glattem Grund */
+#s-plan .np{background:none;padding:0;overflow:visible;border:0}.nk{padding:0}#s-plan .nm{width:calc(100% + 24px);margin-left:-12px}.zr{margin:14px 0 6px;background:none;padding:0}.zrl{margin:8px 0 12px}.zr button{background:var(--fl);color:var(--txt)}.zr input{accent-color:#2fd27a}.zrz i{background:var(--gruen)}.umsch{background:var(--fl)}
+.nn .o{background:#34373c;border-color:#4a4d53}.nn.sel .o{background:#2fd27a;border-color:#2fd27a;color:#07230f}.nn.sel .cnt{background:#f3f4f5;color:#191b1d}.nn .cnt{background:#f3f4f5;color:#191b1d}
+.nm>svg path{stroke:#5a5e66}.nm>svg path.sel{stroke:#2fd27a}.nm>svg path.pu,.nm>svg path.pu.sel{stroke:#d9ffe8;filter:none}.nm>svg path.pu.hoch{stroke:#ffb949;filter:none}
+.nport{background:var(--bg);color:var(--txt2);font-size:12px}.nn b{font-size:13px}.ipb{font-size:12px}.prt{color:var(--gruen);background:#2fd27a1c}.prt:active{background:#2fd27a55}
+.rt{background:#d9ffe8;color:#07230f;border-color:var(--bg)}.rt.hoch{background:#ffcf7d;color:#2c1c00}.nn .o .pp{border-color:var(--bg)}
+#plBlatt>div,.pw-fenster{background:#2a2d31}.bt a,.bt button{font:650 16px Hanken,sans-serif;min-height:48px}.bt .h{color:#07230f}
+/* Wandanzeige */
+body.wand main{padding:0}body.wand #nKopf{display:none}body.wand .nport{background:#17181b}#wKopf .wt b,#wUhr{font-family:Hanken,sans-serif;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -313,27 +366,29 @@ body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px
 </header>
 <main>
 <section id="s-wache" hidden>
-<div class="karte zustand"><div class="ampel" id="wAmpel">…</div><div><b id="wTitel">Wird geprüft …</b><span id="wText"></span></div></div>
-<div class="karte" id="wProbK" hidden><h2>Das antwortet nicht</h2><div id="wProb"></div></div>
-<div class="karte" id="wHinK" hidden><h2>Im Auge behalten</h2><div id="wHin"></div></div>
-<div id="wNas" style="display:grid;gap:14px"></div>
-<div class="karte"><h2>Sicherungen</h2><div class="turbo"><i class="pp" id="wSichP"></i><div class="tx"><b id="wSichK">–</b><span id="wSichT"></span></div></div><button class="mehr" data-klapp="wSich">Alle anzeigen</button><div id="wSich" hidden></div></div>
-<div class="karte"><h2>Meldung per WhatsApp</h2>
- <div class="turbo"><div class="tx"><b>Ausfälle melden</b><span>Nach drei Minuten ohne Antwort, und wenn es wieder läuft</span></div><button class="schalter" id="wAn" role="switch" aria-label="Ausfälle melden"><i></i></button></div>
- <div class="turbo" style="margin-top:16px"><div class="tx"><b>Nachtruhe</b><span>Zwischen 22 und 6 Uhr sammeln, morgens schicken</span></div><button class="schalter" id="wNacht" role="switch" aria-label="Nachtruhe"><i></i></button></div>
- <button class="mehr" id="wProbe">Probe schicken</button><div class="erkl" id="wMsg"></div></div>
-<div class="karte"><h2>Alle Dienste</h2><div class="erkl" style="margin:-8px 0 0">Hängt etwas? Hier öffnen oder neu starten.</div><button class="mehr" data-klapp="wDienste">Alle anzeigen</button><div class="wdi" id="wDienste" hidden style="margin-top:14px"></div></div>
-<div class="karte" id="wProtK" hidden><h2>Letzte Ausfälle</h2><div id="wProt"></div></div>
+<h1 class="gt" id="wTitel">Wird geprüft …</h1><p class="gs" id="wText"></p>
+<div id="regal"></div><div id="wProb"></div><div id="wHin"></div>
+<div style="margin-top:14px"><button class="gz" data-geh="plan"><b>Internet</b><span id="gInt"></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="sich"><b>Sicherungen</b><span id="gSich"></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="strom"><b>Strom</b><span id="gStrom"></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="dienste"><b>Alle Dienste</b><span id="gDie"></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button></div>
 </section>
+<section id="s-nas" hidden><button class="zur" data-geh="wache"><svg viewBox="0 0 9 15"><path d="M7.500 1.500l-6 6 6 6"/></svg>Zuhause</button><div id="nasS"></div></section>
+<section id="s-mehr" hidden><h1 class="gt">Mehr</h1><div style="margin-top:18px"><button class="gz" data-geh="ag"><svg class="gi" viewBox="0 0 26 26"><path d="M13 3 5 6.500V12c0 5 3.300 9 8 11 4.700-2 8-6 8-11V6.500z"/></svg><b>AdGuard</b><span id=""></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="pis"><svg class="gi" viewBox="0 0 26 26"><rect x="3" y="7" width="20" height="12" rx="2"/><path d="M7 11h4v4H7zM15 11h.01M19 11h.01M15 15h4"/></svg><b>Raspberry Pis</b><span id=""></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="netz"><svg class="gi" viewBox="0 0 26 26"><path d="M4 19a10 10 0 1 1 18 0M13 16l4.500-6"/></svg><b>Verbrauch und Speedtest</b><span id=""></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="sich"><svg class="gi" viewBox="0 0 26 26"><path d="M5 7c0-4 16-4 16 0v12c0 4-16 4-16 0zM5 7c0 4 16 4 16 0M5 13c0 4 16 4 16 0"/></svg><b>Sicherungen</b><span id="mSich"></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="meld"><svg class="gi" viewBox="0 0 26 26"><path d="M4 5h18v13H12l-5 4v-4H4z"/></svg><b>Meldungen und Ausfälle</b><span id="mMeld"></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-geh="dienste"><svg class="gi" viewBox="0 0 26 26"><rect x="4" y="4" width="7.500" height="7.500" rx="1.500"/><rect x="14.500" y="4" width="7.500" height="7.500" rx="1.500"/><rect x="4" y="14.500" width="7.500" height="7.500" rx="1.500"/><rect x="14.500" y="14.500" width="7.500" height="7.500" rx="1.500"/></svg><b>Alle Dienste</b><span id="mDie"></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button><button class="gz" data-wand="wand"><svg class="gi" viewBox="0 0 26 26"><rect x="3" y="4" width="20" height="14" rx="2"/><path d="M9 22h8"/></svg><b>Wandanzeige</b><span id=""></span><svg class="pfl" viewBox="0 0 9 15"><path d="m1.500 1.500 6 6-6 6"/></svg></button></div></section>
+<section id="s-sich" hidden><button class="zur" data-geh="mehr"><svg viewBox="0 0 9 15"><path d="M7.500 1.500l-6 6 6 6"/></svg>Mehr</button><h1 class="gt" id="wSichK">Sicherungen</h1><p class="gs" id="wSichT"></p><div id="wSich" style="margin-top:16px"></div></section>
+<section id="s-dienste" hidden><button class="zur" data-geh="mehr"><svg viewBox="0 0 9 15"><path d="M7.500 1.500l-6 6 6 6"/></svg>Mehr</button><h1 class="gt">Alle Dienste</h1><p class="gs">Hängt etwas? Antippen zum Öffnen oder Neustarten.</p><div class="wdi" id="wDienste" style="margin-top:20px"></div></section>
+<section id="s-meld" hidden><button class="zur" data-geh="mehr"><svg viewBox="0 0 9 15"><path d="M7.500 1.500l-6 6 6 6"/></svg>Mehr</button><h1 class="gt">Meldungen</h1><p class="gs">Pulswerk schreibt dir per WhatsApp, wenn etwas ausfällt.</p>
+ <div class="turbo" style="margin-top:24px"><div class="tx"><b>Ausfälle melden</b><span>Nach drei Minuten ohne Antwort, und wenn es wieder läuft</span></div><button class="schalter" id="wAn" role="switch" aria-label="Ausfälle melden"><i></i></button></div>
+ <div class="turbo" style="margin:20px 0 14px"><div class="tx"><b>Nachtruhe</b><span>Zwischen 22 und 6 Uhr sammeln, morgens schicken</span></div><button class="schalter" id="wNacht" role="switch" aria-label="Nachtruhe"><i></i></button></div>
+ <button class="mehr" id="wProbe">Probe schicken</button><div class="erkl" id="wMsg"></div>
+ <h2 style="margin-top:28px">Letzte Ausfälle</h2><div id="wProt"></div></section>
+<div id="nKopf" hidden><h1 class="gt">Netz</h1><div class="seg" id="nSeg"><button data-geh="plan">Plan</button><button data-geh="ger">Geräte</button><button data-geh="live">Live</button><button data-geh="netz">Verbrauch</button></div></div>
 <section id="s-nuc">
 <div id="hinweis" class="karte hinweis" hidden></div>
 
-<div class="karte zustand"><div class="ampel" id="ampel">✓</div><div><b id="zTitel">–</b><span id="zText"></span></div></div>
-
+<h1 class="gt">NUC10</h1><p class="gs" id="zTitel"></p><span id="ampel" hidden></span><span id="zText" hidden></span>
+<div class="gross-g" id="nucBild"></div>
+<div class="trio"><div id="tT"><b>–</b><span>Prozessor</span></div><div id="tC"><b>–</b><span>ausgelastet</span></div><div id="tR"><b>–</b><span>GB Speicher</span></div></div>
+<div hidden><i id="aCpu"></i><i id="dCpu"></i><i id="sCpu"></i><i id="aTemp"></i><i id="dTemp"></i><i id="sTemp"></i><i id="aRam"></i><i id="dRam"></i><i id="sRam"></i></div>
+<div id="gastK" style="margin-bottom:22px"><h2>Darauf läuft</h2><div id="gastL"></div></div>
 <div class="fragen">
- <div class="karte frage"><div class="q">Wie beschäftigt?</div><div class="a" id="aCpu">–</div><div class="d" id="dCpu"></div><div class="skala"><i id="sCpu"></i></div></div>
- <div class="karte frage"><div class="q">Wie warm?</div><div class="a" id="aTemp">–</div><div class="d" id="dTemp"></div><div class="skala"><i id="sTemp"></i></div></div>
- <div class="karte frage"><div class="q">Speicher voll?</div><div class="a" id="aRam">–</div><div class="d" id="dRam"></div><div class="skala"><i id="sRam"></i></div></div>
  <div class="karte frage"><div class="q">Plex wandelt um?</div><div class="a" id="aPlex">–</div><div class="d" id="dPlex"></div></div>
  <div class="karte frage netzk"><div class="q">Datenverkehr?</div><div class="a" id="aNetz">–</div>
   <div class="pfeile"><div><span class="pf rein">↓</span><b id="rx">–</b><small>kommt rein</small></div><div><span class="pf raus">↑</span><b id="tx">–</b><small>geht raus</small></div></div>
@@ -375,7 +430,7 @@ body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px
 </section>
 
 <section id="s-netz" hidden>
-<div class="karte zustand"><div class="ampel" id="nAmpel">✓</div><div><b id="nTitel">–</b><span id="nText"></span></div></div>
+<span id="nAmpel" hidden></span><p class="gs" style="margin:0 0 8px"><b id="nTitel" style="display:block;font-weight:600;color:var(--txt)">–</b><span id="nText"></span></p>
 <div class="fragen">
  <div class="karte frage"><div class="q">Wie viel los?</div><div class="a" id="nLos">–</div><div class="d" id="nLosD"></div><div class="skala"><i id="sNetz"></i></div></div>
  <div class="karte frage"><div class="q">Heute verbraucht?</div><div class="a" id="nHeute">–</div><div class="d" id="nMonat"></div></div>
@@ -394,7 +449,7 @@ body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px
 <iframe id="nSpeed" class="nrahmen" title="Speedtest"></iframe>
 </section>
 <section id="s-live" hidden></section>
-<section id="s-ag" hidden>
+<section id="s-ag" hidden><button class="zur" data-geh="mehr"><svg viewBox="0 0 9 15"><path d="M7.500 1.500l-6 6 6 6"/></svg>Mehr</button><h1 class="gt" style="margin-bottom:16px">AdGuard</h1>
 <div class="karte" id="pAg" hidden>
  <h2>AdGuard verbinden</h2>
  <div class="erkl" style="margin:-6px 0 10px">Damit hier die aufgerufenen Seiten erscheinen.</div>
@@ -427,34 +482,30 @@ body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px
 </section>
 
 <section id="s-strom" hidden>
-<div class="karte zustand"><div class="ampel" id="sAmpel">⚡</div><div><b id="sTitel">Strom wird geladen …</b><span id="sText"></span></div></div>
+<h1 class="gt" id="sKostS">Strom</h1><p class="gs" id="sKostT"></p>
+<div class="usvz" id="sUsv"><div id="usvBild"></div><div><b id="sTitel">Strom wird geladen …</b><span id="sText"></span></div></div><span id="sAmpel" hidden></span>
+<div id="sKostK" hidden style="margin:14px 0 22px"><div id="sKost"></div></div>
 <div class="karte">
- <div class="kopfz"><h2 style="margin:0">Zinto 1000 · gesamt</h2><span class="gross" id="sZW">–</span></div>
+ <div class="kopfz"><h2 style="margin:0">Verlauf an der USV</h2><span class="gross" id="sZW">–</span></div>
  <div class="erkl" id="sZD" style="margin:4px 0 12px"></div>
  <div class="tabs" id="sTabs"><button data-b="24h" class="an">24 Std</button><button data-b="7t">7 Tage</button><button data-b="30t">30 Tage</button></div>
  <div class="lg"><span style="--c:#00ae42">Zinto gesamt</span><span style="--c:#6aa9ff" id="sLg2">Gerät antippen</span></div>
  <canvas id="sKurve"></canvas>
  <div class="erkl" id="sHeute"></div>
 </div>
-<div class="karte">
- <h2>Steckdosen</h2>
+<details class="aufk"><summary>Steckdosen an den USVs</summary><div class="karte">
  <div class="erkl" style="margin:-8px 0 4px">Belegte Dose antippen = Verlauf, freie Dose antippen = Gerät eintragen.</div>
  <div id="sDosen"></div>
-</div>
+</div></details>
 <div class="karte">
  <div class="kopfz"><h2>Drucker</h2><span class="zr" id="sDruckSum"></span></div>
  <div id="sDruck"></div>
-</div>
-<div class="karte" id="sKostK" hidden>
- <div class="kopfz"><h2 style="margin:0">Stromkosten</h2><span class="gross" id="sKostS"></span></div>
- <div class="erkl" id="sKostT" style="margin:4px 0 12px"></div>
- <div id="sKost"></div>
 </div>
 <div class="karte">
  <h2>Ohne USV</h2>
  <div id="sWand"></div>
 </div>
-<div class="karte" id="sEditK">
+<details class="aufk"><summary>Einstellungen und Stromausfall-Wächter</summary><div class="karte" id="sEditK">
  <button class="mehr" id="sEditAuf" style="margin-top:0">Geräte und Dosen bearbeiten</button>
  <div id="sEdit" hidden>
   <div id="sEditL"></div>
@@ -495,10 +546,10 @@ body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px
   <div class="erkl" id="sHaMsg"></div>
  </details>
 </div>
-<datalist id="sZ2m"></datalist>
+</details><datalist id="sZ2m"></datalist>
 </section>
 <section id="s-pis" hidden>
-<div class="karte zustand"><div class="ampel" id="piAmpel">✓</div><div><b id="piTitel">Pis werden geladen …</b><span id="piText"></span></div></div>
+<button class="zur" data-geh="mehr"><svg viewBox="0 0 9 15"><path d="M7.500 1.500l-6 6 6 6"/></svg>Mehr</button><h1 class="gt" id="piTitel">Pis werden geladen …</h1><p class="gs" id="piText" style="margin-bottom:18px"></p><span id="piAmpel" hidden></span>
 <div class="pw-zwei"><button class="knopf" data-a="alle">Alle Pis aktualisieren</button><button class="knopf zweit" data-a="neu">＋ Pi hinzufügen</button></div>
 <div id="piListe"></div>
 <div class="karte"><div class="erkl" style="margin:0">Ein neuer Pi braucht einmal den Pulswerk-Schlüssel. „Pi hinzufügen“ zeigt dir den Befehl zum Kopieren.</div></div>
@@ -506,15 +557,11 @@ body.wand #wKopf{display:flex;align-items:center;gap:26px;padding:20px 30px 12px
 </main>
 <div class="pw-schicht" id="pwSchicht" hidden><div class="pw-fenster" id="pwFenster"></div></div>
 <nav class="unten">
- <button data-s="wache"><svg viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></svg>Wache</button>
- <button data-s="nuc" class="an"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>NUC</button>
- <button data-s="netz"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2"/></svg>Netz</button>
- <button data-s="live"><svg viewBox="0 0 24 24"><path d="M2.5 12h4l2.5-6 4 12 3-8 1.5 2h4"/></svg>Live</button>
- <button data-s="ag"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/></svg>AdGuard</button>
- <button data-s="ger"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="13" height="10" rx="1.5"/><path d="M1.5 18h16"/><rect x="18" y="8" width="4" height="10" rx="1"/></svg>Geräte</button>
- <button data-s="plan"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="5" rx="1.2"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.2"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.2"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/></svg>Plan</button>
- <button data-s="pis"><svg viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="6.5"/><path d="M6.5 3.5c3 0 5 1.5 5.5 4.5-3 0-5-1.5-5.5-4.5zM17.5 3.5c-3 0-5 1.5-5.5 4.5 3 0 5-1.5 5.5-4.5z"/></svg>Pis</button>
- <button data-s="strom"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>Strom</button>
+ <button data-s="wache"><svg viewBox="0 0 26 26"><path d="M4 11 13 4l9 7v11H4z"/><path d="M10.500 22v-6h5v6"/></svg>Zuhause</button>
+ <button data-s="plan"><svg viewBox="0 0 26 26"><rect x="9.500" y="3" width="7" height="6" rx="1.500"/><rect x="3" y="17" width="7" height="6" rx="1.500"/><rect x="16" y="17" width="7" height="6" rx="1.500"/><path d="M13 9v4M6.500 17v-4h13v4"/></svg>Netz</button>
+ <button data-s="nuc"><svg viewBox="0 0 26 26"><rect x="4" y="4" width="18" height="7.500" rx="2"/><rect x="4" y="14.500" width="18" height="7.500" rx="2"/><path d="M8 7.800h.01M8 18.300h.01"/></svg>Server</button>
+ <button data-s="strom"><svg viewBox="0 0 26 26"><path d="M14.500 3 6 14.500h6L11 23l9-12h-6z"/></svg>Strom</button>
+ <button data-s="mehr"><svg viewBox="0 0 26 26"><path d="M5 8h16M5 13h16M5 18h16"/></svg>Mehr</button>
 </nav>
 <script>
 const $=id=>document.getElementById(id);
@@ -599,7 +646,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{BEREICH=b.da
 async function holen(){
  let d;
  try{d=await (await fetch('api/werte',{cache:'no-store'})).json()}
- catch(e){$('live').innerHTML='<i style="background:var(--rot)"></i><span>nicht erreichbar</span>';return}
+ catch(e){$('live').innerHTML='<i style="background:var(--rot)"></i><span>nicht erreichbar</span>';$('zTitel').textContent='Pulswerk antwortet gerade nicht';return}
  const s=d.sensor;
  $('live').innerHTML=`<i style="background:${s?'var(--gruen2)':'var(--gelb)'}"></i><span>${s?'live':'eingeschränkt'}</span>`;
  const h=$('hinweis');
@@ -615,11 +662,13 @@ async function holen(){
  const g=d.gpu||{};
  if(g.video!=null&&!g.fehlt){const um=g.video>3;$('aPlex').textContent=um?'Ja':'Nein';$('aPlex').style.setProperty('--f',um?F.mittel:F.gut);$('dPlex').textContent=um?'Grafikchip rechnet Video um':'Filme laufen direkt (Direct Play)'}
  else{$('aPlex').textContent='–';$('dPlex').textContent='Messung fehlt noch'}
+ $('tT').firstChild.textContent=cpuT!=null?z(cpuT)+' °C':'–';$('tC').firstChild.textContent=z(cpu)+' %';if(d.ram_max)$('tR').firstChild.textContent=z(d.ram/1073741824)+' von '+z(d.ram_max/1073741824);
+ for(const [i,v,g1,r1] of [['tT',cpuT,65,80],['tC',cpu,40,75],['tR',d.ram_max?d.ram/d.ram_max*100:0,75,90]]){const s1=stufe(v||0,g1,r1);$(i).style.setProperty('--f',s1==='gut'?'var(--txt)':F[s1])}
  // Gesamt
  const schlimm=[sc,cpuT!=null?stufe(cpuT,65,80):'gut',d.ram_max?stufe(d.ram/d.ram_max*100,75,90):'gut'];
  const ges=schlimm.includes('hoch')?'hoch':schlimm.includes('mittel')?'mittel':'gut';
  $('ampel').style.setProperty('--f',F[ges]);$('ampel').textContent={gut:'✓',mittel:'!',hoch:'!!'}[ges];
- $('zTitel').textContent={gut:'Alles im grünen Bereich',mittel:'Der NUC arbeitet gerade',hoch:'Der NUC ist am Limit'}[ges];
+ $('zTitel').textContent={gut:'Hat gut Luft, nichts zu tun',mittel:'Arbeitet gerade, kein Problem',hoch:'Ist am Limit. Unten steht, wer so viel arbeitet'}[ges];
  $('zText').textContent={gut:'Nichts zu tun – der NUC hat genug Luft.',mittel:'Kein Problem, er ist nur gerade beschäftigt oder warm.',hoch:'Schau unten, wer gerade so viel arbeitet.'}[ges];
  // Temperaturen
  const zeilen=[['🧠','Prozessor','das Gehirn des NUC',T.cpu,65,80],['💾','SSD','die Festplatte',T.ssd,55,70],['🔌','Hauptplatine','die Platine darunter',T.brett,60,75]];
@@ -661,6 +710,7 @@ verlaufHolen();setInterval(()=>{if(BEREICH==='1h'||Date.now()%60000<10000)verlau
 
 // ================= Netzwerk & Protokoll =================
 let SEITE='nuc',NETZD=null,pFilter='',pAnsicht='',monAlle=false;
+const REITER={nas:'wache',plan:'plan',ger:'plan',live:'plan',netz:'plan',ag:'mehr',pis:'mehr',sich:'mehr',dienste:'mehr',meld:'mehr'};
 const UNTER={wache:'Läuft alles?',nuc:"So geht's dem NUC",netz:'Heimnetz & Internet',plan:'Plan vom Heimnetz',strom:'USVs, Steckdosen & Verbrauch',prot:'Aufgerufene Seiten',pis:'Raspberry Pis',live:'Live im Netz',ag:'AdGuard & Skripte',ger:'Geräte im Netz'};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FARB=['#6aa9ff','#19d36b','#c58bff','#f2b84b','#ff8a6b'];
@@ -669,9 +719,9 @@ const gross=b=>b>=1e9?z(b/1e9,1)+' GB':b>=1e6?z(b/1e6,0)+' MB':z(b/1e3,0)+' kB';
 const mbitS=b=>{const v=b/1e6;return v>=100?z(v,0)+' Mbit/s':v>=1?z(v,1)+' Mbit/s':z(b/1e3,0)+' kbit/s'};
 function kurzN(n){n=String(n||'');if(/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n))return 'Gerät '+n.slice(0,4);if(/^100\.\d+\.\d+\.\d+$/.test(n))return 'Unterwegs ·'+n.split('.').pop();return n}
 const anfang=n=>(kurzN(n).replace(/^[^A-Za-zÄÖÜäöü0-9]+/,'')[0]||'?').toUpperCase();
-function seite(s){if(s==='prot')s='live';if(s==='netz')setTimeout(speedLadenRahmen,0);SEITE=s;['wache','nuc','netz','plan','strom','prot','pis','live','ag','ger'].forEach(k=>$('s-'+k).hidden=k!==s);rahmenZeigen(s);
- document.querySelectorAll('nav.unten button').forEach(b=>b.classList.toggle('an',b.dataset.s===s));
- $('unterzeile').textContent=UNTER[s];scrollTo(0,0);if(s==='plan'){planHolen();zrHolen()}else if(s==='wache')wacheHolen();else if(s==='pis')piHolen();else if(s==='strom'){stromHolen();stromVerlauf();kostenHolen()}else if(s==='live'||s==='ger'){}else if(s!=='nuc')netzHolen();else{zeichnen();netzZeichnen()}
+function seite(s){if(s==='prot')s='live';if(s==='netz')setTimeout(speedLadenRahmen,0);SEITE=s;['wache','nas','mehr','sich','dienste','meld','nuc','netz','plan','strom','prot','pis','live','ag','ger'].forEach(k=>$('s-'+k).hidden=k!==s);$('nKopf').hidden=REITER[s]!=='plan';document.querySelectorAll('#nSeg button').forEach(b=>b.classList.toggle('an',b.dataset.geh===s));rahmenZeigen(s);
+ document.querySelectorAll('nav.unten button').forEach(b=>b.classList.toggle('an',b.dataset.s===(REITER[s]||s)));
+ scrollTo(0,0);if(s==='plan'){planHolen();zrHolen()}else if(['wache','nas','mehr','sich','dienste','meld'].includes(s)){if(WA)wacheZeigen();wacheHolen()}else if(s==='pis')piHolen();else if(s==='strom'){stromHolen();stromVerlauf();kostenHolen()}else if(s==='live'||s==='ger'){}else if(s!=='nuc')netzHolen();else{zeichnen();netzZeichnen();wacheHolen()}
  try{localStorage.setItem('pw_seite',s)}catch(e){}}
 document.querySelectorAll('nav.unten button').forEach(b=>b.onclick=()=>seite(b.dataset.s));
 function kaestchen(b,max){const n=b<=0?0:Math.max(1,Math.min(5,5-Math.round(Math.log2(max/b))));return `<div class="stufe">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'an b':''}"></i>`).join('')}</div>`}
@@ -736,7 +786,7 @@ $('pOk').onclick=async()=>{const name=$('pName').value.trim();await fetch('api/n
 $('pAgOk').onclick=async()=>{$('pAgMsg').textContent='Prüfe …';const r=await (await fetch('api/netz/adguard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('pAgU').value,pass:$('pAgP').value})})).json();$('pAgMsg').textContent=r.ok?'Verbunden.':'Anmeldung abgelehnt: '+(r.fehler||'');if(r.ok){$('pAgP').value='';netzHolen()}};
 setInterval(netzHolen,10000);
 addEventListener('resize',()=>{if(NETZD)netzKurve(NETZD.verlauf)});
-try{const s0=localStorage.getItem('pw_seite');if(s0&&s0!=='nuc')seite(s0)}catch(e){}
+try{const s0=localStorage.getItem('pw_seite');seite(s0&&$('s-'+s0)&&s0!=='nas'?s0:'wache')}catch(e){seite('wache')}
 if(['#netz','#plan','#prot'].includes(location.hash))seite(location.hash.slice(1));
 
 // ================= Plan =================
@@ -878,14 +928,14 @@ function planZeigen(d){
  L2.sort((a,b)=>/sel/.test(a[0])-/sel/.test(b[0]));
  let hoehe=YA+110;
  // Geräte hinter einem Anschluss; steckt darin noch ein Switch, folgt seine Reihe darunter
- const reihen=(K,ax,y0,Y1,w)=>{const sp=B>560?7:4,kb=(B-16)/sp,ZH=127,links=8,wl=w?' w':'';let tiefer=null;
+ const reihen=(K,ax,y0,Y1,w)=>{const sp=B>560?7:4,kb=(B-16)/sp,ZH=135,links=8,wl=w?' w':'';let tiefer=null;
   K.forEach((x,i)=>{const r=Math.floor(i/sp),cx=Math.round(16+kb*(i%sp+.5)-4),yb=Y1+r*ZH,yo=yb+14,cl='sel'+wl+(x.on===false?' aus':'');
    if(r===0)L2.push([cl,eck(ax,y0,yb,cx,yo),ipsV(x)]);else L2.push([cl,`M${r===Math.ceil(K.length/sp)-1?links+R:links} ${yb}H${cx-R}Q${cx} ${yb} ${cx} ${yb+R}V${yo}`,ipsV(x)]);
    if(x.kinder)tiefer={x,cx,yo};
    h+=`<div class="nn${x.kinder?' ast2 sel':''}${x.on===false?' aus':''}${x.nur||x.ruht?' nurh':''}" style="left:${cx}px;top:${yo}px;width:${Math.floor(kb)-3}px" role="button" ${x.k?`data-ding="${esc(x.k)}"`:''}>${ico(x,x.kinder?`<span class="cnt">${x.kinder.length}</span>`:'')}<b>${esc(x.name.replace('USV Zinto 1000','USV Zinto').replace('Home Assistant','Home Assist.').replace(' (Windows)','').replace('LG-Fernseher','Fernseher'))}</b>${ipk(x.ip)}${x.k?prt(x.k):''}</div>`});
   const rz=Math.ceil(K.length/sp);if(rz>1){const u=Y1+(rz-1)*ZH;L2.push(['sel'+wl,`M${Math.round(16+kb*.5-4)} ${Y1}H${links+R}Q${links} ${Y1} ${links} ${Y1+R}V${u-R}Q${links} ${u} ${links+R} ${u}`,K.slice(sp).map(ipsV).join()])}
-  const ende=Y1+rz*ZH;return tiefer?reihen(tiefer.x.kinder,tiefer.cx,tiefer.yo+(tiefer.x.k&&prt(tiefer.x.k)?103:86),ende+8,w):ende+4};
- if(auf.kinder)hoehe=reihen(auf.kinder,ax,YA+(auf.k&&prt(auf.k)?103:86),YA+122,auf.w);
+  const ende=Y1+rz*ZH;return tiefer?reihen(tiefer.x.kinder,tiefer.cx,tiefer.yo+(tiefer.x.k&&prt(tiefer.x.k)?115:90),ende+12,w):ende+4};
+ if(auf.kinder)hoehe=reihen(auf.kinder,ax,YA+(auf.k&&prt(auf.k)?115:90),YA+130,auf.w);
  h=`<svg viewBox="0 0 ${B} ${hoehe}">${L2.map(([k,p,v])=>`<path class="${k}" data-v="${v||''}" d="${p}"/>`).join('')}${L2.map(([k,p,v],i)=>/aus/.test(k)?'':`<path class="pu${/sel/.test(k)?' sel':''}" data-v="${v||''}" pathLength="100" style="animation-delay:-${(i*.37%2.6).toFixed(2)}s" d="${p}"/>`).join('')}</svg>`+h;
  if(h!==plNetzAlt){plNetzAlt=h;$('plNetz').style.height=hoehe+'px';$('plNetz').innerHTML=h}
  plHoehe=hoehe;plAeste=aeste.filter(a=>a.ast&&a.kinder.length>1).map(a=>a.ast);
@@ -924,26 +974,87 @@ const dauT=s=>s<5400?Math.max(1,Math.round(s/60))+' Min.':s<129600?Math.round(s/
 const FS={gut:'#19d36b',gelb:'#f2b84b',rot:'#ff6b5e'};
 const groT=b=>b>=1e9?z(b/1e9,b>=1e10?0:1)+' GB':z(b/1e6,0)+' MB';
 const tagT=t=>t.replace('sun','Sonntag').replace('mon','Montag').replace('sat','Samstag');
-async function wacheHolen(){if(SEITE!=='wache'&&!document.body.classList.contains('wand'))return;
+// Geräte zeichnen: dunkles Gehäuse, Lämpchen in Grün, Gelb oder Rot
+const G_DEF=`<defs><linearGradient id="geh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4c52"/><stop offset=".05" stop-color="#2c2e32"/><stop offset="1" stop-color="#1b1c1f"/></linearGradient><linearGradient id="tray"><stop offset="0" stop-color="#43464c"/><stop offset=".18" stop-color="#34363b"/><stop offset="1" stop-color="#25272a"/></linearGradient><linearGradient id="wei" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9ccd1"/></linearGradient><linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b8e95"/><stop offset=".12" stop-color="#5d6067"/><stop offset="1" stop-color="#3b3d42"/></linearGradient><linearGradient id="bo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d53"/><stop offset="1" stop-color="#2b2d31"/></linearGradient><radialGradient id="wl"><stop offset="0" stop-color="#fff" stop-opacity=".085"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>${[['gut','#d9ffe8','#2fe081'],['gelb','#fff1cf','#ffb02e'],['rot','#fff','#ff5a4a'],['aus','#777','#777']].map(([n,a,b])=>`<radialGradient id="l-${n}"><stop offset="0" stop-color="${a}"/><stop offset=".35" stop-color="${b}"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
+// Farbverläufe einmal für alle Bilder: in ausgeblendeten Abschnitten würden sie nicht gelten
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${G_DEF}</svg>`);
+const gSch=(x,y,w)=>`<ellipse cx="${x+w/2}" cy="${y+1}" rx="${w/2+3}" ry="5" fill="#000" fill-opacity=".45"/>`;
+const gLed=(x,y,st='gut',r=3.6)=>`<circle cx="${x}" cy="${y}" r="${st==='rot'?r*1.9:r}" fill="url(#l-${st})"/>`;
+const gBrett=y=>`<rect x="8" y="${y}" width="386" height="8" rx="2" fill="url(#bo)"/><rect x="8" y="${y}" width="386" height="1" fill="#fff" fill-opacity=".25"/>`;
+function gNas(x,yb,h,pl,ok=true){const s=h/96,pw=20*s,gap=2.6*s,ri=15*s,w=12*s+pl.length*pw+(pl.length-1)*gap+ri,y=yb-h;
+ let o=gSch(x,yb,w)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${5*s}" fill="url(#geh)"/><rect x="${x+.6}" y="${y+.6}" width="${w-1.2}" height="${h-1.2}" rx="${4.6*s}" fill="none" stroke="#fff" stroke-opacity=".13"/>`;
+ pl.forEach((p,i)=>{const a=x+6*s+i*(pw+gap),b=y+15*s,H=h-22*s,weg=p.status==='fehlt';
+  o+=gLed(a+pw/2,y+8.5*s,!ok?'aus':weg?'gelb':p.stufe,3.3*s)+(weg?`<rect x="${a}" y="${b}" width="${pw}" height="${H}" rx="${2*s}" fill="#08090a"/><rect x="${a+.8}" y="${b+.8}" width="${pw-1.6}" height="${H-1.6}" rx="${1.6*s}" fill="none" stroke="#ffb02e" stroke-width="1.6"/>`
+  :`<rect x="${a}" y="${b}" width="${pw}" height="${H}" rx="${2*s}" fill="url(#tray)"/><rect x="${a+3*s}" y="${b+4*s}" width="${pw-6*s}" height="${12*s}" rx="${1.5*s}" fill="#17181a"/><circle cx="${a+pw/2}" cy="${b+H-8*s}" r="${2.3*s}" fill="#17181a" stroke="#5a5d64" stroke-width=".8"/><text x="${a+pw/2}" y="${b+H*.56}" text-anchor="middle" font-size="${11.5*s}" font-weight="600" fill="${p.stufe==='gut'?'#e6e8eb':FS[p.stufe]}">${p.temp==null?'':z(p.temp)+'°'}</text>`)});
+ return [o+gLed(x+w-ri/2-1,y+8.5*s,ok?'gut':'rot',3.3*s)+`<circle cx="${x+w-ri/2-1}" cy="${y+h-13*s}" r="${4*s}" fill="none" stroke="#6b6e75" stroke-width="1.3"/><rect x="${x+w-ri/2-3.5*s}" y="${y+h-38*s}" width="${5*s}" height="${12*s}" rx="1" fill="#0d0e0f"/>`,w]}
+const gFritz=(x,y,st)=>gSch(x,y,144)+`<path d="M${x+4} ${y-34}q66-12 132 0l6 26q0 5-5 5H${x+3}q-5 0-5-5z" fill="url(#wei)"/><path d="M${x+4} ${y-34}q66-12 132 0l2 8q-67-9-136 0z" fill="#cf3a34"/>${[0,1,2,3,4].map(i=>`<rect x="${x+38+i*14}" y="${y-17}" width="7" height="2.6" rx="1.3" fill="${st==='rot'?'#e0342a':i===3?'#a7abb2':'#1fbf69'}"/>`).join('')}<rect x="${x+10}" y="${y-3}" width="14" height="3" fill="#777"/><rect x="${x+116}" y="${y-3}" width="14" height="3" fill="#777"/>`;
+const gSwitch=(x,y,st)=>gSch(x,y,112)+`<rect x="${x}" y="${y-26}" width="112" height="26" rx="3" fill="url(#alu)"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${x+12+i*11.4}" y="${y-15}" width="8.5" height="8.5" rx="1" fill="#101113"/>${gLed(x+16.2+i*11.4,y-19.5,st,2.1)}`).join('')}`;
+const gNuc=(x,y,st)=>gSch(x,y,78)+`<rect x="${x}" y="${y-34}" width="78" height="34" rx="6" fill="url(#alu)"/><rect x="${x}" y="${y-34}" width="78" height="7" rx="3.5" fill="#1b1c1f"/><rect x="${x+11}" y="${y-19}" width="13" height="5.5" rx="1" fill="#101113"/><rect x="${x+28}" y="${y-19}" width="13" height="5.5" rx="1" fill="#101113"/><circle cx="${x+65}" cy="${y-16}" r="4.5" fill="#1b1c1f"/>${gLed(x+65,y-16,st,3.4)}`;
+const gUsv=(x,y,w,ok)=>gSch(x,y,66)+`<rect x="${x}" y="${y-96}" width="66" height="96" rx="5" fill="url(#geh)"/><rect x="${x+7}" y="${y-84}" width="52" height="29" rx="3" fill="#0f2b3a"/><text x="${x+33}" y="${y-64.5}" text-anchor="middle" font-size="14" font-weight="700" fill="#a9e6ff">${w==null?'–':z(w)+' W'}</text>${[0,1,2,3,4,5].map(i=>`<rect x="${x+13}" y="${y-44+i*6}" width="40" height="2.4" rx="1.2" fill="#101113"/>`).join('')}${gLed(x+33,y-49.5,ok===false?'rot':ok==null?'aus':'gut',2.6)}`;
+const gPi=(x,y,st)=>gSch(x,y,60)+`<rect x="${x}" y="${y-24}" width="60" height="24" rx="4" fill="url(#wei)"/><rect x="${x+8}" y="${y-14}" width="12" height="8" rx="1" fill="#33363b"/><rect x="${x+24}" y="${y-14}" width="12" height="8" rx="1" fill="#33363b"/>${gLed(x+49,y-10,st,3)}`;
+const bildSvg=(i,b,h)=>`<svg viewBox="0 0 ${b} ${h}" aria-hidden="true">${i}</svg>`;
+const buehne=(i,h,yb)=>`<svg viewBox="0 0 402 ${h}" aria-hidden="true"><ellipse cx="201" cy="${h*.55}" rx="205" ry="${h*.6}" fill="url(#wl)"/>${gBrett(yb)}${i}</svg>`;
+const NAS_ID={dscloud:'dscloud',ds2:'synology'},NAS_WAS={dscloud:'Dateien und Backups',synology:'Filme und Serien'};
+function nasHinweis(n){const p=n.platten.find(x=>x.stufe!=='gut'),v=n.speicher.find(x=>x.stufe!=='gut');return p?`Platte ${p.nr} ${p.warnung?'tauschen':p.status}`:v?(v.status!=='gesund'?v.status:'fast voll'):''}
+const nasVoll=n=>{const v=n.speicher.reduce((a,x)=>(x.prozent||0)>(a.prozent||0)?x:a,n.speicher[0]||{});return v.prozent!=null?z(v.prozent)+' % voll':''};
+function regalZeigen(d){
+ const weg=d.probleme.filter(p=>!p.stumm),kap=id=>weg.find(p=>p.id===id),name=p=>PL_CT[p.name]||gross1(p.name);
+ const nas=v=>d.nas.nas.find(n=>n.id===v)||{platten:[],speicher:[]},D=nas('dscloud'),S=nas('synology');
+ const nucWeg=weg.filter(p=>/^(ct:|c:)/.test(p.id)),nst=kap('g:pve')||nucWeg.length?'rot':'gut',sw=PLAN&&((PLAN.fritz||{}).geraete||[]).find(g=>/gs1900/i.test(g.name));
+ const T=(x,y,n,t,f)=>`<text x="${x}" y="${y}" font-size="14.5" font-weight="600" fill="#f3f4f5">${esc(n)}${t?`<tspan dx="6" font-weight="500" fill="${f||'#b3b7be'}">${esc(t)}</tspan>`:''}</text>`;
+ const g=(k,l,x,y,w,h,i,rot)=>`<g class="dg" data-dgeraet="${k}" role="button" tabindex="0" aria-label="${esc(l)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${i}${rot?`<rect x="${x+3}" y="${y+2}" width="${w-6}" height="${h-36}" rx="10" fill="none" stroke="#ff7466" stroke-width="2"/>`:''}</g>`;
+ const kurz=t=>t.length>11?t.slice(0,10)+'…':t;
+ let y=62,o=gBrett(y)+gBrett(222)+gBrett(382);o=[34,190,350].map(c=>`<ellipse cx="201" cy="${c}" rx="205" ry="70" fill="url(#wl)"/>`).join('')+o;
+ o+=g('fritz','FritzBox',14,12,156,86,gFritz(22,y,kap('g:fritz')||kap('netz')?'rot':'gut')+T(22,89,'FritzBox',kap('netz')?'offline':'',FS.rot),kap('g:fritz')||kap('netz'));
+ o+=g('switch','Switch',172,26,122,72,gSwitch(176,y,sw?sw.aktiv?'gut':'rot':'gut')+T(176,89,'Switch'));
+ o+=g('pve','NUC10',297,18,93,80,gNuc(304,y,nst)+T(304,89,'NUC10',nucWeg.length===1?kurz(name(nucWeg[0])):nucWeg.length?nucWeg.length+' aus':'',FS.rot).replace(/font-size="14.5"/,nucWeg.length?'font-size="13"':'font-size="14.5"'),nst==='rot');
+ y=222;const [a,w1]=gNas(22,y,96,D.platten.filter(p=>p.nr[0]!=='E'),!kap('g:dscloud')),[b]=gNas(22+w1+7,y,96,D.platten.filter(p=>p.nr[0]==='E'),!kap('g:dscloud')),hD=nasHinweis(D);
+ o+=g('dscloud','DsCLoud',14,118,228,140,(D.platten.length?a+b:'')+T(22,249,'DsCLoud',kap('g:dscloud')?'antwortet nicht':hD||nasVoll(D),kap('g:dscloud')?FS.rot:hD?FS.gelb:''),kap('g:dscloud'));
+ o+=g('usv','USV',306,118,84,140,gUsv(314,y,d.usv_watt,!kap('g:usv'))+T(314,249,'USV'),kap('g:usv'));
+ y=382;const [c]=gNas(22,y,96,S.platten,!kap('g:ds2')),hS=nasHinweis(S);
+ o+=g('ds2','DS1819+',14,278,222,140,(S.platten.length?c:'')+T(22,409,'DS1819+',kap('g:ds2')?'antwortet nicht':hS||nasVoll(S),kap('g:ds2')?FS.rot:hS?FS.gelb:''),kap('g:ds2'));
+ o+=g('adguard-pi','AdGuard-Pi',245,346,82,72,gPi(253,y,kap('g:adguard-pi')?'rot':'gut')+T(253,409,'AdGuard'),kap('g:adguard-pi'));
+ const h=`<svg viewBox="0 0 402 416">${o}</svg>`;if($('regal').dataset.h!==h){$('regal').dataset.h=h;$('regal').innerHTML=h}}
+let nasOffen='synology';
+function nasSeite(){const n=WA&&WA.nas.nas.find(x=>x.id===nasOffen);if(!n)return;const g=PLAN&&PLAN.geraete.find(x=>NAS_ID[x.id]===n.id),adr=g&&(PLAN.adressen||{})[g.ip]||{},e=n.platten.filter(p=>p.nr[0]==='E'),i=n.platten.filter(p=>p.nr[0]!=='E'),f=e.length?1.52:1.7,h=nasHinweis(n);
+ const [a,w1]=gNas(0,96,96,i),[b,w2]=e.length?gNas(w1+7,96,96,e):['',-7],w=w1+7+w2,k=96*f;
+ $('nasS').innerHTML=`<h1 class="gt">${esc(n.name)}</h1><p class="gs">${NAS_WAS[n.id]||''}</p><div class="gross-g">${buehne(`<g transform="translate(${201-w*f/2} ${182-k}) scale(${f})">${a+b}</g>`,200,182)}</div>`
+ +(h?`<div class="auft g"><div><b>${esc(h[0].toUpperCase()+h.slice(1))}</b><small>${n.platten.some(p=>p.stufe!=='gut')?'Bald ersetzen und vorher die Sicherung prüfen.':'Im Speicher-Manager der NAS nachsehen.'}</small></div></div>`:'')
+ +`<h2 style="margin-top:26px">Speicher</h2>`+n.speicher.map(v=>`<div style="margin-bottom:16px"><div class="bala" style="--c:${v.prozent>=85?'var(--gelb)':'var(--gruen)'}"><i style="width:${v.prozent||0}%"></i></div><div style="display:flex;margin-top:8px"><b style="font-weight:600">${n.speicher.length>1?'Speicher '+v.nr+': ':''}${v.belegt_tb==null?'–':z(v.belegt_tb,1)+' TB belegt'}</b><span style="margin-left:auto;color:var(--txt2)">${v.gesamt_tb?z(v.gesamt_tb-v.belegt_tb,1)+' TB frei':''}</span></div></div>`).join('')
+ +`<div class="gz"><b>Gehäuse</b><span style="${n.temp_stufe==='gut'?'':'color:var(--gelb)'}">${n.temp==null?'–':z(n.temp)+' °C'}</span></div>`+(g?plZeile('IP-Adresse',g.ip,1)+plZeile('Tailscale-IP',adr.ts,1)+`<div class="bt"><a class="h" href="${esc(plU(g)||g.url)}" target="_blank" rel="noopener">Öffnen</a>${adr.ddu?`<a href="${esc(adr.ddu)}" target="_blank" rel="noopener">Über myDS öffnen</a>`:''}</div>`:'')}
+function geraetTippen(k){if(NAS_ID[k]){nasOffen=NAS_ID[k];nasSeite();seite('nas');return}if(k==='pve')return seite('nuc');if(k==='usv')return seite('strom');
+ if(!PLAN)return;if(!PL_DING)planZeigen(PLAN);const id=k==='switch'?Object.keys(PL_DING).find(i=>/gs1900/i.test(PL_DING[i].name||'')):k;if(id)plBlatt(id)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-dgeraet]');if(g)geraetTippen(g.dataset.dgeraet)});
+document.addEventListener('keydown',e=>{const g=(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-dgeraet]');if(g){e.preventDefault();geraetTippen(g.dataset.dgeraet)}});
+var planZeit;
+async function wacheHolen(){if(!['wache','nas','mehr','sich','dienste','meld','nuc'].includes(SEITE)&&!document.body.classList.contains('wand'))return;
  try{const r=await fetch('api/app/status',{cache:'no-store'});WA=await r.json();if(!WA.ok)throw 0;wacheZeigen()}
- catch(e){$('wTitel').textContent='Pulswerk antwortet nicht';$('wAmpel').textContent='!';$('wAmpel').style.setProperty('--f',F.hoch);$('wkT').textContent='Keine Verbindung';$('wKopf').style.setProperty('--f',F.hoch);$('wkA').textContent='!'}}
-function wacheText(d){const l=d.probleme.filter(p=>!p.stumm);return d.ampel==='grau'?['Wird geprüft …','…','#7c7c84']:l.length?[l.length===1?l[0].name+' antwortet nicht':l.length+' Dienste antworten nicht','!',F.hoch]:['Alles läuft','✓',F.gut]}
-function wacheZeigen(){const d=WA,[t,zei,f]=wacheText(d);
- $('wTitel').textContent=t;$('wAmpel').textContent=zei;$('wAmpel').style.setProperty('--f',f);
- $('wText').textContent=d.zeit?`${d.laufen} von ${d.gesamt} Diensten antworten · geprüft ${seitT(d.zeit)}`:'Die erste Prüfung läuft';
+ catch(e){$('wTitel').textContent='Pulswerk antwortet nicht';$('wText').textContent='Neuer Versuch in 15 Sekunden';$('wkT').textContent='Keine Verbindung';$('wKopf').style.setProperty('--f',F.hoch);$('wkA').textContent='!';return}
+ if(!PLAN||Date.now()-(planZeit||0)>60000){planZeit=Date.now();try{const p=await (await fetch('api/plan',{cache:'no-store'})).json();if(SEITE!=='plan'){PLAN=p;planZeigen(p);plNetzAlt=''}wacheZeigen()}catch(e){}}}
+function wacheText(d){const l=d.probleme.filter(p=>!p.stumm);return d.ampel==='grau'?['Wird geprüft …','…','#7c7c84']:l.length?[l.length===1?(PL_CT[l[0].name]||gross1(l[0].name))+' antwortet nicht':l.length+' Dienste antworten nicht','!',F.hoch]:['Alles läuft','✓',F.gut]}
+function wacheZeigen(){const d=WA,[t,zei,f]=wacheText(d),laut=d.probleme.filter(p=>!p.stumm),nm=n=>PL_CT[n]||gross1(n);
+ $('wTitel').textContent=t;$('wText').textContent=!d.zeit?'Die erste Prüfung läuft':laut.length?`Seit ${dauT(Date.now()/1000-Math.min(...laut.map(p=>p.seit)))}, die anderen ${d.laufen} laufen`:Date.now()/1000-d.zeit>300?'Letzte Prüfung '+seitT(d.zeit):`${d.laufen} Dienste antworten`;
  $('wKopf').style.setProperty('--f',f);$('wkA').textContent=zei;$('wkT').textContent=t;$('wkS').textContent=d.hinweise.length?d.hinweise.join(' · '):`${d.laufen} Dienste antworten`;
- $('wProbK').hidden=!d.probleme.length;$('wProb').innerHTML=d.probleme.map(p=>`<div class="wz">${plPkt(false)}<div><b>${esc(p.name)}</b><small>${esc(p.text)} · seit ${dauT(Date.now()/1000-p.seit)}${p.stumm?' · stumm':''}</small></div><button data-dienst="${esc(p.id)}">Reparieren</button></div>`).join('');
- $('wHinK').hidden=!d.hinweise.length;$('wHin').innerHTML=d.hinweise.map(h=>`<div class="whin">${esc(h)}</div>`).join('');
- $('wNas').innerHTML=d.nas.nas.map(n=>{const p=(x)=>`<div class="nasp${x.status==='fehlt'?' weg':''}" style="--c:${FS[x.stufe]}"><b>${x.status==='fehlt'?'fehlt':x.temp==null?'–':z(x.temp)+'°'}</b><small>${esc(x.nr)}</small></div>`,a=n.platten.filter(x=>x.nr[0]!=='E'),e=n.platten.filter(x=>x.nr[0]==='E');
-  return `<div class="karte"><div class="nask"><h2>${esc(n.name)}</h2><span style="--c:${n.temp_stufe==='gut'?'var(--txt2)':FS[n.temp_stufe]}">Gehäuse ${n.temp==null?'–':z(n.temp)+' °C'}</span></div><div class="nasb">${a.map(p).join('')}${e.length?'<i></i>'+e.map(p).join(''):''}</div>${n.speicher.map(v=>`<div class="nasv" style="--c:${FS[v.stufe]}"><div><b>Speicher ${v.nr}${v.status!=='gesund'?` <span style="color:var(--c)">${esc(v.status)}</span>`:''}</b><span>${v.belegt_tb==null?'–':z(v.belegt_tb,1)+' von '+z(v.gesamt_tb,1)+' TB'}</span></div><div class="bar"><i style="width:${v.prozent||0}%"></i></div></div>`).join('')}</div>`}).join('')||'<div class="karte erkl" style="margin:0">Die NAS-Werte kommen in den nächsten Minuten.</div>';
- $('wSich').innerHTML=d.sicherungen.liste.filter(x=>!x.aus).map(x=>`<div class="wz"><i class="pp" style="--c2:${FS[x.stufe]}"></i><div><b>${esc(PL_CT[x.name]||gross1(x.name))}</b>${x.text?`<small>${esc(x.text)}</small>`:''}</div><span>${x.zeit?seitT(x.zeit):'–'}${x.groesse?' · '+groT(x.groesse):''}</span></div>`).join('')||'<div class="erkl" style="margin:0">Noch keine Angaben.</div>';
- const SL=d.sicherungen.liste.filter(x=>!x.aus),sb=SL.filter(x=>x.stufe!=='gut');$('wSichP').style.setProperty('--c2',!SL.length?'#7c7c84':FS[sb.some(x=>x.stufe==='rot')?'rot':sb.length?'gelb':'gut']);
- $('wSichK').textContent=!SL.length?'Noch keine Angaben':!sb.length?`Alle ${SL.length} gesichert`:sb.map(x=>PL_CT[x.name]||gross1(x.name)).join(', ')+(sb[0].stufe==='rot'?' fehlgeschlagen':' veraltet');
+ regalZeigen(d);if(SEITE==='nas')nasSeite();
+ const dz=i=>d.dienste.find(x=>x.id===i)||{};
+ $('wProb').innerHTML=d.probleme.map(p=>{const x=dz(p.id);return `<div class="auft"><div><b>${esc(nm(p.name))}</b><small>${esc(p.text)} · seit ${dauT(Date.now()/1000-p.seit)}${p.stumm?' · stumm':''}</small></div><button data-dienst="${esc(p.id)}">${x.vmid||x.container?'Neu starten':'Ansehen'}</button></div>`}).join('');
+ // Was am Regal schon steht (NAS), muss nicht noch einmal als Text kommen
+ $('wHin').innerHTML=d.hinweise.filter(h=>!/^(DsCLoud|DS1819\+):/.test(h)&&!/^Sicherung /.test(h)).map(h=>`<div class="whin">${esc(h)}</div>`).join('');
+ $('gInt').textContent=`↓ ${mbitS(d.down).replace(' Mbit/s','')}  ↑ ${mbitS(d.up)}`;$('gStrom').textContent=d.strom_euro?`etwa ${z(d.strom_euro)} € im Monat`:d.usv_watt!=null?z(d.usv_watt)+' W':'';
+ $('gDie').textContent=$('mDie').textContent=`${d.laufen} von ${d.gesamt}`;$('mMeld').textContent=d.einst.an?'WhatsApp an':'aus';
+ const SL=d.sicherungen.liste.filter(x=>!x.aus),sb=SL.filter(x=>x.stufe!=='gut'),sk=!SL.length?'keine Angaben':!sb.length?`alle ${SL.length} aktuell`:sb.length+(sb.some(x=>x.stufe==='rot')?' fehlgeschlagen':' veraltet');
+ for(const i of ['gSich','mSich']){$(i).textContent=sk;$(i).style.color=sb.length?'var(--gelb)':''}
+ $('wSichK').textContent=!SL.length?'Sicherungen':!sb.length?`Alle ${SL.length} gesichert`:sb.length===1?nm(sb[0].name)+(sb[0].stufe==='rot'?' fehlgeschlagen':' veraltet'):sb.length+' Sicherungen prüfen';
+ $('wSich').innerHTML=SL.map(x=>`<div class="gz"><i class="pp" style="--c2:${FS[x.stufe]}"></i><b>${esc(nm(x.name))}</b><span>${x.text?esc(x.text)+'<br>':''}${x.zeit?seitT(x.zeit):'–'}${x.groesse?' · '+groT(x.groesse):''}</span></div>`).join('');
  const n=d.sicherungen.plan.filter(x=>x.an&&x.naechste).sort((a,b)=>a.naechste-b.naechste)[0];$('wSichT').textContent=n?'Nächste: '+new Date(n.naechste*1000).toLocaleString('de-DE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' Uhr':d.sicherungen.fehler?'Proxmox: '+d.sicherungen.fehler:'';
  for(const [i,k] of [['wAn','an'],['wNacht','nacht']]){$(i).classList.toggle('an',d.einst[k]);$(i).setAttribute('aria-checked',d.einst[k])}
  if(d.meldefehler)$('wMsg').textContent='Letzter Versuch: '+d.meldefehler;
- $('wDienste').innerHTML=d.dienste.slice().sort((a,b)=>a.ok-b.ok||a.name.localeCompare(b.name)).map(x=>`<button data-dienst="${esc(x.id)}">${plPkt(x.ok)}${esc(PL_CT[x.name]||gross1(x.name))}</button>`).join('');
- $('wProtK').hidden=!d.protokoll.length;$('wProt').innerHTML=d.protokoll.map(a=>`<div class="wz"><div><b>${esc(a.name)}</b><small>${esc(a.grund)}</small></div><span>${new Date(a.von*1000).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${dauT(a.bis-a.von)}</span></div>`).join('')}
+ $('wDienste').innerHTML=d.dienste.slice().sort((a,b)=>a.ok-b.ok||nm(a.name).localeCompare(nm(b.name))).map(x=>`<button data-dienst="${esc(x.id)}">${plPkt(x.ok)}${esc(nm(x.name))}</button>`).join('');
+ $('wProt').innerHTML=d.protokoll.map(a=>`<div class="gz"><b>${esc(nm(a.name))}</b><span>${new Date(a.von*1000).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${dauT(a.bis-a.von)}</span></div>`).join('')||'<div class="erkl" style="margin:0">Bisher keine. So soll es sein.</div>';
+ // Server-Seite
+ const st=d.probleme.some(p=>!p.stumm&&/^(ct:|c:|g:pve)/.test(p.id))?'rot':'gut',nb=buehne(`<g transform="translate(111 8) scale(2.3)">${gNuc(0,34,st)}</g>`,100,86);if($('nucBild').dataset.s!==st){$('nucBild').dataset.s=st;$('nucBild').innerHTML=nb}
+ const gs=(d.gaeste||[]).filter(x=>x.ram).sort((a,b)=>b.ram-a.ram),gm=gs.length?gs[0].ram:1;$('gastK').hidden=!gs.length;
+ $('gastL').innerHTML=gs.map(x=>{const i='ct:'+x.id,o=dz(i);return `<button class="gast" ${o.id?`data-dienst="${i}"`:''}>${plPkt(o.id?o.ok:true)}<b style="font-weight:600">${esc(nm(x.name))}</b><div class="bala"><i style="width:${Math.max(3,x.ram/gm*100)}%"></i></div><span>${z(x.ram/1073741824,1)} GB</span></button>`}).join('')}
 function dienstBlatt(id){const x=WA.dienste.find(d=>d.id===id);if(!x)return;const st=WA.stumm.includes(id),g=x.id.startsWith('g:')&&PLAN?PLAN.geraete.find(y=>'g:'+y.id===x.id):null,u=x.port?`http://${location.hostname}:${x.port}`:g?plU(g):'',wen=x.vmid?{vmid:x.vmid}:x.container?{container:x.container}:null,name=PL_CT[x.name]||gross1(x.name);
  $('plBlatt').firstElementChild.innerHTML=`<div class="gr"></div><div class="bk">${plPic({geraet:'chip',gast:'server',werk:'werke',netz:'welt'}[x.art])}<div><b>${esc(name)}</b><small>${x.ok?'läuft':esc(x.grund)}</small></div></div>`+plZeile('IP-Adresse',x.ip,1)+plZeile('Port',x.port&&String(x.port))
  +`<div class="bt">${u?`<a class="h" href="${esc(u)}" target="_blank" rel="noopener">Öffnen</a>`:''}</div>${wen?neuKnopf(wen,name):`<div class="erkl">Dieses Gerät lässt sich nicht von hier aus neu starten.</div>`}<div class="bt"><button data-stumm="${esc(id)}">${st?'Wieder melden, wenn es ausfällt':'Ausfälle hiervon nicht melden'}</button><button data-zu="1">Schließen</button></div>`;
@@ -991,7 +1102,7 @@ if(/[?&]wand/.test(location.search))setTimeout(()=>wandAn(true),0);
 
 // ================= Stromkosten =================
 async function kostenHolen(){try{const d=await (await fetch('api/app/stromkosten',{cache:'no-store'})).json();if(!d.ok)return;const eu=v=>z(v,v<10?2:0)+' €',m=Math.max(...d.posten.map(x=>x.euro||0),(d.usv||{}).euro||0,.01);
- $('sKostK').hidden=false;$('sKostS').textContent='≈ '+z(d.summe,0)+' € im Monat';$('sKostT').textContent=`Hochgerechnet aus den letzten ${d.tage>=6.5?'7':z(d.tage,1)} Tagen, ${z(d.preis_ct,d.preis_ct%1?1:0)} ct je kWh.`;
+ $('sKostK').hidden=false;$('sKostS').textContent='Etwa '+z(d.summe,0)+' € im Monat';$('sKostT').textContent=`Aus den letzten ${d.tage>=6.5?'7':z(d.tage,1)} Tagen, ${z(d.preis_ct,d.preis_ct%1?1:0)} ct je kWh.`;
  const ze=(n,u,e)=>`<div class="zrz"><span>${esc(n)}</span><span>${eu(e)}<small style="color:var(--txt3)"> · Ø ${wf(u)}</small></span><i style="background:var(--gruen);width:${Math.max(1,e/m*100)}%"></i></div>`;
  $('sKost').innerHTML=(d.usv?ze('Alles an der USV Zinto',d.usv.watt,d.usv.euro):'')+d.posten.filter(x=>x.euro!=null&&x.euro>=.01).map(x=>ze(x.name,x.watt,x.euro)).join('')}catch(e){}}
 
@@ -1016,7 +1127,7 @@ function stromZeigen(){
   else if(zs==='nicht_scharf'){f=F.hoch;t='Stromausfall – Wächter nicht scharf'}else if(zs==='unklar'){f=F.mittel;t='Lage unklar'}
   else if(zs==='start'){f=F.mittel;t='Wächter startet'}else if(zs==='probe_fertig'){t='Probelauf beendet'}
   tx=(w.text||'')+(w.konfig&&!w.konfig.scharf?' · Wächter beobachtet nur':'')}
- $('sAmpel').style.setProperty('--f',f);$('sAmpel').textContent=f===F.gut?'⚡':'!';$('sTitel').textContent=t;$('sText').textContent=tx;
+ $('sUsv').style.setProperty('--f',f===F.gut?'var(--txt)':f);$('usvBild').innerHTML=bildSvg(gUsv(6,100,zi&&zi.ok?zi.watt:null,zi&&zi.ok?!zi.batterie:null),78,106);$('sTitel').textContent=t;$('sText').textContent=tx;
  // Zinto
  if(zi&&zi.ok){$('sZW').textContent=wf(zi.watt);
   $('sZD').textContent=`Last ${z(zi.last)} % · Akku ${z(zi.akku)} %`+(zi.laufzeit_s?` · reicht ≈ ${Math.round(zi.laufzeit_s/60)} Min.`:'')+' · '+(zi.batterie?'auf Batterie!':zi.am_netz?'am Netz':(zi.status||[]).join(' '))}
@@ -1030,8 +1141,8 @@ function stromZeigen(){
  const dose=(u,n)=>{const g=bel[u.id+':'+n],ak=n<=u.akku,col=g?(ak?'#00ae42':'#f2b84b'):'#4c4c53';
   return `<div class="dose${g&&g.id===sSel?' sel':''}" style="--f:${col}" data-ort="${u.id}:${n}"${g?` data-g="${esc(g.id)}"`:''}><b${g?'':' class="frei"'}>${g?esc(g.name):'frei'}</b><span>Dose ${n}${g?' · '+mess(g):''}</span></div>`};
  $('sDosen').innerHTML=(k.usv||[]).map(u=>`<h3 class="unter">${esc(u.name)}${u.daten==='nut'?' · per Netzwerk':' · ohne Datenleitung'}</h3>`
-  +(u.akku?`<div class="dkopf">🔋 Mit Akku</div><div class="dosen">${bereich(1,u.akku).map(n=>dose(u,n)).join('')}</div>`:'')
-  +(u.dosen>u.akku?`<div class="dkopf">🛡️ Nur Überspannungsschutz – kein Akku</div><div class="dosen">${bereich(u.akku+1,u.dosen).map(n=>dose(u,n)).join('')}</div>`:'')).join('');
+  +(u.akku?`<div class="dkopf">Mit Akku</div><div class="dosen">${bereich(1,u.akku).map(n=>dose(u,n)).join('')}</div>`:'')
+  +(u.dosen>u.akku?`<div class="dkopf">Nur Überspannungsschutz, kein Akku</div><div class="dosen">${bereich(u.akku+1,u.dosen).map(n=>dose(u,n)).join('')}</div>`:'')).join('');
  // Listen
  const zeile=g=>`<div class="zeile2 sz${g.id===sSel?' sel':''}" data-g="${esc(g.id)}"><div class="av" style="--c:${g.fuehler?'#6aa9ff':g.gruppe==='drucker'?'#c58bff':'#19d36b'}">${esc(anfang(g.name))}</div>`
   +`<div class="zn">${esc(g.name)}${g.fuehler?' <span class="chip" style="--c:#6aa9ff">Fühler</span>':''}${AN[g.id]===false?' <span class="chip" style="--c:#7c7c84">aus</span>':''}</div><div class="zw">${hat(g)?(W[g.id]!=null?wf(W[g.id]):'–'):'–'}</div>`
