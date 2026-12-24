@@ -82,13 +82,14 @@
       var S = [V[0] - u1[0] * tn, V[1] - u1[1] * tn];
       ecken.push({ S: S, E: [V[0] + u2[0] * tn, V[1] + u2[1] * tn], C: [S[0] - u1[1] * r * vz, S[1] + u1[0] * r * vz], r: r, tau: tau, vz: vz, u1: u1 });
     }
-    var dicht = [];
+    var dicht = [], eckIdx = [];
     for (i = 0; i < m; i++) {
       var e0 = ecken[(i - 1 + m) % m], e1 = ecken[i];
       var gl = Math.hypot(e1.S[0] - e0.E[0], e1.S[1] - e0.E[1]), gs = Math.max(1, Math.ceil(gl / 0.25));
       for (j = 0; j < gs; j++) dicht.push({ x: e0.E[0] + (e1.S[0] - e0.E[0]) * j / gs, y: e0.E[1] + (e1.S[1] - e0.E[1]) * j / gs, nx: e1.u1[1], ny: -e1.u1[0] });
       if (e1.r > 0) {
         var w0 = Math.atan2(e1.S[1] - e1.C[1], e1.S[0] - e1.C[0]), bs = Math.max(2, Math.ceil(e1.r * e1.tau / 0.25));
+        eckIdx.push(dicht.length + Math.floor(bs / 2));
         for (j = 0; j < bs; j++) {
           var w = w0 + e1.vz * e1.tau * j / bs, cx = Math.cos(w), cy = Math.sin(w);
           dicht.push({ x: e1.C[0] + e1.r * cx, y: e1.C[1] + e1.r * cy, nx: cx * e1.vz, ny: cy * e1.vz });
@@ -120,7 +121,10 @@
     // Start unten in der Mitte wie bei den anderen Formen
     var si = 0, sb = -2;
     for (i = 0; i < n; i++) { var ll = Math.hypot(roh[i].x, roh[i].y) || 1, cu = -roh[i].y / ll; if (cu > sb) { sb = cu; si = i; } }
-    return roh.slice(si).concat(roh.slice(0, si));
+    var fertig = roh.slice(si).concat(roh.slice(0, si));
+    // Lage der Ecken entlang des Umrisses (0..1): dort kommt je eine Stake hin, wie bei einem echten eckigen Korb
+    fertig.ecken = eckIdx.map(function (e) { return ((kl[e] / kl[Dn] - si / n) % 1 + 1) % 1; }).sort(function (a, b) { return a - b; });
+    return fertig;
   }
 
   // ---------- Umriss der Wandaußenseite am Rand ----------
@@ -229,7 +233,7 @@
       var ax = A.nx + (B.nx - A.nx) * f, ay = A.ny + (B.ny - A.ny) * f, al = Math.hypot(ax, ay);
       return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, nx: ax / al, ny: ay / al };
     }
-    return { bei: bei, laenge: lang, roh: roh };
+    return { bei: bei, laenge: lang, roh: roh, ecken: roh.ecken || null };
   }
 
   // ---------- Netz-Sammler ----------
@@ -314,6 +318,25 @@
       return pt;
     }
     var netz = new Netz(), teile = 0, i, j, k;
+    // Staken verteilen: gleichmäßig rundum; bei eigenen Formen sitzt in jeder Ecke eine Stake und der Rest
+    // verteilt sich gleichmäßig auf die Seiten (sonst schneiden die Bänder die Ecken ab)
+    var su = [];
+    if (U.ecken && U.ecken.length >= 3 && !c.nurRing) {
+      var me = U.ecken.length, gerade = N % 2 === 0;
+      if (N < me) N = me;
+      if ((N % 2 === 0) !== gerade) N += 1;
+      var rest = N - me, lae = [], anz = [], vergeben = 0;
+      for (i = 0; i < me; i++) lae.push(((U.ecken[(i + 1) % me] - U.ecken[i]) % 1 + 1) % 1);
+      for (i = 0; i < me; i++) { anz.push(Math.floor(rest * lae[i])); vergeben += anz[i]; }
+      while (vergeben < rest) {   // übrige Staken an die Seiten mit dem größten Abstand
+        var gi = 0, gw = -1;
+        for (i = 0; i < me; i++) if (lae[i] / (anz[i] + 1) > gw) { gw = lae[i] / (anz[i] + 1); gi = i; }
+        anz[gi]++; vergeben++;
+      }
+      for (i = 0; i < me; i++) for (j = 0; j <= anz[i]; j++) su.push((U.ecken[i] + lae[i] * j / (anz[i] + 1)) % 1);
+      su.sort(function (a, b) { return a - b; });
+    } else for (i = 0; i < N; i++) su.push(i / N);
+    var uS = function (a) { return su[((a % N) + N) % N]; };
 
     // Maße wie beim vermessenen Original: Staken sitzen halb in der Wand und sind mit ihr verschmolzen
     // (dicke Staken rücken so weit hinaus, dass sie nicht durch die Innenwand stoßen)
@@ -351,7 +374,7 @@
 
     // Staken
     for (i = 0; i < N; i++) {
-      var us = i / N, qs = U.bei(us), unten = [], oben = [], tri = [];
+      var us = uS(i), qs = U.bei(us), unten = [], oben = [], tri = [];
       var zs0 = platte * 0.5, zs1 = H;
       var c0 = punkt(us, abstand, zs0), c1 = punkt(us, abstand, zs1);
       for (k = 0; k < K; k++) {
@@ -423,8 +446,8 @@
     for (j = 0; j < (c.spirale ? 0 : reihen); j++) {
       var zk = zUnten + teilung * (j + 0.5), pfad = [];
       for (i = j % 2; i < N; i += 2) {
-        var qm = U.bei(i / N), C = punkt(i / N, abstand, zk);
-        var B0 = punkt((i - 1 + N) / N, innenOff, zk), B1 = punkt((i + 1) / N, innenOff, zk), bg = bogen(C, qm, B0, B1);
+        var qm = U.bei(uS(i)), C = punkt(uS(i), abstand, zk);
+        var B0 = punkt(uS(i - 1), innenOff, zk), B1 = punkt(uS(i + 1), innenOff, zk), bg = bogen(C, qm, B0, B1);
         pfad.push(markiert(B0[0], B0[1], true, zk));
         for (k = 0; k <= 10; k++) {
           var wk2 = bg.wa + bg.wd * k / 10, rk = bg.r0 + (bg.r1 - bg.r0) * k / 10;
@@ -444,10 +467,10 @@
     if (c.spirale) {
       var KK = N * (reihen - 1); if (KK % 2) KK += 1;
       var zVon = function (kk) { return zUnten + teilung * (0.5 + kk / N); };
-      var hinten = function (kk) { var z = zVon(kk), q = punkt(((kk % N) + N) % N / N, innenOff, z); return markiert(q[0], q[1], true, z); };
+      var hinten = function (kk) { var z = zVon(kk), q = punkt(uS(kk), innenOff, z); return markiert(q[0], q[1], true, z); };
       var sp = [hinten(0)];
       for (var kk = 1; kk < KK; kk += 2) {
-        var zS = zVon(kk), uS = (kk % N) / N, qS = U.bei(uS), CS = punkt(uS, abstand, zS), bS = bogen(CS, qS, hinten(kk - 1), hinten(kk + 1));
+        var zS = zVon(kk), uK = uS(kk), qS = U.bei(uK), CS = punkt(uK, abstand, zS), bS = bogen(CS, qS, hinten(kk - 1), hinten(kk + 1));
         for (k = 0; k <= 10; k++) {
           var wS = bS.wa + bS.wd * k / 10, rS2 = bS.r0 + (bS.r1 - bS.r0) * k / 10;
           sp.push(markiert(CS[0] + rS2 * Math.cos(wS), CS[1] + rS2 * Math.sin(wS), k === 10, zVon(kk - 0.35 + 0.7 * k / 10)));

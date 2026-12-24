@@ -105,10 +105,16 @@ button,input,select{font:inherit;color:inherit}
       <div id="zeichner" hidden>
         <svg id="blatt" viewBox="-130 -130 260 260" role="img" aria-label="Zeichenfläche: Umriss der Wand am oberen Rand, von oben gesehen"></svg>
         <p class="klein" id="zHilfe"></p>
-        <div class="formen dreier" role="group" aria-label="Vorlage laden" style="margin-top:8px">
+        <div class="formen" role="group" aria-label="Form-Assistent: Vorlage wählen" style="margin-top:8px;grid-template-columns:repeat(2,1fr)">
+          <button type="button" data-vorlage="vieleck">Dreieck / Vieleck</button>
+          <button type="button" data-vorlage="stern">Stern</button>
           <button type="button" data-vorlage="rechteck">Rechteck</button>
           <button type="button" data-vorlage="l">L-Form</button>
-          <button type="button" data-vorlage="sechseck">Sechseck</button>
+        </div>
+        <div id="assi" hidden>
+          <div class="zeile"><label for="aEcken" id="lAEcken">Ecken</label><input type="range" id="aEcken" min="3" max="12" step="1" value="3"><output id="oAEcken"></output></div>
+          <div class="zeile"><label for="aGroesse">Größe von Spitze zu Spitze</label><input type="range" id="aGroesse" min="60" max="240" step="5" value="150"><output id="oAGroesse"></output></div>
+          <div class="zeile" id="zATiefe"><label for="aTiefe">Tiefe der Zacken</label><input type="range" id="aTiefe" min="15" max="60" step="5" value="35"><output id="oATiefe"></output></div>
         </div>
         <div class="knoepfe" style="margin-top:8px">
           <button type="button" id="zNeu" class="zweit">Neu zeichnen</button>
@@ -206,9 +212,9 @@ button,input,select{font:inherit;color:inherit}
   var FORMEN = ['rund', 'oval', 'viereck', 'herz', 'frei'];
   var VORLAGEN = {
     rechteck: [[-60, -40], [60, -40], [60, 40], [-60, 40]],
-    l: [[-60, -45], [60, -45], [60, 0], [0, 0], [0, 45], [-60, 45]],
-    sechseck: [[60, 0], [30, 52], [-30, 52], [-60, 0], [-30, -52], [30, -52]]
+    l: [[-60, -45], [60, -45], [60, 0], [0, 0], [0, 45], [-60, 45]]
   };
+  var assi = { art: '', ecken: 3, groesse: 150, tiefe: 35 };
   var zustand = {}, netz = null, sicht = [100, 100, 80], mitte = [0, 0], lage = 'zusammen', szene, kamera, renderer, steuerung, korb = null, speicher = null, was = 'korb';
   var schnitt = { art: 'aus', lage: 50, versatz: 0, winkel: 0 }, ebene = null, deckel = null, zaehler = [];
   var blatt = { pts: [], offen: false, wahl: -1, zieht: -1 }, fehlerText = '', status = '';
@@ -530,8 +536,37 @@ button,input,select{font:inherit;color:inherit}
       P.splice(blatt.wahl >= 0 ? blatt.wahl : P.length - 1, 1); blatt.wahl = -1; zeichneBlatt(); masseListe();
       if (!blatt.offen) uebernehmen(); else blattHilfe();
     });
+    // Form-Assistent: Vieleck (ab drei Ecken) oder Stern aus Eckenzahl, Größe und Zackentiefe
+    function assiPunkte() {
+      var n = assi.ecken, R = assi.groesse / 2, innen = R * (1 - assi.tiefe / 100), P = [], k, m = assi.art === 'stern' ? 2 * n : n;
+      for (k = 0; k < m; k++) {
+        var w = Math.PI / 2 + 2 * Math.PI * k / m, r = assi.art === 'stern' && k % 2 ? innen : R;
+        P.push([Math.round(r * Math.cos(w) * 10) / 10, Math.round(r * Math.sin(w) * 10) / 10]);
+      }
+      return P;
+    }
+    function assiZeigen() {
+      $('assi').hidden = !assi.art;
+      $('zATiefe').hidden = assi.art !== 'stern';
+      $('lAEcken').textContent = assi.art === 'stern' ? 'Zacken' : 'Ecken';
+      $('aEcken').value = assi.ecken; $('aGroesse').value = assi.groesse; $('aTiefe').value = assi.tiefe;
+      $('oAEcken').textContent = String(assi.ecken); $('oAGroesse').textContent = assi.groesse + ' mm'; $('oATiefe').textContent = assi.tiefe + ' %';
+    }
+    function assiAnwenden(gleich) {
+      zustand.punkte = assiPunkte(); zustand.paare = Math.max(zustand.paare, assi.art === 'stern' ? assi.ecken * 2 : 9);
+      blattLaden(); zeigeWerte(); assiZeigen();
+      if (gleich) { baue(); ansichtSetzen(); } else spaeter();
+    }
     document.querySelectorAll('[data-vorlage]').forEach(function (b) {
-      b.addEventListener('click', function () { zustand.punkte = kopie(VORLAGEN[b.dataset.vorlage]); blattLaden(); baue(); ansichtSetzen(); });
+      b.addEventListener('click', function () {
+        var v = b.dataset.vorlage;
+        if (v === 'vieleck' || v === 'stern') { assi.art = v; if (v === 'stern' && assi.ecken < 4) assi.ecken = 5; assiAnwenden(true); return; }
+        assi.art = ''; assiZeigen();
+        zustand.punkte = kopie(VORLAGEN[v]); blattLaden(); baue(); ansichtSetzen();
+      });
+    });
+    [['aEcken', 'ecken'], ['aGroesse', 'groesse'], ['aTiefe', 'tiefe']].forEach(function (e) {
+      $(e[0]).addEventListener('input', function () { assi[e[1]] = parseFloat($(e[0]).value); assiAnwenden(false); });
     });
   }
 
