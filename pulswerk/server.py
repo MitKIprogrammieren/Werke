@@ -2114,7 +2114,7 @@ def geraet_speichern(d):
 WERKE_URL = os.environ.get("WERKE_URL", "http://192.168.1.43:8090").rstrip("/")
 MELDEWERK = os.environ.get("MELDEWERK", "http://192.168.1.43:8077").rstrip("/")
 WACHE_DATEI = os.path.join(DATEN, "wache.json")
-WACHE = {"an": False, "nacht": True, "stumm": [], "ausfaelle": {}, "protokoll": [], "offen": [], "sicher_rot": []}
+WACHE = {"an": False, "nacht": True, "stumm": [], "ausfaelle": {}, "protokoll": [], "offen": [], "sicher_rot": [], "gelaufen": []}
 WACHE_STAND = {"zeit": 0, "dienste": [], "fehlversuche": {}, "beginn": time.time()}
 WACHE_SPERRE = threading.RLock()
 WACHE_RUNDEN = 3          # so viele Prüfungen (je Minute eine) müssen fehlschlagen, bevor es als Ausfall gilt
@@ -2190,12 +2190,16 @@ def container_name(c):
     p = c.get("projekt") or ""
     if p and n.startswith(p + "-"):
         n = n[len(p) + 1:]
-    if n in ("server", "redis", "werke") and p and p != n:
-        n = f"{p} {n}"
+    if p == "weiterleitungen":
+        n = {"modelbrowser": "ModelBrowser"}.get(n, n[:1].upper() + n[1:]) + " (Weiterleitung)"
+    elif p == "werke":
+        n = "Werke " + {"werke": "Startseite"}.get(n, n.capitalize())
+    elif n in ("server", "redis", "lesen", "lauf", "sicherung") and p:
+        n = p + (" " + n if n in ("server", "redis") else "")
     n = {"immich_server": "Immich", "immich_machine_learning": "Immich Bilderkennung", "immich_postgres": "Immich Datenbank",
-         "immich_redis": "Immich Zwischenspeicher", "modelbrowser": "ModelBrowser", "icloudpd": "iCloud-Abgleich",
-         "gphotos": "Google-Fotos-Abgleich"}.get(n, n)
-    return n[:1].upper() + n[1:]
+         "immich_redis": "Immich Zwischenspeicher", "hauswerk redis": "Netzwerk Zwischenspeicher", "icloudpd": "iCloud-Abgleich",
+         "gphotos": "Google-Fotos-Abgleich", "ds1819-sicherung": "DS1819-Sicherung", "duesenwerk": "Düsenwerk", "fraeswerk": "Fräswerk"}.get(n, n)
+    return n if n[:1] == "i" and n[1:2].isupper() else n[:1].upper() + n[1:]
 
 
 def dienste_pruefen():
@@ -2216,7 +2220,7 @@ def dienste_pruefen():
             continue
         d = {"id": "ct:" + vmid, "name": (g.get("rolle") or vmid).split(" · ")[0], "art": "gast", "vmid": int(vmid), "ip": g.get("ip")}
         if laufend is not None and vmid in laufend:
-            d["name"] = laufend[vmid]["name"]
+            d["name"] = "Werke (alles)" if g.get("werke") else laufend[vmid]["name"]
         ziel = g.get("url") or (f"http://{g['ip']}:{g['web']}" if g.get("ip") and g.get("web") else "")
         if ziel:
             aufgaben.append((d, lambda u=ziel: http_lebt(u)))
@@ -2227,6 +2231,12 @@ def dienste_pruefen():
             continue
         d = {"id": "c:" + c["name"], "name": container_name(c), "art": "werk", "container": c["name"], "port": (c["ports"] or [None])[0]}
         st = c.get("status") or ""
+        if c["zustand"] == "running":
+            if c["name"] not in WACHE["gelaufen"]:
+                WACHE["gelaufen"].append(c["name"])
+                WACHE_STAND["sichern"] = True
+        elif c["name"] not in WACHE["gelaufen"]:
+            continue                     # war schon vorher absichtlich aus
         if c["zustand"] != "running":
             aufgaben.append((d, lambda: (False, "gestoppt")))
         elif "unhealthy" in st:
@@ -2324,7 +2334,7 @@ def wache_schleife():
                 melden(kopf + "\n".join(o["text"] + (time.strftime(" · %H:%M Uhr", time.localtime(o["t"])) if kopf else "") for o in offen[-25:]))
                 with WACHE_SPERRE:
                     WACHE["offen"] = WACHE["offen"][len(offen):]
-            if zeilen or offen:
+            if zeilen or offen or WACHE_STAND.pop("sichern", False):
                 wache_sichern()
         except Exception as e:           # z. B. Internet oder Meldewerk weg: Meldung bleibt liegen und geht später raus
             WACHE_STAND["fehler"] = str(e)[:160]
