@@ -200,6 +200,7 @@ function groesse() { const w = box.clientWidth, h = box.clientHeight; renderer.s
 new ResizeObserver(groesse).observe(box); groesse();
 ctr.addEventListener('change', () => { neuZeichnen = true; });
 gruppe.addEventListener('childadded', () => { neuZeichnen = true; });
+renderer.domElement.addEventListener('webglcontextrestored', () => { neuZeichnen = true; });
 (function loop() { requestAnimationFrame(loop); const bewegt = ctr.update(); if (bewegt || neuZeichnen) { renderer.render(scene, cam); neuZeichnen = false; } })();
 function geo3(m) {
   const { pos, idx } = meshDaten(m);

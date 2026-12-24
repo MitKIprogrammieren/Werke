@@ -160,6 +160,15 @@ window.Bedienung = (() => {
     zeige();
   }
 
+  // Erst den gedrückten Knopf zeigen, dann rechnen: nachMalen startet die Arbeit nach dem nächsten Bild, erledigen holt sie sofort nach
+  let arbeit = null;
+  function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+  function nachMalen(f) {
+    arbeit = f;
+    const los = () => { if (arbeit === f) erledigen(); };
+    requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+  }
+
   let neuZeichnen = null;
   function klappen(b) {
     const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
@@ -207,7 +216,7 @@ window.Bedienung = (() => {
   }
   zahlenfelder(); wechsler(); auge();
   return {
-    zeige, aufruesten, mitziehen,
+    zeige, aufruesten, mitziehen, nachMalen, erledigen,
     felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
     beimKlappen: (f) => { neuZeichnen = f; },
     oeffne: (titel) => { offen = titel; },

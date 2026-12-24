@@ -796,6 +796,15 @@ window.Bedienung = (() => {
     zeige();
   }
 
+  // Erst den gedrückten Knopf zeigen, dann rechnen: nachMalen startet die Arbeit nach dem nächsten Bild, erledigen holt sie sofort nach
+  let arbeit = null;
+  function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+  function nachMalen(f) {
+    arbeit = f;
+    const los = () => { if (arbeit === f) erledigen(); };
+    requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+  }
+
   let neuZeichnen = null;
   function klappen(b) {
     const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
@@ -843,7 +852,7 @@ window.Bedienung = (() => {
   }
   zahlenfelder(); wechsler(); auge();
   return {
-    zeige, aufruesten, mitziehen,
+    zeige, aufruesten, mitziehen, nachMalen, erledigen,
     felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
     beimKlappen: (f) => { neuZeichnen = f; },
     oeffne: (titel) => { offen = titel; },
@@ -1026,7 +1035,11 @@ function schneide() {
 
 let warte = 0;
 function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 90); merken(); }
-function sofort() { clearTimeout(warte); baue(); merken(); }
+let ansichtNeu = false;
+function gleich(mitAnsicht) {
+  clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht;
+  Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } });
+}
 
 function ansichtSetzen(vonUnten) {
   if (!kamera) return;
@@ -1070,6 +1083,7 @@ function dreiD() {
   szene.add(deckel);
   steuerung = new THREE.OrbitControls(kamera, renderer.domElement);
   steuerung.addEventListener('change', zeichne);
+  renderer.domElement.addEventListener('webglcontextrestored', zeichne);
   window.addEventListener('resize', groesse);
   if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
   return true;
@@ -1082,6 +1096,7 @@ function name() {
 function sagen(text) { status = text; meldungen(); }
 function sichern(art) {
   if (!speicher) { sagen('Speichern ist in dieser Ansicht nicht möglich.'); return; }
+  Bedienung.erledigen();
   if (fehlerText || !netz) return;
   sagen('Die Datei wird erstellt …');
   setTimeout(() => {
@@ -1128,8 +1143,8 @@ function start(altDaten) {
     });
   });
   ['textLang', 'textKurz'].forEach((feld) => { $(feld).addEventListener('input', () => { zustand[feld] = $(feld).value; spaeter(); }); });
-  document.querySelectorAll('[data-batterie]').forEach((b) => b.addEventListener('click', () => { waehleBatterie(b.dataset.batterie); zeigeWerte(); sofort(); ansichtSetzen(); }));
-  document.querySelectorAll('[data-fuss]').forEach((b) => b.addEventListener('click', () => { zustand.stapel = b.dataset.fuss === 'stapel'; zustand.nasen = b.dataset.fuss === 'nasen'; if (!zustand.stapel && !zustand.nasen) sicht.zweite = false; zeigeWerte(); sofort(); ansichtSetzen(); }));
+  document.querySelectorAll('[data-batterie]').forEach((b) => b.addEventListener('click', () => { waehleBatterie(b.dataset.batterie); zeigeWerte(); gleich(true); }));
+  document.querySelectorAll('[data-fuss]').forEach((b) => b.addEventListener('click', () => { zustand.stapel = b.dataset.fuss === 'stapel'; zustand.nasen = b.dataset.fuss === 'nasen'; if (!zustand.stapel && !zustand.nasen) sicht.zweite = false; zeigeWerte(); gleich(true); }));
   document.querySelectorAll('[data-farbe]').forEach((b) => b.addEventListener('click', () => {
     sicht.farbe = b.dataset.farbe; zeigeWerte(); merken();
     if (kiste) { kiste.material.color.set(sicht.farbe); if (zweite) zweite.material.color.set(sicht.farbe); schneide(); }
@@ -1137,7 +1152,7 @@ function start(altDaten) {
   $('vBatterien').addEventListener('click', () => { sicht.batterien = !sicht.batterien; zeigeWerte(); merken(); zusaetze(); schneide(); });
   $('vZweite').addEventListener('click', () => {
     sicht.zweite = !sicht.zweite;
-    if (sicht.zweite && !zustand.stapel && !zustand.nasen) { zustand.stapel = true; zeigeWerte(); sofort(); } else { zeigeWerte(); merken(); if (netz) groesse3[2] = netz.groesse[2] + (sicht.zweite ? netz.masse.H : 0); zusaetze(); schneide(); }
+    if (sicht.zweite && !zustand.stapel && !zustand.nasen) { zustand.stapel = true; zeigeWerte(); gleich(true); return; } zeigeWerte(); merken(); if (netz) groesse3[2] = netz.groesse[2] + (sicht.zweite ? netz.masse.H : 0); zusaetze(); schneide();
     ansichtSetzen();
   });
   document.querySelectorAll('[data-schnitt]').forEach((b) => b.addEventListener('click', () => { schnitt.art = b.dataset.schnitt; zeigeWerte(); schneide(); }));
@@ -1148,7 +1163,7 @@ function start(altDaten) {
   $('schnittwinkel').addEventListener('input', () => { schnitt.winkel = parseFloat($('schnittwinkel').value); $('oWinkel').textContent = schnitt.winkel + '°'; schneide(); });
   document.querySelectorAll('[data-vorlage]').forEach((b) => b.addEventListener('click', () => {
     Object.assign(zustand, Kiste.STANDARD, b.dataset.vorlage === 'standard' ? {} : Kiste.ORIGINAL[b.dataset.vorlage]);
-    zeigeWerte(); sofort(); ansichtSetzen();
+    zeigeWerte(); gleich(true);
   }));
   $('b3mf').addEventListener('click', () => sichern('3mf'));
   $('bStl').addEventListener('click', () => sichern('stl'));

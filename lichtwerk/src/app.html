@@ -159,9 +159,12 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.6); scene.add(hemi)
 const sonne = new THREE.DirectionalLight(0xffffff, 1.6); sonne.position.set(300, 500, 600); scene.add(sonne);
 const gruppe = new THREE.Group(); scene.add(gruppe);
 const OPT = { proj: true, aus: false, dunkel: true };
-function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); if (w && h) Bedienung.mitziehen(camera, controls.target, w / h); }
+// Nur zeichnen, wenn sich etwas geändert hat – sonst rechnet das Handy dauernd und die Seite ruckelt
+let neuZeichnen = true;
+renderer.domElement.addEventListener('webglcontextrestored', () => { neuZeichnen = true; });
+function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); if (w && h) { Bedienung.mitziehen(camera, controls.target, w / h); renderer.render(scene, camera); } }
 new ResizeObserver(groesse).observe(ansicht);
-(function schleife() { requestAnimationFrame(schleife); controls.update(); renderer.render(scene, camera); })();
+(function schleife() { requestAnimationFrame(schleife); const bewegt = controls.update(); if (bewegt || neuZeichnen) { neuZeichnen = false; renderer.render(scene, camera); } })();
 
 function geo(m) {
   const d = meshDaten(m);
@@ -173,6 +176,7 @@ function geo(m) {
 }
 let letzteBox = null, raumBox = null, ersteAnsicht = true;
 function zeigen(r, L) {
+  neuZeichnen = true;
   for (const c of [...gruppe.children]) { gruppe.remove(c); c.traverse?.(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
   const dunkel = OPT.dunkel;
   scene.background = new THREE.Color(dunkel ? 0x1a1b1e : 0x2a2c30);
@@ -229,7 +233,7 @@ function blick(box, raum = box === raumBox && box !== letzteBox) {
   controls.target.copy(c);
   const dir = (raum ? new THREE.Vector3(0.3, -0.2, 1) : new THREE.Vector3(0.45, 0.3, 1)).normalize();
   camera.position.copy(c).addScaledVector(dir, s * 0.5 / Math.sin(Math.min(v, 2 * Math.atan(Math.tan(v / 2) * camera.aspect)) / 2) * 0.95);
-  camera.near = Math.max(1, s / 200); camera.far = s * 20; camera.updateProjectionMatrix();
+  camera.near = Math.max(1, s / 200); camera.far = s * 20; camera.updateProjectionMatrix(); neuZeichnen = true;
 }
 
 let rechenNr = 0, letztes = null;

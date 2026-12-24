@@ -335,6 +335,13 @@ kasten.replaceChildren(...raus);
 kasten.querySelectorAll('label').forEach(feld);
 zeige();
 }
+let arbeit = null;
+function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+function nachMalen(f) {
+arbeit = f;
+const los = () => { if (arbeit === f) erledigen(); };
+requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+}
 let neuZeichnen = null;
 function klappen(b) {
 const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
@@ -378,7 +385,7 @@ if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansi
 }
 zahlenfelder(); wechsler(); auge();
 return {
-zeige, aufruesten, mitziehen,
+zeige, aufruesten, mitziehen, nachMalen, erledigen,
 felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
 beimKlappen: (f) => { neuZeichnen = f; },
 oeffne: (titel) => { offen = titel; },
@@ -1113,9 +1120,11 @@ controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 1.4));
 const sonne = new THREE.DirectionalLight(0xffffff, 2.2); sonne.position.set(-120, 200, 260); scene.add(sonne);
 const gruppe = new THREE.Group(); scene.add(gruppe);
-function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); if (w && h) Bedienung.mitziehen(camera, controls.target, w / h); }
+let neuZeichnen = true;
+renderer.domElement.addEventListener('webglcontextrestored', () => { neuZeichnen = true; });
+function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); if (w && h) { Bedienung.mitziehen(camera, controls.target, w / h); renderer.render(scene, camera); } }
 new ResizeObserver(groesse).observe(ansicht);
-(function schleife() { requestAnimationFrame(schleife); controls.update(); renderer.render(scene, camera); })();
+(function schleife() { requestAnimationFrame(schleife); const bewegt = controls.update(); if (bewegt || neuZeichnen) { neuZeichnen = false; renderer.render(scene, camera); } })();
 function geo(m) {
 const d = meshDaten(m);
 const g = new THREE.BufferGeometry();
@@ -1126,6 +1135,7 @@ return n;
 }
 let ersteAnsicht = true, letzteGroesse = 110;
 function zeigen(r) {
+neuZeichnen = true;
 for (const c of [...gruppe.children]) { gruppe.remove(c); c.geometry?.dispose(); c.material?.dispose(); }
 if (r.vorlage) {
 const g = new THREE.BufferGeometry();
@@ -1148,7 +1158,7 @@ const s = letzteGroesse;
 controls.target.set(0, 0, 2);
 camera.position.set(schraeg ? -s * 0.9 : 0, schraeg ? -s * 0.9 : -s * 0.05, s * (schraeg ? 1.5 : 2.3));
 camera.up.set(0, 1, 0);
-camera.updateProjectionMatrix();
+camera.updateProjectionMatrix(); neuZeichnen = true;
 }
 $('#vVorne').onclick = () => blick(false);
 $('#vSchraeg').onclick = () => blick(true);

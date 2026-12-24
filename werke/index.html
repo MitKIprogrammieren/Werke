@@ -109,7 +109,9 @@
   .greiter button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
   .grahmen{height:calc(100vh - 215px);min-height:420px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
   .grahmen.frei{height:auto;min-height:0;border:0;overflow:visible}
-  .grahmen iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+  .grahmen{position:relative}
+  .grahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+  .grahmen iframe.weg{visibility:hidden;pointer-events:none}
   .gleer{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);text-align:center;padding:20px}
 </style>
 </head>
@@ -299,7 +301,7 @@ const piHeimat = document.getElementById("pibereich");
 function gruppeAusHash(){
   const h = new URLSearchParams(location.hash.slice(1));
   const gr = GRUPPEN.find(x=>x.n===h.get("g"));
-  if(!gr){ document.body.classList.remove("gruppe"); piZurueck(); gansicht.innerHTML=""; return; }
+  if(!gr){ document.body.classList.remove("gruppe"); piZurueck(); gansicht.innerHTML=""; delete gansicht.dataset.gruppe; return; }
   const ws = gruppenWerke(gr).filter(w=>w[netz]);
   const w = ws.find(x=>x.n===h.get("w")) || ws.find(x=>x.n===lade("werke_reiter_"+gr.n,"")) || ws[0];
   if(!w){ location.hash=""; return; }
@@ -307,6 +309,11 @@ function gruppeAusHash(){
   document.body.classList.add("gruppe");
   const url = w[netz];
   const gesperrt = location.protocol==="https:" && url.startsWith("http:");
+  // Generatorwerk: die letzten drei Werke bleiben geladen, damit der Wechsel zurück sofort geht
+  const halten = gr.n==="Generatorwerk";
+  const alteRahmen = halten ? [...gansicht.querySelectorAll("#grahmen iframe")] : [];
+  if(halten && !gesperrt && alteRahmen.length && gansicht.dataset.gruppe===gr.n+netz){ rahmenWechseln(w, url, alteRahmen); return; }
+  gansicht.dataset.gruppe = gr.n+netz;
   gansicht.innerHTML = `<div class="gkopf"><a class="knopf" href="#">← Werke</a><div class="ic">${logo(gr.n)}</div><div class="t">${gr.n}</div><div class="grow"></div>
       ${w.intern?"":`<a class="knopf" href="${esc(url)}" target="_blank" rel="noopener">↗ ${esc(w.n)} im eigenen Tab</a>`}</div>
     <div class="greiter">${ws.map(x=>`<button data-w="${esc(x.n)}" class="${x===w?"on":""}">${logo(x.l||x.n)}${esc(x.n)}</button>`).join("")}</div>
@@ -316,6 +323,20 @@ function gruppeAusHash(){
   if(w.intern==="pi"){ document.getElementById("grahmen").appendChild(piHeimat); piZeichnen(); } else piZurueck();
   window.scrollTo(0,0);
 }
+function rahmenWechseln(w, url, rahmen){
+  const kasten = document.getElementById("grahmen");
+  gansicht.querySelectorAll(".greiter button").forEach(b=>{ const an = b.dataset.w===w.n; b.classList.toggle("on", an); if(an) b.scrollIntoView({block:"nearest",inline:"center"}); });
+  const tab = gansicht.querySelector('.gkopf a[target="_blank"]'); if(tab){ tab.href = url; tab.textContent = `↗ ${w.n} im eigenen Tab`; }
+  let f = rahmen.find(x=>x.getAttribute("src")===url);
+  if(!f){
+    f = document.createElement("iframe"); f.setAttribute("src", url);
+    f.allow = "clipboard-read; clipboard-write; fullscreen; camera"; f.title = w.n; kasten.append(f); rahmen.push(f);
+  }
+  f.dataset.zuletzt = ++rahmenNr;
+  rahmen.forEach(x=>x.classList.toggle("weg", x!==f));
+  rahmen.filter(x=>x!==f).sort((x,y)=>(+y.dataset.zuletzt||0)-(+x.dataset.zuletzt||0)).slice(2).forEach(x=>x.remove());
+}
+let rahmenNr = 0;
 function piZurueck(){
   const fuss = document.querySelector(".wrap footer");
   if(piHeimat.parentElement!==fuss.parentElement) fuss.parentElement.insertBefore(piHeimat, fuss);

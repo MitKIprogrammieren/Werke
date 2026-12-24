@@ -1279,6 +1279,15 @@ window.Bedienung = (() => {
     zeige();
   }
 
+  // Erst den gedrückten Knopf zeigen, dann rechnen: nachMalen startet die Arbeit nach dem nächsten Bild, erledigen holt sie sofort nach
+  let arbeit = null;
+  function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+  function nachMalen(f) {
+    arbeit = f;
+    const los = () => { if (arbeit === f) erledigen(); };
+    requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+  }
+
   let neuZeichnen = null;
   function klappen(b) {
     const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
@@ -1326,7 +1335,7 @@ window.Bedienung = (() => {
   }
   zahlenfelder(); wechsler(); auge();
   return {
-    zeige, aufruesten, mitziehen,
+    zeige, aufruesten, mitziehen, nachMalen, erledigen,
     felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
     beimKlappen: (f) => { neuZeichnen = f; },
     oeffne: (titel) => { offen = titel; },
@@ -1482,6 +1491,11 @@ window.Bedienung = (() => {
 
   var warte = 0;
   function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 60); }
+  var ansichtNeu = false;
+  function gleich(mitAnsicht) {
+    clearTimeout(warte); ansichtNeu = ansichtNeu || !!mitAnsicht;
+    Bedienung.nachMalen(function () { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } });
+  }
 
   function ansichtSetzen() {
     if (!kamera) return;
@@ -1528,6 +1542,7 @@ window.Bedienung = (() => {
     szene.add(deckel);
     steuerung = new THREE.OrbitControls(kamera, renderer.domElement);
     steuerung.addEventListener('change', zeichne);
+    renderer.domElement.addEventListener('webglcontextrestored', zeichne);
     window.addEventListener('resize', groesse);
     if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
   }
@@ -1672,17 +1687,17 @@ window.Bedienung = (() => {
       $('aEcken').value = assi.ecken; $('asGroesse').value = assi.groesse; $('aTiefe').value = assi.tiefe;
       Bedienung.zeige();
     }
-    function assiAnwenden(gleich) {
+    function assiAnwenden(sofort) {
       zustand.punkte = assiPunkte(); zustand.paare = Math.max(zustand.paare, assi.art === 'stern' ? assi.ecken * 2 : 9);
       blattLaden(); zeigeWerte(); assiZeigen();
-      if (gleich) { baue(); ansichtSetzen(); } else spaeter();
+      if (sofort) gleich(true); else spaeter();
     }
     document.querySelectorAll('[data-vorlage]').forEach(function (b) {
       b.addEventListener('click', function () {
         var v = b.dataset.vorlage;
         if (v === 'vieleck' || v === 'stern') { assi.art = v; if (v === 'stern' && assi.ecken < 4) assi.ecken = 5; assiAnwenden(true); return; }
         assi.art = ''; assiZeigen();
-        zustand.punkte = kopie(VORLAGEN[v]); blattLaden(); baue(); ansichtSetzen();
+        zustand.punkte = kopie(VORLAGEN[v]); blattLaden(); gleich(true);
       });
     });
     [['aEcken', 'ecken'], ['asGroesse', 'groesse'], ['aTiefe', 'tiefe']].forEach(function (e) {
@@ -1701,6 +1716,7 @@ window.Bedienung = (() => {
   function sagen(text) { status = text; meldungen(); }
   function sichern(art) {
     if (!speicher) { sagen('Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite in Claude, dann klappt es.'); return; }
+    Bedienung.erledigen();
     if (fehlerText) return;
     sagen('Die Datei wird erstellt …');
     setTimeout(function () {
@@ -1735,19 +1751,19 @@ window.Bedienung = (() => {
         if (zustand.form === 'herz') { zustand.laenge = Math.max(zustand.laenge, 90); zustand.breite = Math.round(zustand.laenge * 0.9); zustand.paare = Math.max(zustand.paare, 9); }
         else if (zustand.form === 'frei') { zustand.paare = Math.max(zustand.paare, 9); blattLaden(); }
         else if (zustand.form !== 'rund' && zustand.breite > zustand.laenge) zustand.breite = zustand.laenge;
-        zeigeWerte(); baue(); ansichtSetzen();
+        zeigeWerte(); gleich(true);
       });
     });
     document.querySelectorAll('[data-art]').forEach(function (b) {
-      b.addEventListener('click', function () { zustand.spirale = b.dataset.art === 'spirale'; zeigeWerte(); baue(); });
+      b.addEventListener('click', function () { zustand.spirale = b.dataset.art === 'spirale'; zeigeWerte(); gleich(false); });
     });
     document.querySelectorAll('[data-henkel]').forEach(function (b) {
-      b.addEventListener('click', function () { zustand.henkel = b.dataset.henkel; was = 'alles'; zeigeWerte(); baue(); ansichtSetzen(); });
+      b.addEventListener('click', function () { zustand.henkel = b.dataset.henkel; was = 'alles'; zeigeWerte(); gleich(true); });
     });
     document.querySelectorAll('[data-unter]').forEach(function (b) {
       b.addEventListener('click', function () {
         zustand.untersetzer = b.dataset.unter === 'an'; was = 'alles';
-        zeigeWerte(); baue(); ansichtSetzen();
+        zeigeWerte(); gleich(true);
       });
     });
     document.querySelectorAll('[data-was]').forEach(function (b) {
@@ -1764,11 +1780,11 @@ window.Bedienung = (() => {
     $('b3mf').addEventListener('click', function () { sichern('3mf'); });
     $('bStl').addEventListener('click', function () { sichern('stl'); });
     $('bAnsicht').addEventListener('click', ansichtSetzen);
-    $('bLage').addEventListener('click', function () { lage = lage === 'bett' ? 'zusammen' : 'bett'; baue(); ansichtSetzen(); });
+    $('bLage').addEventListener('click', function () { lage = lage === 'bett' ? 'zusammen' : 'bett'; gleich(true); });
     $('bStandard').addEventListener('click', function () {
       for (var s in Flecht.STANDARD) zustand[s] = Flecht.STANDARD[s];
       zustand.punkte = kopie(zustand.punkte); was = 'korb'; lage = 'zusammen';
-      zeigeWerte(); blattLaden(); baue(); ansichtSetzen();
+      zeigeWerte(); blattLaden(); gleich(true);
     });
 
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return { z: zustand, s: schnitt, w: was }; });

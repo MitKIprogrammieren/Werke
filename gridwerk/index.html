@@ -361,6 +361,13 @@ kasten.replaceChildren(...raus);
 kasten.querySelectorAll('label').forEach(feld);
 zeige();
 }
+let arbeit = null;
+function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+function nachMalen(f) {
+arbeit = f;
+const los = () => { if (arbeit === f) erledigen(); };
+requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+}
 let neuZeichnen = null;
 function klappen(b) {
 const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
@@ -404,7 +411,7 @@ if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansi
 }
 zahlenfelder(); wechsler(); auge();
 return {
-zeige, aufruesten, mitziehen,
+zeige, aufruesten, mitziehen, nachMalen, erledigen,
 felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
 beimKlappen: (f) => { neuZeichnen = f; },
 oeffne: (titel) => { offen = titel; },
@@ -1199,6 +1206,7 @@ function groesse() { const w = box.clientWidth, h = box.clientHeight; renderer.s
 new ResizeObserver(groesse).observe(box); groesse();
 ctr.addEventListener('change', () => { neuZeichnen = true; });
 gruppe.addEventListener('childadded', () => { neuZeichnen = true; });
+renderer.domElement.addEventListener('webglcontextrestored', () => { neuZeichnen = true; });
 (function loop() { requestAnimationFrame(loop); const bewegt = ctr.update(); if (bewegt || neuZeichnen) { renderer.render(scene, cam); neuZeichnen = false; } })();
 function geo3(m) {
 const { pos, idx } = meshDaten(m);
