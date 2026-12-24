@@ -542,7 +542,7 @@ function anfrage(i){const e=eintraege[i];if(!e)return;
   (e.blockiert?`<button class="haupt" style="margin-top:14px" onclick="regel('${esc(e.domain)}','freigeben')">Immer erlauben</button>`:`<button class="haupt" style="margin-top:14px;background:var(--rot);border-color:var(--rot);color:#fff" onclick="regel('${esc(e.domain)}','blockieren')">Immer sperren</button>`)+
   `<button onclick="regel('${esc(e.domain)}','entfernen')">Eigene Regel entfernen</button><p class="klein">Gilt für alle Geräte im Heimnetz.</p>`)}
 
-const ipMarke=g=>g.fest===true?'<span class="ipmarke" style="--c:var(--gruen)">feste IP</span>':g.fest===false?'<span class="ipmarke" style="--c:var(--orange)">keine feste IP</span>':(g.uid?'':'<span class="ipmarke" style="--c:var(--schrift3)">wird geprüft</span>');
+const ipMarke=g=>g.ip_art==='fest'||g.ip_art==='geraet'?'<span class="ipmarke" style="--c:var(--gruen)">feste IP</span>':g.ip_art==='offen'?'<span class="ipmarke" style="--c:var(--orange)">keine feste IP</span>':'';
 let geraete=[],nurAktiv=true,nurOhne=false,gSort='name';try{gSort=localStorage.getItem('gSort')||'name'}catch(e){}
 const G_SORT={name:'Name',ip:'IP-Adresse',art:'LAN / WLAN',heute:'Datenmenge heute'};
 function sortBlatt(){blatt('<div class="etikett erst">Sortieren nach</div>'+Object.entries(G_SORT).map(([k,t])=>`<button onclick="gSortieren('${k}')" style="display:flex;justify-content:space-between"><span style="color:var(--schrift)">${t}</span>${k===gSort?'<span>✓</span>':''}</button>`).join('')+'<button onclick="blattZu()" style="font-weight:600">Abbrechen</button>')}
@@ -551,8 +551,8 @@ const ipZahl=ip=>String(ip||'').split('.').reduce((s,x)=>s*256+(+x||0),0);
 wahl('gSeg',v=>{nurAktiv=v==='a';nurOhne=v==='o';geraeteZeichnen()});
 async function geraeteLaden(){try{const g=await holen('api/app/geraete');geraete=g.geraete;$('gFehler').textContent=g.ok?'':(g.fehler||'');geraeteZeichnen()}catch(e){$('gFehler').textContent=e.message}}
 function geraeteZeichnen(){const q=$('gSuche').value.toLowerCase();
- $('gSeg').children[0].textContent=`Aktiv (${geraete.filter(g=>g.aktiv).length})`;$('gSeg').children[1].textContent=`Alle (${geraete.length})`;$('gSeg').children[2].textContent=`Ohne feste IP (${geraete.filter(g=>g.fest===false).length})`;
- const l=geraete.filter(g=>(!nurAktiv||g.aktiv)&&(!nurOhne||g.fest===false)&&(!q||(g.name+g.ip+g.mac).toLowerCase().includes(q)));
+ $('gSeg').children[0].textContent=`Aktiv (${geraete.filter(g=>g.aktiv).length})`;$('gSeg').children[1].textContent=`Alle (${geraete.length})`;$('gSeg').children[2].textContent=`Ohne feste IP (${geraete.filter(g=>g.ip_art==='offen').length})`;
+ const l=geraete.filter(g=>(!nurAktiv||g.aktiv)&&(!nurOhne||g.ip_art==='offen')&&(!q||(g.name+g.ip+g.mac).toLowerCase().includes(q)));
  const nach={name:(a,b)=>a.name.localeCompare(b.name,'de'),ip:(a,b)=>ipZahl(a.ip)-ipZahl(b.ip),
   art:(a,b)=>(a.art===b.art?0:a.art==='lan'?-1:b.art==='lan'?1:a.art==='wlan'?-1:1)||a.name.localeCompare(b.name,'de'),
   heute:(a,b)=>(b.heute||0)-(a.heute||0)||a.name.localeCompare(b.name,'de')}[gSort]||((a,b)=>0);
@@ -562,27 +562,31 @@ function geraeteZeichnen(){const q=$('gSuche').value.toLowerCase();
   return `<div class="zeile" role="button" onclick="geraetOeffnen('${esc(g.mac)}')"><div class="links" style="display:flex;gap:10px;align-items:center;min-width:0"><span class="punkt" style="--c:${g.aktiv?'var(--gruen)':'var(--schalterAus)'}"></span><div style="min-width:0"><div class="name">${esc(g.name)}${g.gast?' <span class="klein">(Gast)</span>':''}</div><div class="klein" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${esc(g.ip||g.mac)}${ipMarke(g)}</div></div></div><div class="rechts klein">${art}${g.tempo?', '+g.tempo+' Mbit/s':''}${g.heute?'<br>'+gb(g.heute)+' heute':''}</div></div>`}).join('')||'<div class="zeile klein">Keine Geräte gefunden</div>'}
 
 
-/* FritzBox: Gerät bearbeiten */
+/* Gerät bearbeiten: Name in Pulswerk, feste IP in AdGuard */
+let gOffen=null;
 async function geraetOeffnen(mac){const g=geraete.find(x=>x.mac===mac);if(!g)return;
- if(!g.uid){blatt(`<div class="etikett erst">${esc(g.name)}</div><p>Die FritzBox-Daten werden noch geladen. Bitte in ein paar Sekunden noch einmal tippen.</p><button onclick="blattZu()">OK</button>`);geraeteLaden();return}
  blatt(`<div class="etikett erst">${esc(g.name)}</div><p>Wird geladen …</p>`);
- try{const d=await holen('api/app/fritz/geraet?uid='+encodeURIComponent(g.uid));geraetBlatt(d)}catch(e){blatt(`<div class="etikett erst">${esc(g.name)}</div><p class="fehler">${esc(e.message)}</p><button onclick="blattZu()">Schließen</button>`)}}
-function geraetBlatt(d){const v=d.aenderbar?'':'disabled';
- const info=[['MAC-Adresse',d.mac],['Verbindung',d.art==='wlan'?`WLAN ${d.wlan?.band||''}, ${d.wlan?.curRate||''} Mbit/s, Signal ${d.wlan?.signalstrength||'?'} dBm`:d.art==='lan'?`LAN, ${d.lan}`:d.art],['Status',/ACTIVE|ONLINE/.test(d.zustand)?'verbunden':'nicht verbunden']];
+ try{geraetBlatt(await holen('api/app/geraet?mac='+encodeURIComponent(mac)))}catch(e){blatt(`<div class="etikett erst">${esc(g.name)}</div><p class="fehler">${esc(e.message)}</p><button onclick="blattZu()">Schließen</button>`)}}
+function geraetBlatt(d){gOffen=d;const v=d.ip_aenderbar?'':'disabled';
+ const text=d.ip_art==='geraet'?'Die Adresse ist am Gerät selbst eingestellt und lässt sich nur dort ändern':d.ip_aenderbar?'AdGuard gibt diesem Gerät immer dieselbe Adresse':'AdGuard antwortet gerade nicht';
+ const info=[['MAC-Adresse',d.mac],['Verbindung',(d.art==='wlan'?'WLAN':d.art==='lan'?'LAN'+(d.port&&d.port!=='0'?' '+d.port:''):'–')+(d.tempo?', '+d.tempo+' Mbit/s':'')],['Status',d.aktiv?'verbunden':'nicht verbunden']];
+ if(d.ip_jetzt&&d.ip_jetzt!==d.ip)info.push(['Adresse im Moment',d.ip_jetzt]);
  blatt(`<div class="etikett erst">${esc(d.name)}</div>
  <div class="feld">
-  <div class="zeile"><span style="flex:none;width:96px">Name</span><input id="fbName" value="${esc(d.name)}" ${v} autocapitalize="off" autocorrect="off" style="background:none;padding:0;text-align:right"></div>
+  <div class="zeile"><span style="flex:none;width:96px">Name</span><input id="fbName" value="${esc(d.name)}" maxlength="40" autocapitalize="off" autocorrect="off" style="background:none;padding:0;text-align:right"></div>
   <div class="zeile"><span style="flex:none;width:96px">IP-Adresse</span><input id="fbIp" value="${esc(d.ip)}" ${v} inputmode="decimal" style="background:none;padding:0;text-align:right"></div>
-  <div class="zeile"><div class="links">Immer gleiche IP-Adresse<div class="klein">Die FritzBox gibt diesem Gerät immer dieselbe Adresse</div></div><label class="kipp"><input type="checkbox" id="fbFest" ${d.fest?'checked':''} ${v}><i></i></label></div>
+  <div class="zeile"><div class="links">Immer gleiche IP-Adresse<div class="klein">${text}</div></div><label class="kipp"><input type="checkbox" id="fbFest" ${d.fest?'checked':''} ${v}><i></i></label></div>
  </div>
  <div class="etikett">Info</div>
  <div class="feld">${info.map(([l,r])=>`<div class="zeile"><span>${l}</span><span class="rechts">${esc(r)}</span></div>`).join('')}</div>
  <p id="fbMeldung" class="klein" style="margin:10px 4px 0"></p>
- ${d.aenderbar?`<button class="haupt" style="margin-top:12px" onclick="geraetSpeichern('${esc(d.uid)}')">In der FritzBox speichern</button>`:'<p>Dieses Gerät lässt sich nicht bearbeiten.</p>'}
- <button onclick="blattZu()">Abbrechen</button>`)}
-async function geraetSpeichern(uid){$('fbMeldung').textContent='Wird gespeichert …';$('fbMeldung').className='klein';
- try{const d=await senden('api/app/fritz/geraet',{uid,name:$('fbName').value.trim(),ip:$('fbIp').value.trim(),fest:$('fbFest').checked});
-  blattZu();toast(d.hinweis||'In der FritzBox gespeichert');geraeteLaden()}
+ <button class="haupt" style="margin-top:12px" onclick="geraetSpeichern()">Speichern</button>
+ <button onclick="blattZu()">Abbrechen</button>`);
+ $('fbIp').oninput=()=>{if($('fbIp').value.trim()!==d.ip)$('fbFest').checked=true}}
+async function geraetSpeichern(){const d=gOffen,ip=$('fbIp').value.trim(),fest=$('fbFest').checked;
+ if(d.wichtig&&d.ip_aenderbar&&(ip!==d.ip||fest!==d.fest)&&!confirm(d.name+' wird von anderen Diensten unter '+d.ip+' angesprochen. Mit einer anderen Adresse finden sie es nicht mehr. Trotzdem ändern?'))return;
+ $('fbMeldung').textContent='Wird gespeichert …';$('fbMeldung').className='klein';
+ try{const r=await senden('api/app/geraet',{mac:d.mac,name:$('fbName').value.trim(),ip,fest});blattZu();toast(r.hinweis);geraeteLaden()}
  catch(e){$('fbMeldung').textContent=e.message;$('fbMeldung').className='fehler'}}
 
 let quelle='0',spZ=null,iph={laeuft:false,phase:'',wert:0,erg:null,fehler:''};
