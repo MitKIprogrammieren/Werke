@@ -2,194 +2,220 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kistenwerk</title>
 <meta name="claude:search" content="Kistenwerk ist ein Generator für Batteriekisten im Bierkasten-Look zum 3D-Drucken. Man wählt die Batterie (AAA, AA, C, D, 18650 oder eigene Fachweite), die Zahl der Fächer, Höhe, die Stapelform (Stapelrand, Ecknasen oder Original), Fenster und einen frei änderbaren Text auf den Seiten und sieht die Kiste als drehbares 3D-Modell mit Schnitt. Die Ausgabe erfolgt als 3MF oder STL. Deutsche Oberfläche, Bierkasten-Generator, Battery beer crate generator.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
-/* Plan: Werkbank-Look wie beim Flechtwerk. Oben bzw. links die Kiste als Bühne, daneben die Regler in Gruppen; am Handy untereinander. Akzent: Kastenrot. */
-:root{--grund:#eef0ee;--flaeche:#fbfbf9;--tinte:#1c2a30;--leise:#5d6b70;--linie:#cfd5d3;--akzent:#b3261e;--akzent-hell:#f3d6d2;--buehne:#dfe4e2;--knopf:#ffffff;
---anzeige:"Barlow Condensed","Arial Narrow",sans-serif;--text:"Barlow","Helvetica Neue",Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#141b1e;--flaeche:#1c2529;--tinte:#e6ecea;--leise:#97a6aa;--linie:#33414690;--akzent:#ff8a7d;--akzent-hell:#4a2622;--buehne:#0f1518;--knopf:#1e0b09}}
-:root[data-theme="dark"]{color-scheme:dark;--grund:#141b1e;--flaeche:#1c2529;--tinte:#e6ecea;--leise:#97a6aa;--linie:#33414690;--akzent:#ff8a7d;--akzent-hell:#4a2622;--buehne:#0f1518;--knopf:#1e0b09}
+/* Gemeinsamer Stil der Generatoren (SchichtLohn-Stil „Klar“): heller Grund, weiße Karten, ein Grün, hell/dunkel nach Gerät. */
+:root{color-scheme:light;--grund:#f2f2f5;--karte:#fff;--feld:#f0f0f3;--linie:#ececf0;--tinte:#111114;--leise:#62626a;--akzent:#008537;--akzent-tinte:#fff;--warn:#b3261e;--schatten:0 8px 28px rgba(0,0,0,.12);
+--schrift:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}}
+:root[data-theme="dark"]{color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--grund);color:var(--tinte);font-family:var(--text);font-size:16px;line-height:1.4}
-button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--grund);color:var(--tinte);font:16px/1.35 var(--schrift);letter-spacing:-.011em;-webkit-text-size-adjust:100%;overflow:hidden;accent-color:var(--akzent)}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 :focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--akzent) 30%,transparent)}
+
+/* Aufteilung Handy: Kopf, Modell, Einstellungen, Speichern – die Seite selbst scrollt nie, nur die Karte */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(clamp(170px,28vh,250px),1fr) auto minmax(0,auto) auto;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.kopf{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px 0 18px;position:relative;z-index:5}
+.kopf h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.022em}
+.kopf h1 button{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:inherit;letter-spacing:inherit}
+.rund{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--akzent)}
+.rund[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte)}
+.werke{position:absolute;top:50px;left:12px;width:min(280px,calc(100vw - 24px));max-height:calc(100dvh - 70px);overflow:auto;background:var(--karte);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:6px}
+.werke a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
+.werke a[aria-current]{color:var(--akzent);font-weight:600}
+.buehne{position:relative;min-height:0}
+.buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hinweis3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;font-size:15px;color:var(--leise)}
+.masse{display:flex;justify-content:space-between;gap:12px;margin:0;padding:6px 18px 8px;font-size:15px;color:var(--leise);font-variant-numeric:tabular-nums}
+.tafel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;scrollbar-width:none;border-radius:22px}
+.tafel::-webkit-scrollbar{display:none}
+
+/* Karten mit aufklappbaren Gruppen */
+.karte{background:var(--karte);border-radius:22px;overflow:hidden}
+.gruppe+.gruppe{border-top:1px solid var(--linie)}
+.gruppe h2{margin:0;font-size:16px;font-weight:600}
+.zu{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 14px 0 16px;text-align:left;font-weight:600}
+.zu:focus-visible{outline-offset:-3px;border-radius:14px}
+.zu em{margin-left:auto;font-style:normal;font-weight:400;font-size:15px;color:var(--leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.zu em.warn{color:var(--warn);font-weight:500}
+.zu svg{color:var(--leise);transition:transform .18s}
+.zu[aria-expanded="true"]{color:var(--akzent)}
+.zu[aria-expanded="true"] em{visibility:hidden}
+.zu[aria-expanded="true"] svg{color:var(--akzent);transform:rotate(180deg)}
+.innen{padding:0 12px 12px 16px}
+.innen.lose{padding-top:14px}
+
+/* Zahl mit Minus und Plus, Zahl direkt eintippbar */
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.zeile label{line-height:1.2}
+.zeile label small{display:block;font-size:13.5px;color:var(--leise);margin-top:2px}
+.zahl{display:flex;align-items:center;flex:none;width:178px;height:44px;background:var(--feld);border-radius:13px}
+.zahl:focus-within{outline:2px solid var(--akzent)}
+.zahl button{width:46px;height:44px;flex:none;display:grid;place-items:center;color:var(--akzent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zahl button:disabled{opacity:.35}
+.zahl input{flex:1 1 0;min-width:0;width:0;height:44px;border:0;background:none;outline:none;padding:0;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.zahl.ohne input{text-align:center}
+.zahl i{font-style:normal;font-size:14px;color:var(--leise);padding:2px 5px 0 4px}
+.grenze{margin:0 0 6px;font-size:14px;color:var(--warn);text-align:right}
+.schieber{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:12px;font-size:15px}
+.schieber output{color:var(--leise);font-variant-numeric:tabular-nums}
+.schieber input{grid-column:1/3;width:100%;height:32px;margin:0}
+
+/* Auswahl nebeneinander */
+.wahl{display:flex;background:var(--feld);border-radius:13px;padding:3px;margin:0 0 8px -4px}
+.wahl button{flex:1 1 auto;min-height:38px;padding:0 4px;border-radius:10px;font-size:14.5px;font-weight:500}
+.wahl button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px -4px}
+.knopfreihe button{flex:1 1 40%;min-height:42px;padding:0 10px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.knopfreihe button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.textfeld{display:block;margin:0 0 10px}
+.textfeld span{display:block;font-size:14px;color:var(--leise);margin-bottom:4px}
+.textfeld input{width:100%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 14px;font-size:17px;font-weight:600}
+.farben{display:flex;justify-content:space-between;margin:0 0 12px -6px}
+.farben button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.farben button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.farben button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--akzent)}
+.klein{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--leise)}
+.klein.fehler{color:var(--warn);font-weight:500}
+.daten{margin:10px 0 0;font-size:15px}
+.daten div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.daten dt{color:var(--leise)}.daten dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* Speichern: schwebende Leiste, immer sichtbar */
+.speichern{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.speichern .leiste{display:flex;gap:6px;padding:6px;background:var(--karte);border-radius:32px;box-shadow:var(--schatten)}
+.speichern button{min-height:52px;border-radius:26px;font-size:17px;font-weight:600;color:var(--akzent);min-width:92px;padding:0 14px}
+.speichern .haupt{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--akzent);color:var(--akzent-tinte)}
+.speichern button:disabled{opacity:.45;cursor:default}
+.meldung{margin:0;font-size:14.5px;text-align:center;color:var(--leise);padding:0 8px}
+.meldung:not(:empty){padding-bottom:9px}
+.meldung.fehler{color:var(--warn);font-weight:500}
+
+/* Mac und Tablet quer: Modell links, Einstellungen rechts */
+@media (min-width:821px){
+  .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
+  .kopf{grid-area:kopf;height:64px;padding-left:24px}.buehne{grid-area:buehne}
+  .masse{grid-area:masse;align-self:end;justify-content:flex-start;gap:24px;padding:0 24px 24px}
+  .tafel{grid-area:tafel;padding:14px 14px 0 0;border-radius:0}.speichern{grid-area:speichern;padding-left:0;padding-right:14px}
+  #augeKnopf{display:none}
+  .karte+.karte{margin-top:14px}
+}
+@media (max-width:820px){.app:not(.ansicht) .nur-ansicht,.app.ansicht .nur-werte{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
+<main class="app">
+  <header class="kopf">
+    <h1>Kistenwerk</h1>
+    <button type="button" class="rund" id="augeKnopf" aria-pressed="false" aria-label="Ansicht einstellen"><svg class="i" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
 
-<style>
-.kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:14px 16px 10px}
-.kopf h1{font-family:var(--anzeige);font-weight:700;font-size:30px;letter-spacing:.02em;margin:0;text-transform:uppercase}
-.kopf h1 span{color:var(--akzent)}
-.kopf p{margin:0;color:var(--leise);font-size:15px}
-</style>
-<header class="kopf">
-  <h1>Kisten<span>werk</span></h1>
-  <p>Batteriekisten im Bierkasten-Look für den 3D-Druck</p>
-</header>
-
-<style>
-.werk{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:0 16px 16px;align-items:start}
-@media (max-width:820px){.werk{grid-template-columns:minmax(0,1fr)}}
-.buehne{position:sticky;top:8px;background:var(--buehne);border:1px solid var(--linie);border-radius:10px;overflow:hidden;z-index:2}
-#ansicht{display:block;width:100%;height:min(62vh,560px);min-height:300px;touch-action:none}
-.leiste{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--linie);background:var(--flaeche);font-size:14px;color:var(--leise)}
-.leiste b{color:var(--tinte);font-weight:600;font-variant-numeric:tabular-nums}
-.hinweis3d{padding:10px 14px;font-size:14px;color:var(--leise);background:var(--flaeche);border-top:1px solid var(--linie)}
-@media (max-width:820px){.buehne{top:0;z-index:5;box-shadow:0 6px 14px -8px rgba(0,0,0,.45)}#ansicht{height:38vh;min-height:210px}.leiste{padding:6px 12px;font-size:13px;gap:2px 14px}}
-</style>
-<main class="werk">
   <section class="buehne" aria-label="Vorschau">
     <canvas id="ansicht"></canvas>
-    <div class="leiste">
-      <span>Größe <b id="aGroesse">–</b></span>
-      <span>Fächer <b id="aFaecher">–</b></span>
-      <span>Fachweite <b id="aFach">–</b></span>
-      <span>Material <b id="aGewicht">–</b></span>
-      <span>Dreiecke <b id="aDreiecke">–</b></span>
-    </div>
     <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
   </section>
+  <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
 
-<style>
-.regler{display:flex;flex-direction:column;gap:12px}
-.gruppe{background:var(--flaeche);border:1px solid var(--linie);border-radius:10px;padding:12px 14px 14px}
-.gruppe h2{font-family:var(--anzeige);font-weight:600;font-size:19px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px;color:var(--akzent)}
-.formen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.formen.zweier{grid-template-columns:repeat(2,1fr)}
-.formen.sechser{grid-template-columns:repeat(6,1fr);gap:5px}
-.formen.sechser button{padding:9px 2px;font-size:15px}
-.formen.abstand{margin-top:12px}
-.formen button{border:1px solid var(--linie);background:transparent;border-radius:8px;padding:9px 4px;cursor:pointer;font-weight:500}
-.formen button[aria-pressed="true"]{background:var(--akzent-hell);border-color:var(--akzent);font-weight:600}
-.zeile{display:grid;grid-template-columns:1fr 98px;gap:2px 10px;align-items:center;margin-top:10px}
-.zeile label{grid-column:1/3;font-size:14px;color:var(--leise)}
-.zeile input[type=range]{width:100%;accent-color:var(--akzent);min-width:0}
-.zeile output{font-variant-numeric:tabular-nums;text-align:right;font-weight:600;font-size:15px}
-.zeile[hidden]{display:none}
-.textfeld{display:block;margin-top:10px}
-.textfeld span{display:block;font-size:14px;color:var(--leise);margin-bottom:3px}
-.textfeld input{width:100%;padding:9px 10px;border:1px solid var(--linie);border-radius:8px;background:transparent;font-weight:600;font-size:16px}
-.knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.knoepfe button{border:0;border-radius:8px;padding:12px 8px;font-weight:600;cursor:pointer;background:var(--akzent);color:var(--knopf)}
-.knoepfe button.zweit{background:transparent;color:var(--tinte);border:1px solid var(--linie)}
-.knoepfe button:disabled{opacity:.5;cursor:default}
-.meldung{margin:10px 0 0;font-size:14px;color:var(--leise);min-height:1.4em}
-.klein{margin:8px 0 0;font-size:13.5px;color:var(--leise)}
-.klein.fehler,.meldung.fehler{color:#b3261e;font-weight:500}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .klein.fehler,:root:not([data-theme="light"]) .meldung.fehler{color:#ffb4ab}}
-:root[data-theme="dark"] .klein.fehler,:root[data-theme="dark"] .meldung.fehler{color:#ffb4ab}
-.farben{display:flex;gap:8px;margin-top:10px}
-.farben button{width:34px;height:34px;border-radius:50%;border:2px solid var(--linie);cursor:pointer;padding:0}
-.farben button[aria-pressed="true"]{border-color:var(--tinte);box-shadow:0 0 0 2px var(--flaeche) inset}
-details.gruppe summary{font-family:var(--anzeige);font-weight:600;font-size:19px;letter-spacing:.04em;text-transform:uppercase;color:var(--akzent);cursor:pointer}
-</style>
-  <section class="regler" aria-label="Einstellungen">
-    <div class="gruppe">
-      <h2>Batterie</h2>
-      <div class="formen sechser" role="group" aria-label="Batterie wählen">
-        <button type="button" data-batterie="aaa">AAA</button>
-        <button type="button" data-batterie="aa">AA</button>
-        <button type="button" data-batterie="c">C</button>
-        <button type="button" data-batterie="d">D</button>
-        <button type="button" data-batterie="z18650">18650</button>
-        <button type="button" data-batterie="eigen">Eigene</button>
+  <section class="tafel" aria-label="Einstellungen">
+    <div class="karte nur-werte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gBatterie"><span>Batterie</span><em id="kBatterie"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gBatterie" hidden>
+          <div class="wahl" role="group" aria-label="Batterie wählen"><button type="button" data-batterie="aaa">AAA</button><button type="button" data-batterie="aa">AA</button><button type="button" data-batterie="c">C</button><button type="button" data-batterie="d">D</button><button type="button" data-batterie="z18650">18650</button><button type="button" data-batterie="eigen">Eigene</button></div>
+          <div class="zeile" id="zFachX"><label for="fachX">Fachweite längs</label><input type="range" id="fachX" min="6" max="40" step="0.1"></div>
+          <div class="zeile" id="zFachY"><label for="fachY">Fachweite quer</label><input type="range" id="fachY" min="6" max="40" step="0.1"></div>
+          <div class="zeile" data-einheit=""><label for="nx">Fächer längs</label><input type="range" id="nx" min="1" max="20" step="1"></div>
+          <div class="zeile" data-einheit=""><label for="ny">Fächer quer</label><input type="range" id="ny" min="1" max="20" step="1"></div>
+          <p class="klein" id="tFaecher"></p>
+        </div>
       </div>
-      <div class="zeile" id="zFachX"><label for="fachX">Fachweite längs</label><input type="range" id="fachX" min="6" max="40" step="0.1"><output id="oFachX"></output></div>
-      <div class="zeile" id="zFachY"><label for="fachY">Fachweite quer</label><input type="range" id="fachY" min="6" max="40" step="0.1"><output id="oFachY"></output></div>
-      <div class="zeile"><label for="nx">Fächer längs</label><input type="range" id="nx" min="1" max="20" step="1"><output id="oNx"></output></div>
-      <div class="zeile"><label for="ny">Fächer quer</label><input type="range" id="ny" min="1" max="20" step="1"><output id="oNy"></output></div>
-      <p class="klein" id="tFaecher"></p>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gHoehe"><span>Höhe</span><em id="kHoehe"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gHoehe" hidden>
+          <div class="zeile"><label for="hoehe">Kiste<small>ohne Stapelrand</small></label><input type="range" id="hoehe" min="30" max="150" step="0.5"></div>
+          <div class="zeile"><label for="unterteil">Unterteil<small>geschlossen</small></label><input type="range" id="unterteil" min="12" max="120" step="0.5"></div>
+          <div class="zeile"><label for="trennhoehe">Trennwände</label><input type="range" id="trennhoehe" min="4" max="120" step="0.5"></div>
+          <p class="klein" id="tHoehe"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gFuss"><span>Fuß</span><em id="kFuss"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gFuss" hidden>
+          <div class="wahl" role="group" aria-label="Fuß wählen"><button type="button" data-fuss="stapel">Stapelrand</button><button type="button" data-fuss="nasen">Ecknasen</button><button type="button" data-fuss="original">Original</button></div>
+          <div class="zeile" id="zRand"><label for="randhoehe">Höhe<small>Stapelrand und Fuß</small></label><input type="range" id="randhoehe" min="1" max="5" step="0.5"></div>
+          <div class="zeile" id="zSpiel"><label for="stapelspiel">Spiel je Seite<small>Fuß zu Rand</small></label><input type="range" id="stapelspiel" min="0.1" max="0.6" step="0.05"></div>
+          <p class="klein" id="tStapel"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gSchrift"><span>Schrift</span><em id="kSchrift"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gSchrift" hidden>
+          <label class="textfeld"><span>Text auf den Längsseiten</span><input type="text" id="textLang" maxlength="28" autocomplete="off" spellcheck="false"></label>
+          <label class="textfeld"><span>Text auf den Stirnseiten</span><input type="text" id="textKurz" maxlength="28" autocomplete="off" spellcheck="false"></label>
+          <div class="zeile"><label for="textHoehe">Schrifthöhe<small>Großbuchstaben</small></label><input type="range" id="textHoehe" min="3" max="20" step="0.5"></div>
+          <div class="zeile"><label for="textErhaben">Erhaben um</label><input type="range" id="textErhaben" min="0.2" max="1" step="0.1"></div>
+          <p class="klein" id="tSchrift"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gFenster"><span>Fenster</span><em id="kFenster"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gFenster" hidden>
+          <div class="zeile" data-einheit="" data-null="auto"><label for="fensterX">Je Längsseite</label><input type="range" id="fensterX" min="0" max="8" step="1"></div>
+          <div class="zeile" data-einheit="" data-null="auto"><label for="fensterY">Je Stirnseite</label><input type="range" id="fensterY" min="0" max="8" step="1"></div>
+          <div class="zeile"><label for="bogen">Bogenradius</label><input type="range" id="bogen" min="0.5" max="30" step="0.5"></div>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gFein"><span>Feinheiten</span><em id="kFein"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gFein" hidden>
+          <div class="zeile"><label for="ecke">Eckenradius</label><input type="range" id="ecke" min="4" max="20" step="0.2"></div>
+          <div class="zeile"><label for="trennwand">Trennwände<small>Stärke</small></label><input type="range" id="trennwand" min="0.4" max="2" step="0.1"></div>
+          <div class="zeile"><label for="boden">Gitterboden<small>Stärke</small></label><input type="range" id="boden" min="0.6" max="3" step="0.04"></div>
+          <p class="klein">Wand und Rippen sind je 1,6 mm stark wie beim Original. Zusammen ergibt das 3,2 mm am Rand.</p>
+          <p class="klein">Die Datei ist in Millimetern, die Kiste steht auf ihrem Boden. So wird sie auch gedruckt. Wände, Füllung und Material stellst du im Slicer ein. Bänder und Schrift haben 45°-Schrägen nach unten; über den Fenstern bleibt wie beim Original eine kurze Brücke.</p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gVorlage"><span>Vorlagen</span><em id="kVorlage"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gVorlage" hidden>
+          <div class="knopfreihe" role="group" aria-label="Vorlagen"><button type="button" data-vorlage="standard">Standard</button><button type="button" data-vorlage="aaa">Original AAA</button><button type="button" data-vorlage="aa">Original AA</button></div>
+          <p class="klein">Eine Vorlage setzt alle Werte neu.</p>
+        </div>
+      </div>
     </div>
-
-    <div class="gruppe">
-      <h2>Höhe</h2>
-      <div class="zeile"><label for="hoehe">Höhe der Kiste (ohne Stapelrand)</label><input type="range" id="hoehe" min="30" max="150" step="0.5"><output id="oHoehe"></output></div>
-      <div class="zeile"><label for="unterteil">Höhe des geschlossenen Unterteils</label><input type="range" id="unterteil" min="12" max="120" step="0.5"><output id="oUnterteil"></output></div>
-      <div class="zeile"><label for="trennhoehe">Höhe der Trennwände</label><input type="range" id="trennhoehe" min="4" max="120" step="0.5"><output id="oTrennhoehe"></output></div>
-      <p class="klein" id="tHoehe"></p>
-    </div>
-
-    <div class="gruppe">
-      <h2>Fuß</h2>
-      <div class="formen" role="group" aria-label="Fuß wählen">
-        <button type="button" data-fuss="stapel">Stapelrand</button>
-        <button type="button" data-fuss="nasen">Ecknasen</button>
-        <button type="button" data-fuss="original">Original</button>
+    <div class="karte nur-ansicht">
+      <div class="innen lose">
+        <div class="farben" role="group" aria-label="Farbe der Vorschau"><button type="button" data-farbe="#b3261e" style="--f:#b3261e" aria-label="Rot"></button><button type="button" data-farbe="#e0a41b" style="--f:#e0a41b" aria-label="Gelb"></button><button type="button" data-farbe="#2f7d4f" style="--f:#2f7d4f" aria-label="Grün"></button><button type="button" data-farbe="#2a5db0" style="--f:#2a5db0" aria-label="Blau"></button><button type="button" data-farbe="#4a4f52" style="--f:#4a4f52" aria-label="Anthrazit"></button><button type="button" data-farbe="#e8e6df" style="--f:#e8e6df" aria-label="Weiß"></button></div>
+        <div class="knopfreihe" role="group" aria-label="Zusätze in der Vorschau"><button type="button" id="vBatterien">Batterien zeigen</button><button type="button" id="vZweite">Zweite Kiste</button></div>
+        <div class="wahl" role="group" aria-label="Schnitt wählen"><button type="button" data-schnitt="aus">Kein Schnitt</button><button type="button" data-schnitt="waagerecht">Waagerecht</button><button type="button" data-schnitt="senkrecht">Senkrecht</button></div>
+        <div class="schieber" id="zSchnitt"><label for="schnittlage" id="lSchnitt">Lage des Schnitts</label><output id="oSchnitt"></output><input type="range" id="schnittlage" min="2" max="98" step="1"></div>
+        <div class="schieber" id="zWinkel"><label for="schnittwinkel">Schnitt um die Mitte drehen</label><output id="oWinkel"></output><input type="range" id="schnittwinkel" min="0" max="355" step="5"></div>
+        <div class="knopfreihe" style="margin-top:10px"><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
+        <p class="klein">Das alles gilt nur für die Vorschau. Die Datei enthält immer genau eine ganze Kiste.</p>
+        <dl class="daten"><div><dt>Fächer</dt><dd id="aFaecher">–</dd></div><div><dt>Fachweite</dt><dd id="aFach">–</dd></div><div><dt>Dreiecke</dt><dd id="aDreiecke">–</dd></div></dl>
       </div>
-      <div class="zeile" id="zRand"><label for="randhoehe">Höhe von Stapelrand und Fuß</label><input type="range" id="randhoehe" min="1" max="5" step="0.5"><output id="oRand"></output></div>
-      <div class="zeile" id="zSpiel"><label for="stapelspiel">Spiel zwischen Fuß und Rand, je Seite</label><input type="range" id="stapelspiel" min="0.1" max="0.6" step="0.05"><output id="oSpiel"></output></div>
-      <p class="klein" id="tStapel"></p>
-    </div>
-
-    <div class="gruppe">
-      <h2>Schrift</h2>
-      <label class="textfeld"><span>Text auf den Längsseiten</span><input type="text" id="textLang" maxlength="28" autocomplete="off" spellcheck="false"></label>
-      <label class="textfeld"><span>Text auf den Stirnseiten</span><input type="text" id="textKurz" maxlength="28" autocomplete="off" spellcheck="false"></label>
-      <div class="zeile"><label for="textHoehe">Schrifthöhe (Großbuchstaben)</label><input type="range" id="textHoehe" min="3" max="20" step="0.5"><output id="oTextHoehe"></output></div>
-      <div class="zeile"><label for="textErhaben">Erhaben um</label><input type="range" id="textErhaben" min="0.2" max="1" step="0.1"><output id="oTextErhaben"></output></div>
-      <p class="klein" id="tSchrift"></p>
-    </div>
-
-    <div class="gruppe">
-      <h2>Fenster</h2>
-      <div class="zeile"><label for="fensterX">Fenster je Längsseite</label><input type="range" id="fensterX" min="0" max="8" step="1"><output id="oFensterX"></output></div>
-      <div class="zeile"><label for="fensterY">Fenster je Stirnseite</label><input type="range" id="fensterY" min="0" max="8" step="1"><output id="oFensterY"></output></div>
-      <div class="zeile"><label for="bogen">Bogenradius</label><input type="range" id="bogen" min="0.5" max="30" step="0.5"><output id="oBogen"></output></div>
-    </div>
-
-    <details class="gruppe">
-      <summary>Feinheiten</summary>
-      <div class="zeile"><label for="ecke">Eckenradius</label><input type="range" id="ecke" min="4" max="20" step="0.2"><output id="oEcke"></output></div>
-      <div class="zeile"><label for="trennwand">Stärke der Trennwände</label><input type="range" id="trennwand" min="0.4" max="2" step="0.1"><output id="oTrennwand"></output></div>
-      <div class="zeile"><label for="boden">Stärke des Gitterbodens</label><input type="range" id="boden" min="0.6" max="3" step="0.04"><output id="oBoden"></output></div>
-      <p class="klein">Wand und Rippen sind je 1,6 mm stark wie beim Original. Zusammen ergibt das 3,2 mm am Rand.</p>
-    </details>
-
-    <div class="gruppe">
-      <h2>Vorschau</h2>
-      <div class="formen zweier" role="group" aria-label="Zusätze in der Vorschau">
-        <button type="button" id="vBatterien">Batterien zeigen</button>
-        <button type="button" id="vZweite">Zweite Kiste stapeln</button>
-      </div>
-      <div class="farben" role="group" aria-label="Farbe der Vorschau">
-        <button type="button" data-farbe="#b3261e" style="background:#b3261e" aria-label="Rot"></button>
-        <button type="button" data-farbe="#e0a41b" style="background:#e0a41b" aria-label="Gelb"></button>
-        <button type="button" data-farbe="#2f7d4f" style="background:#2f7d4f" aria-label="Grün"></button>
-        <button type="button" data-farbe="#2a5db0" style="background:#2a5db0" aria-label="Blau"></button>
-        <button type="button" data-farbe="#4a4f52" style="background:#4a4f52" aria-label="Anthrazit"></button>
-        <button type="button" data-farbe="#e8e6df" style="background:#e8e6df" aria-label="Weiß"></button>
-      </div>
-      <div class="formen abstand" role="group" aria-label="Schnitt wählen">
-        <button type="button" data-schnitt="aus">Kein Schnitt</button>
-        <button type="button" data-schnitt="waagerecht">Waagerecht</button>
-        <button type="button" data-schnitt="senkrecht">Senkrecht</button>
-      </div>
-      <div class="zeile" id="zSchnitt"><label for="schnittlage" id="lSchnitt">Lage des Schnitts</label><input type="range" id="schnittlage" min="2" max="98" step="1"><output id="oSchnitt"></output></div>
-      <div class="zeile" id="zWinkel"><label for="schnittwinkel">Schnitt um die Mitte drehen</label><input type="range" id="schnittwinkel" min="0" max="355" step="5"><output id="oWinkel"></output></div>
-      <p class="klein">Farbe, Batterien, zweite Kiste und Schnitt gelten nur für die Vorschau. Die Datei enthält immer genau eine ganze Kiste.</p>
-    </div>
-
-    <div class="gruppe">
-      <h2>Ausgabe</h2>
-      <div class="knoepfe">
-        <button type="button" id="b3mf" disabled>3MF speichern</button>
-        <button type="button" id="bStl" class="zweit" disabled>STL speichern</button>
-      </div>
-      <p class="meldung" id="meldung" role="status"></p>
-      <p class="klein">Die Datei ist in Millimetern, die Kiste steht auf ihrem Boden. So wird sie auch gedruckt. Wände, Füllung und Material stellst du im Slicer ein. Bänder und Schrift haben 45°-Schrägen nach unten; über den Fenstern bleibt wie beim Original eine kurze Brücke.</p>
-      <div class="formen abstand" role="group" aria-label="Vorlagen">
-        <button type="button" data-vorlage="standard">Standard</button>
-        <button type="button" data-vorlage="aaa">Original AAA</button>
-        <button type="button" data-vorlage="aa">Original AA</button>
-      </div>
-      <div class="knoepfe" style="margin-top:8px"><button type="button" id="bAnsicht" class="zweit">Ansicht zurücksetzen</button><button type="button" id="bUnten" class="zweit">Von unten ansehen</button></div>
     </div>
   </section>
+
+  <div class="speichern">
+    <p class="meldung" id="meldung" role="status"></p>
+    <div class="leiste">
+      <button type="button" class="haupt" id="b3mf" disabled><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+      <button type="button" id="bStl" aria-label="STL speichern" disabled>STL</button>
+    </div>
+  </div>
 </main>
 
 <script src="./cdn/npm/three@0.128.0/build/three.min.js"></script>
@@ -573,6 +599,121 @@ details.gruppe summary{font-family:var(--anzeige);font-weight:600;font-size:19px
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
+<script>
+// Gemeinsame Bedienung der Generatoren: Gruppen auf- und zuklappen, Zahlen eintippen, Werke wechseln.
+// Jede .zeile enthält einen versteckten Regler (input type=range) mit Grenzen; davor kommt das Zahlenfeld mit Minus und Plus.
+window.Bedienung = (() => {
+  const zeichen = (d, g) => `<svg class="i" width="${g}" height="${g}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const felder = [];
+  const stellen = (s) => (String(s).split('.')[1] || '').length;
+  const rund = (x) => Math.round(x * 100) / 100;
+
+  function text(f) {
+    const v = parseFloat(f.regler.value);
+    if (f.null && v === 0) return f.null;
+    return v.toFixed(Math.max(f.min, stellen(rund(v)))).replace('.', ',');
+  }
+  function zeige() {
+    felder.forEach((f) => {
+      if (document.activeElement !== f.feld || !f.tippt) f.feld.value = text(f);
+      const v = parseFloat(f.regler.value);
+      f.weg.disabled = v <= parseFloat(f.regler.min); f.dazu.disabled = v >= parseFloat(f.regler.max);
+      if (f.einheit) f.einheit.hidden = !!(f.null && v === 0);
+    });
+  }
+  function setze(f, v) {
+    f.regler.value = rund(v);
+    f.regler.dispatchEvent(new Event('input', { bubbles: true }));
+    zeige();
+  }
+  function schritt(f, richtung) {
+    f.grenze.hidden = true; f.tippt = false;
+    const s = f.schritt, v = parseFloat(f.regler.value) / s;
+    // auf den nächsten vollen Schritt, damit aus 52,3 mit Plus 52,5 wird
+    setze(f, (richtung > 0 ? Math.floor(v + 1e-6) + 1 : Math.ceil(v - 1e-6) - 1) * s);
+  }
+  function uebernehmen(f) {
+    if (!f.tippt) return;
+    f.tippt = false;
+    const roh = f.feld.value.trim().replace(/\s|mm/g, '').replace(',', '.');
+    const v = f.null && /^auto/i.test(roh) ? 0 : Number(roh);
+    const lo = parseFloat(f.regler.min), hi = parseFloat(f.regler.max);
+    const falsch = roh === '' || !Number.isFinite(v);
+    f.grenze.hidden = !(falsch || v < lo || v > hi);
+    if (!f.grenze.hidden) f.grenze.textContent = 'Möglich sind ' + String(lo).replace('.', ',') + ' bis ' + String(hi).replace('.', ',') + (f.einheit ? ' ' + f.einheit.textContent : '') + '.';
+    if (falsch) { zeige(); return; }
+    setze(f, Math.min(hi, Math.max(lo, v)));
+  }
+  // Knopf gedrückt halten zählt weiter
+  function halten(knopf, tun) {
+    let t = 0, lief = false;
+    const aus = () => { clearTimeout(t); t = 0; };
+    knopf.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      lief = false; let pause = 130;
+      const lauf = () => { if (knopf.disabled) return aus(); lief = true; tun(); pause = Math.max(45, pause * 0.94); t = setTimeout(lauf, pause); };
+      t = setTimeout(lauf, 420);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) => knopf.addEventListener(n, aus));
+    knopf.addEventListener('contextmenu', (e) => e.preventDefault());
+    knopf.addEventListener('click', () => { if (lief) { lief = false; return; } tun(); });
+  }
+  function zahlenfelder() {
+    document.querySelectorAll('.zeile').forEach((z) => {
+      const regler = z.querySelector('input[type=range]'), label = z.querySelector('label'), name = label.firstChild.textContent.trim();
+      const einheit = z.dataset.einheit === undefined ? 'mm' : z.dataset.einheit, s = parseFloat(regler.step);
+      const f = { regler, schritt: s, min: Math.min(2, stellen(regler.step)) || (einheit === 'mm' ? 1 : 0), null: z.dataset.null || '', tippt: false };
+      if (einheit === 'mm') regler.step = '0.01';
+      regler.hidden = true;
+      const k = document.createElement('div');
+      k.className = 'zahl' + (einheit ? '' : ' ohne');
+      k.innerHTML = `<button type="button" aria-label="${name}: weniger">${zeichen('M5 12h14', 20)}</button><input type="text" id="w_${regler.id}" inputmode="decimal" enterkeyhint="done" autocomplete="off">${einheit ? `<i>${einheit}</i>` : ''}<button type="button" aria-label="${name}: mehr">${zeichen('M5 12h14M12 5v14', 20)}</button>`;
+      z.append(k); label.htmlFor = 'w_' + regler.id;
+      [f.weg, f.dazu] = k.querySelectorAll('button'); f.feld = k.querySelector('input'); f.einheit = k.querySelector('i');
+      f.grenze = document.createElement('p'); f.grenze.className = 'grenze'; f.grenze.hidden = true; f.grenze.setAttribute('role', 'alert'); z.after(f.grenze);
+      halten(f.weg, () => schritt(f, -1)); halten(f.dazu, () => schritt(f, 1));
+      f.feld.addEventListener('focus', () => f.feld.select());
+      f.feld.addEventListener('input', () => { f.tippt = true; });
+      f.feld.addEventListener('blur', () => uebernehmen(f));
+      f.feld.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { uebernehmen(f); f.feld.blur(); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); uebernehmen(f); schritt(f, e.key === 'ArrowUp' ? 1 : -1); }
+      });
+      felder.push(f);
+    });
+  }
+  function gruppen() {
+    const alle = [...document.querySelectorAll('.zu')];
+    alle.forEach((b) => b.addEventListener('click', () => {
+      const auf = b.getAttribute('aria-expanded') !== 'true';
+      alle.forEach((x) => { const an = x === b && auf; x.setAttribute('aria-expanded', String(an)); document.getElementById(x.getAttribute('aria-controls')).hidden = !an; });
+      if (auf) b.closest('.gruppe').scrollIntoView({ block: 'nearest' });
+    }));
+  }
+  // Andere Werke: nur wenn die Seite einzeln läuft. Auf der Werke-Startseite stehen die Reiter schon darüber.
+  const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
+  function wechsler() {
+    const h = document.querySelector('.kopf h1'), name = h.textContent.trim();
+    if (window.self !== window.top || window.claude) return;
+    const wirt = 'http://' + location.hostname + ':';
+    h.innerHTML = `<button type="button" aria-expanded="false" aria-controls="werkeListe">${name}${zeichen('m6 9 6 6 6-6', 20)}</button>`;
+    const n = document.createElement('nav'); n.className = 'werke'; n.id = 'werkeListe'; n.hidden = true; n.setAttribute('aria-label', 'Andere Werke');
+    n.innerHTML = WERKE.map((w) => `<a href="${wirt}${w[1]}/"${w[0] === name ? ' aria-current="page"' : ''}>${w[0]}</a>`).join('') + `<a href="${wirt}8090/">Alle Werke</a>`;
+    h.after(n);
+    const b = h.firstChild, stelle = (an) => { n.hidden = !an; b.setAttribute('aria-expanded', String(an)); };
+    b.addEventListener('click', (e) => { e.stopPropagation(); stelle(n.hidden); });
+    document.addEventListener('pointerdown', (e) => { if (!n.contains(e.target) && !b.contains(e.target)) stelle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !n.hidden) { stelle(false); b.focus(); } });
+  }
+  function auge() {
+    const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
+    k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
+  }
+  zahlenfelder(); gruppen(); wechsler(); auge();
+  return { zeige, wert: (id, inhalt, warnung) => { const e = document.getElementById(id); e.textContent = inhalt; e.classList.toggle('warn', !!warnung); } };
+})();
+
+</script>
 <script type="module">
 // Oberfläche: hält die Einstellungen, baut die Kiste neu und zeichnet die Vorschau.
 const $ = (id) => document.getElementById(id);
@@ -593,28 +734,35 @@ function zeigeWerte() {
   document.querySelectorAll('[data-batterie]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.batterie === z.batterie)));
   $('zFachX').hidden = !eigen; $('zFachY').hidden = !eigen;
   ZAHLEN.forEach((k) => { $(k).value = z[k]; });
-  $('oFachX').textContent = de(z.fachX, 1) + ' mm'; $('oFachY').textContent = de(z.fachY, 1) + ' mm';
-  $('oNx').textContent = String(z.nx); $('oNy').textContent = String(z.ny);
-  $('oHoehe').textContent = de(z.hoehe, 1) + ' mm'; $('oUnterteil').textContent = de(z.unterteil, 1) + ' mm'; $('oTrennhoehe').textContent = de(z.trennhoehe, 1) + ' mm';
   const fuss = z.nasen ? 'nasen' : (z.stapel ? 'stapel' : 'original');
   document.querySelectorAll('[data-fuss]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fuss === fuss)));
-  $('zRand').hidden = fuss !== 'stapel'; $('oRand').textContent = de(z.randhoehe, 1) + ' mm';
-  $('zSpiel').hidden = fuss !== 'stapel'; $('oSpiel').textContent = de(z.stapelspiel, 2) + ' mm';
+  $('zRand').hidden = fuss !== 'stapel';
+  $('zSpiel').hidden = fuss !== 'stapel';
   if ($('textLang').value !== z.textLang) $('textLang').value = z.textLang;
   if ($('textKurz').value !== z.textKurz) $('textKurz').value = z.textKurz;
-  $('oTextHoehe').textContent = de(z.textHoehe, 1) + ' mm'; $('oTextErhaben').textContent = de(z.textErhaben, 1) + ' mm';
-  $('oFensterX').textContent = z.fensterX > 0 ? String(z.fensterX) : 'automatisch'; $('oFensterY').textContent = z.fensterY > 0 ? String(z.fensterY) : 'automatisch';
-  $('oBogen').textContent = de(z.bogen, 1) + ' mm';
-  $('oEcke').textContent = de(z.ecke, 1) + ' mm'; $('oTrennwand').textContent = de(z.trennwand, 1) + ' mm'; $('oBoden').textContent = de(z.boden, 2) + ' mm';
+  Bedienung.zeige();
+  kurzwerte();
   $('vBatterien').setAttribute('aria-pressed', String(sicht.batterien)); $('vZweite').setAttribute('aria-pressed', String(sicht.zweite));
   document.querySelectorAll('[data-farbe]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.farbe === sicht.farbe)));
   document.querySelectorAll('[data-schnitt]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.schnitt === schnitt.art)));
   const senk = schnitt.art === 'senkrecht';
   $('zSchnitt').hidden = schnitt.art === 'aus'; $('zWinkel').hidden = !senk;
-  $('lSchnitt').textContent = senk ? 'Abstand des Schnitts von der Mittellinie' : 'Höhe des Schnitts';
+  $('lSchnitt').textContent = senk ? 'Abstand zur Mittellinie' : 'Höhe des Schnitts';
   $('schnittlage').min = senk ? -95 : 2; $('schnittlage').max = senk ? 95 : 98;
   $('schnittlage').value = senk ? schnitt.versatz : schnitt.lage;
   $('schnittwinkel').value = schnitt.winkel; $('oWinkel').textContent = schnitt.winkel + '°';
+}
+
+// Kurzwerte rechts in den zugeklappten Gruppen; Warnungen müssen auch zugeklappt zu sehen sein
+function kurzwerte() {
+  const z = zustand, W = Bedienung.wert, warnHoehe = $('tHoehe').classList.contains('fehler');
+  W('kBatterie', (z.nx * z.ny) + ' × ' + (z.batterie === 'eigen' ? 'eigenes Fach' : Kiste.BATTERIEN[z.batterie].name));
+  W('kHoehe', warnHoehe ? 'zu niedrig' : $('w_hoehe').value + ' mm', warnHoehe);
+  W('kFuss', z.nasen ? 'Ecknasen' : z.stapel ? 'Stapelrand' : 'Original');
+  const warnText = !!(netz && netz.hinweis.length);
+  W('kSchrift', warnText ? 'Hinweis ansehen' : [z.textLang, z.textKurz].filter((t) => t && t.trim()).join(', ') || 'keine', warnText);
+  W('kFenster', z.fensterX || z.fensterY ? (z.fensterX || 'auto') + ' und ' + (z.fensterY || 'auto') : 'automatisch');
+  W('kFein', 'Ecken, Wände, Boden'); W('kVorlage', 'Standard, AAA, AA');
 }
 
 function meldungen() {
@@ -665,7 +813,7 @@ function baue() {
   $('aGewicht').textContent = 'rund ' + de(netz.volumen / 1000 * DICHTE, 0) + ' g';
   $('aDreiecke').textContent = netz.dreiecke.toLocaleString('de-DE');
   $('b3mf').disabled = !speicher; $('bStl').disabled = !speicher;
-  hinweise(); meldungen();
+  hinweise(); kurzwerte(); meldungen();
   groesse3 = [g[0], g[1], g[2] + (sicht.zweite ? m.H : 0)];
   if (!szene) return;
   const geo = new THREE.BufferGeometry();
@@ -747,7 +895,7 @@ function ansichtSetzen(vonUnten) {
   // Abstand so wählen, dass die Kugel um die Kiste ins Bild passt, im Hoch- wie im Querformat
   const r = 0.5 * Math.hypot(groesse3[0], groesse3[1], groesse3[2]);
   const hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
-  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.04, mitte = groesse3[2] * 0.5;
+  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 0.86, mitte = groesse3[2] * 0.5;
   kamera.position.set(0.5 * d, -0.76 * d, mitte + (vonUnten === true ? -0.6 : 0.41) * d);
   steuerung.target.set(0, 0, mitte);
   steuerung.update(); zeichne();
@@ -756,6 +904,9 @@ function zeichne() { if (renderer) renderer.render(szene, kamera); }
 function groesse() {
   const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight;
   if (!b || !h) return;
+  // Beim Auf- und Zuklappen ändert sich die Bühne: Abstand mitziehen, damit die Kiste ganz im Bild bleibt, Drehung bleibt
+  const eng = (a) => { const v = kamera.fov * Math.PI / 180; return Math.sin(Math.min(v, 2 * Math.atan(Math.tan(v / 2) * a)) / 2); };
+  if (steuerung) kamera.position.sub(steuerung.target).multiplyScalar(eng(kamera.aspect) / eng(b / h)).add(steuerung.target);
   renderer.setSize(b, h, false); kamera.aspect = b / h; kamera.updateProjectionMatrix(); zeichne();
 }
 
@@ -770,8 +921,6 @@ function dreiD() {
   szene.add(new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.62));
   const l1 = new THREE.DirectionalLight(0xffffff, 0.9); l1.position.set(260, -300, 320); szene.add(l1);
   const l2 = new THREE.DirectionalLight(0xfff0d8, 0.35); l2.position.set(-260, 200, 120); szene.add(l2);
-  const raster = new THREE.GridHelper(600, 30, 0x8b9799, 0xb4bdbd); raster.rotation.x = Math.PI / 2;
-  raster.material.transparent = true; raster.material.opacity = 0.45; szene.add(raster);
   renderer.localClippingEnabled = true;
   ebene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 40);
   [[THREE.BackSide, THREE.IncrementWrapStencilOp], [THREE.FrontSide, THREE.DecrementWrapStencilOp]].forEach((e) => {
@@ -804,7 +953,7 @@ function sichern(art) {
     const daten = art === '3mf' ? Kiste.dreiMF(netz, name()) : Kiste.stl(netz);
     const blob = new Blob([daten], { type: art === '3mf' ? 'model/3mf' : 'model/stl' });
     Promise.resolve(speicher.save({ filename: name() + '.' + art, data: blob }))
-      .then(() => sagen('Gespeichert: ' + name() + '.' + art))
+      .then(() => { sagen('Gespeichert: ' + name() + '.' + art); const s = status; setTimeout(() => { if (status === s) sagen(''); }, 6000); })
       .catch(() => sagen('Das Speichern wurde abgebrochen oder abgelehnt. Tippe noch einmal auf den Knopf.'));
   }, 30);
 }
