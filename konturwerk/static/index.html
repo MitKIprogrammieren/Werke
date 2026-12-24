@@ -3,234 +3,489 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Konturwerk – Werkzeugeinsatz mit TPU-Auskleidung</title>
 <link rel="icon" href="/favicon.svg">
 <style>
-:root{
-  --akz:#D85A30;--akz-h:#C24E27;--akz-bg:#FBEDE7;--bg:#F4F4F2;--panel:#FFFFFF;--panel2:#F7F7F5;--line:#E2E1DC;
-  --text:#24262A;--muted:#6E6E6A;--hart:#7A8089;--hart2:#8E949C;--tasche:#2B2F36;--ok:#2E9E5B;--warn:#B8740F;--err:#D32F2F;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){:root{
-  --akz-bg:#3A2219;--bg:#1C1D20;--panel:#26272B;--panel2:#2E3034;--line:#3A3C42;--text:#ECECEE;--muted:#A2A3A8;--hart:#5D636B;--hart2:#6B717A;--tasche:#16181C;
-}}
+/* Gemeinsamer Stil der Generatoren (SchichtLohn-Stil „Klar“): heller Grund, weiße Karten, ein Grün, hell/dunkel nach Gerät. */
+:root{color-scheme:light;--grund:#f2f2f5;--karte:#fff;--feld:#f0f0f3;--linie:#ececf0;--tinte:#111114;--leise:#62626a;--akzent:#008537;--akzent-tinte:#fff;--warn:#b3261e;--schatten:0 8px 28px rgba(0,0,0,.12);
+--schrift:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}}
+:root[data-theme="dark"]{color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
-button,input,select{font:inherit;color:inherit}
-input[type=number],input[type=text],select{height:28px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:0 7px;width:100%;font-family:var(--mono);font-size:12px}
-input:focus,select:focus{outline:none;border-color:var(--akz)}
-input[type=range]{width:100%;accent-color:var(--akz)}
-input[type=checkbox]{accent-color:var(--akz);width:16px;height:16px}
-.kopf{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.kopf h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.2px}
-.kopf .sub{color:var(--muted);font-size:12px}
-.spacer{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 11px;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--akz)}
-.btn.prim{background:var(--akz);border-color:var(--akz);color:#fff;font-weight:600}
-.btn.prim:hover{background:var(--akz-h)}
-.btn.an{background:var(--text);border-color:var(--text);color:var(--panel)}
-.btn.k{padding:3px 9px;font-size:12px}
-.btn:disabled{opacity:.5;cursor:default}
-.haupt{display:flex;height:calc(100% - 52px)}
-.seite{width:330px;min-width:330px;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:4px 14px 30px}
-.arbeit{flex:1;display:flex;flex-direction:column;min-width:0}
-.abschnitt{padding:12px 0;border-bottom:1px solid var(--line)}
-.abschnitt h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;font-family:var(--mono)}
-.abschnitt h2 b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;background:var(--text);color:var(--panel);font-size:11px;letter-spacing:0}
-.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--panel2)}
-.seg div{flex:1;text-align:center;padding:5px 6px;cursor:pointer;font-weight:600;font-size:12px;user-select:none}
-.seg div.an{background:var(--text);color:var(--panel)}
-.feld{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
-.raster2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.raster3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.check{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}
-.hilfe{font-size:11.5px;color:var(--muted);margin:6px 0}
-.drop{border:1.5px dashed var(--line);border-radius:8px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:8px}
-.drop:hover,.drop.ueber{border-color:var(--akz);color:var(--text)}
-.drop b{color:var(--text)}
-.liste{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.wz{border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 12px;background:var(--panel2);position:relative;cursor:pointer}
-.wz::before{content:"";position:absolute;left:4px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--ok)}
-.wz.warn::before{background:var(--err)}
-.wz.sel{border-color:var(--akz);box-shadow:0 0 0 1px var(--akz)}
-.wz .z1{display:grid;grid-template-columns:1fr 54px 26px;gap:6px;align-items:center}
-.wz .z1 input[type=text]{background:var(--panel)}
-.wz .z2{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px}
-.x{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;color:var(--muted);padding:0}
-.x:hover{border-color:var(--err);color:var(--err)}
-.reiter{display:flex;gap:4px;padding:8px 12px 0;background:var(--panel);border-bottom:1px solid var(--line)}
-.reiter div{padding:6px 14px;cursor:pointer;color:var(--muted);border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;font-weight:600;user-select:none}
-.reiter div.an{color:var(--text);background:var(--bg);border-color:var(--line)}
-.leiste{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
-.leiste .tr{width:1px;height:22px;background:var(--line);margin:0 2px}
-.leiste input[type=number]{width:62px}
-.leiste label{color:var(--muted);font-size:12px}
-.blatt{display:none;flex:1;flex-direction:column;min-height:0}
-.blatt.an{display:flex}
-.ansicht{position:relative;flex:1;min-height:300px;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
-.ansicht svg,.ansicht canvas.voll{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.hinw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted);text-align:center;pointer-events:none;max-width:80%}
-.fuss{display:flex;gap:14px;align-items:center;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
-.fuss b{color:var(--text);font-family:var(--mono)}
-.legende{display:flex;gap:10px}
-.legende span{display:flex;align-items:center;gap:4px}
-.legende i{width:10px;height:10px;border-radius:2px;display:inline-block}
-.lupe{position:absolute;top:12px;right:12px;width:150px;height:150px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;pointer-events:none}
-.busy{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.3);color:#fff;font-size:15px;z-index:9;text-align:center}
-.busy.an{display:grid}
-.spin{width:34px;height:34px;border:4px solid rgba(255,255,255,.35);border-top-color:var(--akz);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}
-@keyframes s{to{transform:rotate(360deg)}}
-.dateien{display:flex;flex-direction:column;gap:5px}
-.datei{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:7px;color:var(--text);text-decoration:none;background:var(--panel2);font-size:12px}
-.datei:hover{border-color:var(--akz)}
-.datei .n{flex:1;word-break:break-all}
-.datei .t{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;background:var(--akz-bg);color:var(--akz);font-weight:700}
-.meldung{font-size:12px;margin:4px 0}
-.meldung.warn{color:var(--warn)}.meldung.err{color:var(--err)}.meldung.ok{color:var(--ok)}
-@media (max-width:860px){
-  .haupt{flex-direction:column;height:auto}
-  .seite{width:100%;min-width:0;border-right:none;order:2}
-  .arbeit{order:1;height:72vh}
-  .kopf .sub{display:none}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--grund);color:var(--tinte);font:16px/1.35 var(--schrift);letter-spacing:-.011em;-webkit-text-size-adjust:100%;overflow:hidden;accent-color:var(--akzent)}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--akzent) 30%,transparent)}
+
+/* Aufteilung Handy: Kopf, Modell, Einstellungen, Speichern – die Seite selbst scrollt nie, nur die Karte */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(clamp(170px,28vh,250px),1fr) auto minmax(0,auto) auto;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.kopf{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px 0 18px;position:relative;z-index:5}
+.kopf h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.022em}
+.kopf h1 button{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:inherit;letter-spacing:inherit}
+.rund{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--akzent)}
+.rund[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte)}
+.werke{position:absolute;top:50px;left:12px;width:min(280px,calc(100vw - 24px));max-height:calc(100dvh - 70px);overflow:auto;background:var(--karte);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:6px}
+.werke a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
+.werke a[aria-current]{color:var(--akzent);font-weight:600}
+.buehne{position:relative;min-height:0}
+.buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hinweis3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;font-size:15px;color:var(--leise)}
+.masse{display:flex;justify-content:space-between;gap:12px;margin:0;padding:6px 18px 8px;font-size:15px;color:var(--leise);font-variant-numeric:tabular-nums}
+.tafel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;scrollbar-width:none;border-radius:22px}
+.tafel::-webkit-scrollbar{display:none}
+
+/* Karten mit aufklappbaren Gruppen */
+.karte{background:var(--karte);border-radius:22px;overflow:hidden}
+.gruppe+.gruppe{border-top:1px solid var(--linie)}
+.gruppe h2{margin:0;font-size:16px;font-weight:600}
+.zu{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 14px 0 16px;text-align:left;font-weight:600}
+.zu:focus-visible{outline-offset:-3px;border-radius:14px}
+.zu em{margin-left:auto;font-style:normal;font-weight:400;font-size:15px;color:var(--leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.zu em.warn{color:var(--warn);font-weight:500}
+.zu svg{color:var(--leise);transition:transform .18s}
+.zu[aria-expanded="true"]{color:var(--akzent)}
+.zu[aria-expanded="true"] em{visibility:hidden}
+.zu[aria-expanded="true"] svg{color:var(--akzent);transform:rotate(180deg)}
+.innen{padding:0 12px 12px 16px}
+.innen.lose{padding-top:14px}
+
+/* Zahl mit Minus und Plus, Zahl direkt eintippbar */
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.zeile label{line-height:1.2}
+.zeile label small{display:block;font-size:13.5px;color:var(--leise);margin-top:2px}
+.zahl{display:flex;align-items:center;flex:none;width:178px;height:44px;background:var(--feld);border-radius:13px}
+.zahl:focus-within{outline:2px solid var(--akzent)}
+.zahl button{width:46px;height:44px;flex:none;display:grid;place-items:center;color:var(--akzent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zahl button:disabled{opacity:.35}
+.zahl input{flex:1 1 0;min-width:0;width:0;height:44px;border:0;background:none;outline:none;padding:0;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.zahl.ohne input{text-align:center}
+.zahl i{font-style:normal;font-size:14px;color:var(--leise);padding:2px 5px 0 4px}
+.grenze{margin:0 0 6px;font-size:14px;color:var(--warn);text-align:right}
+.schieber{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:12px;font-size:15px}
+.schieber output{color:var(--leise);font-variant-numeric:tabular-nums}
+.schieber input{grid-column:1/3;width:100%;height:32px;margin:0}
+
+/* Auswahl nebeneinander */
+.wahl{display:flex;background:var(--feld);border-radius:13px;padding:3px;margin:0 0 8px -4px}
+.wahl button{flex:1 1 auto;min-height:38px;padding:0 4px;border-radius:10px;font-size:14.5px;font-weight:500}
+.wahl button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px -4px}
+.knopfreihe button{flex:1 1 40%;min-height:42px;padding:0 10px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.knopfreihe button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.textfeld{display:block;margin:0 0 10px}
+.textfeld span{display:block;font-size:14px;color:var(--leise);margin-bottom:4px}
+.textfeld input{width:100%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 14px;font-size:17px;font-weight:600}
+.farben{display:flex;justify-content:space-between;margin:0 0 12px -6px}
+.farben button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.farben button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.farben button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--akzent)}
+.klein{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--leise)}
+.klein.fehler{color:var(--warn);font-weight:500}
+.daten{margin:10px 0 0;font-size:15px}
+.daten div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.daten dt{color:var(--leise)}.daten dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* Speichern: schwebende Leiste, immer sichtbar */
+.speichern{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.speichern .leiste{display:flex;gap:6px;padding:6px;background:var(--karte);border-radius:32px;box-shadow:var(--schatten)}
+.speichern button{min-height:52px;border-radius:26px;font-size:17px;font-weight:600;color:var(--akzent);min-width:92px;padding:0 14px}
+.speichern .haupt{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--akzent);color:var(--akzent-tinte)}
+.speichern button:disabled{opacity:.45;cursor:default}
+.meldung{margin:0;font-size:14.5px;text-align:center;color:var(--leise);padding:0 8px}
+.meldung:not(:empty){padding-bottom:9px}
+.meldung.fehler{color:var(--warn);font-weight:500}
+
+/* Mac und Tablet quer: Modell links, Einstellungen rechts */
+@media (min-width:821px){
+  .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
+  .kopf{grid-area:kopf;height:64px;padding-left:24px}.buehne{grid-area:buehne}
+  .masse{grid-area:masse;align-self:end;justify-content:flex-start;gap:24px;padding:0 24px 24px}
+  .tafel{grid-area:tafel;padding:14px 14px 0 0;border-radius:0}.speichern{grid-area:speichern;padding-left:0;padding-right:14px}
+  #augeKnopf{display:none}
+  .karte+.karte{margin-top:14px}
 }
+@media (max-width:820px){.app:not(.ansicht) .nur-ansicht,.app.ansicht .nur-werte{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Werke mit Liste (Gridwerk, Lichtwerk, Backwerk): Einträge, Auswahlfelder, Schalter, Farben */
+.laden{position:fixed;inset:0;display:grid;place-items:center;background:var(--grund);z-index:20;font-weight:600;color:var(--leise)}
+.zeile .name small,.textfeld .name small{display:block;font-size:13.5px;font-weight:400;color:var(--leise);margin-top:2px}
+label.zeile{cursor:pointer}
+label.zeile select{max-width:62%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 34px 0 14px;font-size:16px;font-weight:500;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;
+background-image:linear-gradient(45deg,transparent 50%,var(--akzent) 50%),linear-gradient(-45deg,transparent 50%,var(--akzent) 50%);background-size:6px 6px;background-position:right 19px center,right 13px center;background-repeat:no-repeat}
+.schalter input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:color-mix(in srgb,var(--leise) 45%,var(--karte));position:relative;cursor:pointer;transition:background .18s}
+.schalter input::before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+.schalter input:checked{background:var(--akzent)}.schalter input:checked::before{transform:translateX(20px)}
+label.zeile input[type=color]{width:64px;height:40px;padding:0;border:0;border-radius:13px;background:none;overflow:hidden;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(--tinte) 25%,transparent);border-radius:13px}
+.stapel{display:block;margin:0 0 10px}
+.innen>.hinweis,.innen>.klein{display:block;margin:6px 0 8px;font-size:14px;line-height:1.4;color:var(--leise);font-weight:400}
+.warnung{font-size:14.5px;line-height:1.4;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--karte));border-radius:13px;padding:10px 14px;margin:0 0 8px}
+.innen>.warnung{margin:6px 4px 10px -4px}
+.aktionen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px -4px}
+.aktionen button,.mini{flex:1 1 auto;min-height:42px;padding:0 14px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.aktionen .primaer{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.aktionen .gefahr{color:var(--warn)}
+.karte>*+*>.gruppe:first-child,.karte>*+.gruppe{border-top:1px solid var(--linie)}
+.aktionen button.klein{margin:0;color:inherit;line-height:1.2}.aktionen button.gefahr{color:var(--warn)}
+#eintraege{display:flex;flex-direction:column;gap:2px;margin:0 0 8px -8px}
+.eintrag{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-radius:14px;cursor:pointer}
+.eintrag.aktiv{background:var(--feld)}
+.eintrag.aktiv .info b{color:var(--akzent)}
+.eintrag>svg{flex:none}
+.eintrag .info{min-width:0;flex:1;font-size:14px;color:var(--leise);overflow:hidden;text-overflow:ellipsis}
+.eintrag .info b{display:block;color:var(--tinte);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eintrag .anz{font-size:14px;color:var(--leise)}
+.tafel>.wahl{margin:0 0 10px;background:var(--karte)}
+#warnungen:empty{display:none}
+@media (min-width:821px){.tafel>.wahl{margin-bottom:14px}}
+
+/* --akz ist die Farbe des TPU in Zeichnung und 3D, nicht die der Bedienung */
+:root{--akz:#D85A30;--panel:var(--karte);--line:var(--linie);--text:var(--tinte);--muted:var(--leise);--bg:var(--grund);--hart:#7A8089;--hart2:#8E949C;--tasche:#2B2F36;--ok:#2E9E5B;--err:#D32F2F;--mono:var(--schrift)}
+@media (prefers-color-scheme:dark){:root{--hart:#5D636B;--hart2:#6B717A;--tasche:#16181C}}
+.app{grid-template-rows:auto auto minmax(clamp(210px,38vh,400px),1fr) minmax(0,auto) auto}
+.reiter{margin:0 12px 8px;background:var(--karte)}
+.wahl>div{flex:1 1 auto;display:grid;place-items:center;min-height:38px;padding:0 6px;border-radius:10px;font-size:14.5px;font-weight:500;cursor:pointer;user-select:none;-webkit-user-select:none;text-align:center}
+.wahl>div.an{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.arbeit{min-height:0;display:flex;flex-direction:column}
+.blatt{display:none;flex:1;min-height:0;flex-direction:column}.blatt.an{display:flex}
+.ansicht{position:relative;flex:1;min-height:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.ansicht svg,.ansicht canvas.voll{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hinw{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 40px;font-size:15px;color:var(--leise);pointer-events:none}
+.blatt .masse{min-height:34px}
+.werkzeugzeile{position:absolute;right:12px;top:0;display:flex;gap:6px;z-index:2}.werkzeugzeile .seg{margin:0;box-shadow:var(--schatten);background:var(--karte)}
+.werkzeugzeile button{min-height:40px;padding:0 12px;border-radius:13px;background:var(--karte);box-shadow:var(--schatten);font-size:14.5px;font-weight:500}
+button.an{background:var(--akzent)!important;color:var(--akzent-tinte)!important}
+.lupe{position:absolute;top:12px;right:12px;width:150px;height:150px;border-radius:50%;border:2px solid var(--karte);box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;pointer-events:none}
+.drop{background:var(--feld);border-radius:13px;padding:16px;text-align:center;color:var(--leise);cursor:pointer;margin:0 4px 8px -4px;font-size:14.5px}.drop b{color:var(--akzent);font-size:17px;font-weight:600}.drop.ueber{outline:2px solid var(--akzent)}
+.liste{margin:10px 4px 6px -4px;display:flex;flex-direction:column;gap:6px}
+.wz{background:var(--feld);border-radius:13px;padding:8px 10px;cursor:pointer}.wz.sel{box-shadow:inset 0 0 0 2.5px var(--akzent)}.wz.warn .z2{color:var(--warn)}.wz.warn .z2::before{content:"Zu nah am Rand oder Nachbarn. "}
+.wz .z1{display:grid;grid-template-columns:1fr 70px 40px;gap:6px;align-items:center}.wz input{width:100%;height:40px;border:0;border-radius:10px;background:var(--karte);padding:0 10px;font-size:16px;font-weight:600;color:var(--tinte)}
+.wz .z2{font-size:14px;color:var(--leise);margin-top:5px}.x{height:40px;color:var(--warn);font-size:15px}
+.dateien{display:flex;flex-direction:column;gap:6px;margin-left:-4px}.datei{display:flex;gap:10px;align-items:center;min-height:46px;padding:4px 12px;border-radius:13px;background:var(--feld);color:inherit;text-decoration:none;font-size:14.5px}.datei .n{flex:1;word-break:break-all}.datei .t{font-weight:600;color:var(--akzent);font-size:13px}
+.tafel .meldung{text-align:left;padding:4px 0;font-size:14px}.tafel .meldung.warn{color:var(--warn)}.hilfe{font-size:14px;color:var(--leise)}
+#meldungen .meldung{background:color-mix(in srgb,var(--warn) 10%,var(--karte));border-radius:13px;padding:10px 14px;margin-bottom:8px}
+.busy{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:16px;z-index:30;text-align:center;padding:30px}.busy.an{display:grid}
+.spin{width:34px;height:34px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}@keyframes s{to{transform:rotate(360deg)}}
+@media (min-width:821px){.app{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"kopf tafel" "reiter tafel" "arbeit tafel" "arbeit speichern"}.reiter{grid-area:reiter;margin:0 24px 12px;justify-self:start;min-width:380px}.arbeit{grid-area:arbeit}.blatt .masse{grid-area:auto;align-self:stretch}}
 </style>
 </head>
 <body>
-<div class="kopf">
-  <h1>Konturwerk</h1>
-  <span class="sub">Werkzeugeinsatz aus Foto, Taschen mit 1–2 mm TPU ausgekleidet, Export für Mehrmaterial-Druck</span>
-  <span class="spacer"></span>
-  <button class="btn k" id="projOeffnen">Projekt öffnen</button>
-  <button class="btn k" id="projSichern">Projekt sichern</button>
-  <button class="btn prim" id="export">Export (.zip mit 3MF + STL)</button>
-  <input type="file" id="projDatei" hidden accept=".json">
-</div>
-<div class="haupt">
-<aside class="seite">
-
-  <div class="abschnitt">
-    <h2><b>1</b>Foto</h2>
-    <div class="drop" id="drop"><input type="file" id="datei" hidden accept="image/*,.heic,.heif">
-      <div id="dropText"><b>Foto aufnehmen oder wählen</b><br>Werkzeuge auf weißem Blatt, senkrecht von oben (wenig Schatten).</div>
+<main class="app">
+  <header class="kopf"><h1>Konturwerk</h1></header>
+  <div class="wahl reiter"><div data-r="foto" class="an" role="button" tabindex="0">Foto</div><div data-r="layout" role="button" tabindex="0">Layout</div><div data-r="d3" role="button" tabindex="0">3D-Vorschau</div></div>
+  <section class="arbeit" aria-label="Arbeitsfläche">
+    <div class="blatt an" data-r="foto">
+      <div class="ansicht" id="vFoto"><svg id="svgFoto"></svg><canvas class="lupe" id="lupe" width="300" height="300"></canvas><div class="hinw" id="hFoto">Lade unter „Foto“ ein Bild. Die Werkzeuge werden automatisch erkannt.</div>
+        <div class="werkzeugzeile"><div class="wahl seg" id="fotoAnsicht"><div data-v="foto" class=an role="button" tabindex="0">Foto</div><div data-v="blatt" role="button" tabindex="0">Entzerrt</div></div></div></div>
+      <p class="masse"><span id="fotoFuss">Kein Foto</span><span id="fotoInfo" style="text-align:right"></span></p>
     </div>
-    <div class="raster2">
-      <label class="feld">Papierformat<select id="papier"><option value="a4">A4</option><option value="a3">A3</option><option value="a5">A5</option><option value="letter">Letter</option><option value="legal">Legal</option></select></label>
-      <label class="feld">Erkennung<select id="modus"><option value="klassisch">Automatisch</option><option value="ki">Mit KI</option></select></label>
+    <div class="blatt" data-r="layout">
+      <div class="ansicht" id="vLayout"><svg id="svgLayout"></svg><div class="hinw" id="hLayout">Noch keine Werkzeuge.</div></div>
+      <p class="masse"><span id="layoutMass"></span></p>
     </div>
-    <label class="feld" id="modellFeld" style="display:none;margin-top:8px">KI-Modell<select id="modell"><option value="schnell">Schnell</option><option value="genau">Genau</option></select></label>
-    <button class="btn k" id="alleNeu" style="margin-top:8px;width:100%">Alle Werkzeuge neu erkennen</button>
-  </div>
-
-  <div class="abschnitt">
-    <h2><b>2</b>Werkzeuge</h2>
-    <div class="seg" id="werkzeugModus"><div data-v="zauber" class="an">Zauberstab</div><div data-v="polygon">Polygon</div><div data-v="bearbeiten">Bearbeiten</div></div>
-    <div id="mZauber">
-      <label class="feld" style="margin-top:8px">Zauberstab-Empfindlichkeit <span id="empfW" style="font-family:var(--mono)">50</span><input type="range" id="empf" min="0" max="100" value="50"></label>
-      <div class="hilfe">Im Foto auf ein Werkzeug tippen – es wird erkannt und übernommen. Antippen eines vorhandenen Umrisses wählt ihn aus.</div>
+    <div class="blatt" data-r="d3">
+      <div class="ansicht" id="v3d"><canvas class="voll" id="cv"></canvas><div class="hinw" id="h3d">Vorschau wird berechnet …</div>
+        <div class="werkzeugzeile"><button type="button" class="an" id="anheben">TPU anheben</button><button type="button" id="schnitt">Schnitt</button><button type="button" id="neuRechnen">Neu</button></div></div>
+      <p class="masse"><span id="d3Mass"></span><span id="d3Info"></span></p>
     </div>
-    <div id="mPolygon" style="display:none">
-      <div class="hilfe">Im Foto Punkt für Punkt um das Werkzeug tippen. Auf den ersten Punkt tippen (oder „Fertig“) schließt den Umriss.</div>
-      <div style="display:flex;gap:6px"><button class="btn k" id="polyFertig">Fertig</button><button class="btn k" id="polyWeg">Abbrechen</button></div>
-    </div>
-    <div id="mBearbeiten" style="display:none">
-      <div class="hilfe">Werkzeug wählen, dann im Foto über Schatten malen (Radieren) oder fehlende Stellen übermalen (Ergänzen).</div>
-      <div class="seg" id="pinselArt"><div data-v="minus" class="an">Radieren</div><div data-v="plus">Ergänzen</div></div>
-      <div class="raster2" style="margin-top:8px">
-        <label class="feld">Pinsel (mm)<input type="number" id="pinsel" value="3" min="0.5" max="20" step="0.5"></label>
-        <label class="feld">Umriss rundum<span style="display:flex;gap:4px"><button class="btn k" id="enger" style="flex:1">−0,5</button><button class="btn k" id="weiter" style="flex:1">+0,5</button></span></label>
-      </div>
-    </div>
-    <div class="liste" id="wzListe"></div>
-    <label class="feld" style="margin-top:10px">Standardtiefe neuer Taschen (mm)<input type="number" id="stdTiefe" value="15" min="1" step="0.5"></label>
+  </section>
+  <section class="tafel" aria-label="Einstellungen">
     <div id="meldungen"></div>
-  </div>
-
-  <div class="abschnitt">
-    <h2><b>3</b>Einsatz</h2>
-    <div class="seg" id="typ"><div data-v="gridfinity" class="an">Gridfinity</div><div data-v="platte">Freie Platte</div></div>
-    <div id="gridBox" class="raster3" style="margin-top:8px">
-      <label class="feld">Breite (Raster)<input type="number" id="rx" min="1" max="12" value="3"></label>
-      <label class="feld">Tiefe (Raster)<input type="number" id="ry" min="1" max="12" value="2"></label>
-      <label class="feld">Höhe (×7 mm)<input type="number" id="hu" min="2" max="20" value="4"></label>
-    </div>
-    <div id="platteBox" class="raster3" style="margin-top:8px;display:none">
-      <label class="feld">Breite (mm)<input type="number" id="pb" value="200"></label>
-      <label class="feld">Tiefe (mm)<input type="number" id="pt" value="120"></label>
-      <label class="feld">Höhe (mm)<input type="number" id="ph" value="20" step="0.5"></label>
-    </div>
-    <label class="check" id="magnetZeile"><input type="checkbox" id="magnete">Magnetlöcher 6×2 mm</label>
-    <label class="check" id="randZeile"><input type="checkbox" id="rand" checked>Stapelrand</label>
-    <label class="check"><input type="checkbox" id="autoGr" checked>Größe und Höhe automatisch an Werkzeuge anpassen</label>
-    <div class="raster2"><label class="feld">Boden (mm)<input type="number" id="boden" value="1.2" step="0.2" min="0.6"></label><label class="feld">Name<input type="text" id="name" value="Werkzeugeinsatz"></label></div>
-  </div>
-
-  <div class="abschnitt">
-    <h2><b>4</b>TPU-Auskleidung</h2>
-    <div class="seg" id="inlay"><div data-v="aus">Aus</div><div data-v="kombiniert" class="an">Ein Druck</div><div data-v="separat">Separat</div></div>
-    <div id="tpuOpt">
-      <div class="seg" id="inlayForm" style="margin-top:8px"><div data-v="kontur" class="an">Nur Kontur</div><div data-v="block">Ganzer Einsatz</div></div>
-      <div class="raster2" style="margin-top:8px" id="konturFelder">
-        <label class="feld">Wand TPU (mm)<input type="number" id="kw" value="1.5" step="0.1" min="0.6"></label>
-        <label class="feld">Boden TPU (mm)<input type="number" id="kb" value="1.2" step="0.1" min="0"></label>
-        <label class="feld">Spiel zum Werkzeug<input type="number" id="tol" value="0.3" step="0.1" min="0"></label>
-        <label class="feld">Fuge Körper↔TPU<input type="number" id="fuge" value="0" step="0.05" min="0"></label>
+    <div class="karte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" data-reiter="foto" aria-expanded="false" aria-controls="gFoto"><span>Foto</span><em id="kFoto"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gFoto" hidden>
+          <div class="drop" id="drop"><input type="file" id="datei" hidden accept="image/*,.heic,.heif"><div id="dropText"><b>Foto aufnehmen oder wählen</b><br>Werkzeuge auf weißem Blatt, senkrecht von oben (wenig Schatten).</div></div>
+          <label class="zeile"><span class="name">Papierformat</span><select id="papier"><option value="a4">A4</option><option value="a3">A3</option><option value="a5">A5</option><option value="letter">Letter</option><option value="legal">Legal</option></select></label><label class="zeile"><span class="name">Erkennung</span><select id="modus"><option value="klassisch">Automatisch</option><option value="ki">Mit KI</option></select></label><label class="zeile" id="modellFeld" style="display:none"><span class="name">KI-Modell</span><select id="modell"><option value="schnell">Schnell</option><option value="genau">Genau</option></select></label>
+          <div class="aktionen"><button type="button" id="alleNeu">Alle Werkzeuge neu erkennen</button></div>
+        </div>
       </div>
-      <div class="raster2" style="margin-top:8px;display:none" id="blockFelder">
-        <label class="feld">Spiel zur Wand<input type="number" id="spiel" value="0.3" step="0.05" min="0"></label>
-        <label class="feld">TPU unter Tasche<input type="number" id="tpuB" value="1.0" step="0.2" min="0.4"></label>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" data-reiter="foto" aria-expanded="false" aria-controls="gWz"><span>Werkzeuge</span><em id="kWz"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gWz" hidden>
+          <div class="wahl seg" id="werkzeugModus"><div data-v="zauber" class=an role="button" tabindex="0">Zauberstab</div><div data-v="polygon" role="button" tabindex="0">Polygon</div><div data-v="bearbeiten" role="button" tabindex="0">Bearbeiten</div></div>
+          <div id="mZauber"><div class="schieber" style="margin-top:4px"><label for="empf">Empfindlichkeit</label><output id="empfW">50</output><input type="range" id="empf" min="0" max="100" value="50"></div><p class="klein">Im Foto auf ein Werkzeug tippen – es wird erkannt und übernommen. Antippen eines vorhandenen Umrisses wählt ihn aus.</p></div>
+          <div id="mPolygon" style="display:none"><p class="klein">Im Foto Punkt für Punkt um das Werkzeug tippen. Auf den ersten Punkt tippen (oder „Fertig“) schließt den Umriss.</p><div class="aktionen"><button type="button" id="polyFertig">Fertig</button><button type="button" id="polyWeg">Abbrechen</button></div></div>
+          <div id="mBearbeiten" style="display:none"><p class="klein" style="margin-bottom:8px">Werkzeug wählen, dann im Foto über Schatten malen (Radieren) oder fehlende Stellen übermalen (Ergänzen).</p><div class="wahl seg" id="pinselArt"><div data-v="minus" class=an role="button" tabindex="0">Radieren</div><div data-v="plus" role="button" tabindex="0">Ergänzen</div></div><div class="zeile"><label for="pinsel">Pinsel</label><input type="number" id="pinsel" value="3" min="0.5" max="20" step="0.5"></div><div class="zeile"><span>Umriss rundum</span><span class="aktionen" style="margin:0"><button type="button" id="enger">−0,5 mm</button><button type="button" id="weiter">+0,5 mm</button></span></div></div>
+          <div class="liste" id="wzListe"></div>
+          <div class="zeile"><label for="stdTiefe">Tiefe neuer Taschen</label><input type="number" id="stdTiefe" value="15" min="1" step="0.5"></div>
+        </div>
       </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" data-reiter="layout" aria-expanded="false" aria-controls="gAnordnen"><span>Anordnen</span><em id="kAnordnen"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gAnordnen" hidden>
+          <p class="klein" id="layoutHinweis" style="margin:0 0 8px"></p>
+          <div class="zeile" data-einheit="°"><label for="winkel">Winkel</label><input type="number" id="winkel" value="0" step="1"></div><input type="range" id="winkelR" min="0" max="359" step="1" aria-label="Winkel" style="width:100%;height:32px;margin:0">
+          <div class="aktionen"><button type="button" id="rotL">15° links</button><button type="button" id="rotR">15° rechts</button><button type="button" id="rot90">90°</button><button type="button" id="spieg">Spiegeln</button></div>
+          <div class="zeile"><label for="posX">Lage X</label><input type="number" id="posX" value="0" step="0.5"></div><div class="zeile"><label for="posY">Lage Y</label><input type="number" id="posY" value="0" step="0.5"></div>
+          <div class="aktionen"><button type="button" id="dupl">Duplizieren</button><button type="button" id="entf" class="gefahr">Entfernen</button></div>
+          <div class="aktionen"><button type="button" id="anordnen">Automatisch anordnen</button><button type="button" id="groesse">Größe anpassen</button></div>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" data-reiter="layout" aria-expanded="false" aria-controls="gMulden"><span>Griffmulden</span><em id="kMulden"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gMulden" hidden>
+          <div class="wahl seg" id="muldeForm"><div data-v="rund" class=an role="button" tabindex="0">Rund</div><div data-v="oval" role="button" tabindex="0">Oval</div></div><div class="zeile"><label for="muldeD">Durchmesser</label><input type="number" id="muldeD" value="20" min="8" max="40" step="1"></div>
+          <div class="aktionen"><button type="button" id="muldeSetzen">Griffmulde setzen</button><button type="button" id="koppeln">Mulden koppeln</button><button type="button" id="muldeWeg" class="gefahr">Mulde entfernen</button></div>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" data-reiter="layout" aria-expanded="false" aria-controls="gEinsatz"><span>Einsatz</span><em id="kEinsatz"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gEinsatz" hidden>
+          <label class="textfeld"><span class="name">Name</span><input type="text" id="name" value="Werkzeugeinsatz"></label><div class="wahl seg" id="typ"><div data-v="gridfinity" class=an role="button" tabindex="0">Gridfinity</div><div data-v="platte" role="button" tabindex="0">Freie Platte</div></div><div id="gridBox"><div class="zeile" data-einheit=""><label for="rx">Breite<small>Raster</small></label><input type="number" id="rx" value="3" min="1" max="12" step="1"></div><div class="zeile" data-einheit=""><label for="ry">Tiefe<small>Raster</small></label><input type="number" id="ry" value="2" min="1" max="12" step="1"></div><div class="zeile" data-einheit=""><label for="hu">Höhe<small>mal 7 mm</small></label><input type="number" id="hu" value="4" min="2" max="20" step="1"></div></div><div id="platteBox" style="display:none"><div class="zeile"><label for="pb">Breite</label><input type="number" id="pb" value="200" step="1"></div><div class="zeile"><label for="pt">Tiefe</label><input type="number" id="pt" value="120" step="1"></div><div class="zeile"><label for="ph">Höhe</label><input type="number" id="ph" value="20" step="0.5"></div></div><label class="zeile schalter" id="magnetZeile"><span class="name">Magnetlöcher 6×2 mm</span><input type="checkbox" id="magnete"></label><label class="zeile schalter" id="randZeile"><span class="name">Stapelrand</span><input type="checkbox" id="rand" checked></label><label class="zeile schalter"><span class="name">Größe automatisch<small>an Werkzeuge anpassen</small></span><input type="checkbox" id="autoGr" checked></label><div class="zeile"><label for="boden">Boden</label><input type="number" id="boden" value="1.2" step="0.2" min="0.6"></div>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" data-reiter="layout" aria-expanded="false" aria-controls="gTpu"><span>TPU-Auskleidung</span><em id="kTpu"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gTpu" hidden>
+          <div class="wahl seg" id="inlay"><div data-v="aus" role="button" tabindex="0">Aus</div><div data-v="kombiniert" class=an role="button" tabindex="0">Ein Druck</div><div data-v="separat" role="button" tabindex="0">Separat</div></div><div id="tpuOpt"><div class="wahl seg" id="inlayForm"><div data-v="kontur" class=an role="button" tabindex="0">Nur Kontur</div><div data-v="block" role="button" tabindex="0">Ganzer Einsatz</div></div><div id="konturFelder"><div class="zeile"><label for="kw">Wand TPU</label><input type="number" id="kw" value="1.5" step="0.1" min="0.6"></div><div class="zeile"><label for="kb">Boden TPU</label><input type="number" id="kb" value="1.2" step="0.1" min="0"></div><div class="zeile"><label for="tol">Spiel zum Werkzeug</label><input type="number" id="tol" value="0.3" step="0.1" min="0"></div><div class="zeile"><label for="fuge">Fuge<small>Körper zu TPU</small></label><input type="number" id="fuge" value="0" step="0.05" min="0"></div></div><div id="blockFelder" style="display:none"><div class="zeile"><label for="spiel">Spiel zur Wand</label><input type="number" id="spiel" value="0.3" step="0.05" min="0"></div><div class="zeile"><label for="tpuB">TPU unter Tasche</label><input type="number" id="tpuB" value="1.0" step="0.2" min="0.4"></div></div></div><div class="zeile" id="tolOhne"><label for="tol2">Spiel zum Werkzeug</label><input type="number" id="tol2" value="1.0" step="0.1" min="0"></div>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" data-reiter="" aria-expanded="false" aria-controls="gProjekt"><span>Projekt</span><em id="kProjekt"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gProjekt" hidden>
+          <p class="klein" style="margin:0 0 8px">Als Datei sichern und später oder auf einem anderen Gerät weitermachen.</p>
+          <div class="aktionen"><button type="button" id="projSichern">Projekt sichern</button><button type="button" id="projOeffnen">Projekt öffnen</button></div><input type="file" id="projDatei" hidden accept=".json">
+        </div>
+      </div>
+      <div id="exportBox" style="display:none"><div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDateien"><span>Fertige Dateien</span><em id="kDateien"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gDateien" hidden>
+          <div class="dateien" id="dateien"></div><div id="expMeld"></div>
+        </div>
+      </div></div>
     </div>
-    <label class="feld" id="tolOhne" style="margin-top:8px;display:none">Spiel zum Werkzeug (mm)<input type="number" id="tol2" value="1.0" step="0.1" min="0"></label>
-  </div>
-
-  <div class="abschnitt" id="exportBox" style="display:none">
-    <h2><b>5</b>Export</h2>
-    <div class="dateien" id="dateien"></div>
-    <div id="expMeld"></div>
-  </div>
-</aside>
-
-<section class="arbeit">
-  <div class="reiter"><div data-r="foto" class="an">Foto</div><div data-r="layout">Layout</div><div data-r="d3">3D-Vorschau</div></div>
-
-  <div class="blatt an" data-r="foto">
-    <div class="leiste">
-      <div class="seg" id="fotoAnsicht" style="width:auto"><div data-v="foto" class="an" style="padding:4px 12px">Foto</div><div data-v="blatt" style="padding:4px 12px">Entzerrt</div></div>
-      <span id="fotoInfo" style="color:var(--muted);font-size:12px">Ecken des grünen Rahmens ziehen, um das Blatt anzupassen</span>
-    </div>
-    <div class="ansicht" id="vFoto"><svg id="svgFoto"></svg><canvas class="lupe" id="lupe" width="300" height="300"></canvas><div class="hinw" id="hFoto">Foto links laden – die Werkzeuge werden automatisch erkannt.</div></div>
-    <div class="fuss"><span id="fotoFuss">Kein Foto</span></div>
-  </div>
-
-  <div class="blatt" data-r="layout">
-    <div class="leiste">
-      <button class="btn k" id="rotL">⟲ 15°</button><button class="btn k" id="rotR">⟳ 15°</button><button class="btn k" id="rot90">⟳ 90°</button><button class="btn k" id="spieg">Spiegeln</button>
-      <label>Winkel</label><input type="number" id="winkel" step="1">
-      <input type="range" id="winkelR" min="0" max="359" step="1" style="width:120px">
-      <label>X</label><input type="number" id="posX" step="0.5"><label>Y</label><input type="number" id="posY" step="0.5"><label>mm</label>
-      <span class="tr"></span>
-      <button class="btn k" id="muldeSetzen">Griffmulde setzen</button><label>Ø</label><input type="number" id="muldeD" value="20" min="8" max="40" step="1"><label>mm</label>
-      <div class="seg" id="muldeForm" style="width:auto"><div data-v="rund" class="an" style="padding:3px 10px">Rund</div><div data-v="oval" style="padding:3px 10px">Oval</div></div>
-      <button class="btn k" id="muldeWeg">Mulde entfernen</button>
-      <button class="btn k" id="koppeln">Mulden koppeln</button>
-      <span class="tr"></span>
-      <button class="btn k" id="anordnen">Automatisch anordnen</button><button class="btn k" id="groesse">Größe anpassen</button>
-      <button class="btn k" id="dupl">Duplizieren</button><button class="btn k" id="entf">Entfernen</button>
-    </div>
-    <div class="ansicht" id="vLayout"><svg id="svgLayout"></svg><div class="hinw" id="hLayout">Noch keine Werkzeuge.</div></div>
-    <div class="fuss"><span class="legende"><span><i style="background:var(--hart)"></i>Hartteil</span><span><i style="background:var(--akz)"></i>TPU</span><span><i style="background:var(--tasche)"></i>Tasche</span></span><b id="layoutMass"></b><span id="layoutHinweis"></span></div>
-  </div>
-
-  <div class="blatt" data-r="d3">
-    <div class="leiste"><button class="btn k an" id="anheben">TPU anheben</button><button class="btn k" id="schnitt">Schnitt</button><button class="btn k" id="neuRechnen">Neu berechnen</button><span id="d3Info" style="color:var(--muted);font-size:12px"></span></div>
-    <div class="ansicht" id="v3d"><canvas class="voll" id="cv"></canvas><div class="hinw" id="h3d">Vorschau wird berechnet …</div></div>
-    <div class="fuss"><b id="d3Mass"></b><span id="d3Hinweis"></span></div>
-  </div>
-</section>
-</div>
+  </section>
+  <div class="speichern"><div class="leiste"><button type="button" class="haupt" id="export"><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF und STL speichern</button></div></div>
+</main>
 <div class="busy" id="busy"><div><div class="spin"></div><div id="busyText">Rechne …</div></div></div>
+<script>
+// Gemeinsame Bedienung der Generatoren: Gruppen auf- und zuklappen, Zahlen eintippen, Werke wechseln.
+// Zahlen: das ursprüngliche Feld (Regler oder Zahl) bleibt versteckt und hält Wert und Grenzen, davor steht das Feld mit Minus und Plus.
+window.Bedienung = (() => {
+  const zeichen = (d, g) => `<svg class="i" width="${g}" height="${g}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const PFEIL = 'm6 9 6 6 6-6';
+  let felder = [], nr = 0, offen = null;
+  const stellen = (s) => (String(s).split('.')[1] || '').length;
+  const rund = (x) => Math.round(x * 100) / 100;
+  const grenzen = (f) => { const lo = parseFloat(f.regler.min), hi = parseFloat(f.regler.max); return [Number.isNaN(lo) ? -Infinity : lo, Number.isNaN(hi) ? Infinity : hi]; };
+  const komma = (x) => String(x).replace('.', ',').replace('-', '−');
 
+  const plus = (f) => +f.regler.dataset.plus || 0;
+  function text(f) {
+    const v = parseFloat(f.regler.value);
+    if (Number.isNaN(v)) return '';
+    if (f.null && v === 0) return f.null;
+    const w = v * f.mal + plus(f);
+    return w.toFixed(Math.max(f.min, stellen(rund(w)))).replace('.', ',');
+  }
+  function zeige() {
+    felder = felder.filter((f) => f.feld.isConnected);
+    felder.forEach((f) => {
+      if (document.activeElement !== f.feld || !f.tippt) f.feld.value = text(f);
+      const v = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+      const zu = f.regler.disabled;
+      f.feld.disabled = zu; f.weg.disabled = zu || v <= lo; f.dazu.disabled = zu || v >= hi;
+      if (f.einheit) f.einheit.hidden = !!(f.null && v === 0) || Number.isNaN(v);
+    });
+  }
+  function setze(f, v) {
+    f.regler.value = v === '' ? '' : rund(v);
+    f.regler.dispatchEvent(new Event('input', { bubbles: true }));
+    f.regler.dispatchEvent(new Event('change', { bubbles: true }));
+    zeige();
+  }
+  function schritt(f, richtung) {
+    f.grenze.hidden = true; f.tippt = false;
+    const s = f.schritt, alt = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+    if (Number.isNaN(alt)) { setze(f, f.start); return; }
+    // auf den nächsten vollen Schritt, damit aus 52,3 mit Plus 52,5 wird
+    const v = alt / s, neu = (richtung > 0 ? Math.floor(v + 1e-6) + 1 : Math.ceil(v - 1e-6) - 1) * s;
+    setze(f, Math.min(hi, Math.max(lo, neu)));
+  }
+  function uebernehmen(f) {
+    if (!f.tippt) return;
+    f.tippt = false;
+    const roh = f.feld.value.trim().replace(/\s|mm|%|°/g, '').replace(',', '.').replace('−', '-');
+    if (roh === '' && f.leer) { f.grenze.hidden = true; setze(f, ''); return; }
+    const v = f.null && /^(auto|ohne)/i.test(roh) ? 0 : (Number(roh) - plus(f)) / f.mal;
+    const [lo, hi] = grenzen(f), falsch = roh === '' || !Number.isFinite(v);
+    f.grenze.hidden = !(falsch || v < lo - 1e-9 || v > hi + 1e-9);
+    if (!f.grenze.hidden) {
+      const e = f.einheit ? ' ' + f.einheit.textContent : '';
+      f.grenze.textContent = lo > -Infinity && hi < Infinity ? 'Möglich sind ' + komma(rund(lo * f.mal + plus(f))) + ' bis ' + komma(rund(hi * f.mal + plus(f))) + e + '.' : lo > -Infinity ? 'Möglich ist ab ' + komma(lo) + e + '.' : 'Bitte eine Zahl eintippen.';
+    }
+    if (falsch) { zeige(); return; }
+    const merken = f.grenze.hidden ? '' : f.grenze.textContent;
+    setze(f, Math.min(hi, Math.max(lo, v)));
+    // Baut die Seite das Formular dabei neu auf, gehört der Hinweis ins neue Feld
+    if (merken && !f.feld.isConnected) { const n = felder.find((x) => x.name === f.name); if (n) { n.grenze.textContent = merken; n.grenze.hidden = false; } }
+  }
+  // Knopf gedrückt halten zählt weiter
+  let lauf = 0;
+  const aus = () => { clearTimeout(lauf); lauf = 0; };
+  ['pointerup', 'pointercancel', 'blur'].forEach((n) => window.addEventListener(n, aus, true));
+  function halten(f, knopf, richtung) {
+    let lief = false;
+    knopf.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      lief = false; let pause = 130;
+      const tick = () => { const [lo, hi] = grenzen(f), v = parseFloat(f.regler.value); if (richtung > 0 ? v >= hi : v <= lo) return aus(); lief = true; pause = Math.max(45, pause * 0.94); schritt(f, richtung); lauf = setTimeout(tick, pause); };
+      aus(); lauf = setTimeout(tick, 420);
+    });
+    knopf.addEventListener('pointerleave', () => { if (knopf.isConnected) aus(); });
+    knopf.addEventListener('contextmenu', (e) => e.preventDefault());
+    knopf.addEventListener('click', () => { if (lief) { lief = false; return; } schritt(f, richtung); });
+  }
+  // Zeile mit Zahl: o = { name, einheit, null, leer, start, mal }
+  function zahl(z, regler, label, o) {
+    const s = parseFloat(regler.step) || 1, id = 'w_' + (regler.id || 'z' + (++nr)), mal = o.mal || 1;
+    const f = { regler, name: o.name, schritt: s, mal, min: Math.min(2, stellen(rund(s * mal))) || (o.einheit === 'mm' && s % 1 ? 1 : 0), null: o.null || '', leer: !!o.leer, start: o.start || 0, tippt: false };
+    if (o.einheit === 'mm') regler.step = '0.01'; else if (regler.type === 'number') regler.step = 'any';
+    regler.hidden = true;
+    const k = document.createElement('div');
+    k.className = 'zahl' + (o.einheit ? '' : ' ohne');
+    k.innerHTML = `<button type="button">${zeichen('M5 12h14', 20)}</button><input type="text" id="${id}" inputmode="decimal" enterkeyhint="done" autocomplete="off">${o.einheit ? `<i>${o.einheit}</i>` : ''}<button type="button">${zeichen('M5 12h14M12 5v14', 20)}</button>`;
+    z.append(k); label.htmlFor = id;
+    [f.weg, f.dazu] = k.querySelectorAll('button'); f.feld = k.querySelector('input'); f.einheit = k.querySelector('i');
+    f.weg.setAttribute('aria-label', o.name + ': weniger'); f.dazu.setAttribute('aria-label', o.name + ': mehr');
+    if (o.leer) f.feld.placeholder = o.leer;
+    f.grenze = document.createElement('p'); f.grenze.className = 'grenze'; f.grenze.hidden = true; f.grenze.setAttribute('role', 'alert'); z.after(f.grenze);
+    halten(f, f.weg, -1); halten(f, f.dazu, 1);
+    f.feld.addEventListener('focus', () => f.feld.select());
+    f.feld.addEventListener('input', () => { f.tippt = true; });
+    f.feld.addEventListener('blur', () => uebernehmen(f));
+    f.feld.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); uebernehmen(f); f.feld.blur(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); uebernehmen(f); schritt(f, e.key === 'ArrowUp' ? 1 : -1); }
+    });
+    felder.push(f);
+  }
+  function zahlenfelder() {
+    document.querySelectorAll('.zeile').forEach((z) => {
+      const regler = z.querySelector('input[type=range],input[type=number]'), label = z.querySelector('label');
+      if (!regler) return;
+      zahl(z, regler, label, { name: label.firstChild.textContent.trim(), leer: regler.placeholder, einheit: z.dataset.einheit === undefined ? 'mm' : z.dataset.einheit, null: z.dataset.null, mal: +z.dataset.mal || 1 });
+    });
+  }
+
+  // ---------- Formulare, die das Werk selbst aufbaut (Gridwerk, Lichtwerk, Backwerk) ----------
+  // Überschriften (h3) werden zu Gruppen, Beschriftungen mit Feld zu Zeilen. data-kurz am h3 ist der Kurzwert rechts.
+  function beschriften(label, roh) {
+    let name = roh.trim(), klein = '', einheit = '';
+    const e = name.match(/\s*(?:\((mm|%|°)\)|\s(mm|%|°))$/);
+    if (e) { einheit = e[1] || e[2]; name = name.slice(0, e.index).trim(); }
+    const k = name.match(/^(.*?)\s*\((.+)\)$/);
+    if (k) { name = k[1]; klein = k[2]; }
+    const t = document.createElement('span'); t.className = 'name'; t.textContent = name;
+    if (klein) { const s = document.createElement('small'); s.textContent = klein; t.append(s); }
+    return { t, name, einheit };
+  }
+  function feld(label) {
+    const ein = label.querySelector('input,select,textarea');
+    if (!ein || label.classList.contains('fertig')) { label.classList.add('stapel'); return; }
+    label.classList.add('fertig');
+    if (ein.type === 'checkbox') { label.classList.add('zeile', 'schalter'); const t = beschriften(label, label.textContent).t; label.replaceChildren(t, ein); return; }
+    const b = beschriften(label, [...label.childNodes].filter((n) => n !== ein).map((n) => n.textContent).join(''));
+    if (ein.type === 'number' || ein.type === 'range') {
+      const z = document.createElement('div'); z.className = 'zeile';
+      const l = document.createElement('label'); l.append(b.t);
+      label.replaceWith(z); z.append(l, ein);
+      zahl(z, ein, l, { name: b.name, einheit: ein.dataset.einheit === undefined ? b.einheit : ein.dataset.einheit, null: ein.dataset.null, leer: ein.placeholder, start: +ein.dataset.start || 0, mal: +ein.dataset.mal || 1 });
+    } else {
+      label.classList.add(ein.type === 'color' || ein.tagName === 'SELECT' ? 'zeile' : 'textfeld');
+      label.replaceChildren(b.t, ein);
+    }
+  }
+  function gruppeBauen(titel, kurz, warn) {
+    const g = document.createElement('div'), an = titel === offen, id = 'd' + (++nr);
+    g.className = 'gruppe';
+    g.innerHTML = `<h2><button type="button" class="zu" aria-expanded="${an}" aria-controls="${id}"><span></span><em></em>${zeichen(PFEIL, 19)}</button></h2><div class="innen" id="${id}"></div>`;
+    const b = g.querySelector('.zu'); b.dataset.gruppe = titel; b.children[0].textContent = titel; b.children[1].textContent = kurz || ''; b.children[1].classList.toggle('warn', !!warn);
+    const i = g.lastChild; i.hidden = !an;
+    return [g, i];
+  }
+  function aufruesten(kasten) {
+    const kinder = [...kasten.children];
+    if (!kinder.length || kinder[0].classList.contains('gruppe')) return;
+    const raus = []; let innen = null;
+    kinder.forEach((k) => {
+      if (k.tagName === 'H3' || !innen) {
+        const h3 = k.tagName === 'H3', [g, i] = gruppeBauen(h3 ? k.firstChild.textContent : kasten.dataset.titel || 'Einstellungen', h3 ? k.dataset.kurz : kasten.dataset.kurz, h3 && k.dataset.warn);
+        raus.push(g); innen = i;
+        if (h3) { [...k.children].forEach((c) => { c.classList.add('klein'); i.append(c); }); return; }
+      }
+      innen.append(k);
+    });
+    kasten.replaceChildren(...raus);
+    kasten.querySelectorAll('label').forEach(feld);
+    zeige();
+  }
+
+  let neuZeichnen = null;
+  function klappen(b) {
+    const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
+    offen = auf ? titel : null;
+    if (neuZeichnen) neuZeichnen();
+    let ziel = null;
+    document.querySelectorAll('.zu').forEach((x) => {
+      const an = (x.dataset.gruppe || x.getAttribute('aria-controls')) === offen;
+      x.setAttribute('aria-expanded', String(an)); document.getElementById(x.getAttribute('aria-controls')).hidden = !an;
+      if ((x.dataset.gruppe || x.getAttribute('aria-controls')) === titel) ziel = x;
+    });
+    if (!ziel) return;
+    if (auf) ziel.closest('.gruppe').scrollIntoView({ block: 'nearest' });
+    if (!ziel.contains(document.activeElement)) ziel.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.zu'); if (b) klappen(b); });
+
+  // Kamera beim Ändern der Bühne mitziehen: Modell bleibt ganz im Bild, die Drehung bleibt
+  function mitziehen(kamera, ziel, aspekt) {
+    const v = kamera.fov * Math.PI / 180, eng = (a) => Math.sin(Math.min(v, 2 * Math.atan(Math.tan(v / 2) * a)) / 2);
+    kamera.position.sub(ziel).multiplyScalar(eng(kamera.aspect) / eng(aspekt)).add(ziel);
+    kamera.aspect = aspekt; kamera.updateProjectionMatrix();
+  }
+
+  // Andere Werke: Auswahl am Namen. Auf der Werke-Startseite wechselt sie den Reiter, sonst direkt die Seite.
+  const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
+  function wechsler() {
+    const h = document.querySelector('.kopf h1'), name = h.textContent.trim();
+    if (window.claude) return;
+    const wirt = 'http://' + location.hostname + ':', imRahmen = window.self !== window.top;
+    const ziel = (w) => imRahmen ? wirt + '8090/#g=Generatorwerk&w=' + w[0] : wirt + w[1] + '/';
+    h.innerHTML = `<button type="button" aria-expanded="false" aria-controls="werkeListe">${name}${zeichen(PFEIL, 20)}</button>`;
+    const n = document.createElement('nav'); n.className = 'werke'; n.id = 'werkeListe'; n.hidden = true; n.setAttribute('aria-label', 'Andere Werke');
+    n.innerHTML = WERKE.map((w) => `<a target="_top" href="${ziel(w)}"${w[0] === name ? ' aria-current="page"' : ''}>${w[0]}</a>`).join('') + `<a target="_top" href="${wirt}8090/#">Alle Werke</a>`;
+    h.after(n);
+    const b = h.firstChild, stelle = (an) => { n.hidden = !an; b.setAttribute('aria-expanded', String(an)); };
+    b.addEventListener('click', (e) => { e.stopPropagation(); stelle(n.hidden); });
+    n.addEventListener('click', () => stelle(false));
+    document.addEventListener('pointerdown', (e) => { if (!n.contains(e.target) && !b.contains(e.target)) stelle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !n.hidden) { stelle(false); b.focus(); } });
+  }
+  function auge() {
+    const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
+    if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
+  }
+  zahlenfelder(); wechsler(); auge();
+  return {
+    zeige, aufruesten, mitziehen,
+    felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
+    beimKlappen: (f) => { neuZeichnen = f; },
+    oeffne: (titel) => { offen = titel; },
+    wert: (id, inhalt, warnung) => { const e = document.getElementById(id); e.textContent = inhalt; e.classList.toggle('warn', !!warnung); },
+  };
+})();
+
+</script>
 <script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -558,7 +813,7 @@ function zeichneFoto() {
     pp.forEach((q, i) => el('circle', { cx: q[0], cy: q[1], r: (i ? 2 : 3.5) * k, fill: i ? '#D85A30' : '#fff', stroke: '#D85A30', 'stroke-width': 0.8 * k, 'data-poly0': i === 0 ? 1 : null }, svgFoto));
   }
   if (foto) S.rahmen.forEach((p, i) => el('circle', { cx: p[0], cy: p[1], r: 6 * k, fill: 'rgba(255,255,255,.95)', stroke: '#2E9E5B', 'stroke-width': 1.6 * k, 'data-ecke': i, style: 'cursor:grab' }, svgFoto));
-  $('fotoInfo').textContent = { zauber: 'Zauberstab: auf ein Werkzeug tippen', polygon: 'Polygon: Punkte um das Werkzeug setzen', bearbeiten: S.pinselArt === 'minus' ? 'Radieren: über Schatten oder Reste malen' : 'Ergänzen: über fehlende Stellen malen' }[S.modus] + (foto ? ' · Ecken ziehen = Blatt anpassen' : '');
+  $('fotoInfo').textContent = { zauber: 'Werkzeug antippen', polygon: 'Punkte setzen', bearbeiten: S.pinselArt === 'minus' ? 'Reste wegmalen' : 'Fehlendes malen' }[S.modus];
   $('fotoFuss').textContent = `Blatt ${w} × ${h} mm · ${werkzeuge().length} Werkzeuge`;
 }
 function lupe(p) {
@@ -642,11 +897,12 @@ $('weiter').onclick = () => { const t = gewaehltesWz(); if (!t?.punkte) return a
 // ================= Werkzeugliste =================
 function waehlen(uid) { S.sel = uid; liste(); zeichneFoto(); zeichneLayout(); werteLeiste(); }
 function liste() {
+  kurzwerte();
   const L = $('wzListe'); L.innerHTML = '';
   werkzeuge().forEach(t => {
     const g = grenzen(t.umriss), mulden = griffeVon(t.uid).length;
     const d = document.createElement('div'); d.className = 'wz' + (S.sel === t.uid || griffeVon(t.uid).some(x => x.uid === S.sel) ? ' sel' : '') + (zuNah(t) ? ' warn' : '');
-    d.innerHTML = `<div class="z1"><input type="text"><input type="number" min="1" step="0.5" title="Tiefe (mm)"><button class="x" title="Entfernen">✕</button></div><div class="z2"></div>`;
+    d.innerHTML = `<div class="z1"><input type="text"><input type="number" min="1" step="0.5" title="Tiefe (mm)" aria-label="Tiefe in mm" inputmode="decimal"><button class="x" title="Entfernen">✕</button></div><div class="z2"></div>`;
     const [nm, tf] = d.querySelectorAll('input');
     nm.value = t.name; tf.value = t.tiefe;
     d.querySelector('.z2').textContent = `${Math.round(g[2] - g[0])} × ${Math.round(g[3] - g[1])} mm · Tiefe ${r1(t.tiefe)} mm · ${mulden} ${mulden === 1 ? 'Mulde' : 'Mulden'}`;
@@ -672,6 +928,16 @@ $('stdTiefe').onchange = () => { S.stdTiefe = Math.max(1, +$('stdTiefe').value |
 const setTyp = seg('typ', S.e.typ, v => { S.e.typ = v; formular(); nachAenderung(false); });
 const setInlay = seg('inlay', S.e.inlay, v => { S.e.inlay = v; formular(); nachAenderung(false); });
 const setForm = seg('inlayForm', S.e.inlay_form, v => { S.e.inlay_form = v; formular(); nachAenderung(false); });
+// Kurzwerte rechts in den zugeklappten Gruppen
+function kurzwerte() {
+  const e = S.e, W = Bedienung.wert, wz = werkzeuge().length, m = S.teile.filter(t => t.art === 'griff').length, nah = S.teile.some(zuNah);
+  W('kFoto', S.erk ? 'geladen' : 'keins'); W('kWz', String(wz || 'keine')); W('kAnordnen', nah ? 'zu nah am Rand' : gewaehltesWz()?.name || 'nichts gewählt', nah);
+  W('kMulden', String(m || 'keine')); W('kEinsatz', e.typ === 'platte' ? `${Math.round(e.platte_b)} × ${Math.round(e.platte_t)} mm` : `${e.raster_x} × ${e.raster_y} × ${e.hoehe_u}`);
+  W('kTpu', { aus: 'aus', kombiniert: 'ein Druck', separat: 'separat' }[e.inlay]); W('kProjekt', 'sichern, öffnen'); W('kDateien', String($('dateien').children.length));
+}
+// Gruppe öffnen zeigt gleich die passende Ansicht
+document.addEventListener('click', ev => { const b = ev.target.closest('.zu[data-reiter]'); if (b && b.dataset.reiter && b.getAttribute('aria-expanded') === 'true' && S.reiter !== b.dataset.reiter) reiter(b.dataset.reiter); });
+document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.wahl>div')) { ev.preventDefault(); ev.target.click(); } });
 function formular() {
   const e = S.e, platte = e.typ === 'platte';
   $('gridBox').style.display = platte ? 'none' : ''; $('platteBox').style.display = platte ? '' : 'none';
@@ -684,6 +950,7 @@ function formular() {
   $('boden').value = e.boden; $('name').value = e.name;
   $('kw').value = e.kontur_wand; $('kb').value = e.kontur_boden; $('tol').value = e.toleranz; $('tol2').value = e.toleranz; $('fuge').value = e.kontur_fuge;
   $('spiel').value = e.inlay_spiel; $('tpuB').value = e.tpu_boden; $('stdTiefe').value = S.stdTiefe;
+  Bedienung.zeige(); kurzwerte();
 }
 const zahl = (id, key, autoAus) => $(id).onchange = () => { S.e[key] = $(id).type === 'number' ? +$(id).value : $(id).value; if (autoAus) S.auto = false; formular(); nachAenderung(false); };
 zahl('rx', 'raster_x', true); zahl('ry', 'raster_y', true); zahl('hu', 'hoehe_u', true); zahl('pb', 'platte_b', true); zahl('pt', 'platte_t', true); zahl('ph', 'platte_h', true);
@@ -781,7 +1048,7 @@ function zeichneLayout() {
   if (sel && sel.art === 'griff') { const l = griffLage(sel); if (l) el('circle', { cx: l.x, cy: l.y, r: 1.3, fill: '#fff', style: 'pointer-events:none' }, svgLayout); }
   const typ = e.typ === 'platte' ? 'Platte' : `Gridfinity ${e.raster_x}×${e.raster_y}×${e.hoehe_u}`;
   $('layoutMass').textContent = `${typ} · ${r1(w)} × ${r1(d)} × ${r1(hoehe() + (e.typ !== 'platte' && e.stapelrand ? 4.4 : 0))} mm · ${werkzeuge().length} Werkzeuge`;
-  $('layoutHinweis').textContent = S.setzModus ? 'Griffmulde setzen: an eine Werkzeugkante tippen' : sel?.art === 'griff' ? 'Mulde gewählt: ziehen = entlang der Kante verschieben' : sel ? 'Werkzeug ziehen oder mit Pfeiltasten verschieben (Shift = 5 mm) · oranger Griff = drehen' : 'Werkzeug antippen zum Bearbeiten';
+  $('layoutHinweis').textContent = S.setzModus ? 'Griffmulde setzen: an eine Werkzeugkante tippen' : sel?.art === 'griff' ? 'Mulde gewählt: ziehen = entlang der Kante verschieben' : sel ? 'Werkzeug in der Zeichnung ziehen, am runden Griff drehen.' : 'Tippe in der Zeichnung ein Werkzeug an.';
   $('koppeln').textContent = sel?.art === 'griff' && sel.partner ? 'Kopplung lösen' : 'Mulden koppeln';
   $('koppeln').classList.toggle('an', !!(sel?.art === 'griff' && sel.partner));
   $('muldeSetzen').classList.toggle('an', S.setzModus);
@@ -791,6 +1058,7 @@ function werteLeiste() {
   for (const id of ['winkel', 'winkelR', 'posX', 'posY']) $(id).disabled = !wz;
   if (wz) { $('winkel').value = Math.round(wz.winkel); $('winkelR').value = Math.round(wz.winkel); $('posX').value = Math.round(wz.x * 10) / 10; $('posY').value = Math.round(wz.y * 10) / 10; }
   if (t?.art === 'griff') $('muldeD').value = t.d;
+  Bedienung.zeige(); kurzwerte();
   muldeFormNeu();
 }
 const drehen = g => { const t = gewaehltesWz(); if (!t) return; t.winkel = ((t.winkel + g) % 360 + 360) % 360; nachAenderung(false); werteLeiste(); };
@@ -898,7 +1166,7 @@ async function erzeugen(herunterladen) {
       a.lastChild.textContent = `${art[f.art] || ''} · ${f.groesse > 1e6 ? (f.groesse / 1e6).toFixed(1) + ' MB' : Math.round(f.groesse / 1e3) + ' kB'}`;
       D.appendChild(a);
     });
-    $('exportBox').style.display = '';
+    $('exportBox').style.display = ''; kurzwerte();
     const tipps = [];
     if (S.e.inlay === 'kombiniert') tipps.push('3MF: Teil „TPU“ ist Filament 2 – TPU über externe Spule bzw. zweite Düse (H2C), nicht aus dem AMS.');
     if (S.e.inlay === 'separat') tipps.push('3MF: TPU-Teile liegen flach auf eigener Platte, nach dem Druck einsetzen.');
@@ -943,11 +1211,12 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 1.6));
 const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1, -1.5, 2); scene.add(dl);
 const dl2 = new THREE.DirectionalLight(0xffffff, 0.5); dl2.position.set(-1, 1, 0.5); scene.add(dl2);
 const dunkel = matchMedia('(prefers-color-scheme: dark)').matches;
-scene.background = new THREE.Color(dunkel ? 0x1c1d20 : 0xf0f0ee);
+scene.background = new THREE.Color(dunkel ? 0x000000 : 0xf2f2f5);
 let gruppe = new THREE.Group(); scene.add(gruppe);
 const schnittEbene = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
 let angehoben = true, schnitt = false;
-function groesse3d() { const r = cv.parentElement.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+function groesse3d() { const r = cv.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; renderer.setSize(r.width, r.height, false); Bedienung.mitziehen(camera, controls.target, r.width / r.height); }
+new ResizeObserver(groesse3d).observe(cv.parentElement);
 addEventListener('resize', groesse3d);
 async function ladeVorschau(liste_) {
   scene.remove(gruppe); gruppe = new THREE.Group(); scene.add(gruppe);
@@ -963,7 +1232,7 @@ async function ladeVorschau(liste_) {
 function anheben() { gruppe.children.forEach(m => { if (m.userData.tpu) m.position.z = angehoben ? 25 : 0; }); }
 function passend() {
   const b = new THREE.Box3().expandByObject(gruppe), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length() || 100;
-  controls.target.copy(c); camera.position.set(c.x + s * 0.55, c.y - s * 0.9, c.z + s * 0.75); camera.near = s / 100; camera.far = s * 20; camera.updateProjectionMatrix(); schnittEbene.constant = c.y;
+  controls.target.copy(c); const eng = Math.min(1, camera.aspect), q = s * 0.95 / eng; camera.position.set(c.x + q * 0.55, c.y - q * 0.9, c.z + q * 0.75); camera.near = s / 100; camera.far = s * 20; camera.updateProjectionMatrix(); schnittEbene.constant = c.y;
 }
 $('anheben').onclick = () => { angehoben = !angehoben; $('anheben').classList.toggle('an', angehoben); anheben(); };
 $('schnitt').onclick = () => { schnitt = !schnitt; $('schnitt').classList.toggle('an', schnitt); gruppe.children.forEach(m => { m.material.clippingPlanes = schnitt ? [schnittEbene] : []; m.material.needsUpdate = true; }); };

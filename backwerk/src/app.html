@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#00a33e">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Backwerk – Lebkuchen-Anhänger</title>
 <script type="importmap">
 { "imports": {
@@ -15,99 +16,46 @@
 } }
 </script>
 <style>
-:root{--gruen:#00a33e;--gruen2:#e6f6ec;--bg:#f4f5f3;--karte:#fff;--text:#1d1f1c;--grau:#6b716a;--linie:#e1e4df;--r:14px}
-@media (prefers-color-scheme:dark){:root{--bg:#141614;--karte:#1e211e;--text:#eef0ec;--grau:#9aa198;--linie:#2f332f;--gruen2:#183322}}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--karte);border-bottom:1px solid var(--linie);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--gruen);display:grid;place-items:center}
-h1{font-size:18px;margin:0;font-weight:700}
-h1 small{display:block;font-size:12px;color:var(--grau);font-weight:500}
-header .rechts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;border:1px solid var(--linie);background:var(--karte);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
-button:hover{border-color:var(--gruen)}
-button.primaer{background:var(--gruen);border-color:var(--gruen);color:#fff}
-button.klein{padding:5px 10px;font-size:13px}
-button.gefahr{color:#c62828}
-main{display:grid;grid-template-columns:minmax(240px,290px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
-.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r)}
-.liste .kopf{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linie)}
-.liste .kopf b{flex:1}
-#eintraege{padding:8px;display:flex;flex-direction:column;gap:4px}
-.eintrag{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;border:2px solid transparent}
-.eintrag:hover{background:var(--bg)}
-.eintrag.aktiv{border-color:var(--gruen);background:var(--gruen2)}
-.eintrag .punkt{width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-size:20px}
-.eintrag .info{min-width:0;font-size:12px;color:var(--grau)}
-.eintrag .info b{display:block;color:var(--text);font-size:15px}
-.rechtsSpalte{display:flex;flex-direction:column;gap:16px;min-width:0}
-#ansicht{position:relative;height:440px;overflow:hidden;background:#2a2c30}
-#ansicht canvas{display:block;width:100%;height:100%;border-radius:var(--r)}
-#status{position:absolute;left:12px;bottom:12px;font-size:12px;color:#ddd;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:20px}
-.ansichtKnoepfe{position:absolute;right:10px;top:10px;display:flex;gap:6px}
-.ansichtKnoepfe button{background:rgba(0,0,0,.45);color:#eee;border-color:transparent;font-size:12px;padding:5px 10px}
-#warnungen{display:flex;flex-direction:column;gap:6px}
-.warnung{font-size:13px;color:#8a4b00;background:#fff4e0;border-radius:10px;padding:8px 12px}
-.abschnitt>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;align-items:center;gap:8px}
-.abschnitt>summary::-webkit-details-marker{display:none}
-.abschnitt>summary::after{content:"›";margin-left:auto;transition:transform .2s;color:var(--grau);font-size:20px}
-.abschnitt[open]>summary::after{transform:rotate(90deg)}
-.felder{padding:0 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px}
-label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--grau);font-weight:600}
-label .wert{color:var(--text)}
-input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--linie);border-radius:9px;padding:8px 10px;width:100%}
-input[type=color]{padding:2px;height:38px}
-input[type=range]{padding:0;accent-color:var(--gruen)}
-input:focus,select:focus{outline:2px solid var(--gruen);outline-offset:-1px}
-.check{flex-direction:row;align-items:center;gap:8px;padding-top:20px}
-.check input{width:auto}
-.farbzeile{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:end}
-#vorlage .zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px}
-#vorlage .zeile b{flex:0 0 auto}
-.ok{color:var(--gruen);font-weight:700}
-.hinweis{font-size:12px;color:var(--grau);font-weight:400;grid-column:1/-1}
-#laden{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;font-weight:600;color:var(--grau)}
-@media (max-width:820px){
-  main{grid-template-columns:1fr;padding:10px}
-  .rechtsSpalte{order:-1}
-  #ansicht{height:320px}
-  header{padding:10px 12px}
-  .felder{grid-template-columns:1fr 1fr;gap:10px}
-  #eintraege{flex-direction:row;overflow-x:auto}
-  .eintrag{flex:0 0 auto}
-}
+/*STIL*/
+#ansicht{position:relative;min-height:0}
+.eintrag .punkt{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center}
+.farbzeile{border-top:1px solid var(--linie);padding:4px 0}.farbzeile:first-of-type{margin-top:6px}
 </style>
 </head>
 <body>
-<div id="laden">Backwerk wird geladen …</div>
-<header>
-  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5a4 4 0 0 1 3.9 4.9 2 2 0 0 1 .6.3l3.3-1a2 2 0 1 1 1.2 3.8l-3.6 1.1-.4 2.1 2.6 5.2a2 2 0 1 1-3.6 1.8L12 16.8l-4 3.9a2 2 0 1 1-3.6-1.8L7 13.7l-.4-2.1L3 10.5a2 2 0 1 1 1.2-3.8l3.3 1 .6-.3A4 4 0 0 1 12 2.5z"/><g fill="#00a33e"><circle cx="10.6" cy="6.2" r=".8"/><circle cx="13.4" cy="6.2" r=".8"/><circle cx="12" cy="11.5" r=".8"/><circle cx="12" cy="14" r=".8"/></g></svg></div>
-  <h1>Backwerk<small>Lebkuchen-Anhänger für den Baum</small></h1>
-  <div class="rechts">
-    <button id="bStl">STL je Farbe</button>
-    <button id="bAlle" title="Alle Anhänger nebeneinander auf eine Druckplatte">Alle auf eine Platte</button>
-    <button id="b3mf" class="primaer">3MF für Bambu</button>
-  </div>
-</header>
-<main>
-  <section class="karte liste">
-    <div class="kopf"><b>Anhänger</b>
-      <button class="klein" id="bKopie" title="Anhänger kopieren">Kopie</button>
-      <button class="klein primaer" id="bNeu">+ Anhänger</button>
-    </div>
-    <div id="eintraege"></div>
-  </section>
-  <section class="rechtsSpalte">
-    <div class="karte" id="ansicht">
-      <div class="ansichtKnoepfe"><button id="vVorne">Vorne</button><button id="vSchraeg">Schräg</button></div>
-      <div id="status">…</div>
-    </div>
-    <div class="karte" id="vorlage"></div>
+<div id="laden" class="laden">Backwerk wird geladen …</div>
+<main class="app">
+  <header class="kopf"><h1>Backwerk</h1><button type="button" class="rund" id="augeKnopf" aria-pressed="false" aria-label="Ansicht einstellen"><svg class="i" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
+  <section class="buehne" id="ansicht" aria-label="Vorschau"></section>
+  <p class="masse"><span id="status">…</span></p>
+  <section class="tafel" aria-label="Einstellungen">
     <div id="warnungen"></div>
-    <div id="formular" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="karte nur-werte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gListe"><span>Anhänger</span><em id="kListe"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gListe" hidden>
+          <div id="eintraege"></div>
+          <div class="aktionen"><button type="button" id="bNeu">Neuer Anhänger</button><button type="button" id="bKopie">Kopieren</button></div>
+          <div class="aktionen"><button type="button" id="bAlle">Alle auf eine Platte speichern</button></div>
+        </div>
+      </div>
+      <div id="vorlage"></div><div id="formular"></div>
+    </div>
+    <div class="karte nur-ansicht"><div class="innen lose">
+        <div class="knopfreihe"><button type="button" id="vVorne">Von vorne ansehen</button><button type="button" id="vSchraeg">Schräg ansehen</button></div>
+    </div></div>
   </section>
+  <div class="speichern">
+    <div class="leiste">
+      <button type="button" class="haupt" id="b3mf"><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+      <button type="button" id="bStl" aria-label="STL je Farbe speichern">STL</button>
+    </div>
+  </div>
 </main>
 <input type="file" id="vorlageDatei" accept=".3mf" hidden>
+<script>
+/*BEDIENUNG*/
+</script>
 
 <script type="module">
 import Module from 'manifold-3d';
@@ -162,18 +110,17 @@ const akt = () => S.kekse.find(k => k.id === S.sel) || S.kekse[0];
 
 // ---------- 3D-Ansicht ----------
 const ansicht = $('#ansicht');
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 ansicht.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x2a2c30);
 const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 1.4));
 const sonne = new THREE.DirectionalLight(0xffffff, 2.2); sonne.position.set(-120, 200, 260); scene.add(sonne);
 const gruppe = new THREE.Group(); scene.add(gruppe);
-function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); if (w && h) Bedienung.mitziehen(camera, controls.target, w / h); }
 new ResizeObserver(groesse).observe(ansicht);
 (function schleife() { requestAnimationFrame(schleife); controls.update(); renderer.render(scene, camera); })();
 function geo(m) {
@@ -226,7 +173,7 @@ async function rechnen() {
     const r = mitVorlage() ? { ...VL.baue(VORLAGE.U, K, fonts), vorlage: true, teile: [] } : baue(K, fonts, true);
     letztes = { r, K };
     zeigen(r);
-    $('#status').textContent = `${Math.round(r.breite)} × ${Math.round(r.hoehe)} × ${r.dicke.toFixed(1)} mm · ${r.vorlage ? 'Original-Vorlage' : r.teile.length + ' Farbe' + (r.teile.length === 1 ? '' : 'n')} · ${Math.round(performance.now() - t)} ms`;
+    $('#status').textContent = `${Math.round(r.breite)} × ${Math.round(r.hoehe)} × ${r.dicke.toFixed(1).replace('.', ',')} mm · ${r.vorlage ? 'Original-Vorlage' : r.teile.length + ' Farbe' + (r.teile.length === 1 ? '' : 'n')}`;
     $('#warnungen').replaceChildren(...r.warnungen.map(w => el('div', { class: 'warnung' }, w)));
   } catch (e) {
     console.error(e);
@@ -239,6 +186,7 @@ const geaendert = () => { speichern(); neuRechnen(); listeZeichnen(); };
 
 // ---------- Liste ----------
 function listeZeichnen() {
+  Bedienung.wert('kListe', `${akt()?.name || ''}${S.kekse.length > 1 ? ` (${S.kekse.length})` : ''}`);
   $('#eintraege').replaceChildren(...S.kekse.map(K => el('div', { class: 'eintrag' + (K.id === S.sel ? ' aktiv' : ''), onclick: () => { S.sel = K.id; ersteAnsicht = true; formularZeichnen(); listeZeichnen(); neuRechnen(); speichern(); } },
     el('div', { class: 'punkt', style: `background:${K.farben?.teig || '#B66C35'}` }, el('span', { style: `width:14px;height:14px;border-radius:50%;background:${K.farben?.rot || '#BD263C'}` })),
     el('div', { class: 'info' }, el('b', {}, K.name || 'Anhänger'), `${OPTIONEN.muetze[K.muetze] || ''} · ${K.jahr || ''}`))));
@@ -249,59 +197,56 @@ function wahl(K, key, titel, liste) {
   return el('label', {}, titel, el('select', { onchange: e => { K[key] = e.target.value; geaendert(); } }, ...Object.entries(liste).map(([k, t]) => el('option', { value: k, selected: K[key] === k }, t))));
 }
 function regler(K, key, titel, min, max, schritt, einheit = '') {
-  const w = el('span', { class: 'wert' }, `${K[key]}${einheit}`);
-  return el('label', {}, el('span', {}, titel, ' ', w), el('input', { type: 'range', min, max, step: schritt, value: K[key], oninput: e => { K[key] = +e.target.value; w.textContent = `${K[key]}${einheit}`; geaendert(); } }));
+  return el('label', {}, titel, el('input', { type: 'range', 'data-einheit': einheit.trim(), min, max, step: schritt, value: K[key], oninput: e => { K[key] = +e.target.value; geaendert(); } }));
 }
 const text = (K, key, titel, ph) => el('label', {}, titel, el('input', { value: K[key] ?? '', placeholder: ph, oninput: e => { K[key] = e.target.value; geaendert(); } }));
 const haken = (K, key, titel) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!K[key], onchange: e => { K[key] = e.target.checked; geaendert(); } }), titel);
-function abschnitt(id, titel, ...felder) {
-  const d = el('details', { class: 'karte abschnitt', open: !!S.offen[id] }, el('summary', {}, titel), el('div', { class: 'felder' }, ...felder));
-  d.addEventListener('toggle', () => { S.offen[id] = d.open; speichern(); });
-  return d;
-}
+const abschnitt = (id, titel, kurz, ...felder) => [el('h3', { 'data-kurz': kurz }, titel), ...felder];
 const SCHRIFT_NAMEN = OPTIONEN.schrift;
 
-function formularZeichnen() {
+function formularZeichnen() { formularBauen(); Bedienung.aufruesten($('#vorlage')); Bedienung.aufruesten($('#formular')); }
+Bedienung.beimKlappen(formularZeichnen);
+function formularBauen() {
   const K = akt(); if (!K) return;
   K.farben ||= { ...STANDARD.farben }; K.slots ||= { ...STANDARD.slots };
   const O = OPTIONEN;
   const farbFelder = Object.entries(FARBEN).map(([f, t]) => el('div', { class: 'farbzeile' },
-    el('label', {}, `${t}farbe`, el('input', { type: 'color', value: K.farben[f], oninput: e => { K.farben[f] = e.target.value; geaendert(); } })),
+    el('label', {}, t, el('input', { type: 'color', value: K.farben[f], oninput: e => { K.farben[f] = e.target.value; geaendert(); } })),
     el('label', {}, 'AMS-Fach', el('input', { type: 'number', min: 1, max: 16, value: K.slots[f], oninput: e => { K.slots[f] = Math.max(1, +e.target.value || 1); speichern(); } }))));
   vorlageZeichnen();
   if (mitVorlage()) {
     $('#formular').replaceChildren(
-      abschnitt('pers', 'Persönlich', text(K, 'name', 'Name', 'z. B. Felix'), text(K, 'jahr', 'Jahr (leer = ohne)', '2026'),
+      ...abschnitt('pers', 'Persönlich', [K.name, K.jahr].filter(Boolean).join(', '), text(K, 'name', 'Name', 'z. B. Felix'), text(K, 'jahr', 'Jahr (leer = ohne)', '2026'),
         wahl(K, 'schrift', 'Schrift Name', SCHRIFT_NAMEN), wahl(K, 'zahlenSchrift', 'Schrift Zahlen', SCHRIFT_NAMEN)),
-      abschnitt('feinst', 'Schrift', regler(K, 'namensGroesse', 'Namensgröße', 70, 100, 5, ' %'), regler(K, 'schriftStaerke', 'Schriftstärke', 0.05, 0.4, 0.01, ' mm'),
+      ...abschnitt('feinst', 'Schrift', `${K.namensGroesse} %`, regler(K, 'namensGroesse', 'Namensgröße', 70, 100, 5, ' %'), regler(K, 'schriftStaerke', 'Schriftstärke', 0.05, 0.4, 0.01, ' mm'),
         el('div', { class: 'hinweis' }, 'Form, Farben, Mütze, Verzierungen und Kanten kommen aus der Original-Vorlage. Hier änderst du nur Name und Jahr.'),
-        el('div', { class: 'aktionen hinweis', style: 'display:flex;gap:8px' }, el('button', { class: 'klein gefahr', onclick: () => { if (S.kekse.length < 2 || !confirm(`„${K.name}“ löschen?`)) return; S.kekse = S.kekse.filter(x => x !== K); S.sel = S.kekse[0].id; formularZeichnen(); geaendert(); } }, 'Anhänger löschen'))));
+        el('div', { class: 'aktionen' }, el('button', { class: 'klein gefahr', onclick: () => { if (S.kekse.length < 2 || !confirm(`„${K.name}“ löschen?`)) return; S.kekse = S.kekse.filter(x => x !== K); S.sel = S.kekse[0].id; formularZeichnen(); geaendert(); } }, 'Anhänger löschen'))));
     return;
   }
   $('#formular').replaceChildren(
-    abschnitt('pers', 'Persönlich',
+    ...abschnitt('pers', 'Persönlich', [K.name, K.jahr].filter(Boolean).join(', '),
       text(K, 'name', 'Name', 'z. B. Felix'), text(K, 'jahr', 'Jahr', '2026'),
       wahl(K, 'schrift', 'Schrift Name', SCHRIFT_NAMEN), wahl(K, 'zahlenSchrift', 'Schrift Zahlen', SCHRIFT_NAMEN)),
-    abschnitt('stil', 'Stil',
+    ...abschnitt('stil', 'Stil', O.muetze[K.muetze],
       wahl(K, 'muetze', 'Mütze', O.muetze), wahl(K, 'deko', 'Verzierung', O.deko), wahl(K, 'gesicht', 'Gesicht', O.gesicht),
       wahl(K, 'figur', 'Figur', O.figur), wahl(K, 'richtung', 'Mützenrichtung', O.richtung)),
-    abschnitt('guss', 'Zuckerguss',
+    ...abschnitt('guss', 'Zuckerguss', O.guss[K.guss],
       wahl(K, 'guss', 'Muster', O.guss), regler(K, 'gussGroesse', 'Größe', 80, 130, 5, ' %'), regler(K, 'gussBreite', 'Breite', 1.2, 3.2, 0.2, ' mm'), wahl(K, 'gussOrt', 'Wo', O.gussOrt)),
-    abschnitt('muetze', 'Mützendetails',
+    ...abschnitt('muetze', 'Mützendetails', O.bommel[K.bommel],
       wahl(K, 'strick', 'Strickmuster (Wintermütze)', O.strick), wahl(K, 'bommel', 'Bommel', O.bommel), wahl(K, 'krempe', 'Krempe', O.krempe)),
-    abschnitt('fein', 'Feinheiten',
+    ...abschnitt('fein', 'Feinheiten', O.knoepfe[K.knoepfe],
       regler(K, 'dekoGroesse', 'Größe der Verzierung', 85, 115, 5, ' %'), wahl(K, 'schalMuster', 'Schalmuster', O.schalMuster), wahl(K, 'knoepfe', 'Knöpfe', O.knoepfe),
       haken(K, 'baeckchen', 'Bäckchen'), haken(K, 'glanz', 'Glanz in den Augen')),
-    abschnitt('druck', 'Größe und Druck',
+    ...abschnitt('druck', 'Größe und Druck', `${K.hoehe} mm hoch`,
       regler(K, 'hoehe', 'Höhe', 80, 160, 5, ' mm'), regler(K, 'dicke', 'Dicke', 2.4, 6, 0.2, ' mm'), regler(K, 'detail', 'Höhe der Verzierung', 0.8, 2, 0.2, ' mm'),
       regler(K, 'spritz', 'Breite der Linien', 1.2, 2.4, 0.2, ' mm'), haken(K, 'oese', 'Öse zum Aufhängen'), regler(K, 'loch', 'Lochdurchmesser', 3, 7, 0.5, ' mm')),
-    abschnitt('farben', 'Farben',
+    ...abschnitt('farben', 'Farben', O.palette[K.palette],
       wahl(K, 'palette', 'Palette', O.palette), ...farbFelder,
       el('div', { class: 'hinweis' }, 'Vier Farben: Augen in der Blattfarbe. Fünf Farben: Augen in der Tintenfarbe. Das AMS-Fach landet so in der 3MF.')),
-    abschnitt('feinst', 'Feinabstimmung',
+    ...abschnitt('feinst', 'Feinabstimmung', O.qualitaet[K.qualitaet],
       regler(K, 'namensGroesse', 'Namensgröße', 70, 100, 5, ' %'), regler(K, 'schriftStaerke', 'Schriftstärke', 0.15, 0.4, 0.01, ' mm'),
       regler(K, 'kante', 'Kanten abrunden', 0, 2, 0.1, ' mm'), wahl(K, 'qualitaet', 'Qualität', O.qualitaet),
-      el('div', { class: 'aktionen hinweis', style: 'display:flex;gap:8px' },
+      el('div', { class: 'aktionen' },
         el('button', { class: 'klein', onclick: () => { const id = K.id, name = K.name; Object.assign(K, JSON.parse(JSON.stringify(STANDARD)), { id, name }); formularZeichnen(); geaendert(); } }, 'Zurücksetzen'),
         el('button', { class: 'klein gefahr', onclick: () => { if (S.kekse.length < 2 || !confirm(`„${K.name}“ löschen?`)) return; S.kekse = S.kekse.filter(x => x !== K); S.sel = S.kekse[0].id; formularZeichnen(); geaendert(); } }, 'Anhänger löschen'))),
   );
@@ -309,18 +254,18 @@ function formularZeichnen() {
 
 // ---------- Vorlage (Original-3MF, bleibt nur auf dem NUC) ----------
 function vorlageZeichnen() {
-  const v = $('#vorlage');
+  const v = $('#vorlage'), wahl = () => { $('#vorlageDatei').value = ''; $('#vorlageDatei').click(); };
   if (!VORLAGE) {
-    v.replaceChildren(el('div', { class: 'zeile' }, el('b', {}, 'Original-Vorlage'), el('span', { class: 'hinweis', style: 'flex:1' }, 'Lade eine fertige 3MF aus dem MakerWorld-Customizer hoch – Backwerk tauscht darin nur Name und Jahr, die Form bleibt exakt.'),
-      el('button', { class: 'primaer', onclick: () => { $('#vorlageDatei').value = ''; $('#vorlageDatei').click(); } }, '3MF hochladen')));
+    v.replaceChildren(el('h3', { 'data-kurz': 'keine' }, 'Original-Vorlage'), el('div', { class: 'hinweis' }, 'Lade eine fertige 3MF aus dem MakerWorld-Customizer hoch – Backwerk tauscht darin nur Name und Jahr, die Form bleibt exakt.'),
+      el('div', { class: 'aktionen' }, el('button', { class: 'primaer', onclick: wahl }, '3MF hochladen')));
     return;
   }
   const U = VORLAGE.U;
-  v.replaceChildren(el('div', { class: 'zeile' }, el('b', {}, 'Original-Vorlage'),
-    el('label', { class: 'check', style: 'padding:0' }, el('input', { type: 'checkbox', checked: S.vorlageAn, onchange: e => { S.vorlageAn = e.target.checked; ersteAnsicht = true; formularZeichnen(); geaendert(); } }), 'benutzen'),
-    el('span', { class: 'hinweis', style: 'flex:1' }, `${S.vorlageName || 'vorlage.3mf'} · Name ${U.name ? '✓ gefunden' : '– nicht gefunden'} · Jahr ${U.jahr ? '✓ gefunden' : 'wird neu gesetzt'} · ${VORLAGE.roh.farben.length} Farben`),
-    el('button', { class: 'klein', onclick: () => { $('#vorlageDatei').value = ''; $('#vorlageDatei').click(); } }, 'Andere 3MF'),
-    el('button', { class: 'klein gefahr', onclick: async () => { if (!confirm('Vorlage vom NUC entfernen?')) return; try { await fetch('api/vorlage', { method: 'DELETE' }); } catch {} VORLAGE = null; S.vorlageName = ''; ersteAnsicht = true; formularZeichnen(); geaendert(); } }, 'Entfernen')));
+  v.replaceChildren(el('h3', { 'data-kurz': S.vorlageAn ? 'wird benutzt' : 'aus' }, 'Original-Vorlage'),
+    el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: S.vorlageAn, onchange: e => { S.vorlageAn = e.target.checked; ersteAnsicht = true; formularZeichnen(); geaendert(); } }), 'Vorlage benutzen'),
+    el('div', { class: 'hinweis' }, `${S.vorlageName || 'vorlage.3mf'}, ${VORLAGE.roh.farben.length} Farben. Name ${U.name ? 'gefunden' : 'nicht gefunden'}, Jahr ${U.jahr ? 'gefunden' : 'wird neu gesetzt'}.`),
+    el('div', { class: 'aktionen' }, el('button', { onclick: wahl }, 'Andere 3MF'),
+      el('button', { class: 'gefahr', onclick: async () => { if (!confirm('Vorlage vom NUC entfernen?')) return; try { await fetch('api/vorlage', { method: 'DELETE' }); } catch {} VORLAGE = null; S.vorlageName = ''; ersteAnsicht = true; formularZeichnen(); geaendert(); } }, 'Entfernen')));
 }
 function vorlageLaden(daten, name) {
   const roh = VL.lies(daten, unzipSync, strFromU8);

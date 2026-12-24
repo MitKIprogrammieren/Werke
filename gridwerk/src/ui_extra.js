@@ -164,8 +164,8 @@ function zeichnePlattenListe() {
     box.append(el('div', { class: 'eintrag' + (p.id === S.platteSel ? ' aktiv' : ''), onclick: () => { S.platteSel = p.id; planerAuswahl = null; zeichnePlattenListe(); zeichnePlattenEditor(); zeigePlatte3D(); } },
       platteSvgMini(p), el('div', { class: 'info' }, el('b', {}, platteTitel(p)), platteBeschr(p))));
   }
-  if (!S.platten.length) box.append(el('p', { class: 'hinweis', style: 'padding:14px' }, 'Noch keine Schublade – „+ Schublade“ antippen.'));
-  $('#zaehler').textContent = `${S.platten.length} Schublade${S.platten.length === 1 ? '' : 'n'}`;
+  if (!S.platten.length) box.append(el('p', { class: 'hinweis', style: 'padding:14px' }, 'Noch keine Schublade – „Neue Schublade“ antippen.'));
+  $('#kListe').textContent = `${S.platten.length} Schublade${S.platten.length === 1 ? '' : 'n'}`;
 }
 const binMasse = (bin, gedreht) => ({ w: +(gedreht ? bin.Bin_Depth : bin.Bin_Width), d: +(gedreht ? bin.Bin_Width : bin.Bin_Depth) });
 function belegungPruefen(p) {
@@ -238,12 +238,13 @@ function zeichnePlanerLeiste(p) {
   } else l.append(el('span', { class: 'hinweis' }, 'Behälter antippen zum Auswählen, ziehen zum Verschieben.'));
 }
 function platteRaster(p) { return platteGeo.raster({ ...PLATTE_STANDARD, ...p }); }
-function zeichnePlattenEditor() {
+function zeichnePlattenEditor() { zeichnePlattenEditor_(); Bedienung.aufruesten($('#editor')); }
+function zeichnePlattenEditor_() {
   const ed = $('#editor'); ed.innerHTML = '';
   const p = S.platten.find(x => x.id === S.platteSel);
   if (!p) { ed.append(el('p', { class: 'hinweis' }, 'Keine Schublade gewählt.')); return; }
   const neu = (k, v, voll) => { p[k] = v; aenderung(voll); };
-  ed.append(el('h3', {}, 'Schublade'));
+  ed.append(el('h3', { 'data-kurz': platteTitel(p) }, 'Schublade'));
   ed.append(feld('Name', el('input', { value: p.name || '' }), ev => neu('name', ev.target.value)));
   ed.append(feld('Maße angeben als', sel(['schublade', 'raster'], p.modus, v => v === 'schublade' ? 'Innenmaß der Schublade (mm)' : 'Anzahl Raster'), ev => neu('modus', ev.target.value, true)));
   if (p.modus === 'schublade') {
@@ -257,12 +258,12 @@ function zeichnePlattenEditor() {
     ed.append(zahl('Raster tief', p.gy, { step: 1, min: 1, max: 40 }, v => neu('gy', Math.round(v), true)));
   }
   ed.append(feld('Grundplatte', sel(Object.keys(PLATTEN_STIL), p.stil, v => PLATTEN_STIL[v]), ev => neu('stil', ev.target.value, true)));
-  ed.append(haken('für das Druckbett in Stücke teilen', p.teilen, v => neu('teilen', v, true)));
+  ed.append(haken('Fürs Druckbett in Stücke teilen', p.teilen, v => neu('teilen', v, true)));
   const r = platteRaster(p), pl = platte3D(p);
-  const rest = [r.padL, r.padR, r.padV, r.padH].some(v => v > 0.01) ? ` · Randausgleich links ${r.padL.toFixed(1)}, rechts ${r.padR.toFixed(1)}, vorn ${r.padV.toFixed(1)}, hinten ${r.padH.toFixed(1)} mm` : '';
-  ed.append(el('div', { class: 'hinweis', style: 'grid-column:1/-1' }, `${r.nx} × ${r.ny} Raster · Platte ${pl.gesW.toFixed(1)} × ${pl.gesD.toFixed(1)} mm${rest} · ${pl.teile.length} Stück${pl.teile.length > 1 ? 'e' : ''} zum Drucken`));
+  const rest = [r.padL, r.padR, r.padV, r.padH].some(v => v > 0.01) ? ` · Randausgleich links ${r.padL.toFixed(1).replace('.', ',')}, rechts ${r.padR.toFixed(1).replace('.', ',')}, vorn ${r.padV.toFixed(1).replace('.', ',')}, hinten ${r.padH.toFixed(1).replace('.', ',')} mm` : '';
+  ed.append(el('div', { class: 'hinweis', style: 'grid-column:1/-1' }, `${r.nx} × ${r.ny} Raster · Platte ${pl.gesW.toFixed(1).replace('.', ',')} × ${pl.gesD.toFixed(1).replace('.', ',')} mm${rest} · ${pl.teile.length} Stück${pl.teile.length > 1 ? 'e' : ''} zum Drucken`));
   // Planer
-  ed.append(el('h3', {}, 'Behälter einplanen'));
+  ed.append(el('h3', { 'data-kurz': `${(p.belegung || []).length} eingeplant` }, 'Behälter einplanen'));
   const palette = el('div', { class: 'aktionen' });
   if (!S.bins.length) palette.append(el('span', { class: 'hinweis' }, 'Lege zuerst im Bereich „Behälter“ Behälter an.'));
   for (const bin of S.bins) palette.append(el('button', { class: 'klein', type: 'button', onclick: () => {
@@ -277,6 +278,7 @@ function zeichnePlattenEditor() {
   setTimeout(() => zeichnePlanerLeiste(p));
   const probleme = belegungPruefen(p);
   if (probleme.size) ed.append(el('div', { class: 'warnung' }, `${probleme.size} Behälter überlappen oder ragen aus der Schublade (rot markiert).`));
+  ed.append(el('h3', { 'data-kurz': 'kopieren, löschen' }, 'Eintrag'));
   ed.append(el('div', { class: 'aktionen' },
     el('button', { class: 'klein', onclick: () => { const k = { ...p, id: neueId(), name: (p.name || 'Schublade') + ' Kopie', belegung: (p.belegung || []).map(b => ({ ...b })) }; S.platten.push(k); S.platteSel = k.id; aenderung(true); } }, 'Duplizieren'),
     el('button', { class: 'klein gefahr', onclick: () => { const i = S.platten.indexOf(p); S.platten.splice(i, 1); S.platteSel = (S.platten[i] || S.platten[i - 1] || {}).id; aenderung(true); } }, 'Löschen')));
@@ -336,10 +338,10 @@ async function zeigePlatte3D() {
   const groesse3 = Math.max(pl.gesW, pl.gesD), sig = 'p' + groesse3.toFixed(0);
   if (letzteLaenge !== sig) {
     letzteLaenge = sig;
-    const d = groesse3 * 1.5 + 60;
+    const d = groesse3 * 1.75 + 60;
     cam.position.set(-d * 0.25, -d * 0.85, d * 0.85); ctr.target.set(0, 0, 0);
   }
-  $('#status').textContent = `Platte ${pl.gesW.toFixed(1)} × ${pl.gesD.toFixed(1)} × ${pl.H.toFixed(2)} mm · ${pl.teile.length} Stück${pl.teile.length > 1 ? 'e' : ''} · ${Math.round(performance.now() - t0)} ms`;
+  $('#status').textContent = `Platte ${pl.gesW.toFixed(1).replace('.', ',')} × ${pl.gesD.toFixed(1).replace('.', ',')} × ${pl.H.toFixed(2).replace('.', ',')} mm · ${pl.teile.length} Stück${pl.teile.length > 1 ? 'e' : ''}`;
 }
 // Etiketten-Objekte für den Export (Etikett + Inhalt)
 async function etikettObjekt(e, yUnits) {
@@ -389,6 +391,6 @@ function zeichnePlattenEinst(b) {
   const E = S.platteEinst, neuP = (k, v) => { E[k] = v; speichern(); };
   b.append(feld('Drucker (Druckbett & Plattenmitte)', sel(Object.keys(DRUCKER), S.einst.drucker, k => DRUCKER[k].name), ev => { S.einst.drucker = ev.target.value; aenderung(true); }));
   b.append(feld('Farbe Grundplatte (nur Vorschau)', el('input', { type: 'color', value: E.farbe }), ev => neuP('farbe', ev.target.value)));
-  b.append(haken('eingeplante Behälter mitexportieren', E.binsMit, v => neuP('binsMit', v)));
-  b.append(haken('zugeordnete Etiketten mitexportieren', E.etikettenMit, v => neuP('etikettenMit', v)));
+  b.append(haken('Eingeplante Behälter mitspeichern', E.binsMit, v => neuP('binsMit', v)));
+  b.append(haken('Zugeordnete Etiketten mitspeichern', E.etikettenMit, v => neuP('etikettenMit', v)));
 }

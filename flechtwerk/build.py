@@ -4,5 +4,7 @@ import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 kern = open('src/flecht.js', encoding='utf-8').read()
 html = open('src/app.html', encoding='utf-8').read().replace('/*FLECHT*/', kern)
+html = html.replace('/*STIL*/', open('../gemeinsam/stil.css', encoding='utf-8').read())
+html = html.replace('/*BEDIENUNG*/', open('../gemeinsam/bedienung.js', encoding='utf-8').read())
 open('index.html', 'w', encoding='utf-8').write(html)
 print(len(html), 'Bytes')

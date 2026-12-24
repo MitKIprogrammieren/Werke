@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#00a33e">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Backwerk – Lebkuchen-Anhänger</title>
 <script type="importmap">
 { "imports": {
@@ -15,99 +16,376 @@
 } }
 </script>
 <style>
-:root{--gruen:#00a33e;--gruen2:#e6f6ec;--bg:#f4f5f3;--karte:#fff;--text:#1d1f1c;--grau:#6b716a;--linie:#e1e4df;--r:14px}
-@media (prefers-color-scheme:dark){:root{--bg:#141614;--karte:#1e211e;--text:#eef0ec;--grau:#9aa198;--linie:#2f332f;--gruen2:#183322}}
+/* Gemeinsamer Stil der Generatoren (SchichtLohn-Stil „Klar“): heller Grund, weiße Karten, ein Grün, hell/dunkel nach Gerät. */
+:root{color-scheme:light;--grund:#f2f2f5;--karte:#fff;--feld:#f0f0f3;--linie:#ececf0;--tinte:#111114;--leise:#62626a;--akzent:#008537;--akzent-tinte:#fff;--warn:#b3261e;--schatten:0 8px 28px rgba(0,0,0,.12);
+--schrift:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}}
+:root[data-theme="dark"]{color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--karte);border-bottom:1px solid var(--linie);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--gruen);display:grid;place-items:center}
-h1{font-size:18px;margin:0;font-weight:700}
-h1 small{display:block;font-size:12px;color:var(--grau);font-weight:500}
-header .rechts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;border:1px solid var(--linie);background:var(--karte);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
-button:hover{border-color:var(--gruen)}
-button.primaer{background:var(--gruen);border-color:var(--gruen);color:#fff}
-button.klein{padding:5px 10px;font-size:13px}
-button.gefahr{color:#c62828}
-main{display:grid;grid-template-columns:minmax(240px,290px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
-.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r)}
-.liste .kopf{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linie)}
-.liste .kopf b{flex:1}
-#eintraege{padding:8px;display:flex;flex-direction:column;gap:4px}
-.eintrag{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;border:2px solid transparent}
-.eintrag:hover{background:var(--bg)}
-.eintrag.aktiv{border-color:var(--gruen);background:var(--gruen2)}
-.eintrag .punkt{width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-size:20px}
-.eintrag .info{min-width:0;font-size:12px;color:var(--grau)}
-.eintrag .info b{display:block;color:var(--text);font-size:15px}
-.rechtsSpalte{display:flex;flex-direction:column;gap:16px;min-width:0}
-#ansicht{position:relative;height:440px;overflow:hidden;background:#2a2c30}
-#ansicht canvas{display:block;width:100%;height:100%;border-radius:var(--r)}
-#status{position:absolute;left:12px;bottom:12px;font-size:12px;color:#ddd;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:20px}
-.ansichtKnoepfe{position:absolute;right:10px;top:10px;display:flex;gap:6px}
-.ansichtKnoepfe button{background:rgba(0,0,0,.45);color:#eee;border-color:transparent;font-size:12px;padding:5px 10px}
-#warnungen{display:flex;flex-direction:column;gap:6px}
-.warnung{font-size:13px;color:#8a4b00;background:#fff4e0;border-radius:10px;padding:8px 12px}
-.abschnitt>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;align-items:center;gap:8px}
-.abschnitt>summary::-webkit-details-marker{display:none}
-.abschnitt>summary::after{content:"›";margin-left:auto;transition:transform .2s;color:var(--grau);font-size:20px}
-.abschnitt[open]>summary::after{transform:rotate(90deg)}
-.felder{padding:0 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px}
-label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--grau);font-weight:600}
-label .wert{color:var(--text)}
-input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--linie);border-radius:9px;padding:8px 10px;width:100%}
-input[type=color]{padding:2px;height:38px}
-input[type=range]{padding:0;accent-color:var(--gruen)}
-input:focus,select:focus{outline:2px solid var(--gruen);outline-offset:-1px}
-.check{flex-direction:row;align-items:center;gap:8px;padding-top:20px}
-.check input{width:auto}
-.farbzeile{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:end}
-#vorlage .zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px}
-#vorlage .zeile b{flex:0 0 auto}
-.ok{color:var(--gruen);font-weight:700}
-.hinweis{font-size:12px;color:var(--grau);font-weight:400;grid-column:1/-1}
-#laden{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;font-weight:600;color:var(--grau)}
-@media (max-width:820px){
-main{grid-template-columns:1fr;padding:10px}
-.rechtsSpalte{order:-1}
-#ansicht{height:320px}
-header{padding:10px 12px}
-.felder{grid-template-columns:1fr 1fr;gap:10px}
-#eintraege{flex-direction:row;overflow-x:auto}
-.eintrag{flex:0 0 auto}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--grund);color:var(--tinte);font:16px/1.35 var(--schrift);letter-spacing:-.011em;-webkit-text-size-adjust:100%;overflow:hidden;accent-color:var(--akzent)}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--akzent) 30%,transparent)}
+/* Aufteilung Handy: Kopf, Modell, Einstellungen, Speichern – die Seite selbst scrollt nie, nur die Karte */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(clamp(170px,28vh,250px),1fr) auto minmax(0,auto) auto;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.kopf{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px 0 18px;position:relative;z-index:5}
+.kopf h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.022em}
+.kopf h1 button{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:inherit;letter-spacing:inherit}
+.rund{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--akzent)}
+.rund[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte)}
+.werke{position:absolute;top:50px;left:12px;width:min(280px,calc(100vw - 24px));max-height:calc(100dvh - 70px);overflow:auto;background:var(--karte);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:6px}
+.werke a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
+.werke a[aria-current]{color:var(--akzent);font-weight:600}
+.buehne{position:relative;min-height:0}
+.buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hinweis3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;font-size:15px;color:var(--leise)}
+.masse{display:flex;justify-content:space-between;gap:12px;margin:0;padding:6px 18px 8px;font-size:15px;color:var(--leise);font-variant-numeric:tabular-nums}
+.tafel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;scrollbar-width:none;border-radius:22px}
+.tafel::-webkit-scrollbar{display:none}
+/* Karten mit aufklappbaren Gruppen */
+.karte{background:var(--karte);border-radius:22px;overflow:hidden}
+.gruppe+.gruppe{border-top:1px solid var(--linie)}
+.gruppe h2{margin:0;font-size:16px;font-weight:600}
+.zu{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 14px 0 16px;text-align:left;font-weight:600}
+.zu:focus-visible{outline-offset:-3px;border-radius:14px}
+.zu em{margin-left:auto;font-style:normal;font-weight:400;font-size:15px;color:var(--leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.zu em.warn{color:var(--warn);font-weight:500}
+.zu svg{color:var(--leise);transition:transform .18s}
+.zu[aria-expanded="true"]{color:var(--akzent)}
+.zu[aria-expanded="true"] em{visibility:hidden}
+.zu[aria-expanded="true"] svg{color:var(--akzent);transform:rotate(180deg)}
+.innen{padding:0 12px 12px 16px}
+.innen.lose{padding-top:14px}
+/* Zahl mit Minus und Plus, Zahl direkt eintippbar */
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.zeile label{line-height:1.2}
+.zeile label small{display:block;font-size:13.5px;color:var(--leise);margin-top:2px}
+.zahl{display:flex;align-items:center;flex:none;width:178px;height:44px;background:var(--feld);border-radius:13px}
+.zahl:focus-within{outline:2px solid var(--akzent)}
+.zahl button{width:46px;height:44px;flex:none;display:grid;place-items:center;color:var(--akzent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zahl button:disabled{opacity:.35}
+.zahl input{flex:1 1 0;min-width:0;width:0;height:44px;border:0;background:none;outline:none;padding:0;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.zahl.ohne input{text-align:center}
+.zahl i{font-style:normal;font-size:14px;color:var(--leise);padding:2px 5px 0 4px}
+.grenze{margin:0 0 6px;font-size:14px;color:var(--warn);text-align:right}
+.schieber{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:12px;font-size:15px}
+.schieber output{color:var(--leise);font-variant-numeric:tabular-nums}
+.schieber input{grid-column:1/3;width:100%;height:32px;margin:0}
+/* Auswahl nebeneinander */
+.wahl{display:flex;background:var(--feld);border-radius:13px;padding:3px;margin:0 0 8px -4px}
+.wahl button{flex:1 1 auto;min-height:38px;padding:0 4px;border-radius:10px;font-size:14.5px;font-weight:500}
+.wahl button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px -4px}
+.knopfreihe button{flex:1 1 40%;min-height:42px;padding:0 10px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.knopfreihe button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.textfeld{display:block;margin:0 0 10px}
+.textfeld span{display:block;font-size:14px;color:var(--leise);margin-bottom:4px}
+.textfeld input{width:100%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 14px;font-size:17px;font-weight:600}
+.farben{display:flex;justify-content:space-between;margin:0 0 12px -6px}
+.farben button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.farben button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.farben button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--akzent)}
+.klein{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--leise)}
+.klein.fehler{color:var(--warn);font-weight:500}
+.daten{margin:10px 0 0;font-size:15px}
+.daten div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.daten dt{color:var(--leise)}.daten dd{margin:0;font-variant-numeric:tabular-nums}
+/* Speichern: schwebende Leiste, immer sichtbar */
+.speichern{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.speichern .leiste{display:flex;gap:6px;padding:6px;background:var(--karte);border-radius:32px;box-shadow:var(--schatten)}
+.speichern button{min-height:52px;border-radius:26px;font-size:17px;font-weight:600;color:var(--akzent);min-width:92px;padding:0 14px}
+.speichern .haupt{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--akzent);color:var(--akzent-tinte)}
+.speichern button:disabled{opacity:.45;cursor:default}
+.meldung{margin:0;font-size:14.5px;text-align:center;color:var(--leise);padding:0 8px}
+.meldung:not(:empty){padding-bottom:9px}
+.meldung.fehler{color:var(--warn);font-weight:500}
+/* Mac und Tablet quer: Modell links, Einstellungen rechts */
+@media (min-width:821px){
+.app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
+.kopf{grid-area:kopf;height:64px;padding-left:24px}.buehne{grid-area:buehne}
+.masse{grid-area:masse;align-self:end;justify-content:flex-start;gap:24px;padding:0 24px 24px}
+.tafel{grid-area:tafel;padding:14px 14px 0 0;border-radius:0}.speichern{grid-area:speichern;padding-left:0;padding-right:14px}
+#augeKnopf{display:none}
+.karte+.karte{margin-top:14px}
 }
+@media (max-width:820px){.app:not(.ansicht) .nur-ansicht,.app.ansicht .nur-werte{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Werke mit Liste (Gridwerk, Lichtwerk, Backwerk): Einträge, Auswahlfelder, Schalter, Farben */
+.laden{position:fixed;inset:0;display:grid;place-items:center;background:var(--grund);z-index:20;font-weight:600;color:var(--leise)}
+.zeile .name small,.textfeld .name small{display:block;font-size:13.5px;font-weight:400;color:var(--leise);margin-top:2px}
+label.zeile{cursor:pointer}
+label.zeile select{max-width:62%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 34px 0 14px;font-size:16px;font-weight:500;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;
+background-image:linear-gradient(45deg,transparent 50%,var(--akzent) 50%),linear-gradient(-45deg,transparent 50%,var(--akzent) 50%);background-size:6px 6px;background-position:right 19px center,right 13px center;background-repeat:no-repeat}
+.schalter input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:color-mix(in srgb,var(--leise) 45%,var(--karte));position:relative;cursor:pointer;transition:background .18s}
+.schalter input::before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+.schalter input:checked{background:var(--akzent)}.schalter input:checked::before{transform:translateX(20px)}
+label.zeile input[type=color]{width:64px;height:40px;padding:0;border:0;border-radius:13px;background:none;overflow:hidden;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(--tinte) 25%,transparent);border-radius:13px}
+.stapel{display:block;margin:0 0 10px}
+.innen>.hinweis,.innen>.klein{display:block;margin:6px 0 8px;font-size:14px;line-height:1.4;color:var(--leise);font-weight:400}
+.warnung{font-size:14.5px;line-height:1.4;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--karte));border-radius:13px;padding:10px 14px;margin:0 0 8px}
+.innen>.warnung{margin:6px 4px 10px -4px}
+.aktionen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px -4px}
+.aktionen button,.mini{flex:1 1 auto;min-height:42px;padding:0 14px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.aktionen .primaer{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.aktionen .gefahr{color:var(--warn)}
+.karte>*+*>.gruppe:first-child,.karte>*+.gruppe{border-top:1px solid var(--linie)}
+.aktionen button.klein{margin:0;color:inherit;line-height:1.2}.aktionen button.gefahr{color:var(--warn)}
+#eintraege{display:flex;flex-direction:column;gap:2px;margin:0 0 8px -8px}
+.eintrag{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-radius:14px;cursor:pointer}
+.eintrag.aktiv{background:var(--feld)}
+.eintrag.aktiv .info b{color:var(--akzent)}
+.eintrag>svg{flex:none}
+.eintrag .info{min-width:0;flex:1;font-size:14px;color:var(--leise);overflow:hidden;text-overflow:ellipsis}
+.eintrag .info b{display:block;color:var(--tinte);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eintrag .anz{font-size:14px;color:var(--leise)}
+.tafel>.wahl{margin:0 0 10px;background:var(--karte)}
+#warnungen:empty{display:none}
+@media (min-width:821px){.tafel>.wahl{margin-bottom:14px}}
+#ansicht{position:relative;min-height:0}
+.eintrag .punkt{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center}
+.farbzeile{border-top:1px solid var(--linie);padding:4px 0}.farbzeile:first-of-type{margin-top:6px}
 </style>
 </head>
 <body>
-<div id="laden">Backwerk wird geladen …</div>
-<header>
-<div class="logo"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5a4 4 0 0 1 3.9 4.9 2 2 0 0 1 .6.3l3.3-1a2 2 0 1 1 1.2 3.8l-3.6 1.1-.4 2.1 2.6 5.2a2 2 0 1 1-3.6 1.8L12 16.8l-4 3.9a2 2 0 1 1-3.6-1.8L7 13.7l-.4-2.1L3 10.5a2 2 0 1 1 1.2-3.8l3.3 1 .6-.3A4 4 0 0 1 12 2.5z"/><g fill="#00a33e"><circle cx="10.6" cy="6.2" r=".8"/><circle cx="13.4" cy="6.2" r=".8"/><circle cx="12" cy="11.5" r=".8"/><circle cx="12" cy="14" r=".8"/></g></svg></div>
-<h1>Backwerk<small>Lebkuchen-Anhänger für den Baum</small></h1>
-<div class="rechts">
-<button id="bStl">STL je Farbe</button>
-<button id="bAlle" title="Alle Anhänger nebeneinander auf eine Druckplatte">Alle auf eine Platte</button>
-<button id="b3mf" class="primaer">3MF für Bambu</button>
-</div>
-</header>
-<main>
-<section class="karte liste">
-<div class="kopf"><b>Anhänger</b>
-<button class="klein" id="bKopie" title="Anhänger kopieren">Kopie</button>
-<button class="klein primaer" id="bNeu">+ Anhänger</button>
-</div>
-<div id="eintraege"></div>
-</section>
-<section class="rechtsSpalte">
-<div class="karte" id="ansicht">
-<div class="ansichtKnoepfe"><button id="vVorne">Vorne</button><button id="vSchraeg">Schräg</button></div>
-<div id="status">…</div>
-</div>
-<div class="karte" id="vorlage"></div>
+<div id="laden" class="laden">Backwerk wird geladen …</div>
+<main class="app">
+<header class="kopf"><h1>Backwerk</h1><button type="button" class="rund" id="augeKnopf" aria-pressed="false" aria-label="Ansicht einstellen"><svg class="i" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
+<section class="buehne" id="ansicht" aria-label="Vorschau"></section>
+<p class="masse"><span id="status">…</span></p>
+<section class="tafel" aria-label="Einstellungen">
 <div id="warnungen"></div>
-<div id="formular" style="display:flex;flex-direction:column;gap:12px"></div>
+<div class="karte nur-werte">
+<div class="gruppe">
+<h2><button type="button" class="zu" aria-expanded="false" aria-controls="gListe"><span>Anhänger</span><em id="kListe"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+<div class="innen" id="gListe" hidden>
+<div id="eintraege"></div>
+<div class="aktionen"><button type="button" id="bNeu">Neuer Anhänger</button><button type="button" id="bKopie">Kopieren</button></div>
+<div class="aktionen"><button type="button" id="bAlle">Alle auf eine Platte speichern</button></div>
+</div>
+</div>
+<div id="vorlage"></div><div id="formular"></div>
+</div>
+<div class="karte nur-ansicht"><div class="innen lose">
+<div class="knopfreihe"><button type="button" id="vVorne">Von vorne ansehen</button><button type="button" id="vSchraeg">Schräg ansehen</button></div>
+</div></div>
 </section>
+<div class="speichern">
+<div class="leiste">
+<button type="button" class="haupt" id="b3mf"><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+<button type="button" id="bStl" aria-label="STL je Farbe speichern">STL</button>
+</div>
+</div>
 </main>
 <input type="file" id="vorlageDatei" accept=".3mf" hidden>
+<script>
+window.Bedienung = (() => {
+const zeichen = (d, g) => `<svg class="i" width="${g}" height="${g}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const PFEIL = 'm6 9 6 6 6-6';
+let felder = [], nr = 0, offen = null;
+const stellen = (s) => (String(s).split('.')[1] || '').length;
+const rund = (x) => Math.round(x * 100) / 100;
+const grenzen = (f) => { const lo = parseFloat(f.regler.min), hi = parseFloat(f.regler.max); return [Number.isNaN(lo) ? -Infinity : lo, Number.isNaN(hi) ? Infinity : hi]; };
+const komma = (x) => String(x).replace('.', ',').replace('-', '−');
+const plus = (f) => +f.regler.dataset.plus || 0;
+function text(f) {
+const v = parseFloat(f.regler.value);
+if (Number.isNaN(v)) return '';
+if (f.null && v === 0) return f.null;
+const w = v * f.mal + plus(f);
+return w.toFixed(Math.max(f.min, stellen(rund(w)))).replace('.', ',');
+}
+function zeige() {
+felder = felder.filter((f) => f.feld.isConnected);
+felder.forEach((f) => {
+if (document.activeElement !== f.feld || !f.tippt) f.feld.value = text(f);
+const v = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+const zu = f.regler.disabled;
+f.feld.disabled = zu; f.weg.disabled = zu || v <= lo; f.dazu.disabled = zu || v >= hi;
+if (f.einheit) f.einheit.hidden = !!(f.null && v === 0) || Number.isNaN(v);
+});
+}
+function setze(f, v) {
+f.regler.value = v === '' ? '' : rund(v);
+f.regler.dispatchEvent(new Event('input', { bubbles: true }));
+f.regler.dispatchEvent(new Event('change', { bubbles: true }));
+zeige();
+}
+function schritt(f, richtung) {
+f.grenze.hidden = true; f.tippt = false;
+const s = f.schritt, alt = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+if (Number.isNaN(alt)) { setze(f, f.start); return; }
+const v = alt / s, neu = (richtung > 0 ? Math.floor(v + 1e-6) + 1 : Math.ceil(v - 1e-6) - 1) * s;
+setze(f, Math.min(hi, Math.max(lo, neu)));
+}
+function uebernehmen(f) {
+if (!f.tippt) return;
+f.tippt = false;
+const roh = f.feld.value.trim().replace(/\s|mm|%|°/g, '').replace(',', '.').replace('−', '-');
+if (roh === '' && f.leer) { f.grenze.hidden = true; setze(f, ''); return; }
+const v = f.null && /^(auto|ohne)/i.test(roh) ? 0 : (Number(roh) - plus(f)) / f.mal;
+const [lo, hi] = grenzen(f), falsch = roh === '' || !Number.isFinite(v);
+f.grenze.hidden = !(falsch || v < lo - 1e-9 || v > hi + 1e-9);
+if (!f.grenze.hidden) {
+const e = f.einheit ? ' ' + f.einheit.textContent : '';
+f.grenze.textContent = lo > -Infinity && hi < Infinity ? 'Möglich sind ' + komma(rund(lo * f.mal + plus(f))) + ' bis ' + komma(rund(hi * f.mal + plus(f))) + e + '.' : lo > -Infinity ? 'Möglich ist ab ' + komma(lo) + e + '.' : 'Bitte eine Zahl eintippen.';
+}
+if (falsch) { zeige(); return; }
+const merken = f.grenze.hidden ? '' : f.grenze.textContent;
+setze(f, Math.min(hi, Math.max(lo, v)));
+if (merken && !f.feld.isConnected) { const n = felder.find((x) => x.name === f.name); if (n) { n.grenze.textContent = merken; n.grenze.hidden = false; } }
+}
+let lauf = 0;
+const aus = () => { clearTimeout(lauf); lauf = 0; };
+['pointerup', 'pointercancel', 'blur'].forEach((n) => window.addEventListener(n, aus, true));
+function halten(f, knopf, richtung) {
+let lief = false;
+knopf.addEventListener('pointerdown', (e) => {
+if (e.button) return;
+lief = false; let pause = 130;
+const tick = () => { const [lo, hi] = grenzen(f), v = parseFloat(f.regler.value); if (richtung > 0 ? v >= hi : v <= lo) return aus(); lief = true; pause = Math.max(45, pause * 0.94); schritt(f, richtung); lauf = setTimeout(tick, pause); };
+aus(); lauf = setTimeout(tick, 420);
+});
+knopf.addEventListener('pointerleave', () => { if (knopf.isConnected) aus(); });
+knopf.addEventListener('contextmenu', (e) => e.preventDefault());
+knopf.addEventListener('click', () => { if (lief) { lief = false; return; } schritt(f, richtung); });
+}
+function zahl(z, regler, label, o) {
+const s = parseFloat(regler.step) || 1, id = 'w_' + (regler.id || 'z' + (++nr)), mal = o.mal || 1;
+const f = { regler, name: o.name, schritt: s, mal, min: Math.min(2, stellen(rund(s * mal))) || (o.einheit === 'mm' && s % 1 ? 1 : 0), null: o.null || '', leer: !!o.leer, start: o.start || 0, tippt: false };
+if (o.einheit === 'mm') regler.step = '0.01'; else if (regler.type === 'number') regler.step = 'any';
+regler.hidden = true;
+const k = document.createElement('div');
+k.className = 'zahl' + (o.einheit ? '' : ' ohne');
+k.innerHTML = `<button type="button">${zeichen('M5 12h14', 20)}</button><input type="text" id="${id}" inputmode="decimal" enterkeyhint="done" autocomplete="off">${o.einheit ? `<i>${o.einheit}</i>` : ''}<button type="button">${zeichen('M5 12h14M12 5v14', 20)}</button>`;
+z.append(k); label.htmlFor = id;
+[f.weg, f.dazu] = k.querySelectorAll('button'); f.feld = k.querySelector('input'); f.einheit = k.querySelector('i');
+f.weg.setAttribute('aria-label', o.name + ': weniger'); f.dazu.setAttribute('aria-label', o.name + ': mehr');
+if (o.leer) f.feld.placeholder = o.leer;
+f.grenze = document.createElement('p'); f.grenze.className = 'grenze'; f.grenze.hidden = true; f.grenze.setAttribute('role', 'alert'); z.after(f.grenze);
+halten(f, f.weg, -1); halten(f, f.dazu, 1);
+f.feld.addEventListener('focus', () => f.feld.select());
+f.feld.addEventListener('input', () => { f.tippt = true; });
+f.feld.addEventListener('blur', () => uebernehmen(f));
+f.feld.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') { e.preventDefault(); uebernehmen(f); f.feld.blur(); }
+if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); uebernehmen(f); schritt(f, e.key === 'ArrowUp' ? 1 : -1); }
+});
+felder.push(f);
+}
+function zahlenfelder() {
+document.querySelectorAll('.zeile').forEach((z) => {
+const regler = z.querySelector('input[type=range],input[type=number]'), label = z.querySelector('label');
+if (!regler) return;
+zahl(z, regler, label, { name: label.firstChild.textContent.trim(), leer: regler.placeholder, einheit: z.dataset.einheit === undefined ? 'mm' : z.dataset.einheit, null: z.dataset.null, mal: +z.dataset.mal || 1 });
+});
+}
+function beschriften(label, roh) {
+let name = roh.trim(), klein = '', einheit = '';
+const e = name.match(/\s*(?:\((mm|%|°)\)|\s(mm|%|°))$/);
+if (e) { einheit = e[1] || e[2]; name = name.slice(0, e.index).trim(); }
+const k = name.match(/^(.*?)\s*\((.+)\)$/);
+if (k) { name = k[1]; klein = k[2]; }
+const t = document.createElement('span'); t.className = 'name'; t.textContent = name;
+if (klein) { const s = document.createElement('small'); s.textContent = klein; t.append(s); }
+return { t, name, einheit };
+}
+function feld(label) {
+const ein = label.querySelector('input,select,textarea');
+if (!ein || label.classList.contains('fertig')) { label.classList.add('stapel'); return; }
+label.classList.add('fertig');
+if (ein.type === 'checkbox') { label.classList.add('zeile', 'schalter'); const t = beschriften(label, label.textContent).t; label.replaceChildren(t, ein); return; }
+const b = beschriften(label, [...label.childNodes].filter((n) => n !== ein).map((n) => n.textContent).join(''));
+if (ein.type === 'number' || ein.type === 'range') {
+const z = document.createElement('div'); z.className = 'zeile';
+const l = document.createElement('label'); l.append(b.t);
+label.replaceWith(z); z.append(l, ein);
+zahl(z, ein, l, { name: b.name, einheit: ein.dataset.einheit === undefined ? b.einheit : ein.dataset.einheit, null: ein.dataset.null, leer: ein.placeholder, start: +ein.dataset.start || 0, mal: +ein.dataset.mal || 1 });
+} else {
+label.classList.add(ein.type === 'color' || ein.tagName === 'SELECT' ? 'zeile' : 'textfeld');
+label.replaceChildren(b.t, ein);
+}
+}
+function gruppeBauen(titel, kurz, warn) {
+const g = document.createElement('div'), an = titel === offen, id = 'd' + (++nr);
+g.className = 'gruppe';
+g.innerHTML = `<h2><button type="button" class="zu" aria-expanded="${an}" aria-controls="${id}"><span></span><em></em>${zeichen(PFEIL, 19)}</button></h2><div class="innen" id="${id}"></div>`;
+const b = g.querySelector('.zu'); b.dataset.gruppe = titel; b.children[0].textContent = titel; b.children[1].textContent = kurz || ''; b.children[1].classList.toggle('warn', !!warn);
+const i = g.lastChild; i.hidden = !an;
+return [g, i];
+}
+function aufruesten(kasten) {
+const kinder = [...kasten.children];
+if (!kinder.length || kinder[0].classList.contains('gruppe')) return;
+const raus = []; let innen = null;
+kinder.forEach((k) => {
+if (k.tagName === 'H3' || !innen) {
+const h3 = k.tagName === 'H3', [g, i] = gruppeBauen(h3 ? k.firstChild.textContent : kasten.dataset.titel || 'Einstellungen', h3 ? k.dataset.kurz : kasten.dataset.kurz, h3 && k.dataset.warn);
+raus.push(g); innen = i;
+if (h3) { [...k.children].forEach((c) => { c.classList.add('klein'); i.append(c); }); return; }
+}
+innen.append(k);
+});
+kasten.replaceChildren(...raus);
+kasten.querySelectorAll('label').forEach(feld);
+zeige();
+}
+let neuZeichnen = null;
+function klappen(b) {
+const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
+offen = auf ? titel : null;
+if (neuZeichnen) neuZeichnen();
+let ziel = null;
+document.querySelectorAll('.zu').forEach((x) => {
+const an = (x.dataset.gruppe || x.getAttribute('aria-controls')) === offen;
+x.setAttribute('aria-expanded', String(an)); document.getElementById(x.getAttribute('aria-controls')).hidden = !an;
+if ((x.dataset.gruppe || x.getAttribute('aria-controls')) === titel) ziel = x;
+});
+if (!ziel) return;
+if (auf) ziel.closest('.gruppe').scrollIntoView({ block: 'nearest' });
+if (!ziel.contains(document.activeElement)) ziel.focus({ preventScroll: true });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.zu'); if (b) klappen(b); });
+function mitziehen(kamera, ziel, aspekt) {
+const v = kamera.fov * Math.PI / 180, eng = (a) => Math.sin(Math.min(v, 2 * Math.atan(Math.tan(v / 2) * a)) / 2);
+kamera.position.sub(ziel).multiplyScalar(eng(kamera.aspect) / eng(aspekt)).add(ziel);
+kamera.aspect = aspekt; kamera.updateProjectionMatrix();
+}
+const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
+function wechsler() {
+const h = document.querySelector('.kopf h1'), name = h.textContent.trim();
+if (window.claude) return;
+const wirt = 'http://' + location.hostname + ':', imRahmen = window.self !== window.top;
+const ziel = (w) => imRahmen ? wirt + '8090/#g=Generatorwerk&w=' + w[0] : wirt + w[1] + '/';
+h.innerHTML = `<button type="button" aria-expanded="false" aria-controls="werkeListe">${name}${zeichen(PFEIL, 20)}</button>`;
+const n = document.createElement('nav'); n.className = 'werke'; n.id = 'werkeListe'; n.hidden = true; n.setAttribute('aria-label', 'Andere Werke');
+n.innerHTML = WERKE.map((w) => `<a target="_top" href="${ziel(w)}"${w[0] === name ? ' aria-current="page"' : ''}>${w[0]}</a>`).join('') + `<a target="_top" href="${wirt}8090/#">Alle Werke</a>`;
+h.after(n);
+const b = h.firstChild, stelle = (an) => { n.hidden = !an; b.setAttribute('aria-expanded', String(an)); };
+b.addEventListener('click', (e) => { e.stopPropagation(); stelle(n.hidden); });
+n.addEventListener('click', () => stelle(false));
+document.addEventListener('pointerdown', (e) => { if (!n.contains(e.target) && !b.contains(e.target)) stelle(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !n.hidden) { stelle(false); b.focus(); } });
+}
+function auge() {
+const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
+if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
+}
+zahlenfelder(); wechsler(); auge();
+return {
+zeige, aufruesten, mitziehen,
+felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
+beimKlappen: (f) => { neuZeichnen = f; },
+oeffne: (titel) => { offen = titel; },
+wert: (id, inhalt, warnung) => { const e = document.getElementById(id); e.textContent = inhalt; e.classList.toggle('warn', !!warnung); },
+};
+})();
+</script>
 <script type="module">
 import Module from 'manifold-3d';
 import opentype from 'opentype';
@@ -825,18 +1103,17 @@ return fontCache[k];
 const fontsFuer = async K => ({ name: await schrift(K.schrift), zahlen: await schrift(K.zahlenSchrift) });
 const akt = () => S.kekse.find(k => k.id === S.sel) || S.kekse[0];
 const ansicht = $('#ansicht');
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 ansicht.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x2a2c30);
 const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 1.4));
 const sonne = new THREE.DirectionalLight(0xffffff, 2.2); sonne.position.set(-120, 200, 260); scene.add(sonne);
 const gruppe = new THREE.Group(); scene.add(gruppe);
-function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function groesse() { const w = ansicht.clientWidth, h = ansicht.clientHeight; renderer.setSize(w, h, false); if (w && h) Bedienung.mitziehen(camera, controls.target, w / h); }
 new ResizeObserver(groesse).observe(ansicht);
 (function schleife() { requestAnimationFrame(schleife); controls.update(); renderer.render(scene, camera); })();
 function geo(m) {
@@ -888,7 +1165,7 @@ const t = performance.now();
 const r = mitVorlage() ? { ...VL.baue(VORLAGE.U, K, fonts), vorlage: true, teile: [] } : baue(K, fonts, true);
 letztes = { r, K };
 zeigen(r);
-$('#status').textContent = `${Math.round(r.breite)} × ${Math.round(r.hoehe)} × ${r.dicke.toFixed(1)} mm · ${r.vorlage ? 'Original-Vorlage' : r.teile.length + ' Farbe' + (r.teile.length === 1 ? '' : 'n')} · ${Math.round(performance.now() - t)} ms`;
+$('#status').textContent = `${Math.round(r.breite)} × ${Math.round(r.hoehe)} × ${r.dicke.toFixed(1).replace('.', ',')} mm · ${r.vorlage ? 'Original-Vorlage' : r.teile.length + ' Farbe' + (r.teile.length === 1 ? '' : 'n')}`;
 $('#warnungen').replaceChildren(...r.warnungen.map(w => el('div', { class: 'warnung' }, w)));
 } catch (e) {
 console.error(e);
@@ -899,6 +1176,7 @@ let rechenTimer;
 const neuRechnen = () => { clearTimeout(rechenTimer); rechenTimer = setTimeout(rechnen, 200); };
 const geaendert = () => { speichern(); neuRechnen(); listeZeichnen(); };
 function listeZeichnen() {
+Bedienung.wert('kListe', `${akt()?.name || ''}${S.kekse.length > 1 ? ` (${S.kekse.length})` : ''}`);
 $('#eintraege').replaceChildren(...S.kekse.map(K => el('div', { class: 'eintrag' + (K.id === S.sel ? ' aktiv' : ''), onclick: () => { S.sel = K.id; ersteAnsicht = true; formularZeichnen(); listeZeichnen(); neuRechnen(); speichern(); } },
 el('div', { class: 'punkt', style: `background:${K.farben?.teig || '#B66C35'}` }, el('span', { style: `width:14px;height:14px;border-radius:50%;background:${K.farben?.rot || '#BD263C'}` })),
 el('div', { class: 'info' }, el('b', {}, K.name || 'Anhänger'), `${OPTIONEN.muetze[K.muetze] || ''} · ${K.jahr || ''}`))));
@@ -907,75 +1185,72 @@ function wahl(K, key, titel, liste) {
 return el('label', {}, titel, el('select', { onchange: e => { K[key] = e.target.value; geaendert(); } }, ...Object.entries(liste).map(([k, t]) => el('option', { value: k, selected: K[key] === k }, t))));
 }
 function regler(K, key, titel, min, max, schritt, einheit = '') {
-const w = el('span', { class: 'wert' }, `${K[key]}${einheit}`);
-return el('label', {}, el('span', {}, titel, ' ', w), el('input', { type: 'range', min, max, step: schritt, value: K[key], oninput: e => { K[key] = +e.target.value; w.textContent = `${K[key]}${einheit}`; geaendert(); } }));
+return el('label', {}, titel, el('input', { type: 'range', 'data-einheit': einheit.trim(), min, max, step: schritt, value: K[key], oninput: e => { K[key] = +e.target.value; geaendert(); } }));
 }
 const text = (K, key, titel, ph) => el('label', {}, titel, el('input', { value: K[key] ?? '', placeholder: ph, oninput: e => { K[key] = e.target.value; geaendert(); } }));
 const haken = (K, key, titel) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!K[key], onchange: e => { K[key] = e.target.checked; geaendert(); } }), titel);
-function abschnitt(id, titel, ...felder) {
-const d = el('details', { class: 'karte abschnitt', open: !!S.offen[id] }, el('summary', {}, titel), el('div', { class: 'felder' }, ...felder));
-d.addEventListener('toggle', () => { S.offen[id] = d.open; speichern(); });
-return d;
-}
+const abschnitt = (id, titel, kurz, ...felder) => [el('h3', { 'data-kurz': kurz }, titel), ...felder];
 const SCHRIFT_NAMEN = OPTIONEN.schrift;
-function formularZeichnen() {
+function formularZeichnen() { formularBauen(); Bedienung.aufruesten($('#vorlage')); Bedienung.aufruesten($('#formular')); }
+Bedienung.beimKlappen(formularZeichnen);
+function formularBauen() {
 const K = akt(); if (!K) return;
 K.farben ||= { ...STANDARD.farben }; K.slots ||= { ...STANDARD.slots };
 const O = OPTIONEN;
 const farbFelder = Object.entries(FARBEN).map(([f, t]) => el('div', { class: 'farbzeile' },
-el('label', {}, `${t}farbe`, el('input', { type: 'color', value: K.farben[f], oninput: e => { K.farben[f] = e.target.value; geaendert(); } })),
+el('label', {}, t, el('input', { type: 'color', value: K.farben[f], oninput: e => { K.farben[f] = e.target.value; geaendert(); } })),
 el('label', {}, 'AMS-Fach', el('input', { type: 'number', min: 1, max: 16, value: K.slots[f], oninput: e => { K.slots[f] = Math.max(1, +e.target.value || 1); speichern(); } }))));
 vorlageZeichnen();
 if (mitVorlage()) {
 $('#formular').replaceChildren(
-abschnitt('pers', 'Persönlich', text(K, 'name', 'Name', 'z. B. Felix'), text(K, 'jahr', 'Jahr (leer = ohne)', '2026'),
+...abschnitt('pers', 'Persönlich', [K.name, K.jahr].filter(Boolean).join(', '), text(K, 'name', 'Name', 'z. B. Felix'), text(K, 'jahr', 'Jahr (leer = ohne)', '2026'),
 wahl(K, 'schrift', 'Schrift Name', SCHRIFT_NAMEN), wahl(K, 'zahlenSchrift', 'Schrift Zahlen', SCHRIFT_NAMEN)),
-abschnitt('feinst', 'Schrift', regler(K, 'namensGroesse', 'Namensgröße', 70, 100, 5, ' %'), regler(K, 'schriftStaerke', 'Schriftstärke', 0.05, 0.4, 0.01, ' mm'),
+...abschnitt('feinst', 'Schrift', `${K.namensGroesse} %`, regler(K, 'namensGroesse', 'Namensgröße', 70, 100, 5, ' %'), regler(K, 'schriftStaerke', 'Schriftstärke', 0.05, 0.4, 0.01, ' mm'),
 el('div', { class: 'hinweis' }, 'Form, Farben, Mütze, Verzierungen und Kanten kommen aus der Original-Vorlage. Hier änderst du nur Name und Jahr.'),
-el('div', { class: 'aktionen hinweis', style: 'display:flex;gap:8px' }, el('button', { class: 'klein gefahr', onclick: () => { if (S.kekse.length < 2 || !confirm(`„${K.name}“ löschen?`)) return; S.kekse = S.kekse.filter(x => x !== K); S.sel = S.kekse[0].id; formularZeichnen(); geaendert(); } }, 'Anhänger löschen'))));
+el('div', { class: 'aktionen' }, el('button', { class: 'klein gefahr', onclick: () => { if (S.kekse.length < 2 || !confirm(`„${K.name}“ löschen?`)) return; S.kekse = S.kekse.filter(x => x !== K); S.sel = S.kekse[0].id; formularZeichnen(); geaendert(); } }, 'Anhänger löschen'))));
 return;
 }
 $('#formular').replaceChildren(
-abschnitt('pers', 'Persönlich',
+...abschnitt('pers', 'Persönlich', [K.name, K.jahr].filter(Boolean).join(', '),
 text(K, 'name', 'Name', 'z. B. Felix'), text(K, 'jahr', 'Jahr', '2026'),
 wahl(K, 'schrift', 'Schrift Name', SCHRIFT_NAMEN), wahl(K, 'zahlenSchrift', 'Schrift Zahlen', SCHRIFT_NAMEN)),
-abschnitt('stil', 'Stil',
+...abschnitt('stil', 'Stil', O.muetze[K.muetze],
 wahl(K, 'muetze', 'Mütze', O.muetze), wahl(K, 'deko', 'Verzierung', O.deko), wahl(K, 'gesicht', 'Gesicht', O.gesicht),
 wahl(K, 'figur', 'Figur', O.figur), wahl(K, 'richtung', 'Mützenrichtung', O.richtung)),
-abschnitt('guss', 'Zuckerguss',
+...abschnitt('guss', 'Zuckerguss', O.guss[K.guss],
 wahl(K, 'guss', 'Muster', O.guss), regler(K, 'gussGroesse', 'Größe', 80, 130, 5, ' %'), regler(K, 'gussBreite', 'Breite', 1.2, 3.2, 0.2, ' mm'), wahl(K, 'gussOrt', 'Wo', O.gussOrt)),
-abschnitt('muetze', 'Mützendetails',
+...abschnitt('muetze', 'Mützendetails', O.bommel[K.bommel],
 wahl(K, 'strick', 'Strickmuster (Wintermütze)', O.strick), wahl(K, 'bommel', 'Bommel', O.bommel), wahl(K, 'krempe', 'Krempe', O.krempe)),
-abschnitt('fein', 'Feinheiten',
+...abschnitt('fein', 'Feinheiten', O.knoepfe[K.knoepfe],
 regler(K, 'dekoGroesse', 'Größe der Verzierung', 85, 115, 5, ' %'), wahl(K, 'schalMuster', 'Schalmuster', O.schalMuster), wahl(K, 'knoepfe', 'Knöpfe', O.knoepfe),
 haken(K, 'baeckchen', 'Bäckchen'), haken(K, 'glanz', 'Glanz in den Augen')),
-abschnitt('druck', 'Größe und Druck',
+...abschnitt('druck', 'Größe und Druck', `${K.hoehe} mm hoch`,
 regler(K, 'hoehe', 'Höhe', 80, 160, 5, ' mm'), regler(K, 'dicke', 'Dicke', 2.4, 6, 0.2, ' mm'), regler(K, 'detail', 'Höhe der Verzierung', 0.8, 2, 0.2, ' mm'),
 regler(K, 'spritz', 'Breite der Linien', 1.2, 2.4, 0.2, ' mm'), haken(K, 'oese', 'Öse zum Aufhängen'), regler(K, 'loch', 'Lochdurchmesser', 3, 7, 0.5, ' mm')),
-abschnitt('farben', 'Farben',
+...abschnitt('farben', 'Farben', O.palette[K.palette],
 wahl(K, 'palette', 'Palette', O.palette), ...farbFelder,
 el('div', { class: 'hinweis' }, 'Vier Farben: Augen in der Blattfarbe. Fünf Farben: Augen in der Tintenfarbe. Das AMS-Fach landet so in der 3MF.')),
-abschnitt('feinst', 'Feinabstimmung',
+...abschnitt('feinst', 'Feinabstimmung', O.qualitaet[K.qualitaet],
 regler(K, 'namensGroesse', 'Namensgröße', 70, 100, 5, ' %'), regler(K, 'schriftStaerke', 'Schriftstärke', 0.15, 0.4, 0.01, ' mm'),
 regler(K, 'kante', 'Kanten abrunden', 0, 2, 0.1, ' mm'), wahl(K, 'qualitaet', 'Qualität', O.qualitaet),
-el('div', { class: 'aktionen hinweis', style: 'display:flex;gap:8px' },
+el('div', { class: 'aktionen' },
 el('button', { class: 'klein', onclick: () => { const id = K.id, name = K.name; Object.assign(K, JSON.parse(JSON.stringify(STANDARD)), { id, name }); formularZeichnen(); geaendert(); } }, 'Zurücksetzen'),
 el('button', { class: 'klein gefahr', onclick: () => { if (S.kekse.length < 2 || !confirm(`„${K.name}“ löschen?`)) return; S.kekse = S.kekse.filter(x => x !== K); S.sel = S.kekse[0].id; formularZeichnen(); geaendert(); } }, 'Anhänger löschen'))),
 );
 }
 function vorlageZeichnen() {
-const v = $('#vorlage');
+const v = $('#vorlage'), wahl = () => { $('#vorlageDatei').value = ''; $('#vorlageDatei').click(); };
 if (!VORLAGE) {
-v.replaceChildren(el('div', { class: 'zeile' }, el('b', {}, 'Original-Vorlage'), el('span', { class: 'hinweis', style: 'flex:1' }, 'Lade eine fertige 3MF aus dem MakerWorld-Customizer hoch – Backwerk tauscht darin nur Name und Jahr, die Form bleibt exakt.'),
-el('button', { class: 'primaer', onclick: () => { $('#vorlageDatei').value = ''; $('#vorlageDatei').click(); } }, '3MF hochladen')));
+v.replaceChildren(el('h3', { 'data-kurz': 'keine' }, 'Original-Vorlage'), el('div', { class: 'hinweis' }, 'Lade eine fertige 3MF aus dem MakerWorld-Customizer hoch – Backwerk tauscht darin nur Name und Jahr, die Form bleibt exakt.'),
+el('div', { class: 'aktionen' }, el('button', { class: 'primaer', onclick: wahl }, '3MF hochladen')));
 return;
 }
 const U = VORLAGE.U;
-v.replaceChildren(el('div', { class: 'zeile' }, el('b', {}, 'Original-Vorlage'),
-el('label', { class: 'check', style: 'padding:0' }, el('input', { type: 'checkbox', checked: S.vorlageAn, onchange: e => { S.vorlageAn = e.target.checked; ersteAnsicht = true; formularZeichnen(); geaendert(); } }), 'benutzen'),
-el('span', { class: 'hinweis', style: 'flex:1' }, `${S.vorlageName || 'vorlage.3mf'} · Name ${U.name ? '✓ gefunden' : '– nicht gefunden'} · Jahr ${U.jahr ? '✓ gefunden' : 'wird neu gesetzt'} · ${VORLAGE.roh.farben.length} Farben`),
-el('button', { class: 'klein', onclick: () => { $('#vorlageDatei').value = ''; $('#vorlageDatei').click(); } }, 'Andere 3MF'),
-el('button', { class: 'klein gefahr', onclick: async () => { if (!confirm('Vorlage vom NUC entfernen?')) return; try { await fetch('api/vorlage', { method: 'DELETE' }); } catch {} VORLAGE = null; S.vorlageName = ''; ersteAnsicht = true; formularZeichnen(); geaendert(); } }, 'Entfernen')));
+v.replaceChildren(el('h3', { 'data-kurz': S.vorlageAn ? 'wird benutzt' : 'aus' }, 'Original-Vorlage'),
+el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: S.vorlageAn, onchange: e => { S.vorlageAn = e.target.checked; ersteAnsicht = true; formularZeichnen(); geaendert(); } }), 'Vorlage benutzen'),
+el('div', { class: 'hinweis' }, `${S.vorlageName || 'vorlage.3mf'}, ${VORLAGE.roh.farben.length} Farben. Name ${U.name ? 'gefunden' : 'nicht gefunden'}, Jahr ${U.jahr ? 'gefunden' : 'wird neu gesetzt'}.`),
+el('div', { class: 'aktionen' }, el('button', { onclick: wahl }, 'Andere 3MF'),
+el('button', { class: 'gefahr', onclick: async () => { if (!confirm('Vorlage vom NUC entfernen?')) return; try { await fetch('api/vorlage', { method: 'DELETE' }); } catch {} VORLAGE = null; S.vorlageName = ''; ersteAnsicht = true; formularZeichnen(); geaendert(); } }, 'Entfernen')));
 }
 function vorlageLaden(daten, name) {
 const roh = VL.lies(daten, unzipSync, strFromU8);

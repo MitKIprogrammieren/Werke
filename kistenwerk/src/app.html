@@ -315,10 +315,7 @@ function zeichne() { if (renderer) renderer.render(szene, kamera); }
 function groesse() {
   const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight;
   if (!b || !h) return;
-  // Beim Auf- und Zuklappen ändert sich die Bühne: Abstand mitziehen, damit die Kiste ganz im Bild bleibt, Drehung bleibt
-  const eng = (a) => { const v = kamera.fov * Math.PI / 180; return Math.sin(Math.min(v, 2 * Math.atan(Math.tan(v / 2) * a)) / 2); };
-  if (steuerung) kamera.position.sub(steuerung.target).multiplyScalar(eng(kamera.aspect) / eng(b / h)).add(steuerung.target);
-  renderer.setSize(b, h, false); kamera.aspect = b / h; kamera.updateProjectionMatrix(); zeichne();
+  renderer.setSize(b, h, false); Bedienung.mitziehen(kamera, steuerung.target, b / h); zeichne();
 }
 
 function dreiD() {

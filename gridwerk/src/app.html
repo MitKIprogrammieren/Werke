@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#00a33e">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Gridwerk – Gridfinity-Generator</title>
 <script type="importmap">
 { "imports": {
@@ -16,115 +17,55 @@
 } }
 </script>
 <style>
-:root{--gruen:#00a33e;--gruen2:#e6f6ec;--bg:#f4f5f3;--karte:#fff;--text:#1d1f1c;--grau:#6b716a;--linie:#e1e4df;--r:14px;--planerRand:#c9cec6;--planerZelle:#e9ece6}
-@media (prefers-color-scheme:dark){:root{--bg:#141614;--karte:#1e211e;--text:#eef0ec;--grau:#9aa198;--linie:#2f332f;--gruen2:#183322;--planerRand:#3a3f3a;--planerZelle:#2a2e2a}}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--karte);border-bottom:1px solid var(--linie);position:sticky;top:0;z-index:5}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--gruen);display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px}
-.logo i{background:#fff;border-radius:2px;opacity:.95}
-h1{font-size:18px;margin:0;font-weight:700}
-h1 small{display:block;font-size:12px;color:var(--grau);font-weight:500}
-header .rechts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.modus{display:flex;background:var(--bg);border-radius:11px;padding:3px;gap:2px;margin-left:14px;border:1px solid var(--linie)}
-.modus button{border:none;background:none;padding:6px 14px;border-radius:8px}
-.modus button.aktiv{background:var(--karte);color:var(--gruen);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.eintrag svg.binsvg{flex:0 0 auto;width:64px;height:64px}
-.planerBox{grid-column:1/-1;background:var(--bg);border-radius:12px;padding:8px;touch-action:none}
-.planer{width:100%;height:auto;max-height:60vh;display:block}
-.planerBin{cursor:grab}
-.logos{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-.logoKachel{width:72px;height:56px;padding:4px;display:grid;place-items:center;background:var(--bg)}
-.logoKachel img{max-width:100%;max-height:100%}
-.logoKachel.aktiv{border-color:var(--gruen);border-width:2px}
-.warnung{grid-column:1/-1;font-size:12px;color:#b45309;background:#fff7e6;border-radius:8px;padding:8px 10px}
-button,.btn{font:inherit;border:1px solid var(--linie);background:var(--karte);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
-button:hover{border-color:var(--gruen)}
-button.primaer{background:var(--gruen);border-color:var(--gruen);color:#fff}
-button.klein{padding:5px 10px;font-size:13px}
-button.gefahr{color:#c62828}
-main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
-.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r)}
-.liste{display:flex;flex-direction:column;min-height:0}
-.liste .kopf{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linie)}
-.liste .kopf b{flex:1}
-#eintraege{overflow:auto;max-height:calc(100vh - 190px);padding:8px}
-.eintrag{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;border:2px solid transparent}
-.eintrag:hover{background:var(--bg)}
-.eintrag.aktiv{border-color:var(--gruen);background:var(--gruen2)}
-.eintrag svg{flex:0 0 auto;width:150px;height:auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
-.eintrag .info{min-width:0;font-size:13px;color:var(--grau)}
-.eintrag .info b{display:block;color:var(--text);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eintrag .anz{margin-left:auto;font-size:12px;background:var(--bg);border-radius:20px;padding:2px 8px;color:var(--grau)}
-.rechtsSpalte{display:flex;flex-direction:column;gap:16px;min-width:0}
-#ansicht{position:relative;height:360px;overflow:hidden}
-#ansicht canvas{display:block;width:100%;height:100%;border-radius:var(--r)}
-#status{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--grau);background:var(--karte);padding:4px 10px;border-radius:20px;border:1px solid var(--linie)}
-.felder{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px}
-.felder h3{grid-column:1/-1;margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--grau)}
-label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--grau);font-weight:600}
-input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--linie);border-radius:9px;padding:8px 10px;width:100%}
-input[type=color]{padding:2px;height:38px}
-input:focus,select:focus{outline:2px solid var(--gruen);outline-offset:-1px}
-.check{flex-direction:row;align-items:center;gap:8px;padding-top:20px}
-.check input{width:auto}
-.aktionen{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-.wahlKnopf{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--bg);font-weight:500;padding:5px 8px;min-height:40px}
-.wahlKnopf .bild{flex:0 0 52px;height:28px}
-.wahlKnopf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wahlKnopf.offen{border-color:var(--gruen)}
-.bild{border-radius:6px;display:grid;place-items:center;overflow:hidden}
-.bild svg{width:92%;height:88%}
-.bild b{color:#fff;font-size:13px}
-.kacheln{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:10px;background:var(--bg);border-radius:12px;border:1px solid var(--linie)}
-.kachel{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:5px;border-radius:10px;border:2px solid transparent;background:var(--karte);font-size:11px;font-weight:600;line-height:1.2;text-align:center;white-space:normal}
-.kachel .bild{aspect-ratio:2.1;width:100%}
-.kachel.aktiv{border-color:var(--gruen);background:var(--gruen2)}
-dialog{border:none;border-radius:var(--r);padding:0;max-width:560px;width:calc(100% - 32px);background:var(--karte);color:var(--text)}
-dialog::backdrop{background:rgba(0,0,0,.4)}
-dialog .felder{grid-template-columns:1fr}
-dialog textarea{font:13px/1.4 ui-monospace,Menlo,monospace;width:100%;height:180px;background:var(--bg);color:var(--text);border:1px solid var(--linie);border-radius:9px;padding:8px}
-.hinweis{font-size:12px;color:var(--grau);font-weight:400}
-#laden{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;font-weight:600;color:var(--grau)}
-@media (max-width:820px){
-  main{grid-template-columns:1fr;padding:10px}
-  .rechtsSpalte{order:-1}
-  #ansicht{height:260px}
-  #eintraege{max-height:none}
-  header{padding:10px 12px;flex-wrap:wrap}
-  .felder{grid-template-columns:1fr 1fr;gap:10px}
-  #ansicht{height:200px}
-}
+/*STIL*/
+#ansicht{position:relative;min-height:0}
+:root{--grau:var(--leise);--text:var(--tinte);--planerRand:#c9cec6;--planerZelle:#e9ece6}
+@media (prefers-color-scheme:dark){:root{--planerRand:#4a4f4a;--planerZelle:#2a2e2a}}
+.eintrag svg{width:118px;height:auto}.eintrag svg.binsvg{width:52px;height:52px}
+.wahlKnopf{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;background:var(--feld);border-radius:13px;padding:6px 12px 6px 6px;font-weight:500;margin-top:4px}
+.wahlKnopf .bild{flex:0 0 62px;height:34px}.wahlKnopf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wahlKnopf svg.i{color:var(--akzent)}.wahlKnopf.offen svg.i{transform:rotate(180deg)}
+.bild{border-radius:8px;display:grid;place-items:center;overflow:hidden}.bild svg{width:92%;height:88%}.bild b{color:#fff;font-size:14px}
+.stapel{font-size:14px;color:var(--leise)}.stapel button{color:var(--tinte);font-size:16px}
+.kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.kachel{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:5px 5px 7px;border-radius:13px;background:var(--feld);font-size:13px;font-weight:500;line-height:1.2;text-align:center;hyphens:auto}
+.kachel .bild{aspect-ratio:2.1;width:100%}.kachel.aktiv{background:var(--akzent);color:var(--akzent-tinte)}
+.logos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.logoKachel{width:74px;height:58px;padding:5px;display:grid;place-items:center;background:var(--feld);border-radius:13px;font-size:15px;font-weight:500}
+.logoKachel img{max-width:100%;max-height:100%}.logoKachel.aktiv{box-shadow:inset 0 0 0 2.5px var(--akzent)}
+.planerBox{background:var(--feld);border-radius:13px;padding:8px;margin-left:-4px;touch-action:none}.planer{width:100%;height:auto;max-height:60vh;display:block}.planerBin{cursor:grab}
+dialog{border:0;border-radius:22px;padding:8px 6px;max-width:520px;width:calc(100% - 32px);background:var(--karte);color:var(--tinte)}dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:8px 0;font-size:18px}dialog label:not(.check){display:block;font-size:14px;color:var(--leise);margin-bottom:10px}dialog input:not([type=checkbox]){display:block;width:100%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 14px;font-size:16px;color:var(--tinte);margin-top:4px}
+dialog textarea{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;height:180px;background:var(--feld);color:var(--tinte);border:0;border-radius:13px;padding:10px;margin-bottom:8px}dialog .check{display:flex;gap:10px;align-items:center;min-height:44px}dialog .check input{width:20px;height:20px}
 </style>
 </head>
 <body>
-<div id="laden">Gridwerk wird geladen …</div>
-<header>
-  <div class="logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <h1>Gridwerk<small id="untertitel">Gridfinity-Generator</small></h1>
-  <div class="modus"><button id="mEtik" class="aktiv">Etiketten</button><button id="mBins">Behälter</button><button id="mPlatten">Schublade</button></div>
-  <div class="rechts">
-    <button id="bStl">STL</button>
-    <button id="b3mf" class="primaer">3MF für Bambu</button>
-  </div>
-</header>
-<main>
-  <section class="karte liste">
-    <div class="kopf"><b id="zaehler">Etiketten</b>
-      <button class="klein nurEtik" id="bImport" title="batch_label_data aus der SCAD-Datei einfügen">Import</button>
-      <button class="klein nurEtik" id="bSerie">Serie</button>
-      <button class="klein primaer" id="bNeu">+ Etikett</button>
+<div id="laden" class="laden">Gridwerk wird geladen …</div>
+<main class="app">
+  <header class="kopf"><h1>Gridwerk</h1></header>
+  <section class="buehne" id="ansicht" aria-label="Vorschau"></section>
+  <p class="masse"><span id="status">…</span></p>
+  <section class="tafel" aria-label="Einstellungen">
+    <div class="wahl" role="group" aria-label="Bereich wählen"><button type="button" id="mEtik" aria-pressed="true">Etiketten</button><button type="button" id="mBins" aria-pressed="false">Behälter</button><button type="button" id="mPlatten" aria-pressed="false">Schublade</button></div>
+    <div class="karte nur-werte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gListe"><span id="listeTitel">Liste</span><em id="kListe"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gListe" hidden>
+          <div id="eintraege"></div>
+          <div class="aktionen"><button type="button" id="bNeu">Neues Etikett</button><button type="button" class="nurEtik" id="bSerie">Serie anlegen</button><button type="button" class="nurEtik" id="bImport">Importieren</button></div>
+        </div>
+      </div>
+      <div id="editor" data-titel="Bearbeiten"></div><div id="einst" data-titel="Einstellungen für alle"></div>
     </div>
-    <div id="eintraege"></div>
   </section>
-  <section class="rechtsSpalte">
-    <div class="karte" id="ansicht"><div id="status">bereit</div></div>
-    <div class="karte"><div class="felder" id="editor"></div></div>
-    <details class="karte" id="einstBox"><summary id="einstTitel" style="padding:14px 16px;cursor:pointer;font-weight:700">Einstellungen für alle Etiketten</summary><div class="felder" id="einst"></div></details>
-  </section>
+  <div class="speichern">
+    <div class="leiste">
+      <button type="button" class="haupt" id="b3mf"><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+      <button type="button" id="bStl" aria-label="STL speichern">STL</button>
+    </div>
+  </div>
 </main>
-
-<dialog id="dSerie"><form method="dialog" class="felder">
+<dialog id="dSerie"><form method="dialog" class="innen">
   <h3>Serie aus dem gewählten Etikett</h3>
   <p class="hinweis">Übernimmt Teil, Kopf und Antrieb vom gewählten Etikett und legt alle Kombinationen an.</p>
   <label>Durchmesser (durch Komma getrennt)<input id="sD" value="M2, M3, M4, M5"></label>
@@ -132,13 +73,18 @@ dialog textarea{font:13px/1.4 ui-monospace,Menlo,monospace;width:100%;height:180
   <div class="aktionen"><button value="ok" class="primaer">Anlegen</button><button value="abbruch">Abbrechen</button></div>
 </form></dialog>
 
-<dialog id="dImport"><form method="dialog" class="felder">
+<dialog id="dImport"><form method="dialog" class="innen">
   <h3>Liste importieren</h3>
   <p class="hinweis">Den Block <code>batch_label_data = [ … ]</code> aus der SCAD-Datei einfügen, oder pro Zeile: <code>Bolt; Pan head; Hex socket; M3; 8</code></p>
   <textarea id="iText"></textarea>
   <label class="check"><input type="checkbox" id="iErsetzen"> bestehende Liste ersetzen</label>
   <div class="aktionen"><button value="ok" class="primaer">Importieren</button><button value="abbruch">Abbrechen</button></div>
 </form></dialog>
+
+
+<script>
+/*BEDIENUNG*/
+</script>
 
 <script type="module">
 import Module from 'manifold-3d';
@@ -250,7 +196,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f88, 1.6));
 const sonne = new THREE.DirectionalLight(0xffffff, 1.6); sonne.position.set(-30, -50, 80); scene.add(sonne);
 const gruppe = new THREE.Group(); scene.add(gruppe);
 let neuZeichnen = true;
-function groesse() { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); neuZeichnen = true; }
+function groesse() { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); if (w && h) Bedienung.mitziehen(cam, ctr.target, w / h); neuZeichnen = true; }
 new ResizeObserver(groesse).observe(box); groesse();
 ctr.addEventListener('change', () => { neuZeichnen = true; });
 gruppe.addEventListener('childadded', () => { neuZeichnen = true; });
@@ -277,7 +223,7 @@ async function zeige3D() {
     const d = r.length * 1.35 + 12;
     cam.position.set(0, -d * 0.62, d * 0.78); ctr.target.set(0, 0, 0);
   }
-  $('#status').textContent = `${(r.length + 2).toFixed(1)} × ${String(+S.einst.width || 11.5).replace('.', ',')} mm · ${Math.round(performance.now() - t0)} ms`;
+  $('#status').textContent = `${(r.length + 2).toFixed(1).replace('.', ',')} × ${String(+S.einst.width || 11.5).replace('.', ',')} mm`;
 }
 
 // ---------- Liste ----------
@@ -294,8 +240,8 @@ async function zeichneListe() {
       el('div', { class: 'info' }, el('b', {}, titel(e)), beschreibung(e)),
       (+e.anzahl > 1) ? el('span', { class: 'anz' }, '×' + e.anzahl) : ''));
   }
-  if (!S.liste.length) box.append(el('p', { class: 'hinweis', style: 'padding:14px' }, 'Noch keine Etiketten – „+ Etikett“ oder „Serie“ antippen.'));
-  $('#zaehler').textContent = `${summe} Etikett${summe === 1 ? '' : 'en'}`;
+  if (!S.liste.length) box.append(el('p', { class: 'hinweis', style: 'padding:14px' }, 'Noch keine Etiketten – „Neues Etikett“ oder „Serie anlegen“ antippen.'));
+  $('#kListe').textContent = `${summe} Etikett${summe === 1 ? '' : 'en'}`;
 }
 function titel(e) {
   const t = istTyp(e);
@@ -339,7 +285,8 @@ let offeneWahl = null;
 function bildWahl(id, titel, optionen, wert, muster, name, onwahl, crop) {
   const knopf = el('button', { class: 'wahlKnopf' + (offeneWahl === id ? ' offen' : ''), type: 'button',
     onclick: () => { offeneWahl = offeneWahl === id ? null : id; zeichneEditor(); } },
-    kachelBild(muster(wert), crop), el('span', {}, name(wert)), '▾');
+    kachelBild(muster(wert), crop), el('span', {}, name(wert)));
+  knopf.insertAdjacentHTML('beforeend', '<svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
   const teile = [el('label', {}, titel, knopf)];
   if (offeneWahl === id) teile.push(el('div', { class: 'kacheln' }, optionen.map(o =>
     el('button', { class: 'kachel' + (o === wert ? ' aktiv' : ''), type: 'button', onclick: () => { offeneWahl = null; onwahl(o); } },
@@ -349,14 +296,15 @@ function bildWahl(id, titel, optionen, wert, muster, name, onwahl, crop) {
 const KAT_MUSTER = { Bolt: { kat: 'Bolt', kopf: 'Socket head', antrieb: 'Hex socket' }, Nut: { kat: 'Nut', typ: 'Standard' }, Washer: { kat: 'Washer', typ: 'Standard' },
   Standoff: { kat: 'Standoff', typ: 'Male-female' }, Furniture: { kat: 'Furniture', typ: 'Wooden dowel' }, Other: { kat: 'Other', typ: 'Heat set insert' } };
 
-function zeichneEditor() {
+function zeichneEditor() { zeichneEditor_(); Bedienung.aufruesten($('#editor')); }
+function zeichneEditor_() {
   if (S.modus === 'bins') return zeichneBinEditor();
   if (S.modus === 'platten') return zeichnePlattenEditor();
   const ed = $('#editor'); ed.innerHTML = '';
   const e = S.liste.find(x => x.id === S.sel);
   if (!e) { ed.append(el('p', { class: 'hinweis' }, 'Kein Etikett gewählt.')); return; }
   const neu = (k, v, voll) => { e[k] = v; aenderung(voll); };
-  ed.append(el('h3', {}, 'Etikett'));
+  ed.append(el('h3', { 'data-kurz': titel(e) }, 'Etikett'));
   const typ = istTyp(e);
   const schraube = { kat: 'Bolt', kopf: e.kopf, antrieb: e.antrieb, spitze: e.spitze, gewinde: e.gewinde || 'Full', laenge: 16 };
   ed.append(...bildWahl('kat', 'Teil', Object.keys(KATALOG), e.kat, k => KAT_MUSTER[k], k => KATALOG[k].de, v => { e.typ = ''; neu('kat', v, true); }));
@@ -377,7 +325,7 @@ function zeichneEditor() {
   ed.append(feld('Anzahl Drucke', el('input', { type: 'number', min: 1, max: 99, value: e.anzahl || 1 }), ev => neu('anzahl', Math.max(1, +ev.target.value || 1))));
   if (typ !== 'Custom text') ed.append(el('label', { class: 'check' }, (() => { const c = el('input', { type: 'checkbox', checked: !!e.ohneIcon }); c.addEventListener('change', () => neu('ohneIcon', c.checked)); return c; })(), 'ohne Icon'));
   // Logo
-  ed.append(el('h3', {}, 'Eigenes Logo'));
+  ed.append(el('h3', { 'data-kurz': S.logos.find(l => l.id === e.logo)?.name || 'keins' }, 'Eigenes Logo'));
   const datei = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/svg+xml,image/webp', style: 'display:none' });
   datei.addEventListener('change', async () => { const f = datei.files[0]; if (!f) return; const l = await logoHochladen(f); e.logo = l.id; aenderung(true); });
   ed.append(el('div', { class: 'logos' },
@@ -389,12 +337,12 @@ function zeichneEditor() {
     const nl = (k, v, voll) => { logo[k] = v; svgCache.clear(); aenderung(voll); };
     ed.append(haken('Logo groß (ohne Text)', e.logoGross, v => neu('logoGross', v)));
     ed.append(feld('Logo-Name', el('input', { value: logo.name }), ev => nl('name', ev.target.value)));
-    ed.append(feld(`Schwelle hell/dunkel (${logo.schwelle})`, el('input', { type: 'range', min: 10, max: 250, step: 5, value: logo.schwelle }), ev => { ev.target.parentElement.firstChild.textContent = `Schwelle hell/dunkel (${ev.target.value})`; nl('schwelle', +ev.target.value); }));
-    ed.append(haken('hell und dunkel tauschen', logo.umkehren, v => nl('umkehren', v)));
+    ed.append(feld(`Schwelle hell/dunkel `, el('input', { type: 'range', min: 10, max: 250, step: 5, value: logo.schwelle }), ev => nl('schwelle', +ev.target.value)));
+    ed.append(haken('Hell und dunkel tauschen', logo.umkehren, v => nl('umkehren', v)));
     ed.append(el('div', { class: 'aktionen' }, el('button', { class: 'klein gefahr', type: 'button', onclick: () => { if (!confirm(`Logo „${logo.name}“ aus der Bibliothek löschen?`)) return; S.logos = S.logos.filter(l => l !== logo); S.liste.forEach(x => { if (x.logo === logo.id) x.logo = ''; }); aenderung(true); } }, 'Logo löschen')));
   }
   // QR-Code
-  ed.append(el('h3', {}, 'QR-Code'));
+  ed.append(el('h3', { 'data-kurz': e.qr ? 'an' : 'keiner' }, 'QR-Code'));
   const qrInfo = el('div', { class: 'hinweis', style: 'grid-column:1/-1' });
   const qrPruefen = () => {
     qrInfo.className = 'hinweis'; qrInfo.textContent = '';
@@ -409,6 +357,7 @@ function zeichneEditor() {
   ed.append(feld('Link für den QR-Code', el('input', { value: e.qr || '', placeholder: 'https://…' }), ev => { e.qr = ev.target.value; qrPruefen(); aenderung(false); }));
   ed.append(haken('Kurzlink über Gridwerk (für lange Links)', e.qrKurz, v => { e.qrKurz = v; qrPruefen(); aenderung(false); }));
   ed.append(qrInfo); qrPruefen();
+  ed.append(el('h3', { 'data-kurz': 'verschieben, löschen' }, 'Eintrag'));
   ed.append(el('div', { class: 'aktionen' },
     el('button', { class: 'klein', onclick: () => { const k = { ...e, id: neueId() }; S.liste.splice(S.liste.indexOf(e) + 1, 0, k); S.sel = k.id; aenderung(true); } }, 'Duplizieren'),
     el('button', { class: 'klein', onclick: () => verschiebe(e, -1) }, '↑'),
@@ -416,6 +365,7 @@ function zeichneEditor() {
     el('button', { class: 'klein gefahr', onclick: () => { const i = S.liste.indexOf(e); S.liste.splice(i, 1); S.sel = (S.liste[i] || S.liste[i - 1] || {}).id; aenderung(true); } }, 'Löschen')));
 }
 function verschiebe(e, d) { const i = S.liste.indexOf(e), j = i + d; if (j < 0 || j >= S.liste.length) return; [S.liste[i], S.liste[j]] = [S.liste[j], S.liste[i]]; aenderung(); }
+Bedienung.beimKlappen(() => { zeichneEditor(); zeichneEinst(); });
 let renderTimer;
 function aenderung(editorNeu) {
   speichern();
@@ -424,11 +374,13 @@ function aenderung(editorNeu) {
   renderTimer = setTimeout(() => { zeichneListe(); zeige3D(); }, 120);
 }
 
-function zeichneEinst() {
+function zeichneEinst() { zeichneEinst_(); Bedienung.aufruesten($('#einst')); }
+function zeichneEinst_() {
   const b = $('#einst'); b.innerHTML = '';
   const E = S.einst;
   const neu = (k, v) => { E[k] = v; aenderung(); };
-  $('#einstTitel').textContent = S.modus === 'bins' ? 'Einstellungen für alle Behälter' : S.modus === 'platten' ? 'Einstellungen für Schubladen' : 'Einstellungen für alle Etiketten';
+  b.dataset.kurz = 'Schrift, Farben, Drucker'.slice(S.modus === 'etiketten' ? 0 : 9);
+  b.dataset.titel = S.modus === 'bins' ? 'Für alle Behälter' : S.modus === 'platten' ? 'Für alle Schubladen' : 'Für alle Etiketten';
   if (S.modus === 'platten') { zeichnePlattenEinst(b); return; }
   if (S.modus === 'bins') {
     const BE = S.binEinst, neuB = (k, v) => { BE[k] = v; aenderung(); };
@@ -437,11 +389,11 @@ function zeichneEinst() {
     b.append(el('div', { class: 'hinweis', style: 'grid-column:1/-1' }, 'Ist die Randfarbe anders als die Behälterfarbe, wird der obere Rand ein eigenes Teil (Filament 2).'));
     b.append(feld('Höhe Farbrand (mm)', el('input', { type: 'number', step: '0.05', min: 0.5, max: 8, value: BE.Top_Edge_Color_Height }), ev => neuB('Top_Edge_Color_Height', +ev.target.value || 1)));
     b.append(feld('Drucker (Plattenmitte)', sel(Object.keys(DRUCKER), E.drucker, k => DRUCKER[k].name), ev => neu('drucker', ev.target.value)));
-    b.append(haken('gewähltes Etikett in der Vorschau einsetzen', BE.etikettZeigen, v => neuB('etikettZeigen', v)));
-    b.append(haken('zugeordnete Etiketten mitexportieren', BE.etikettenMit, v => neuB('etikettenMit', v)));
+    b.append(haken('Gewähltes Etikett in der Vorschau', BE.etikettZeigen, v => neuB('etikettZeigen', v)));
+    b.append(haken('Zugeordnete Etiketten mitspeichern', BE.etikettenMit, v => neuB('etikettenMit', v)));
     return;
   }
-  b.append(feld('Etikettbreite', sel(['1', '2', '3'], String(E.Y_units), v => `${v} Einheit${v === '1' ? '' : 'en'} (${laengeAusY(+v) + 2} mm)`), ev => neu('Y_units', +ev.target.value)));
+  b.append(feld('Etikettbreite', sel(['1', '2', '3'], String(E.Y_units), v => `${v} Einheit${v === '1' ? '' : 'en'} (${String(laengeAusY(+v) + 2).replace('.', ',')} mm)`), ev => neu('Y_units', +ev.target.value)));
   b.append(feld('Schrift', sel(Object.keys(FONTS), E.font, k => FONTS[k][0]), ev => { neu('font', ev.target.value); zeichneEinst(); }));
   const f = FONTS[E.font] || FONTS['noto-sans-sc'];
   const stile = [...f[2].map(w => w + ''), ...f[3].map(w => w + 'i')];
@@ -454,7 +406,7 @@ function zeichneEinst() {
   b.append(feld('Icon-Länge', sel(['Fixed', 'Real length'], E.Icon_length, v => v === 'Fixed' ? 'fest (passt immer)' : 'echte Länge'), ev => neu('Icon_length', ev.target.value)));
   b.append(feld('Farbe Etikett', el('input', { type: 'color', value: E.farbeEtikett }), ev => neu('farbeEtikett', ev.target.value)));
   b.append(feld('Farbe Inhalt', el('input', { type: 'color', value: E.farbeInhalt }), ev => neu('farbeInhalt', ev.target.value)));
-  b.append(el('h3', {}, 'Settings for nerds'));
+  b.append(el('h3', { 'data-kurz': `${E.width} × ${E.height} mm`.replace(/\./g, ',') }, 'Settings for nerds'));
   b.append(feld('Breite (mm)', el('input', { type: 'number', step: '0.1', min: 8, max: 20, value: E.width }), ev => neu('width', +ev.target.value || 11.5)));
   b.append(feld('Dicke (mm)', el('input', { type: 'number', step: '0.1', min: 0.4, max: 3, value: E.height }), ev => neu('height', +ev.target.value || 0.8)));
   b.append(feld('Eckenradius (mm)', el('input', { type: 'number', step: '0.1', min: 0.1, max: 4, value: E.radius }), ev => neu('radius', +ev.target.value || 0.9)));
@@ -466,9 +418,10 @@ function zeichneEinst() {
 // ---------- Behälter ----------
 function modusSetzen(m, still) {
   S.modus = m;
-  $('#mEtik').classList.toggle('aktiv', m === 'etiketten'); $('#mBins').classList.toggle('aktiv', m === 'bins'); $('#mPlatten').classList.toggle('aktiv', m === 'platten');
+  $('#mEtik').setAttribute('aria-pressed', String(m === 'etiketten')); $('#mBins').setAttribute('aria-pressed', String(m === 'bins')); $('#mPlatten').setAttribute('aria-pressed', String(m === 'platten'));
+  $('#listeTitel').textContent = m === 'bins' ? 'Alle Behälter' : m === 'platten' ? 'Alle Schubladen' : 'Alle Etiketten';
   document.querySelectorAll('.nurEtik').forEach(x => x.style.display = m !== 'etiketten' ? 'none' : '');
-  $('#bNeu').textContent = m === 'bins' ? '+ Behälter' : m === 'platten' ? '+ Schublade' : '+ Etikett';
+  $('#bNeu').textContent = m === 'bins' ? 'Neuer Behälter' : m === 'platten' ? 'Neue Schublade' : 'Neues Etikett';
   letzteLaenge = -1; offeneWahl = null;
   if (!still) { speichern(); zeichneListe(); zeichneEditor(); zeichneEinst(); requestAnimationFrame(() => setTimeout(zeige3D)); }
 }
@@ -505,34 +458,35 @@ function zeichneBinListe() {
       binSvg(b), el('div', { class: 'info' }, el('b', {}, binTitel(b)), binBeschr(b)),
       (+b.anzahl > 1) ? el('span', { class: 'anz' }, '×' + b.anzahl) : ''));
   }
-  if (!S.bins.length) box.append(el('p', { class: 'hinweis', style: 'padding:14px' }, 'Noch keine Behälter – „+ Behälter“ antippen.'));
-  $('#zaehler').textContent = `${summe} Behälter`;
+  if (!S.bins.length) box.append(el('p', { class: 'hinweis', style: 'padding:14px' }, 'Noch keine Behälter – „Neuer Behälter“ antippen.'));
+  $('#kListe').textContent = `${summe} Behälter`;
 }
 function zahl(text, wert, attrs, cb) { return feld(text, el('input', { type: 'number', value: wert, ...attrs }), ev => { const v = parseFloat(ev.target.value); if (!isNaN(v)) cb(v); }); }
 function haken(text, wert, cb) { const c = el('input', { type: 'checkbox', checked: !!wert }); c.addEventListener('change', () => cb(c.checked)); return el('label', { class: 'check' }, c, text); }
-function zeichneBinEditor() {
+function zeichneBinEditor() { zeichneBinEditor_(); Bedienung.aufruesten($('#editor')); }
+function zeichneBinEditor_() {
   const ed = $('#editor'); ed.innerHTML = '';
   const b = S.bins.find(x => x.id === S.binSel);
   if (!b) { ed.append(el('p', { class: 'hinweis' }, 'Kein Behälter gewählt.')); return; }
   const neu = (k, v, voll) => { b[k] = v; aenderung(voll); };
-  ed.append(el('h3', {}, 'Größe'));
+  ed.append(el('h3', { 'data-kurz': binTitel(b) }, 'Größe'));
   ed.append(zahl('Breite (Raster à 42 mm)', b.Bin_Width, { step: 0.5, min: 0.5, max: 8 }, v => neu('Bin_Width', v)));
   ed.append(zahl('Tiefe (Raster à 42 mm)', b.Bin_Depth, { step: 0.5, min: 0.5, max: 8 }, v => neu('Bin_Depth', v)));
   ed.append(zahl(+b.Height_Mode === 0 ? 'Höhe (Einheiten à 7 mm)' : 'Höhe (mm)', b.Bin_Height, { step: +b.Height_Mode === 0 ? 1 : 0.5, min: 1, max: 300 }, v => neu('Bin_Height', v)));
   ed.append(feld('Höhenangabe', sel(['0', '1', '2'], String(b.Height_Mode), v => HOEHENMODUS[+v]), ev => neu('Height_Mode', +ev.target.value, true)));
-  if (+b.Height_Mode !== 0) ed.append(haken('auf 7-mm-Raster runden', b.Snap_Height_To_Grid, v => neu('Snap_Height_To_Grid', v)));
-  ed.append(el('h3', {}, 'Fächer'));
+  if (+b.Height_Mode !== 0) ed.append(haken('Auf 7-mm-Raster runden', b.Snap_Height_To_Grid, v => neu('Snap_Height_To_Grid', v)));
+  ed.append(el('h3', { 'data-kurz': `${b.Compartments_Left_To_Right} × ${b.Compartments_Front_To_Back}` }, 'Fächer'));
   ed.append(zahl('Fächer links → rechts', b.Compartments_Left_To_Right, { step: 1, min: 0, max: 12 }, v => neu('Compartments_Left_To_Right', Math.round(v))));
   ed.append(zahl('Fächer vorn → hinten', b.Compartments_Front_To_Back, { step: 1, min: 0, max: 12 }, v => neu('Compartments_Front_To_Back', Math.round(v))));
-  ed.append(feld(`Griffmulde (${Math.round(b.Scoop_Size * 100)} %)`, el('input', { type: 'range', min: 0, max: 1, step: 0.1, value: b.Scoop_Size }), ev => { neu('Scoop_Size', +ev.target.value); ev.target.parentElement.firstChild.textContent = `Griffmulde (${Math.round(ev.target.value * 100)} %)`; }));
+  ed.append(feld('Griffmulde', el('input', { type: 'range', min: 0, max: 1, step: 0.1, 'data-mal': 100, 'data-einheit': '%', value: b.Scoop_Size }), ev => neu('Scoop_Size', +ev.target.value)));
   ed.append(haken('Etikettenhalter (Clip-Etikett)', b.Label_Holder, v => neu('Label_Holder', v, true)));
-  ed.append(el('h3', {}, 'Rand & Boden'));
+  ed.append(el('h3', { 'data-kurz': LOECHER[+b.Base_Hole_Style] }, 'Rand und Boden'));
   ed.append(feld('Oberer Rand', sel(['0', '1', '2'], String(b.Top_Lip_Style), v => LIPPE[+v]), ev => neu('Top_Lip_Style', +ev.target.value, true)));
   ed.append(feld('Löcher im Boden', sel(['0', '1', '2', '3'], String(b.Base_Hole_Style), v => LOECHER[+v]), ev => neu('Base_Hole_Style', +ev.target.value, true)));
   if (+b.Base_Hole_Style > 0) ed.append(haken('Löcher nur an den Außenecken', b.Corner_Holes_Only, v => neu('Corner_Holes_Only', v)));
   ed.append(zahl('Anzahl Drucke', b.anzahl || 1, { step: 1, min: 1, max: 99 }, v => neu('anzahl', Math.max(1, Math.round(v)))));
   if (b.Label_Holder && [1, 2, 3].includes(+b.Bin_Width)) {
-    ed.append(el('h3', {}, 'Etiketten'));
+    ed.append(el('h3', { 'data-kurz': (b.etiketten || []).filter(Boolean).length ? 'zugeordnet' : 'keine' }, 'Etiketten zuordnen'));
     const reihen = Math.max(1, +b.Compartments_Front_To_Back | 0);
     b.etiketten = b.etiketten || [];
     for (let j = 0; j < reihen; j++) {
@@ -544,8 +498,9 @@ function zeichneBinEditor() {
     if (+b.Height_Mode === 0 && b.Bin_Height < 3) ed.append(el('div', { class: 'warnung' }, 'Unter 3 Einheiten Höhe gibt es keine Lasche – das Etikett hat dann keinen Halt.'));
     const w = +b.Bin_Width;
     if (![1, 2, 3].includes(w)) ed.append(el('div', { class: 'warnung' }, `Für ${w} Raster Breite gibt es kein fertiges Etikett (Etiketten gibt es für 1, 2 und 3 Raster). Die Tasche ist ${(w * 42 - 6.2).toFixed(1)} mm lang.`));
-    else ed.append(el('div', { class: 'hinweis', style: 'grid-column:1/-1' }, `Passendes Etikett: Etikettbreite ${w} Einheit${w > 1 ? 'en' : ''} (${laengeAusY(w) + 2} mm).`));
+    else ed.append(el('div', { class: 'hinweis', style: 'grid-column:1/-1' }, `Passendes Etikett: Etikettbreite ${w} Einheit${w > 1 ? 'en' : ''} (${String(laengeAusY(w) + 2).replace('.', ',')} mm).`));
   }
+  ed.append(el('h3', { 'data-kurz': 'verschieben, löschen' }, 'Eintrag'));
   ed.append(el('div', { class: 'aktionen' },
     el('button', { class: 'klein', onclick: () => { const k = { ...b, id: neueId() }; S.bins.splice(S.bins.indexOf(b) + 1, 0, k); S.binSel = k.id; aenderung(true); } }, 'Duplizieren'),
     el('button', { class: 'klein', onclick: () => { const i = S.bins.indexOf(b), j = i - 1; if (j >= 0) { [S.bins[i], S.bins[j]] = [S.bins[j], S.bins[i]]; aenderung(); } } }, '↑'),
@@ -568,7 +523,7 @@ async function zeigeBin3D() {
     const d = Math.max(groesse3 * 1.25, hoehe) * 2.4 + 40;
     cam.position.set(-d * 0.42, -d * 0.78, d * 0.7); ctr.target.set(0, 0, hoehe * 0.45);
   }
-  $('#status').textContent = `${(b.Bin_Width * 42 - 0.5).toFixed(1)} × ${(b.Bin_Depth * 42 - 0.5).toFixed(1)} × ${r.oben.toFixed(1)} mm · ${Math.round(performance.now() - t0)} ms`;
+  $('#status').textContent = `${(b.Bin_Width * 42 - 0.5).toFixed(1).replace('.', ',')} × ${(b.Bin_Depth * 42 - 0.5).toFixed(1).replace('.', ',')} × ${r.oben.toFixed(1).replace('.', ',')} mm`;
 }
 function anordnenBoxen(groessen, breite) {
   // Regal-Packung: Reihen von links nach rechts, 6 mm Abstand
