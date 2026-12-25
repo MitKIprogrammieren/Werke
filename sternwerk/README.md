@@ -11,7 +11,7 @@ Web-App auf dem Proxmox-NUC (Port 8144, Reiter im Generatorwerk) für drei 3D-ge
 
 - `src/stern.js` – Geometrie (Browser und Node, braucht manifold-3d 4.0.0), `src/app.html` – Oberfläche
 - `build.py` – baut daraus `index.html` (eine Datei)
-- `server.py` – kleiner Server im Stack `generatorwerk`
+- `server.py` – kleiner Server im eigenen Stack `sternwerk`
 
 Nach Änderungen in `src/` immer `python3 sternwerk/build.py` ausführen und `index.html` mit committen.
 Test: `node tools/sternwerk_test.mjs sternwerk <node_modules mit manifold-3d 4.x> laut`

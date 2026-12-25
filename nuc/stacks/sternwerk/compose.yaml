@@ -1,0 +1,28 @@
+# Stack „sternwerk“ – Generator für Leuchtsterne, erscheint als Reiter im Generatorwerk.
+# server.py kommt beim Start aus dem Werke-Repo; ohne Internet läuft die zuletzt geladene Fassung weiter.
+name: sternwerk
+services:
+  sternwerk:
+    image: python:3.12-alpine
+    command:
+      - sh
+      - -c
+      - |
+        python -c "import urllib.request as u; d=u.urlopen('https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/sternwerk/server.py',timeout=20).read(); compile(d,'server.py','exec'); open('/daten/server.py','wb').write(d)" || echo "GitHub nicht erreichbar, nehme die letzte Fassung"
+        exec python -u /daten/server.py
+    ports:
+      - "8144:8144"
+    volumes:
+      - /opt/stacks/sternwerk/daten:/daten
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8144
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8144/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 128m
+    restart: unless-stopped

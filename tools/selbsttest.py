@@ -163,11 +163,9 @@ def sternwerk_pruefen():
     open(tmp, "w", encoding="utf-8").write(skript[0] if skript else "")
     r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
     pruefe("Sternwerk: Seite ist gültiges JavaScript", bool(skript) and r.returncode == 0, r.stderr[-600:])
-    quelle = open(os.path.join(ordner, "server.py"), encoding="utf-8").read()
-    stack = open(os.path.join(REPO, "nuc", "stacks", "generatorwerk", "compose.yaml"), encoding="utf-8").read()
-    eingerueckt = "".join(("      " + z if z.strip() else "") + "\n" for z in quelle.rstrip("\n").split("\n"))
-    pruefe("Sternwerk: Stack generatorwerk enthält server.py und Port 8144", eingerueckt in stack and '"8144:8144"' in stack and stack.index('\n  sternwerk:\n') < stack.index('\nconfigs:\n'),
-           "server.py in nuc/stacks/generatorwerk/compose.yaml unter sternwerk_server nachziehen")
+    r = subprocess.run([sys.executable, "-m", "py_compile", os.path.join(ordner, "server.py")], capture_output=True, text=True)
+    stack = open(os.path.join(REPO, "nuc", "stacks", "sternwerk", "compose.yaml"), encoding="utf-8").read()
+    pruefe("Sternwerk: Stack lädt server.py, Port 8144", r.returncode == 0 and '"8144:8144"' in stack and "sternwerk/server.py" in stack, r.stderr[-400:])
     nm = None
     for wurzel in (os.path.join(REPO, "tools", "node_modules"), os.environ.get("NODE_PATH", "")):
         k = os.path.join(wurzel, "manifold-3d", "package.json") if wurzel else ""
