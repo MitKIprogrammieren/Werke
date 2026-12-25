@@ -430,6 +430,15 @@ window.Bedienung = (() => {
     zeige();
   }
 
+  // Erst den gedrückten Knopf zeigen, dann rechnen: nachMalen startet die Arbeit nach dem nächsten Bild, erledigen holt sie sofort nach
+  let arbeit = null;
+  function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+  function nachMalen(f) {
+    arbeit = f;
+    const los = () => { if (arbeit === f) erledigen(); };
+    requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+  }
+
   let neuZeichnen = null;
   function klappen(b) {
     const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
@@ -455,7 +464,7 @@ window.Bedienung = (() => {
   }
 
   // Andere Werke: Auswahl am Namen. Auf der Werke-Startseite wechselt sie den Reiter, sonst direkt die Seite.
-  const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
+  const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Sternwerk', 8144], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
   function wechsler() {
     const h = document.querySelector('.kopf h1'), name = h.textContent.trim();
     if (window.claude) return;
@@ -477,7 +486,7 @@ window.Bedienung = (() => {
   }
   zahlenfelder(); wechsler(); auge();
   return {
-    zeige, aufruesten, mitziehen,
+    zeige, aufruesten, mitziehen, nachMalen, erledigen,
     felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
     beimKlappen: (f) => { neuZeichnen = f; },
     oeffne: (titel) => { offen = titel; },

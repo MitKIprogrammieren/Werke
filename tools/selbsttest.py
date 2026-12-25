@@ -149,6 +149,38 @@ def kistenwerk_pruefen():
     pruefe("Kistenwerk baut Kisten in allen Fußformen als geschlossenes Netz", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
 
 
+def sternwerk_pruefen():
+    """Sternwerk: index.html passt zu src/, die Seite ist gültiges JavaScript, der Stack liefert server.py aus, Sterne werden sauber gebaut."""
+    print("Sternwerk")
+    ordner = os.path.join(REPO, "sternwerk")
+    vorher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    subprocess.run([sys.executable, os.path.join(ordner, "build.py")], capture_output=True)
+    nachher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    pruefe("Sternwerk: index.html ist aus src/ gebaut", vorher == nachher, "python3 sternwerk/build.py ausführen und index.html mitcommitten")
+    import re as _re
+    skript = _re.findall(r'<script type="module">(.*?)</script>', nachher, _re.S)
+    tmp = os.path.join(tempfile.gettempdir(), "sternwerk_check.mjs")
+    open(tmp, "w", encoding="utf-8").write(skript[0] if skript else "")
+    r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+    pruefe("Sternwerk: Seite ist gültiges JavaScript", bool(skript) and r.returncode == 0, r.stderr[-600:])
+    quelle = open(os.path.join(ordner, "server.py"), encoding="utf-8").read()
+    stack = open(os.path.join(REPO, "nuc", "stacks", "generatorwerk", "compose.yaml"), encoding="utf-8").read()
+    eingerueckt = "".join(("      " + z if z.strip() else "") + "\n" for z in quelle.rstrip("\n").split("\n"))
+    pruefe("Sternwerk: Stack generatorwerk enthält server.py und Port 8144", eingerueckt in stack and '"8144:8144"' in stack and stack.index('\n  sternwerk:\n') < stack.index('\nconfigs:\n'),
+           "server.py in nuc/stacks/generatorwerk/compose.yaml unter sternwerk_server nachziehen")
+    nm = None
+    for wurzel in (os.path.join(REPO, "tools", "node_modules"), os.environ.get("NODE_PATH", "")):
+        k = os.path.join(wurzel, "manifold-3d", "package.json") if wurzel else ""
+        if k and os.path.exists(k) and json.load(open(k)).get("version", "").startswith("4."):
+            nm = wurzel
+            break
+    if not nm:
+        print("  (Geometrie-Test übersprungen – er braucht manifold-3d 4.x: NODE_PATH auf einen Ordner mit  npm i manifold-3d@4.0.0  setzen)")
+        return
+    r = subprocess.run(["node", os.path.join(REPO, "tools", "sternwerk_test.mjs"), ordner, nm], capture_output=True, text=True, cwd=os.path.join(REPO, "tools"))
+    pruefe("Sternwerk baut alle Sterne in vielen Größen passend und geschlossen", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
+
+
 def piwerk_befehle_pruefen():
     """Piwerk: System-Befehle stehen oben, Repetier-Befehle nur bei erkanntem Repetier, Skripte sind gültiges bash."""
     print("Piwerk Befehle")
@@ -927,6 +959,7 @@ def main():
     lichtwerk_pruefen()
     backwerk_pruefen()
     kistenwerk_pruefen()
+    sternwerk_pruefen()
     piwerk_befehle_pruefen()
     pulswerk_strom_pruefen()
     pulswerk_wache_pruefen()

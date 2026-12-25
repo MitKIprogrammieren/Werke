@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sternwerk</title>
+<meta name="claude:search" content="Sternwerk ist ein Generator für 3D-gedruckte Leuchtsterne. Man wählt zwischen Sternen mit 12, 20 und 25 Zacken, stellt den Durchmesser ein und sieht den Stern als drehbares 3D-Modell, auch auseinandergezogen und beleuchtet. Magnete, LED-Löcher und Schrauben behalten bei jeder Größe ihre Maße. Die Ausgabe erfolgt als 3MF oder STL. Deutsche Oberfläche, Zackenstern, Weihnachtsstern, Moravian star generator.">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+/*STIL*/
+.sterne{margin:0 0 10px;background:var(--karte)}.sterne button{min-height:46px;font-size:15.5px}
+.liste{margin:0;padding:0;list-style:none;font-size:15px}.liste li{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.liste li+li{border-top:1px solid var(--linie)}.liste b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.liste small{display:block;color:var(--leise);font-size:13.5px}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="kopf">
+    <h1>Sternwerk</h1>
+    <button type="button" class="rund" id="augeKnopf" aria-pressed="false" aria-label="Ansicht einstellen"><svg class="i" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+
+  <section class="buehne" aria-label="Vorschau">
+    <canvas id="ansicht"></canvas>
+    <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
+  </section>
+  <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
+
+  <section class="tafel" aria-label="Einstellungen">
+    <div class="wahl sterne" role="group" aria-label="Stern wählen" style="margin-left:0"><button type="button" data-stern="zwoelf">12 Zacken</button><button type="button" data-stern="zwanzig">20 Zacken</button><button type="button" data-stern="rot">Roter Stern</button></div>
+    <div class="karte nur-werte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGroesse"><span>Größe</span><em id="kGroesse"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gGroesse" hidden>
+          <div class="zeile" id="z_durchmesser"><label for="durchmesser">Durchmesser<small>Spitze bis Spitze</small></label><input type="range" id="durchmesser" min="210" max="400" step="5"></div>
+          <div class="zeile" data-einheit="%" id="z_spitz"><label for="spitz">Zackenform<small>mehr = schlanker</small></label><input type="range" id="spitz" min="80" max="130" step="5"></div>
+          <p class="klein" id="tGroesse"></p>
+          <p class="klein" id="tGleich"></p>
+        </div>
+      </div>
+      <div class="gruppe" id="grMagnete">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gMagnete"><span>Magnete</span><em id="kMagnete"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gMagnete" hidden>
+          <div class="zeile" id="z_magnetD"><label for="magnetD">Durchmesser</label><input type="range" id="magnetD" min="3" max="6" step="0.5"></div>
+          <div class="zeile" id="z_magnetH"><label for="magnetH">Höhe</label><input type="range" id="magnetH" min="1" max="3" step="0.5"></div>
+          <div class="zeile" id="z_spielM"><label for="spielM">Spiel<small>im Kern</small></label><input type="range" id="spielM" min="0" max="0.4" step="0.05"></div>
+          <p class="klein" id="tMagnete"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gPassung"><span>LEDs und Passung</span><em id="kPassung"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gPassung" hidden>
+          <div class="zeile" id="z_led"><label for="led">LED-Loch<small>Durchmesser</small></label><input type="range" id="led" min="11.5" max="13.5" step="0.1"></div>
+          <div class="zeile" id="z_spielZ"><label for="spielZ">Luft zwischen Zacken<small>je Seite</small></label><input type="range" id="spielZ" min="0.05" max="0.4" step="0.05"></div>
+          <div class="zeile" id="z_kabel"><label for="kabel">Kabel außen<small>Durchmesser</small></label><input type="range" id="kabel" min="5.8" max="6.5" step="0.1"></div>
+          <p class="klein">Miss ein LED-Pixel deiner Kette nach und druck zuerst eine einzelne Zacke, bevor du alles druckst.</p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gTeile"><span>Druckteile</span><em id="kTeile"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gTeile" hidden>
+          <ul class="liste" id="lTeile"></ul>
+          <p class="klein" id="tTeile"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gKauf"><span>Kaufteile</span><em id="kKauf"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gKauf" hidden>
+          <ul class="liste" id="lKauf"></ul>
+          <p class="klein">Stell in WLED höchstens 500 mA ein und erhöhe den Wert nie, sonst wird der Kern zu warm. Verkabelung und Aufhängung stehen Schritt für Schritt unter „Bauen“ im <a id="aBauen" target="_blank" rel="noopener" style="color:var(--akzent)">3D-Modell des Sterns</a>.</p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDatei"><span>Speichern</span><em id="kDatei"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gDatei" hidden>
+          <div class="knopfreihe" role="group" aria-label="Was speichern"><button type="button" data-was="alles">Alles</button><button type="button" data-was="kern">Nur Kern</button><button type="button" data-was="zacken">Nur Zacken</button><button type="button" data-was="probe">Probedruck</button></div>
+          <div class="wahl" role="group" aria-label="Druckbett"><button type="button" data-bett="180">Bett 180</button><button type="button" data-bett="256">Bett 256</button><button type="button" data-bett="320">Bett 320</button></div>
+          <p class="klein" id="tDatei"></p>
+        </div>
+      </div>
+    </div>
+    <div class="karte nur-ansicht">
+      <div class="innen lose">
+        <div class="wahl" role="group" aria-label="Licht"><button type="button" data-licht="aus">Licht aus</button><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Bunt</button></div>
+        <div class="schieber"><label for="weit">Auseinanderziehen</label><output id="oWeit"></output><input type="range" id="weit" min="0" max="100" step="1"></div>
+        <p class="klein" style="margin:12px 0 4px">Farbe der Zacken</p>
+        <div class="farben" role="group" aria-label="Farbe der Zacken"><button type="button" data-farbe="#f3ecd9" style="--f:#f3ecd9" aria-label="Naturweiß"></button><button type="button" data-farbe="#b3121d" style="--f:#b3121d" aria-label="Rot"></button><button type="button" data-farbe="#e0a41b" style="--f:#e0a41b" aria-label="Gelb"></button><button type="button" data-farbe="#2f7d4f" style="--f:#2f7d4f" aria-label="Grün"></button><button type="button" data-farbe="#2a5db0" style="--f:#2a5db0" aria-label="Blau"></button></div>
+        <div class="knopfreihe"><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
+        <p class="klein">Das gilt nur für die Vorschau. Farbiges Filament lässt fast nur seine eigene Farbe durch: Für bunte Zacken nimm Weiß.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="speichern">
+    <p class="meldung" id="meldung" role="status"></p>
+    <div class="leiste">
+      <button type="button" class="haupt" id="b3mf" disabled><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+      <button type="button" id="bStl" aria-label="STL speichern" disabled>STL</button>
+    </div>
+  </div>
+</main>
+
+<script src="./cdn/npm/three@0.128.0/build/three.min.js"></script>
+<script src="./cdn/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*STERN*/
+</script>
+<script>
+/*BEDIENUNG*/
+</script>
+<script type="module">
+// Oberfläche: hält die Einstellungen, baut den Stern neu und zeichnet die Vorschau.
+const $ = (id) => document.getElementById(id);
+const Stern = window.Stern, THREE = window.THREE;
+const FELDER = ['spitz', 'magnetD', 'magnetH', 'spielM', 'led', 'spielZ', 'kabel'];
+const DICHTE = 1.27; // g/cm³, PETG
+const MODELL = { zwoelf: 'https://claude.ai/artifact/33LbEJzs1QoJA7N8fPhK6U', zwanzig: 'https://claude.ai/artifact/9tzbk4CY9BYF95qfMKBoC7', rot: 'https://claude.ai/artifact/16VYvi5cnfAkV1v1sNWRaj' };
+
+let zustand = Object.assign({}, Stern.STANDARD, { kabel: 6.4 }), sicht = { licht: 'aus', weit: 0, farben: {}, was: 'alles', bett: '256' };
+let M = null, bau = null, fehlerText = '', status = '', speicher = null;
+let szene, kamera, renderer, steuerung, gruppe = null, himmel, lampen = [];
+
+const de = (x, n) => x.toFixed(n).replace('.', ',');
+const S = () => Stern.STERNE[zustand.stern];
+const farbeZ = () => sicht.farben[zustand.stern] || S().farbe;
+const zeigen = (attr, wert) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === wert)));
+
+function zeigeWerte() {
+  const z = zustand, r = $('durchmesser');
+  zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett);
+  r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
+  FELDER.forEach((k) => { $(k).value = z[k]; });
+  $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %';
+  $('grMagnete').hidden = z.stern !== 'zwoelf'; $('z_kabel').hidden = z.stern !== 'rot';
+  $('aBauen').href = MODELL[z.stern];
+  Bedienung.zeige(); kurzwerte();
+}
+
+function auswahl() {
+  const t = bau.teile, w = sicht.was;
+  if (w === 'kern') return t.filter((x) => x.art === 'kern');
+  if (w === 'zacken') return t.filter((x) => x.art === 'zacke');
+  // Probedruck: eine Zacke zum Testen von Passung, Magneten und Licht
+  if (w === 'probe') return t.filter((x) => x.id === 'zacke' || x.id === 'quadrat').map((x) => Object.assign({}, x, { anzahl: 1 }));
+  return t;
+}
+const gewicht = (l) => l.reduce((s, t) => s + t.netz.volumen * t.anzahl, 0) / 1000 * DICHTE;
+
+function kurzwerte() {
+  const z = zustand, W = Bedienung.wert;
+  W('kGroesse', fehlerText ? 'geht nicht' : de(z['d_' + z.stern] / 10, 1) + ' cm', !!fehlerText);
+  W('kMagnete', de(z.magnetD, 1).replace(',0', '') + ' × ' + de(z.magnetH, 1).replace(',0', '') + ' mm');
+  W('kPassung', 'LED ' + de(z.led, 1) + ' mm');
+  if (!bau) return;
+  W('kTeile', bau.teile.reduce((s, t) => s + t.anzahl, 0) + ' Stück');
+  W('kKauf', S().pixel + ' LEDs' + (z.stern === 'zwoelf' ? ', 120 Magnete' : ''));
+  W('kDatei', { alles: 'Alles', kern: 'Nur Kern', zacken: 'Nur Zacken', probe: 'Probedruck' }[sicht.was]);
+}
+
+const punkt = (name, wert, klein) => { const l = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'); s.textContent = name; b.textContent = wert; if (klein) { const k = document.createElement('small'); k.textContent = klein; s.append(k); } l.append(s, b); return l; };
+
+function platten() { const b = +sicht.bett - 6; return Stern.platten(auswahl(), b, b, 5); }
+function hinweise() {
+  const z = zustand, m = bau.masse;
+  $('tGroesse').textContent = 'Der Kern misst ' + de(m.kern / 10, 1) + ' cm, die Zacken sind ' + de(m.L / 10, 1) + ' cm lang.' + (m.kernFest ? ' Kleiner wird der Kern nicht, damit LEDs und Kabel hineinpassen. Kürzer werden nur die Zacken.' : '');
+  $('tGleich').textContent = 'Bei jeder Größe gleich bleiben ' + { zwoelf: 'Magnetfächer, LED-Löcher, Schrauben, USB-C-Ausschnitt und Wandstärken.', zwanzig: 'LED-Löcher, Steckkragen, Schrauben, USB-C-Ausschnitt und Wandstärken.', rot: 'LED-Löcher, Steckkragen, Schrauben, Stecker, Kabeltülle in der Höhe und Wandstärken.' }[z.stern] + (z['d_' + z.stern] > 300 ? ' Über 30 cm ist mit einer LED je Zacke mit weniger Licht zu rechnen. Halt und Aufhängung sind für 25 cm ausgelegt, größer ist nicht erprobt.' : '');
+  $('tMagnete').textContent = 'Gebraucht werden 120 Magnete: 5 je Zacke und 5 je Kernfläche. Sie sitzen immer gleich, Zacken passen aber nur auf einen Kern derselben Größe. Halte kleine Magnete von Kindern fern, verschluckt sind sie gefährlich.';
+  $('lTeile').replaceChildren(...bau.teile.map((t) => { const g = Stern.gedreht(t.netz, t.druck).groesse; return punkt(t.name, t.anzahl + ' ×', g.map((x) => de(x, 0)).join(' × ') + ' mm, je ' + de(t.netz.volumen / 1000 * DICHTE, 0) + ' g'); }));
+  $('tTeile').textContent = 'Kern in PETG drucken, PLA wird in der Wärme der LEDs weich. Zacken mit 2 Wänden.' + (z.stern === 'zwoelf' ? ' Alle Teile sind so gedacht, dass sie ohne Stützen drucken.' : z.stern === 'rot' ? ' Kern und Deckel brauchen Stützen, Zacken und Tülle nicht.' : ' Der Kern braucht innen wenig, der Deckel etwas Stütze.');
+  const k = [['LED-Pixel 12 mm, 5 V', S().pixel, 'fertig verdrahtete Kette']];
+  if (z.stern === 'zwoelf') k.push(['Magnete ' + de(z.magnetD, 1).replace(',0', '') + ' × ' + de(z.magnetH, 1).replace(',0', '') + ' mm', 120, ''], ['Schrauben M3, Senkkopf', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
+  if (z.stern === 'zwanzig') k.push(['Schrauben M3 × 12', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
+  if (z.stern === 'rot') k.push(['Schrauben M3 × 12', 6, ''], ['Einbaustecker SP13, 3-polig', 1, 'Weipu SP1312/P3, mit Stiften'], ['Kabelstecker SP13, 3-polig', 1, 'Weipu SP1310/S3 I, mit Löchern'], ['Kabel 3-adrig, ' + de(z.kabel, 1) + ' mm', '2 m', 'Kleinspannung, für draußen']);
+  k.push(['ESP mit WLED', 1, ''], ['Sicherung 1,1 A, rückstellend', 1, 'in die Plusleitung'], ['Netzteil 5 V, 1 A', 1, 'kein stärkeres nehmen']);
+  $('lKauf').replaceChildren(...k.map((x) => punkt(x[0], typeof x[1] === 'number' ? x[1] + ' ×' : x[1], x[2])));
+  const p = platten(), n = auswahl().reduce((s, t) => s + t.anzahl, 0), eng = p.plan.some((x) => !x.passt), td = $('tDatei');
+  td.classList.toggle('fehler', eng);
+  td.textContent = eng ? 'Mindestens ein Teil ist größer als dieses Druckbett. Nimm ein größeres Bett oder einen kleineren Stern.' : n + (n === 1 ? ' Teil, ' : ' Teile, ') + 'rund ' + de(gewicht(auswahl()), 0) + ' g, etwa ' + p.anzahl + (p.anzahl === 1 ? ' Platte.' : ' Platten.') + ' Die 3MF enthält alle Teile in Drucklage. Im Slicer einmal „Anordnen“ wählen, dann verteilt er sie auf die Platten. STL kommt als ZIP mit einer Datei je Teil.';
+}
+function meldungen() { const m = $('meldung'); m.classList.toggle('fehler', !!fehlerText); m.textContent = fehlerText || status; }
+
+function baue() {
+  if (!M) return;
+  const t0 = performance.now(); let neu;
+  try { neu = Stern.erzeuge(M, zustand); }
+  catch (e) {
+    fehlerText = e && e.stern ? e.message : 'Diese Einstellung lässt sich nicht bauen. Nimm die letzte Änderung zurück.';
+    if (!e || !e.stern) console.error(e);
+    if (bau) fehlerText += ' Die Vorschau zeigt noch den letzten gültigen Stern.';
+    $('b3mf').disabled = $('bStl').disabled = true; kurzwerte(); meldungen(); return;
+  }
+  fehlerText = ''; status = ''; bau = neu;
+  $('aGroesse').textContent = 'Ø ' + de(bau.masse.D / 10, 1) + ' cm';
+  $('aGewicht').textContent = 'rund ' + de(gewicht(bau.teile), 0) + ' g Druck';
+  $('b3mf').disabled = $('bStl').disabled = !speicher;
+  hinweise(); kurzwerte(); meldungen(); szeneBauen();
+  console.debug('Stern gebaut in', Math.round(performance.now() - t0), 'ms');
+}
+
+// Vorschau: jedes Teil an seinem Platz, Zacken lassen sich nach außen ziehen
+function szeneBauen() {
+  if (!szene || !bau) return;
+  if (gruppe) { szene.remove(gruppe); gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  gruppe = new THREE.Group(); let nr = 0;
+  bau.teile.forEach((t) => {
+    const roh = new THREE.BufferGeometry();
+    roh.setAttribute('position', new THREE.BufferAttribute(t.netz.pos, 3)); roh.setIndex(new THREE.BufferAttribute(t.netz.idx, 1));
+    const geo = roh.toNonIndexed(); geo.computeVertexNormals(); roh.dispose();
+    const kanten = new THREE.EdgesGeometry(geo, 24);
+    t.orte.forEach((o) => {
+      const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
+      const k = new THREE.Mesh(geo, mat), l = new THREE.LineSegments(kanten, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })), g = new THREE.Group();
+      k.matrixAutoUpdate = false; k.matrix.fromArray(o); l.matrixAutoUpdate = false; l.matrix.fromArray(o);
+      g.add(k, l); g.userData = { art: t.art, id: t.id, nr: t.art === 'zacke' ? nr++ : 0, weg: t.art === 'zacke' ? new THREE.Vector3(o[8], o[9], o[10]) : new THREE.Vector3(0, 0, { oben: 1, deckel: 1, tuelle: 1.75, klemme: 1.4, unten: 0, kern: 0, traeger: 0.5 }[t.id] || 0) };
+      gruppe.add(g);
+    });
+  });
+  szene.add(gruppe); faerben(); ziehen();
+}
+function ziehen() {
+  if (!gruppe) return;
+  const w = sicht.weit / 100 * bau.masse.D * 0.42;
+  gruppe.children.forEach((g) => {
+    const u = g.userData, f = w * (u.art === 'zacke' ? 1 : 0.62);
+    g.position.copy(u.weg).multiplyScalar(f);
+  });
+  zeichne();
+}
+function faerben() {
+  if (!gruppe) return;
+  const an = sicht.licht !== 'aus', n = S().pixel, c = new THREE.Color(), basis = new THREE.Color(farbeZ());
+  himmel.intensity = an ? 0.3 : 0.62; lampen.forEach((l, i) => { l.intensity = (an ? 0.25 : 1) * [0.9, 0.35][i]; });
+  gruppe.children.forEach((g) => {
+    const m = g.children[0].material, u = g.userData;
+    m.color.copy(u.art === 'zacke' ? basis : c.set(S().farbe === '#b3121d' ? '#8f0f18' : '#d9cba8'));
+    if (an && u.art === 'zacke') { if (sicht.licht === 'bunt') c.setHSL(u.nr / n, 1, 0.5); else c.set(0xffc36b); m.emissive.copy(c).multiply(basis); m.emissiveIntensity = 0.85; } else m.emissive.set(0);
+    g.children[1].material.opacity = an ? 0.18 : 0.28;
+  });
+  zeichne();
+}
+
+let warte = 0, ansichtNeu = false;
+function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 160); merken(); }
+function gleich(mitAnsicht) { clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht; Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } }); }
+
+function ansichtSetzen(vonUnten) {
+  if (!kamera) return;
+  const r = zustand['d_' + zustand.stern] / 2 * (1 + sicht.weit / 100 * 0.84), hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
+  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.0;
+  kamera.position.set(0.42 * d, -0.84 * d, (vonUnten === true ? -0.5 : 0.34) * d); steuerung.target.set(0, 0, 0); steuerung.update(); zeichne();
+}
+function zeichne() { if (renderer) renderer.render(szene, kamera); }
+function groesse() { const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight; if (!b || !h) return; renderer.setSize(b, h, false); Bedienung.mitziehen(kamera, steuerung.target, b / h); zeichne(); }
+function dreiD() {
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('ansicht'), antialias: true, alpha: true }); } catch (e) { renderer = null; }
+  if (!renderer) return false;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  szene = new THREE.Scene(); kamera = new THREE.PerspectiveCamera(30, 1, 5, 8000); kamera.up.set(0, 0, 1);
+  himmel = new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.62); szene.add(himmel);
+  [[0xffffff, 260, -300, 420], [0xfff0d8, -260, 200, 60]].forEach((l) => { const x = new THREE.DirectionalLight(l[0], 1); x.position.set(l[1], l[2], l[3]); szene.add(x); lampen.push(x); });
+  steuerung = new THREE.OrbitControls(kamera, renderer.domElement); steuerung.addEventListener('change', zeichne);
+  renderer.domElement.addEventListener('webglcontextrestored', zeichne); window.addEventListener('resize', groesse);
+  if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
+  return true;
+}
+
+function name() { return { zwoelf: 'Stern_12_Zacken_', zwanzig: 'Stern_20_Zacken_', rot: 'Stern_rot_25_Zacken_' }[zustand.stern] + Math.round(bau.masse.D) + 'mm' + { alles: '', kern: '_Kern', zacken: '_Zacken', probe: '_Probe' }[sicht.was]; }
+function sagen(t) { status = t; meldungen(); }
+function sichern(art) {
+  if (!speicher) { sagen('Speichern ist in dieser Ansicht nicht möglich.'); return; }
+  if (warte) { clearTimeout(warte); warte = 0; baue(); }
+  Bedienung.erledigen();
+  if (fehlerText || !bau) return;
+  sagen('Die Datei wird erstellt …');
+  setTimeout(() => {
+    const teile = auswahl().map((t) => ({ name: t.name, anzahl: t.anzahl, g: Stern.gedreht(t.netz, t.druck) }));
+    const glatt = (n) => n.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^A-Za-z0-9]+/g, '_');
+    const zip = art === 'stl', datei = name() + (zip ? '_STL.zip' : '.3mf');
+    const daten = zip ? Stern.zip(teile.map((t) => { t.g.pos = t.g.pos.map((v, i) => i % 3 === 2 ? v - t.g.lo[2] : v); return { name: glatt(t.name) + '_' + t.anzahl + 'x.stl', daten: Stern.stl(t.g) }; })) : Stern.dreiMF(teile, name(), platten().plan.map((p) => Object.assign({}, p, { x: p.x + p.platte * (+sicht.bett * 1.2) })));
+    Promise.resolve(speicher.save({ filename: datei, data: new Blob([daten], { type: zip ? 'application/zip' : 'model/3mf' }) }))
+      .then(() => { sagen('Gespeichert: ' + datei); const s = status; setTimeout(() => { if (status === s) sagen(''); }, 6000); })
+      .catch(() => sagen('Das Speichern wurde abgebrochen oder abgelehnt. Tippe noch einmal auf den Knopf.'));
+  }, 30);
+}
+
+function merken() { try { localStorage.setItem('sternwerk.zustand', JSON.stringify({ z: zustand, v: sicht })); } catch (e) { /* ohne Speicher geht es auch */ } }
+function gemerkt() { try { return JSON.parse(localStorage.getItem('sternwerk.zustand') || 'null'); } catch (e) { return null; } }
+
+function start(altDaten) {
+  const alt = (altDaten && altDaten.z) ? altDaten : gemerkt();
+  if (alt && alt.z) for (const k in alt.z) if (k in zustand && typeof alt.z[k] === typeof zustand[k]) zustand[k] = alt.z[k];
+  if (!Stern.STERNE[zustand.stern]) zustand.stern = 'zwoelf';
+  if (alt && alt.v) Object.assign(sicht, alt.v);
+  zeigeWerte();
+  const hat3d = dreiD();
+  if (hat3d) { groesse(); ansichtSetzen(); }
+  $('durchmesser').addEventListener('input', () => { zustand['d_' + zustand.stern] = parseFloat($('durchmesser').value); zeigeWerte(); spaeter(); });
+  $('durchmesser').addEventListener('change', () => ansichtSetzen());
+  FELDER.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
+  const knopf = (attr, tun) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => { tun(b.dataset[attr]); zeigeWerte(); merken(); }));
+  knopf('stern', (w) => { zustand.stern = w; gleich(true); });
+  knopf('licht', (w) => { sicht.licht = w; faerben(); });
+  knopf('farbe', (w) => { sicht.farben[zustand.stern] = w; faerben(); });
+  knopf('was', (w) => { sicht.was = w; if (bau) hinweise(); });
+  knopf('bett', (w) => { sicht.bett = w; if (bau) hinweise(); });
+  $('weit').addEventListener('input', () => { sicht.weit = parseFloat($('weit').value); $('oWeit').textContent = sicht.weit + ' %'; ziehen(); });
+  $('weit').addEventListener('change', () => { merken(); ansichtSetzen(); });
+  $('b3mf').addEventListener('click', () => sichern('3mf')); $('bStl').addEventListener('click', () => sichern('stl'));
+  $('bAnsicht').addEventListener('click', () => { sicht.weit = 0; zeigeWerte(); ziehen(); ansichtSetzen(); }); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
+
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ z: zustand, v: sicht }));
+  if (window.claude && window.claude.use) {
+    window.claude.use('downloads').then((d) => { speicher = d; if (d) $('b3mf').disabled = $('bStl').disabled = !bau || !!fehlerText; else sagen('Speichern ist nur möglich, wenn du die Seite angemeldet in Claude öffnest.'); }).catch(() => {});
+  } else {
+    // auf dem NUC: Datei über einen Download-Link des Browsers ausgeben
+    speicher = { save: (o) => { const a = document.createElement('a'); a.href = URL.createObjectURL(o.data); a.download = o.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return Promise.resolve(); } };
+  }
+
+  // Geometriekern laden: kommt einmal aus dem Netz und danach vom NUC (Zwischenspeicher unter ./cdn/)
+  const hin = $('hinweis3d');
+  import('./cdn/npm/manifold-3d@4.0.0/manifold.js').then(async (kern) => {
+    const modul = await kern.default();
+    modul.setup(); M = modul;
+    hin.hidden = hat3d;
+    if (!hat3d) hin.textContent = 'Die 3D-Vorschau lässt sich auf diesem Gerät nicht starten. Die Maße und die Ausgabe funktionieren trotzdem.';
+    baue();
+    if (hat3d) ansichtSetzen();
+  }).catch((e) => {
+    console.error(e);
+    hin.hidden = false; hin.textContent = 'Der Geometriekern konnte nicht geladen werden. Lade die Seite neu. Beim allerersten Aufruf braucht der NUC dafür Internet.';
+  });
+}
+
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+</script>
+</body>
+</html>

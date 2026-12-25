@@ -382,7 +382,7 @@ const v = kamera.fov * Math.PI / 180, eng = (a) => Math.sin(Math.min(v, 2 * Math
 kamera.position.sub(ziel).multiplyScalar(eng(kamera.aspect) / eng(aspekt)).add(ziel);
 kamera.aspect = aspekt; kamera.updateProjectionMatrix();
 }
-const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
+const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Sternwerk', 8144], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
 function wechsler() {
 const h = document.querySelector('.kopf h1'), name = h.textContent.trim();
 if (window.claude) return;

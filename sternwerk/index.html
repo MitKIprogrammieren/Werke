@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sternwerk</title>
+<meta name="claude:search" content="Sternwerk ist ein Generator für 3D-gedruckte Leuchtsterne. Man wählt zwischen Sternen mit 12, 20 und 25 Zacken, stellt den Durchmesser ein und sieht den Stern als drehbares 3D-Modell, auch auseinandergezogen und beleuchtet. Magnete, LED-Löcher und Schrauben behalten bei jeder Größe ihre Maße. Die Ausgabe erfolgt als 3MF oder STL. Deutsche Oberfläche, Zackenstern, Weihnachtsstern, Moravian star generator.">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+/* Gemeinsamer Stil der Generatoren (SchichtLohn-Stil „Klar“): heller Grund, weiße Karten, ein Grün, hell/dunkel nach Gerät. */
+:root{color-scheme:light;--grund:#f2f2f5;--karte:#fff;--feld:#f0f0f3;--linie:#ececf0;--tinte:#111114;--leise:#62626a;--akzent:#008537;--akzent-tinte:#fff;--warn:#b3261e;--schatten:0 8px 28px rgba(0,0,0,.12);
+--schrift:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}}
+:root[data-theme="dark"]{color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--grund);color:var(--tinte);font:16px/1.35 var(--schrift);letter-spacing:-.011em;-webkit-text-size-adjust:100%;overflow:hidden;accent-color:var(--akzent)}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--akzent) 30%,transparent)}
+
+/* Aufteilung Handy: Kopf, Modell, Einstellungen, Speichern – die Seite selbst scrollt nie, nur die Karte */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(clamp(170px,28vh,250px),1fr) auto minmax(0,auto) auto;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.kopf{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px 0 18px;position:relative;z-index:5}
+.kopf h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.022em}
+.kopf h1 button{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:inherit;letter-spacing:inherit}
+.rund{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--akzent)}
+.rund[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte)}
+.werke{position:absolute;top:50px;left:12px;width:min(280px,calc(100vw - 24px));max-height:calc(100dvh - 70px);overflow:auto;background:var(--karte);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:6px}
+.werke a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
+.werke a[aria-current]{color:var(--akzent);font-weight:600}
+.buehne{position:relative;min-height:0}
+.buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hinweis3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;font-size:15px;color:var(--leise)}
+.masse{display:flex;justify-content:space-between;gap:12px;margin:0;padding:6px 18px 8px;font-size:15px;color:var(--leise);font-variant-numeric:tabular-nums}
+.tafel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;scrollbar-width:none;border-radius:22px}
+.tafel::-webkit-scrollbar{display:none}
+
+/* Karten mit aufklappbaren Gruppen */
+.karte{background:var(--karte);border-radius:22px;overflow:hidden}
+.gruppe+.gruppe{border-top:1px solid var(--linie)}
+.gruppe h2{margin:0;font-size:16px;font-weight:600}
+.zu{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 14px 0 16px;text-align:left;font-weight:600}
+.zu:focus-visible{outline-offset:-3px;border-radius:14px}
+.zu em{margin-left:auto;font-style:normal;font-weight:400;font-size:15px;color:var(--leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.zu em.warn{color:var(--warn);font-weight:500}
+.zu svg{color:var(--leise);transition:transform .18s}
+.zu[aria-expanded="true"]{color:var(--akzent)}
+.zu[aria-expanded="true"] em{visibility:hidden}
+.zu[aria-expanded="true"] svg{color:var(--akzent);transform:rotate(180deg)}
+.innen{padding:0 12px 12px 16px}
+.innen.lose{padding-top:14px}
+
+/* Zahl mit Minus und Plus, Zahl direkt eintippbar */
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.zeile label{line-height:1.2}
+.zeile label small{display:block;font-size:13.5px;color:var(--leise);margin-top:2px}
+.zahl{display:flex;align-items:center;flex:none;width:178px;height:44px;background:var(--feld);border-radius:13px}
+.zahl:focus-within{outline:2px solid var(--akzent)}
+.zahl button{width:46px;height:44px;flex:none;display:grid;place-items:center;color:var(--akzent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zahl button:disabled{opacity:.35}
+.zahl input{flex:1 1 0;min-width:0;width:0;height:44px;border:0;background:none;outline:none;padding:0;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.zahl.ohne input{text-align:center}
+.zahl i{font-style:normal;font-size:14px;color:var(--leise);padding:2px 5px 0 4px}
+.grenze{margin:0 0 6px;font-size:14px;color:var(--warn);text-align:right}
+.schieber{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:12px;font-size:15px}
+.schieber output{color:var(--leise);font-variant-numeric:tabular-nums}
+.schieber input{grid-column:1/3;width:100%;height:32px;margin:0}
+
+/* Auswahl nebeneinander */
+.wahl{display:flex;background:var(--feld);border-radius:13px;padding:3px;margin:0 0 8px -4px}
+.wahl button{flex:1 1 auto;min-height:38px;padding:0 4px;border-radius:10px;font-size:14.5px;font-weight:500}
+.wahl button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px -4px}
+.knopfreihe button{flex:1 1 40%;min-height:42px;padding:0 10px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.knopfreihe button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.textfeld{display:block;margin:0 0 10px}
+.textfeld span{display:block;font-size:14px;color:var(--leise);margin-bottom:4px}
+.textfeld input{width:100%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 14px;font-size:17px;font-weight:600}
+.farben{display:flex;justify-content:space-between;margin:0 0 12px -6px}
+.farben button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.farben button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.farben button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--akzent)}
+.klein{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--leise)}
+.klein.fehler{color:var(--warn);font-weight:500}
+.daten{margin:10px 0 0;font-size:15px}
+.daten div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.daten dt{color:var(--leise)}.daten dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* Speichern: schwebende Leiste, immer sichtbar */
+.speichern{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.speichern .leiste{display:flex;gap:6px;padding:6px;background:var(--karte);border-radius:32px;box-shadow:var(--schatten)}
+.speichern button{min-height:52px;border-radius:26px;font-size:17px;font-weight:600;color:var(--akzent);min-width:92px;padding:0 14px}
+.speichern .haupt{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--akzent);color:var(--akzent-tinte)}
+.speichern button:disabled{opacity:.45;cursor:default}
+.meldung{margin:0;font-size:14.5px;text-align:center;color:var(--leise);padding:0 8px}
+.meldung:not(:empty){padding-bottom:9px}
+.meldung.fehler{color:var(--warn);font-weight:500}
+
+/* Mac und Tablet quer: Modell links, Einstellungen rechts */
+@media (min-width:821px){
+  .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
+  .kopf{grid-area:kopf;height:64px;padding-left:24px}.buehne{grid-area:buehne}
+  .masse{grid-area:masse;align-self:end;justify-content:flex-start;gap:24px;padding:0 24px 24px}
+  .tafel{grid-area:tafel;padding:14px 14px 0 0;border-radius:0}.speichern{grid-area:speichern;padding-left:0;padding-right:14px}
+  #augeKnopf{display:none}
+  .karte+.karte{margin-top:14px}
+}
+@media (max-width:820px){.app:not(.ansicht) .nur-ansicht,.app.ansicht .nur-werte{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Werke mit Liste (Gridwerk, Lichtwerk, Backwerk): Einträge, Auswahlfelder, Schalter, Farben */
+.laden{position:fixed;inset:0;display:grid;place-items:center;background:var(--grund);z-index:20;font-weight:600;color:var(--leise)}
+.zeile .name small,.textfeld .name small{display:block;font-size:13.5px;font-weight:400;color:var(--leise);margin-top:2px}
+label.zeile{cursor:pointer}
+label.zeile select{max-width:62%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 34px 0 14px;font-size:16px;font-weight:500;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;
+background-image:linear-gradient(45deg,transparent 50%,var(--akzent) 50%),linear-gradient(-45deg,transparent 50%,var(--akzent) 50%);background-size:6px 6px;background-position:right 19px center,right 13px center;background-repeat:no-repeat}
+.schalter input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:color-mix(in srgb,var(--leise) 45%,var(--karte));position:relative;cursor:pointer;transition:background .18s}
+.schalter input::before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+.schalter input:checked{background:var(--akzent)}.schalter input:checked::before{transform:translateX(20px)}
+label.zeile input[type=color]{width:64px;height:40px;padding:0;border:0;border-radius:13px;background:none;overflow:hidden;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(--tinte) 25%,transparent);border-radius:13px}
+.stapel{display:block;margin:0 0 10px}
+.innen>.hinweis,.innen>.klein{display:block;margin:6px 0 8px;font-size:14px;line-height:1.4;color:var(--leise);font-weight:400}
+.warnung{font-size:14.5px;line-height:1.4;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--karte));border-radius:13px;padding:10px 14px;margin:0 0 8px}
+.innen>.warnung{margin:6px 4px 10px -4px}
+.aktionen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px -4px}
+.aktionen button,.mini{flex:1 1 auto;min-height:42px;padding:0 14px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.aktionen .primaer{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.aktionen .gefahr{color:var(--warn)}
+.karte>*+*>.gruppe:first-child,.karte>*+.gruppe{border-top:1px solid var(--linie)}
+.aktionen button.klein{margin:0;color:inherit;line-height:1.2}.aktionen button.gefahr{color:var(--warn)}
+#eintraege{display:flex;flex-direction:column;gap:2px;margin:0 0 8px -8px}
+.eintrag{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-radius:14px;cursor:pointer}
+.eintrag.aktiv{background:var(--feld)}
+.eintrag.aktiv .info b{color:var(--akzent)}
+.eintrag>svg{flex:none}
+.eintrag .info{min-width:0;flex:1;font-size:14px;color:var(--leise);overflow:hidden;text-overflow:ellipsis}
+.eintrag .info b{display:block;color:var(--tinte);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eintrag .anz{font-size:14px;color:var(--leise)}
+.tafel>.wahl{margin:0 0 10px;background:var(--karte)}
+#warnungen:empty{display:none}
+@media (min-width:821px){.tafel>.wahl{margin-bottom:14px}}
+
+.sterne{margin:0 0 10px;background:var(--karte)}.sterne button{min-height:46px;font-size:15.5px}
+.liste{margin:0;padding:0;list-style:none;font-size:15px}.liste li{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.liste li+li{border-top:1px solid var(--linie)}.liste b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.liste small{display:block;color:var(--leise);font-size:13.5px}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="kopf">
+    <h1>Sternwerk</h1>
+    <button type="button" class="rund" id="augeKnopf" aria-pressed="false" aria-label="Ansicht einstellen"><svg class="i" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+
+  <section class="buehne" aria-label="Vorschau">
+    <canvas id="ansicht"></canvas>
+    <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
+  </section>
+  <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
+
+  <section class="tafel" aria-label="Einstellungen">
+    <div class="wahl sterne" role="group" aria-label="Stern wählen" style="margin-left:0"><button type="button" data-stern="zwoelf">12 Zacken</button><button type="button" data-stern="zwanzig">20 Zacken</button><button type="button" data-stern="rot">Roter Stern</button></div>
+    <div class="karte nur-werte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGroesse"><span>Größe</span><em id="kGroesse"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gGroesse" hidden>
+          <div class="zeile" id="z_durchmesser"><label for="durchmesser">Durchmesser<small>Spitze bis Spitze</small></label><input type="range" id="durchmesser" min="210" max="400" step="5"></div>
+          <div class="zeile" data-einheit="%" id="z_spitz"><label for="spitz">Zackenform<small>mehr = schlanker</small></label><input type="range" id="spitz" min="80" max="130" step="5"></div>
+          <p class="klein" id="tGroesse"></p>
+          <p class="klein" id="tGleich"></p>
+        </div>
+      </div>
+      <div class="gruppe" id="grMagnete">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gMagnete"><span>Magnete</span><em id="kMagnete"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gMagnete" hidden>
+          <div class="zeile" id="z_magnetD"><label for="magnetD">Durchmesser</label><input type="range" id="magnetD" min="3" max="6" step="0.5"></div>
+          <div class="zeile" id="z_magnetH"><label for="magnetH">Höhe</label><input type="range" id="magnetH" min="1" max="3" step="0.5"></div>
+          <div class="zeile" id="z_spielM"><label for="spielM">Spiel<small>im Kern</small></label><input type="range" id="spielM" min="0" max="0.4" step="0.05"></div>
+          <p class="klein" id="tMagnete"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gPassung"><span>LEDs und Passung</span><em id="kPassung"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gPassung" hidden>
+          <div class="zeile" id="z_led"><label for="led">LED-Loch<small>Durchmesser</small></label><input type="range" id="led" min="11.5" max="13.5" step="0.1"></div>
+          <div class="zeile" id="z_spielZ"><label for="spielZ">Luft zwischen Zacken<small>je Seite</small></label><input type="range" id="spielZ" min="0.05" max="0.4" step="0.05"></div>
+          <div class="zeile" id="z_kabel"><label for="kabel">Kabel außen<small>Durchmesser</small></label><input type="range" id="kabel" min="5.8" max="6.5" step="0.1"></div>
+          <p class="klein">Miss ein LED-Pixel deiner Kette nach und druck zuerst eine einzelne Zacke, bevor du alles druckst.</p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gTeile"><span>Druckteile</span><em id="kTeile"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gTeile" hidden>
+          <ul class="liste" id="lTeile"></ul>
+          <p class="klein" id="tTeile"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gKauf"><span>Kaufteile</span><em id="kKauf"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gKauf" hidden>
+          <ul class="liste" id="lKauf"></ul>
+          <p class="klein">Stell in WLED höchstens 500 mA ein und erhöhe den Wert nie, sonst wird der Kern zu warm. Verkabelung und Aufhängung stehen Schritt für Schritt unter „Bauen“ im <a id="aBauen" target="_blank" rel="noopener" style="color:var(--akzent)">3D-Modell des Sterns</a>.</p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDatei"><span>Speichern</span><em id="kDatei"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gDatei" hidden>
+          <div class="knopfreihe" role="group" aria-label="Was speichern"><button type="button" data-was="alles">Alles</button><button type="button" data-was="kern">Nur Kern</button><button type="button" data-was="zacken">Nur Zacken</button><button type="button" data-was="probe">Probedruck</button></div>
+          <div class="wahl" role="group" aria-label="Druckbett"><button type="button" data-bett="180">Bett 180</button><button type="button" data-bett="256">Bett 256</button><button type="button" data-bett="320">Bett 320</button></div>
+          <p class="klein" id="tDatei"></p>
+        </div>
+      </div>
+    </div>
+    <div class="karte nur-ansicht">
+      <div class="innen lose">
+        <div class="wahl" role="group" aria-label="Licht"><button type="button" data-licht="aus">Licht aus</button><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Bunt</button></div>
+        <div class="schieber"><label for="weit">Auseinanderziehen</label><output id="oWeit"></output><input type="range" id="weit" min="0" max="100" step="1"></div>
+        <p class="klein" style="margin:12px 0 4px">Farbe der Zacken</p>
+        <div class="farben" role="group" aria-label="Farbe der Zacken"><button type="button" data-farbe="#f3ecd9" style="--f:#f3ecd9" aria-label="Naturweiß"></button><button type="button" data-farbe="#b3121d" style="--f:#b3121d" aria-label="Rot"></button><button type="button" data-farbe="#e0a41b" style="--f:#e0a41b" aria-label="Gelb"></button><button type="button" data-farbe="#2f7d4f" style="--f:#2f7d4f" aria-label="Grün"></button><button type="button" data-farbe="#2a5db0" style="--f:#2a5db0" aria-label="Blau"></button></div>
+        <div class="knopfreihe"><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
+        <p class="klein">Das gilt nur für die Vorschau. Farbiges Filament lässt fast nur seine eigene Farbe durch: Für bunte Zacken nimm Weiß.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="speichern">
+    <p class="meldung" id="meldung" role="status"></p>
+    <div class="leiste">
+      <button type="button" class="haupt" id="b3mf" disabled><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+      <button type="button" id="bStl" aria-label="STL speichern" disabled>STL</button>
+    </div>
+  </div>
+</main>
+
+<script src="./cdn/npm/three@0.128.0/build/three.min.js"></script>
+<script src="./cdn/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Sternwerk – Geometrie der drei Leuchtsterne.
+// Folgt den 3D-Modellen „Leuchtstern mit 12 Zacken“, „Leuchtstern“ (20 Zacken) und „Roter Zackenstern“ (25 Zacken).
+// Einstellbar ist die Größe: Kern und Zacken wachsen mit. Gleich bleiben alle Maße, an denen gekaufte Teile oder
+// der Drucker hängen: Magnete, LED-Löcher, Schrauben, Buchse, Stecker, Kabel, Wandstärken, Spiel und Rastnasen.
+(function (root) {
+  'use strict';
+  var W2 = Math.SQRT2, W3 = Math.sqrt(3), W5 = Math.sqrt(5), GRAD = Math.PI / 180;
+
+  // min/max: Durchmesser in mm, geprüft in tools/sternwerk_test.mjs
+  var STERNE = {
+    zwoelf: { name: '12 Zacken', titel: 'Stern mit 12 Zacken', normal: 249.07, min: 210, max: 400, kante: 36.4, kanteMin: 36.4, farbe: '#f3ecd9', pixel: 12 },
+    zwanzig: { name: '20 Zacken', titel: 'Stern mit 20 Zacken', normal: 250.69, min: 220, max: 400, kante: 60, kanteMin: 58, farbe: '#f3ecd9', pixel: 20 },
+    rot: { name: '25 Zacken', titel: 'Roter Stern mit 25 Zacken', normal: 250.57, min: 230, max: 400, kante: 40, kanteMin: 40, farbe: '#b3121d', pixel: 25 }
+  };
+  var STANDARD = { stern: 'zwoelf', d_zwoelf: 250, d_zwanzig: 250, d_rot: 250, spitz: 100, led: 12.2, magnetD: 4, magnetH: 2, spielM: 0.1, spielZ: 0.15 };
+
+  function fehler(t) { var e = new Error(t); e.stern = true; return e; }
+
+  // ---------- Vielecke ----------
+  // n-Eck mit Inkreis r; dreh = 0: eine Seite liegt unten (−y)
+  function neck(n, r, dreh) {
+    var p = [], R = r / Math.cos(Math.PI / n), i, w;
+    for (i = 0; i < n; i++) { w = -Math.PI / 2 + Math.PI / n + i * 2 * Math.PI / n + (dreh || 0) * GRAD; p.push([R * Math.cos(w), R * Math.sin(w)]); }
+    return p;
+  }
+  // gewölbtes Vieleck mit runden Ecken
+  function runde(p, c) {
+    if (!c) return p;
+    var out = [], n = p.length, i, k;
+    for (i = 0; i < n; i++) {
+      var a = p[(i + n - 1) % n], b = p[i], d = p[(i + 1) % n];
+      var u = norm([a[0] - b[0], a[1] - b[1]]), v = norm([d[0] - b[0], d[1] - b[1]]);
+      var halb = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))) / 2, bis = norm([u[0] + v[0], u[1] + v[1]]), l = c / Math.sin(halb);
+      var m = [b[0] + bis[0] * l, b[1] + bis[1] * l], w0 = Math.atan2(-u[0] * 0 + (b[1] + u[1] * c / Math.tan(halb)) - m[1], (b[0] + u[0] * c / Math.tan(halb)) - m[0]), bogen = Math.PI - 2 * halb, st = 6;
+      for (k = 0; k <= st; k++) out.push([m[0] + c * Math.cos(w0 + bogen * k / st), m[1] + c * Math.sin(w0 + bogen * k / st)]);
+    }
+    return out;
+  }
+  function norm(v) { var l = Math.hypot.apply(null, v) || 1; return v.map(function (x) { return x / l; }); }
+  function kreuz(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  // Lage: Ursprung o, z-Richtung z, x-Richtung x (Spalten einer 4×4-Matrix)
+  function lage(o, z, x) { z = norm(z); x = norm(x); var y = kreuz(z, x); return [x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, o[0], o[1], o[2], 1]; }
+  function mal(A, B) { var C = [], i, j, k; for (j = 0; j < 4; j++) for (i = 0; i < 4; i++) { var s = 0; for (k = 0; k < 4; k++) s += A[k * 4 + i] * B[j * 4 + k]; C.push(s); } return C; }
+  function drehZ(g) { var c = Math.cos(g * GRAD), s = Math.sin(g * GRAD); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; }
+  function schieb(x, y, z) { return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]; }
+  var KOPF = [1, 0, 0, 0, 0, -1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]; // auf den Kopf stellen (um x)
+
+  // ---------- Werkzeug um den Geometriekern ----------
+  function werkzeug(M) {
+    var muell = [], T = {};
+    function h(o) { muell.push(o); return o; }
+    T.h = h;
+    T.fl = function (p) { return h(new M.CrossSection([p])); };
+    T.kreis = function (r, x, y, n) { var c = h(M.CrossSection.circle(r, n || 48)); return x || y ? h(c.translate(x || 0, y || 0)) : c; };
+    T.eck = function (b, t, x, y, g) { var c = h(M.CrossSection.square([b, t], true)); if (x || y) c = h(c.translate(x || 0, y || 0)); return g ? h(c.rotate(g)) : c; };
+    T.fplus = function (l) { return h(M.CrossSection.union(l)); };
+    T.fminus = function (a, b) { return h(a.subtract(b)); };
+    T.fund = function (a, b) { return h(a.intersect(b)); };
+    T.saeule = function (c, z0, z1) { return h(h(c.extrude(z1 - z0)).translate(0, 0, z0)); };
+    T.kegel = function (a, za, b, zb) { var p = []; a.forEach(function (q) { p.push([q[0], q[1], za]); }); b.forEach(function (q) { p.push([q[0], q[1], zb]); }); return h(M.Manifold.hull(p)); };
+    T.huelle = function (p) { return h(M.Manifold.hull(p)); };
+    T.setze = function (k, m) { return h(k.transform(m)); };
+    T.plus = function (l) { return l.length === 1 ? l[0] : h(M.Manifold.union(l)); };
+    T.minus = function (a, b) { return h(a.subtract(Array.isArray(b) ? T.plus(b) : b)); };
+    T.und = function (a, b) { return h(a.intersect(b)); };
+    T.rund = function (k, n, start) { var l = [], i; for (i = 0; i < n; i++) l.push(T.setze(k, drehZ((start || 0) + 360 / n * i))); return l; };
+    T.ab = function (k, z, unten) { return h(k.trimByPlane([0, 0, unten ? 1 : -1], unten ? z : -z)); }; // unten: alles unter z weg
+    T.dreh = function (p, n) { return h(h(new M.CrossSection([p])).revolve(n || 64)); };
+    T.frei = function () { muell.forEach(function (o) { try { o.delete(); } catch (e) { /* schon frei */ } }); muell = []; };
+    return T;
+  }
+  function netz(k) {
+    var m = k.getMesh(), np = m.numProp, vp = m.vertProperties, n = vp.length / np, pos = new Float32Array(n * 3), i, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], a;
+    for (i = 0; i < n; i++) for (a = 0; a < 3; a++) { var v = vp[i * np + a]; pos[i * 3 + a] = v; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; }
+    return { pos: pos, idx: new Uint32Array(m.triVerts), dreiecke: m.triVerts.length / 3, volumen: k.volume(), groesse: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], lo: lo, hi: hi };
+  }
+
+  // Hohle Pyramide mit runder Spitze (Dreieck oder Viereck): für den 20er und den roten Stern
+  function pyramide(T, n, rb, tip, L, wand) {
+    var k = (rb - tip) / L, wn = wand * Math.sqrt(1 + k * k), a = 1 / Math.cos(Math.PI / n), q = a * a * k * k;
+    var sb = a * k / Math.sqrt(1 + q), cb = 1 / Math.sqrt(1 + q), tr = tip / k / (1 / sb - 1) + 0.05, zc = L - tr, i, p, w;
+    var f = function (r) { return neck(n, r); }, oben = L - 9;
+    var aussen = T.kegel(f(rb), 0, f(tip), L);
+    // Kugelkappe, die nach unten in einen Kegel übergeht
+    p = [[0, -2], [tr * cb + (zc + tr * sb + 2) * sb / cb, -2]];
+    for (i = 0; i <= 10; i++) { w = Math.asin(sb) + (Math.PI / 2 - Math.asin(sb)) * i / 10; p.push(i === 10 ? [0, L] : [tr * Math.cos(w), zc + tr * Math.sin(w)]); }
+    aussen = T.und(aussen, T.dreh(p, 48));
+    var ri = rb - k * oben - wn;
+    return { koerper: aussen, hohl: [T.kegel(f(rb - wn + k), -1, f(ri), oben), T.kegel(f(ri), oben - 0.01, f(Math.min(0.25, ri)), oben + 2.2)], k: k, wn: wn };
+  }
+  // Wulst am Fuß, die unter die Rastnasen des Kerns schnappt
+  function wulst(T, n, rb, k, wn, sitz, lang) {
+    var bl = sitz * lang, bo = rb - wn + 0.2, bi = sitz + 0.05, bt = rb - 1.3 * k - wn - 0.02;
+    return T.rund(T.kegel([[-bl, -bo], [bl, -bo], [bl, -bi], [-bl, -bi]], 0, [[-bl, -bo], [bl, -bo], [bl, -bt], [-bl, -bt]], 1.3), n);
+  }
+  // Fläche mit Steckkragen und Rastnasen, liegt auf z = 0 und schaut nach +z
+  function kragenflaeche(T, n, ri, wand, c, h, fang, e1, e2, e3, e4) {
+    var ring = T.fminus(T.fl(runde(neck(n, c), e1)), T.fl(runde(neck(n, c - 1.2), e2)));
+    var nase = T.fund(T.fminus(T.fl(runde(neck(n, c + fang), e1)), T.fl(runde(neck(n, c - 0.6), e4))), T.kreis(c * 1.25));
+    return T.plus([T.saeule(T.fl(neck(n, ri)), -wand, 0), T.saeule(ring, -0.3, h), T.saeule(nase, 1.05, 1.75)]);
+  }
+
+  // ---------- Größe ----------
+  // Aus dem gewünschten Durchmesser (Spitze bis Spitze) folgen Kantenlänge des Kerns und Länge der Zacken.
+  // Kleiner als kanteMin wird der Kern nie: darunter passen LEDs und Kabel nicht mehr hinein. Dann werden nur die Zacken kürzer.
+  function masse(z) {
+    var S = STERNE[z.stern] || STERNE.zwoelf, D = +z['d_' + z.stern], m = { stern: z.stern, S: S, D: D };
+    if (!(D >= S.min)) throw fehler('Unter ' + S.min / 10 + ' cm passen LEDs, Kabel und Verschraubung nicht mehr in den Kern.');
+    if (D > S.max) throw fehler('Über ' + S.max / 10 + ' cm wird der Kern zu groß für die Schrauben und die Zacken zu lang für dünne Wände.');
+    var f = D / S.normal * (z.spitz ? 100 / z.spitz : 1);
+    m.kante = Math.min(S.kante * 1.7, Math.max(S.kanteMin, S.kante * f));
+    m.kernFest = S.kante * f < S.kanteMin - 0.01;
+    var e = m.kante;
+    if (z.stern === 'zwoelf') {
+      m.rf = e / (2 * Math.tan(36 * GRAD)); m.rin = e / 2 * Math.sqrt((25 + 11 * W5) / 10); m.rmid = e * (3 + W5) / 4;
+      m.L = D / 2 - m.rin; m.kern = 2 * m.rin;
+    } else if (z.stern === 'zwanzig') {
+      m.ri = e / (2 * W3); m.rin = e * (3 + W5) / (4 * W3); m.rout = e * Math.sqrt(10 + 2 * W5) / 4; m.L = D / 2 - m.rin; m.kern = 2 * m.rin;
+    } else {
+      m.halb = e / 2; m.rin = m.halb * (1 + W2); m.ri = e / (2 * W3); m.rtri = e * (3 + W2) / (2 * W3); m.L = D / 2 - m.rin; m.Lt = D / 2 - m.rtri; m.kern = 2 * m.rin;
+    }
+    if (m.L < 40 || m.Lt < 40) throw fehler('Die Zacken würden kürzer als 4 cm. Mach den Stern größer oder die Zacken schlanker.');
+    return m;
+  }
+
+  // ---------- Stern mit 12 Zacken ----------
+  function zwoelf(T, z, m) {
+    var wand = 3, haut = 0.6, led = z.led, web = 2, rin = m.rin, rf = m.rf, c = 1 / W5, s = 2 / W5, teile = [];
+    var mr = Math.max(10.5, led / 2 + 0.5 + z.magnetD / 2 + 1.9), md = z.magnetD, mh = z.magnetH;
+    var ringA = mr + md / 2 + 1, ringI = led / 2 + 0.5;
+    if (mr + md / 2 + 1.2 > rf - 2.4) throw fehler('Diese Magnete passen nicht mehr auf die Kernflächen. Nimm kleinere Magnete oder einen größeren Stern.');
+    if (mh + haut + 0.4 > wand) wand = mh + haut + 0.4;
+    var oben = lage([0, 0, rin], [0, 0, 1], [1, 0, 0]), unten = lage([0, 0, -rin], [0, 0, -1], [1, 0, 0]);
+    var auf0 = lage([0, -rin * s, rin * c], [0, -s, c], [1, 0, 0]), ab0 = lage([0, rin * s, -rin * c], [0, s, -c], [-1, 0, 0]);
+    var steht = T.fl(neck(5, rf)), haengt = T.fl(neck(5, rf, 180));
+    var platte = function (f, k) { return T.setze(T.saeule(f, -wand, 0), k); };
+    var bohr = function (gedreht, k) {
+      var l = [T.saeule(T.kreis(led / 2), -wand - 1, 1), T.saeule(T.kreis(led / 2 + 1.65), -wand - 1, -web)];
+      T.rund(T.saeule(T.kreis((md + z.spielM) / 2, 0, -mr, 32), -wand - 1, -haut), 5, gedreht ? 180 : 0).forEach(function (q) { l.push(q); });
+      return T.setze(T.plus(l), k);
+    };
+    var ring = function (k) { return T.rund(k, 5); };
+    // Buchse, Schnurlöcher: mitten auf einer Kante der Fuge
+    var mx = Math.cos(-72 * GRAD), my = Math.sin(-72 * GRAD), grat = lage([m.rmid * mx, m.rmid * my, 0], [mx, my, 0], [0.80902, 0.26287, 0.52573]);
+    var tr = 3.06, pan = 1.6;
+    var polster = T.setze(T.saeule(T.eck(19.6, 8), -tr - pan, -tr), grat);
+    var buchse = T.setze(T.plus([T.saeule(T.eck(16.6, 14), -tr, 8), T.saeule(T.fplus([T.fl(runde([[-6.3, -2.9], [6.3, -2.9], [6.3, 2.9], [-6.3, 2.9]], 1.5)), T.eck(14.5, 3.6)]), -tr - pan - 2, 1),
+      T.saeule(T.fplus([T.kreis(1.2, 10.2, 0, 24), T.kreis(1.2, -10.2, 0, 24)]), -9, 1)]), grat);
+    // Schraube immer gleich weit über der Fuge, damit Lasche und Schraubenlänge gleich bleiben
+    var schraubY = 5.267 - rin / 2, reich = (rin - wand) / s / Math.cos(18 * GRAD) + 1.4;
+
+    // untere Hälfte
+    var schale = T.plus([platte(steht, unten)].concat(ring(platte(steht, ab0)), ring(platte(haengt, auf0)), [polster]));
+    var schnitt = [bohr(false, unten)].concat(ring(bohr(false, ab0)));
+    var hu = T.ab(T.minus(schale, schnitt.concat(ring(T.setze(T.saeule(T.kreis(led / 2), -wand - 1, 1), auf0)))), 0);
+    var fy = function (d, v) { return -(rin - d) * s + v * c; }, fz = function (d, v) { return (rin - d) * c + v * s; }, vs = function (d) { return -(rin - d) / 2; };
+    var lp = [[wand + 0.15, vs(wand + 0.15) + 8], [wand + 3.15, vs(wand + 0.15) + 8], [wand + 3.15, vs(wand + 3.15) - 2], [wand - 0.5, vs(wand + 3.15) - 8], [wand - 0.5, vs(wand - 0.5)], [wand + 0.15, vs(wand + 0.15)]]
+      .map(function (q) { return [fy(q[0], q[1]), fz(q[0], q[1])]; });
+    // Lasche: Umriss in (y, z), 16 mm breit quer dazu
+    var yz = [0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1];
+    var lasche = T.setze(T.saeule(T.fl(umlauf(lp)), -4, 4), yz);
+    var pilot = T.setze(T.saeule(T.kreis(1.25, 0, schraubY, 24), -wand - 4, 1), auf0);
+    var ohr = [[reich - 9, 5.65], [reich - 1.79, 5.65], [reich + 0.2, 0], [reich - 1.79, -5.65], [reich - 9, -5.65]].reverse();
+    var ohren = [36, 180].map(function (g) { return T.setze(T.saeule(T.fl(ohr), -1.75, 1), drehZ(g)); });
+    hu = T.minus(T.plus([hu].concat(ring(lasche))), ring(pilot).concat([buchse], ohren));
+    teile.push({ id: 'unten', name: 'Kern unten', k: hu, anzahl: 1, art: 'kern', druck: schieb(0, 0, rin), orte: [schieb(0, 0, 0)], farbe: 'kern' });
+
+    // obere Hälfte
+    schale = T.plus([platte(steht, oben)].concat(ring(platte(haengt, auf0)), ring(platte(steht, ab0)), [polster]));
+    var schraube = T.setze(T.plus([T.saeule(T.kreis(1.7, 0, schraubY, 32), -wand - 0.3, 1), T.setze(T.dreh([[0, -1.5], [1.7, -1.5], [3.25, 0.05], [3.25, 6], [0, 6]], 40), schieb(0, schraubY, 0))]), auf0);
+    var ho = T.ab(T.minus(schale, [bohr(false, oben)].concat(ring(bohr(true, auf0)), ring(T.setze(T.saeule(T.kreis(led / 2), -wand - 1, 1), ab0)))), 0, true);
+    ho = T.minus(ho, ring(schraube).concat([buchse]));
+    teile.push({ id: 'oben', name: 'Kern oben', k: ho, anzahl: 1, art: 'kern', druck: mal(schieb(0, 0, rin), KOPF), orte: [schieb(0, 0, 0)], farbe: 'kern' });
+
+    // Träger für das ESP-Board
+    var ex = -32 + 34.6 / 2, arm = [[8, 5.5], [reich - 1.79, 5.5], [reich, 0], [reich - 1.79, -5.5], [8, -5.5]].reverse();
+    var plan = T.fplus([T.fl(runde([[-33.5, -15], [6.5, -15], [6.5, 15], [-33.5, 15]], 3)), T.h(T.fl(arm).rotate(108)), T.h(T.fl(arm).rotate(-108))]);
+    plan = T.fminus(plan, T.fplus([T.eck(4, 1.4, ex, 14.5), T.eck(4, 1.4, ex, -14.5)]));
+    var rahmen = T.fminus(T.eck(37, 28.4, ex, 0), T.fplus([T.eck(34.6, 26, ex, 0), T.eck(6, 30, ex, 0), T.eck(38.6, 10, ex, 0)]));
+    var tr2 = T.setze(T.plus([T.saeule(plan, -1.6, 0), T.saeule(rahmen, -0.2, 2.5)]), drehZ(-72));
+    teile.push({ id: 'traeger', name: 'ESP-Träger', k: tr2, anzahl: 1, art: 'kern', druck: schieb(0, 0, 1.6), orte: [schieb(0, 0, 0)], farbe: 'kern' });
+
+    // Zacke mit Magnetring
+    var L = m.L, g = z.spielZ, mh0 = 1.5, mm = (W5 - 1) / 2, rb0 = rf - g, rb = rf + mm * mh0 - g, rt = 1.6, k = (rb - rt) / (L - mh0), dw = 0.8;
+    var wn = dw * Math.sqrt(1 + k * k), wm = dw * Math.sqrt(1 + mm * mm), ho2 = L - 6, f = function (r) { return neck(5, r); };
+    var a5 = 1 / Math.cos(36 * GRAD), q = a5 * a5 * k * k, sb = a5 * k / Math.sqrt(1 + q), cb = 1 / Math.sqrt(1 + q), trr = rt / k / (1 / sb - 1) + 0.05, zc = L - trr, i, w;
+    var huelle = [[0, -2], [trr * cb + (zc + trr * sb + 2) * sb / cb + 5, -2]];
+    for (i = 0; i <= 10; i++) { w = Math.asin(sb) + (Math.PI / 2 - Math.asin(sb)) * i / 10; huelle.push(i === 10 ? [0, L] : [trr * Math.cos(w), zc + trr * Math.sin(w)]); }
+    var kap = T.dreh(huelle, 60);
+    var leib = T.plus([T.kegel(f(rb0), 0, f(rb), mh0), T.und(T.kegel(f(rb), mh0, f(rt), L), kap)]);
+    var hohl = [T.kegel(f(rb0 - wm - mm), -1, f(rb - wn), mh0), T.kegel(f(rb - wn), mh0, f(Math.max(0.3, rb - k * (ho2 - mh0) - wn)), ho2)];
+    leib = T.minus(leib, hohl);
+    var rh = haut + mh + 1, eckR = rb0 / Math.cos(36 * GRAD);
+    var steg = [0, 1, 2, 3, 4].map(function (n2) { return T.eck(2.4, eckR, 0, ringA - 1 + eckR / 2, 72 * n2); });
+    var stege = T.saeule(T.fund(T.fplus(steg), T.fl(f(rb0 - 0.3))), 0, 2.4);
+    var mring = T.saeule(T.fminus(T.kreis(ringA, 0, 0, 72), T.kreis(ringI, 0, 0, 60)), 0, rh);
+    var weg = md + 0.1, nase = 0.15;
+    var fach = T.fplus([T.kreis(weg / 2, 0, -mr, 32), T.eck(weg, ringA + 3 - mr, 0, -(mr + ringA + 3) / 2), T.eck(1.2, mr - ringI + 1, 0, -(mr + ringI - 1) / 2)]);
+    fach = T.fminus(fach, T.fplus([T.kreis(0.5, weg / 2 + 0.5 - nase, -(mr + md * 0.3), 20), T.kreis(0.5, -(weg / 2 + 0.5 - nase), -(mr + md * 0.3), 20)]));
+    var taschen = T.rund(T.saeule(fach, haut, haut + mh + 0.2), 5);
+    // Die Fächer dürfen die Außenwand nie anschneiden: auf den Raum innerhalb des Rings begrenzen
+    var raum = T.saeule(T.kreis(ringA + 1, 0, 0, 72), 0, rh + 1);
+    var zacke = T.plus([leib, T.minus(T.plus([stege, mring]), T.und(T.plus(taschen), raum))]);
+    var orte = [oben, unten], j;
+    for (j = 0; j < 5; j++) { orte.push(mal(drehZ(72 * j), mal(auf0, drehZ(180)))); orte.push(mal(drehZ(72 * j), ab0)); }
+    teile.push({ id: 'zacke', name: 'Zacke', k: zacke, anzahl: 12, art: 'zacke', druck: schieb(0, 0, 0), orte: orte, farbe: 'zacke' });
+    return teile;
+  }
+  // Umlaufsinn gegen den Uhrzeiger
+  function umlauf(p) { var a = 0, i, n = p.length; for (i = 0; i < n; i++) a += p[i][0] * p[(i + 1) % n][1] - p[(i + 1) % n][0] * p[i][1]; return a < 0 ? p.slice().reverse() : p; }
+
+  // ---------- Stern mit 20 Zacken ----------
+  function zwanzig(T, z, m) {
+    var wand = 2.4, kh = 3, fang = 0.38, ri = m.ri, rin = m.rin, rout = m.rout, zr = rout / W5, gap = Math.max(0.15, z.spielZ * 2), kz0 = (ri - gap - 1.4) / m.L,
+      cr = ri - Math.max(2.1, gap + Math.sqrt(1 + kz0 * kz0) + kz0 * 3 + 0.19), // bei breiten Zacken rückt der Kragen nach innen
+      led = (z.led) / 2, teile = [];
+    var c1 = Math.sqrt((5 + 2 * W5) / 15), s1 = Math.sqrt(1 - c1 * c1), c2 = Math.sqrt((5 - 2 * W5) / 15), s2 = Math.sqrt(1 - c2 * c2);
+    // Schraube so weit vom LED-Loch, dass M3×12 bei jeder Größe gleich tief greift
+    var sd = 2 * (rin * c1 - zr - 6.254) / s1, sx = sd * Math.cos(30 * GRAD), sy = -rin * s1 - sd / 2 * c1, sz = rin * c1 - sd / 2 * s1;
+    var kap = lage([0, -rin * s1, rin * c1], [0, -s1, c1], [1, 0, 0]), auf0 = lage([0, -rin * s2, rin * c2], [0, -s2, c2], [1, 0, 0]);
+    var ab0 = lage([0, rin * s2, -rin * c2], [0, s2, -c2], [1, 0, 0]), bod = lage([0, rin * s1, -rin * c1], [0, s1, -c1], [1, 0, 0]);
+    var flaeche = kragenflaeche(T, 3, ri, wand, cr, kh, fang, 6, 4.8, 0, 5.4), kopf = T.setze(flaeche, drehZ(180)), loch = T.saeule(T.kreis(led), -wand - 1, kh + 2);
+    // Drehungen: Kappe und Boden stehen mit der Seite nach unten, die Gürtel mit der Seite nach oben
+    var teileKern = T.rund(T.setze(kopf, auf0), 5).concat(T.rund(T.setze(kopf, ab0), 5), T.rund(T.setze(flaeche, bod), 5));
+    var loecher = [auf0, ab0, bod].reduce(function (l, f) { return l.concat(T.rund(T.setze(loch, f), 5)); }, []);
+    var kern = T.ab(T.minus(T.plus(teileKern), loecher), zr);
+    // Steg vom Schraubdom bis kurz in die Außenwand
+    var br = Math.hypot(sx, sy), weit = (Math.sqrt(Math.pow(2 / W5 * rout, 2) - Math.pow(m.kante / 2, 2)) / Math.cos(Math.PI / 2 - Math.atan2(-sy, sx)) - 2.9) / br;
+    var dom = [0, 1, 2, 3, 4].map(function (i) { return T.h(T.fplus([T.kreis(3.75, sx, sy, 32), T.kreis(2.5, sx * weit, sy * weit, 24), T.fl(umlauf(leiste(sx, sy, sx * weit, sy * weit, 5)))]).rotate(72 * i)); });
+    kern = T.minus(T.plus([kern, T.saeule(T.fplus(dom), zr - 12, zr)]), [0, 1, 2, 3, 4].map(function (i) { return T.setze(T.saeule(T.kreis(1.3, sx, sy, 24), zr - 11, zr + 1), drehZ(72 * i)); }));
+    teile.push({ id: 'kern', name: 'Kern', k: kern, anzahl: 1, art: 'kern', druck: mal(schieb(0, 0, zr), KOPF), orte: [schieb(0, 0, 0)], farbe: 'kern' });
+
+    // Deckel mit Hals für die USB-C-Buchse
+    var ht = rout + 2, kz = sz - 2.9;
+    var domD = T.und(T.saeule(T.kreis(4.5, sx, sy, 32), zr - 4, sz + 10), T.setze(T.saeule(T.eck(400, 400), -200, -0.01), kap));
+    var deckel = T.plus(T.rund(T.plus([T.setze(flaeche, kap), domD]), 5));
+    deckel = T.ab(deckel, zr, true);
+    deckel = T.minus(deckel, T.rund(T.plus([T.setze(loch, kap), T.saeule(T.kreis(3.3, sx, sy, 32), kz, ht + 20), T.saeule(T.kreis(1.7, sx, sy, 32), zr - 5, ht)]), 5));
+    deckel = T.plus([deckel, T.saeule(T.kreis(9.5, 0, 0, 72), rout - 10, ht)]);
+    var schlitz = function (l, b) { return T.fplus([T.eck(l - b, b), T.kreis(b / 2, (l - b) / 2, 0, 32), T.kreis(b / 2, -(l - b) / 2, 0, 32)]); };
+    deckel = T.minus(deckel, [T.saeule(schlitz(16.2, 6.6), ht - 13.6, ht - 1.6), T.saeule(T.fplus([T.fl(runde([[-6.25, -2.9], [6.25, -2.9], [6.25, 2.9], [-6.25, 2.9]], 1)), T.eck(14.4, 3.6)]), ht - 2.1, ht + 1), T.saeule(T.kreis(1.3, 0, -6.5, 24), ht - 13, ht + 1)]);
+    teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -zr), orte: [schieb(0, 0, 0)], farbe: 'kern' });
+
+    // Zacke; bei den fünf oberen ist eine Ecke für den Hals frei
+    var rb = ri - gap, P = pyramide(T, 3, rb, 1.4, m.L, 1), kr = P.k, wn = P.wn;
+    var inn = [T.kegel(runde(neck(3, rb - wn), 4), -0.01, runde(neck(3, rb - 8 * kr - wn), 0.8), 8), T.kegel(runde(neck(3, rb - 6 * kr - wn - 0.06), 0.8), 6, runde(neck(3, rb - kr * (m.L - 9) - wn), 0.6), m.L - 9), P.hohl[1]];
+    var roh = T.plus([T.minus(P.koerper, inn)].concat(wulst(T, 3, rb, kr, wn, cr, 0.75)));
+    var kerbe = function (x, y, d) { return T.setze(T.saeule(T.kreis(d / 2, 0, 0, 48), -30, 40), lage([x, y, 0], [x / rout, y / rout, rin / rout], [y || 1, -x, 0])); };
+    var ecken = [[0, 2 * ri], [-ri * W3, -ri], [ri * W3, -ri]], ds = 3;
+    roh = T.minus(roh, ecken.map(function (e) { return kerbe(e[0], e[1], ds); }));
+    var hals = T.minus(roh, kerbe(0, 2 * ri, 19.8));
+    var fuenf = function (f) { var l = [], i; for (i = 0; i < 5; i++) l.push(mal(drehZ(72 * i), f)); return l; };
+    teile.push({ id: 'zackeHals', name: 'Zacke oben', k: hals, anzahl: 5, art: 'zacke', druck: schieb(0, 0, 0), orte: fuenf(kap), farbe: 'zacke' });
+    teile.push({ id: 'zacke', name: 'Zacke', k: roh, anzahl: 15, art: 'zacke', druck: schieb(0, 0, 0), orte: fuenf(mal(auf0, drehZ(180))).concat(fuenf(mal(ab0, drehZ(180))), fuenf(bod)), farbe: 'zacke' });
+    return teile;
+  }
+  function leiste(x0, y0, x1, y1, b) { var u = norm([x1 - x0, y1 - y0]), n = [-u[1] * b / 2, u[0] * b / 2]; return [[x0 + n[0], y0 + n[1]], [x0 - n[0], y0 - n[1]], [x1 - n[0], y1 - n[1]], [x1 + n[0], y1 + n[1]]]; }
+
+  // ---------- Roter Stern mit 25 Zacken ----------
+  function rot(T, z, m) {
+    var wand = 2.4, kh = 3, fang = 0.38, h = m.halb, rin = m.rin, ri = m.ri, rt = m.rtri, s = Math.SQRT1_2, w = 1 / W3, st = 1.6, fuge = 2, pw = 1, led = z.led / 2, teile = [];
+    var qf = h - fuge, tf = ri - fuge, qk = (qf - 1.4) / m.L, tk = (tf - 1) / m.Lt;
+    var qc = qf - pw * Math.sqrt(1 + qk * qk) - qk * kh - 0.2, tc = tf - pw * Math.sqrt(1 + tk * tk) - tk * kh - 0.35;
+    // Deckelschraube so, dass M3×12 bei jeder Größe gleich tief greift
+    var kz = h + 4.03, sv = rin - (kz + wand / s) / s, sx = 11, sy = -(rin + sv) * s;
+    var ringL = lage([0, -rin, 0], [0, -1, 0], [1, 0, 0]), tiefL = lage([0, -rin * s, -rin * s], [0, -1, -1], [1, 0, 0]), hochL = lage([0, -rin * s, rin * s], [0, -1, 1], [1, 0, 0]);
+    var dU = lage([rt * w, -rt * w, -rt * w], [1, -1, -1], [1, 1, 0]), dO = lage([rt * w, -rt * w, rt * w], [1, -1, 1], [1, 1, 0]), bod = lage([0, 0, -rin], [0, 0, -1], [1, 0, 0]);
+    var q = kragenflaeche(T, 4, h, wand, qc, kh, fang, 1.5, 0.5, 0, 0.9), d = kragenflaeche(T, 3, ri, wand, tc, kh, fang, 1.5, 0.5, 0, 0.9), dk = T.setze(d, drehZ(180));
+    var loch = T.saeule(T.kreis(led), -wand - 1, kh + 2), acht = function (r) { return neck(8, r); };
+    // Seitenflächen im Ring: nur links und rechts Leisten, oben schräg, damit sie ohne Stützen drucken
+    var schiene = function (x0) {
+      var p = []; [x0, x0 + 1.2].forEach(function (x) { [[-0.5, -qc], [kh, -qc], [kh, qc - kh], [0, qc], [-0.5, qc]].forEach(function (a) { p.push([x, a[1], a[0]]); }); });
+      return T.huelle(p);
+    };
+    var seite = T.plus([T.saeule(T.fl(neck(4, h)), -wand, 0), schiene(qc - 1.2), schiene(-qc), T.saeule(T.fminus(T.eck(2 * (qc + fang), 1.5 * qc), T.eck(2 * (qc - 0.6), 2 * qc)), 1.05, 1.75)]);
+    var kern = T.plus(T.rund(T.setze(seite, ringL), 8).concat(T.rund(T.setze(q, tiefL), 4), T.rund(T.setze(dk, dU), 4), [T.setze(q, bod)]));
+    kern = T.minus(kern, T.rund(T.setze(loch, ringL), 8).concat(T.rund(T.setze(loch, tiefL), 4), T.rund(T.setze(loch, dU), 4), [T.setze(loch, bod)]));
+    var dom = T.plus([T.saeule(T.fplus([T.kreis(3.75, sx, sy, 32), T.eck(5, -rin + 3.3 > sy ? 0.1 : sy + rin - 3.3, sx, (sy - rin + 3.3) / 2), T.kreis(2.5, sx, -rin + 3.3, 24)]), h - 12, h), T.saeule(T.kreis(3.75, sx, sy, 32), h - 1, h + st)]);
+    var stufe = T.minus(T.plus([T.saeule(T.fl(acht(rin - 1.5)), h - 2.4, h), T.kegel(acht(rin - 1.5), h - 0.01, acht(rin - 1.5 - st), h + st)]), T.saeule(T.fl(acht(rin - 4.3)), h - 3, h + st + 1));
+    kern = T.minus(T.plus([kern, stufe].concat(T.rund(dom, 4))), T.rund(T.saeule(T.kreis(1.3, sx, sy, 24), h + st - 12.6, h + st + 1), 4).concat([T.setze(T.saeule(T.kreis(2, 9, 9, 24), -wand - 2, 1), bod)]));
+    teile.push({ id: 'kern', name: 'Kern', k: kern, anzahl: 1, art: 'kern', druck: mal(schieb(0, 0, h + st), KOPF), orte: [schieb(0, 0, 0)], farbe: 'kern' });
+
+    // Deckel mit Sockel für den Einbaustecker SP13
+    var pz = rin + 0.5, ph = qf - 1.8, dy = qf - 18, pt = 3, lx = 12.2, lh = 7.2, leisteT = 1.5;
+    var kopfD = T.und(T.saeule(T.kreis(4.5, sx, sy, 32), h - 3, rin * 2), T.setze(T.saeule(T.eck(600, 600), -300, -0.01), hochL));
+    var deckel = T.plus(T.rund(T.plus([T.setze(q, hochL), kopfD]), 4).concat(T.rund(T.setze(d, dO), 4), [T.saeule(T.fl(neck(4, h)), rin - wand, rin), T.saeule(T.fl(neck(4, h - 0.5)), rin - 4.4, rin - 1), T.saeule(T.fl(neck(4, ph)), rin - wand + 0.1, pz)]));
+    deckel = T.minus(deckel, [T.saeule(T.fminus(T.fl(neck(4, h + 1.3)), T.fl(neck(4, ph))), rin - leisteT, rin + 4), T.saeule(T.fl(neck(4, 14.4)), pz - pt - 5, pz - pt), T.saeule(T.fund(T.kreis(6.65, 0, 0, 64), T.eck(20, 12.4)), pz - pt - 1, pz + 1)]);
+    var lasche = T.minus(T.saeule(T.eck(4.4, 10.8, lx, -7.4 - dy), pz - 0.5, pz + 10.1), T.setze(T.saeule(T.kreis(1.3, lx, rin + lh, 24), 0, 13.8 + dy), [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]));
+    // Bohrung wie im Modell nur 11 mm tief
+    lasche = T.minus(T.saeule(T.eck(4.4, 10.8, lx, -7.4 - dy), pz - 0.5, pz + 10.1), T.setze(T.saeule(T.kreis(1.3, lx, rin + lh, 24), 1.8 + dy, 13.8 + dy), [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]));
+    deckel = T.ab(T.plus([deckel].concat(T.rund(lasche, 2))), h, true);
+    deckel = T.minus(deckel, [T.kegel(acht(rin - 1.25 + 0.1), h - 0.1, acht(rin - 1.35 - st), h + st + 0.1)].concat(T.rund(T.setze(loch, hochL), 4), T.rund(T.setze(loch, dO), 4), T.rund(T.plus([T.saeule(T.kreis(3.3, sx, sy, 32), kz, rin), T.saeule(T.kreis(1.7, sx, sy, 32), 0, rin)]), 4)));
+    teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -h), orte: [schieb(0, 0, 0)], farbe: 'kern' });
+
+    // Kabeltülle: Höhe bleibt 70 mm, weil darunter der 49 mm lange Stecker sitzt
+    var H = 70, o = 6.4, cw = 1.4, kk = (qf - o) / H, cn = cw * Math.sqrt(1 + kk * kk), cab = z.kabel || 6.4, ct = H - 2.8, cl = 8, cr = cab / 2 + 1, ck = 0.1405, dz = ct - cl, dh = qf - kk * dz - cn, hy = 14.4 + dy, v = function (r) { return neck(4, r); };
+    var tuelle = T.plus([T.kegel(v(qf + kk * leisteT), -leisteT, v(o + 2 * kk), H - 2), T.kegel(v(o + 2 * kk), H - 2, v(4.6), H)]);
+    tuelle = T.minus(tuelle, [T.kegel(v(qf + kk * (leisteT + 1) - cn), -leisteT - 1, v(dh), dz), T.kegel(v(dh), dz - 0.01, v(3.5), dz + dh - 3.5), T.dreh([[0, dz], [cr + cl * ck, dz], [cr, ct], [0, ct]], 64), T.saeule(T.kreis(cab / 2 + 0.2, 0, 0, 48), dz, H + 1)]);
+    var quer = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]; // (x, z, −y)
+    var dick = []; [lx - 4, lx + 3.6].forEach(function (x) { [[-16.2, 0.8], [-13, 4], [-13, 12.4], [-15.6, 12.4]].forEach(function (a) { dick.push([x, a[0] - dy, a[1]]); }); });
+    // Verdickung nur innerhalb der Außenform
+    var dickK = T.und(T.huelle(dick), T.kegel(v(qf + kk * leisteT - 0.05), -leisteT, v(o + 2 * kk - 0.05), H - 2));
+    var schr = T.setze(T.plus([T.saeule(T.kreis(3.2, lx, lh, 32), hy, 40 + dy), T.saeule(T.kreis(1.7, lx, lh, 32), 12 + dy, 40 + dy)]), quer);
+    tuelle = T.minus(T.plus([tuelle].concat(T.rund(dickK, 2))), T.rund(schr, 2).concat([T.saeule(T.fplus([T.eck(4 * h, 4), T.eck(4, 4 * h)]), -1 - leisteT, 1 - leisteT)]));
+    teile.push({ id: 'tuelle', name: 'Kabeltülle', k: tuelle, anzahl: 1, art: 'kern', druck: schieb(0, 0, leisteT), orte: [schieb(0, 0, rin)], farbe: 'kern' });
+
+    // Kabelklemme: zwei gleiche Halbkonen
+    var tr = cr - 0.05, ur = tr + cl * ck, gr = cab / 2 + 1, ende = cl + 3.8;
+    var klemme = T.dreh([[0, -ende], [gr + 0.6, -ende], [gr, -ende + 0.6], [gr, -cl - 0.7], [ur, -cl - 0.1], [ur, -cl], [tr, 0], [0, 0]], 64);
+    var rillen = [T.saeule(T.kreis(cab / 2, 0, 0, 48), -ende - 1, 1)]; [0, 1, 2].forEach(function (i) { rillen.push(T.saeule(T.kreis(cab / 2 + 0.35, 0, 0, 48), -2.4 - 2.4 * i, -1.5 - 2.4 * i)); });
+    klemme = T.und(T.minus(klemme, rillen), T.saeule(T.eck(30, 12, 0, -6.4), -30, 1));
+    teile.push({ id: 'klemme', name: 'Kabelklemme', k: klemme, anzahl: 2, art: 'kern', druck: KOPF, orte: [schieb(0, 0, rin + ct), mal(schieb(0, 0, rin + ct), drehZ(180))], farbe: 'kern' });
+
+    // Zacken; die nach unten zeigen, haben ein Ablaufloch kurz vor der Spitze
+    var zacke = function (n, rb, tip, L, sitz, lochD) {
+      var P = pyramide(T, n, rb, tip, L, pw), roh = T.minus(P.koerper, P.hohl), w0 = wulst(T, n, rb, P.k, P.wn, sitz, 0.7);
+      var bohr = T.setze(T.saeule(T.kreis(lochD / 2, 0, L - 10, 24), n === 4 ? -0.5 : -0.5, 10), n === 4 ? quer : [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]);
+      return [T.plus([roh].concat(w0)), T.plus([T.minus(roh, bohr)].concat(w0))];
+    };
+    var vq = zacke(4, qf, 1.4, m.L, qc, 2.5), vd = zacke(3, tf, 1, m.Lt, tc, 2);
+    var mehr = function (f, n) { var l = [], i; for (i = 0; i < n; i++) l.push(mal(drehZ(360 / n * i), f)); return l; };
+    teile.push({ id: 'quadrat', name: 'Zacke viereckig', k: vq[0], anzahl: 12, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(ringL, 8).concat(mehr(hochL, 4)), farbe: 'zacke' });
+    teile.push({ id: 'quadratLoch', name: 'Zacke viereckig mit Ablaufloch', k: vq[1], anzahl: 5, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(tiefL, 4).concat([bod]), farbe: 'zacke' });
+    teile.push({ id: 'dreieck', name: 'Zacke dreieckig', k: vd[0], anzahl: 4, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(dO, 4), farbe: 'zacke' });
+    teile.push({ id: 'dreieckLoch', name: 'Zacke dreieckig mit Ablaufloch', k: vd[1], anzahl: 4, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(mal(dU, drehZ(180)), 4), farbe: 'zacke' });
+    return teile;
+  }
+
+  // ---------- Bauen ----------
+  function erzeuge(M, z) {
+    var m = masse(z), T = werkzeug(M);
+    try {
+      var teile = { zwoelf: zwoelf, zwanzig: zwanzig, rot: rot }[z.stern](T, z, m), vol = 0, tri = 0;
+      teile = teile.map(function (t) { var n = netz(t.k), st = t.k.status && t.k.status(); n.ok = !st || st === 'NoError' || st.value === 0; n.stuecke = t.k.decompose().map(function (d) { var v = d.volume(); d.delete(); return v; }); vol += n.volumen * t.anzahl; tri += n.dreiecke * t.anzahl; return { id: t.id, name: t.name, anzahl: t.anzahl, art: t.art, farbe: t.farbe, druck: t.druck, orte: t.orte, netz: n }; });
+      return { teile: teile, masse: m, volumen: vol, dreiecke: tri };
+    } finally { T.frei(); }
+  }
+  // Teil in Drucklage: steht mit der flachen Seite auf z = 0
+  function gedreht(n, A) {
+    var P = n.pos, o = new Float32Array(P.length), i, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], a;
+    for (i = 0; i < P.length; i += 3) for (a = 0; a < 3; a++) { var v = A[a] * P[i] + A[4 + a] * P[i + 1] + A[8 + a] * P[i + 2] + A[12 + a]; o[i + a] = v; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; }
+    return { pos: o, idx: n.idx, dreiecke: n.dreiecke, lo: lo, hi: hi, groesse: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]] };
+  }
+  // Teile auf Druckplatten verteilen: Reihe für Reihe, höchste Grundfläche zuerst. Liefert [{teil, x, y, platte}]
+  function platten(teile, breite, tiefe, abstand) {
+    var stuecke = [], plan = [], p = 0, x = 0, y = 0, reihe = 0;
+    teile.forEach(function (t, i) { var g = gedreht(t.netz, t.druck); for (var k = 0; k < t.anzahl; k++) stuecke.push({ teil: i, g: g }); });
+    stuecke.sort(function (a, b) { return b.g.groesse[1] - a.g.groesse[1] || a.teil - b.teil; });
+    stuecke.forEach(function (s) {
+      var b = s.g.groesse[0], t = s.g.groesse[1];
+      if (x > 0 && x + b > breite) { x = 0; y += reihe + abstand; reihe = 0; }
+      if (y > 0 && y + t > tiefe) { p++; x = 0; y = 0; reihe = 0; }
+      plan.push({ teil: s.teil, x: x - s.g.lo[0], y: y - s.g.lo[1], z: -s.g.lo[2], platte: p, passt: b <= breite && t <= tiefe });
+      x += b + abstand; reihe = Math.max(reihe, t);
+    });
+    return { plan: plan, anzahl: p + 1 };
+  }
+  // ---------- Ausgabe ----------
+  function stl(n) {
+    var t = n.idx.length / 3, buf = new ArrayBuffer(84 + 50 * t), dv = new DataView(buf), o = 84, i, k;
+    dv.setUint32(80, t, true);
+    for (i = 0; i < t; i++) {
+      var a = n.idx[i * 3] * 3, b = n.idx[i * 3 + 1] * 3, c = n.idx[i * 3 + 2] * 3, P = n.pos;
+      var ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+      var vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+      dv.setFloat32(o, nx / l, true); dv.setFloat32(o + 4, ny / l, true); dv.setFloat32(o + 8, nz / l, true); o += 12;
+      var e = [a, b, c];
+      for (k = 0; k < 3; k++) { dv.setFloat32(o, P[e[k]], true); dv.setFloat32(o + 4, P[e[k] + 1], true); dv.setFloat32(o + 8, P[e[k] + 2], true); o += 12; }
+      o += 2;
+    }
+    return new Uint8Array(buf);
+  }
+  var crcTab = null;
+  function crc32(d) {
+    var i, j, c;
+    if (!crcTab) { crcTab = []; for (i = 0; i < 256; i++) { c = i; for (j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTab[i] = c >>> 0; } }
+    c = 0xFFFFFFFF;
+    for (i = 0; i < d.length; i++) c = crcTab[(c ^ d[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) { return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(s) : new Uint8Array(Buffer.from(s, 'utf8')); }
+  // ZIP ohne Kompression
+  function zip(dateien) {
+    var teile = [], zentral = [], off = 0, i;
+    for (i = 0; i < dateien.length; i++) {
+      var name = utf8(dateien[i].name), d = dateien[i].daten, c = crc32(d);
+      var kopf = new DataView(new ArrayBuffer(30));
+      kopf.setUint32(0, 0x04034b50, true); kopf.setUint16(4, 20, true); kopf.setUint16(8, 0, true);
+      kopf.setUint32(14, c, true); kopf.setUint32(18, d.length, true); kopf.setUint32(22, d.length, true); kopf.setUint16(26, name.length, true);
+      teile.push(new Uint8Array(kopf.buffer), name, d);
+      var zk = new DataView(new ArrayBuffer(46));
+      zk.setUint32(0, 0x02014b50, true); zk.setUint16(4, 20, true); zk.setUint16(6, 20, true);
+      zk.setUint32(16, c, true); zk.setUint32(20, d.length, true); zk.setUint32(24, d.length, true);
+      zk.setUint16(28, name.length, true); zk.setUint32(42, off, true);
+      zentral.push(new Uint8Array(zk.buffer), name);
+      off += 30 + name.length + d.length;
+    }
+    var zl = 0; for (i = 0; i < zentral.length; i++) zl += zentral[i].length;
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true);
+    e.setUint32(12, zl, true); e.setUint32(16, off, true);
+    var alle = teile.concat(zentral, [new Uint8Array(e.buffer)]), gesamt = 0;
+    for (i = 0; i < alle.length; i++) gesamt += alle[i].length;
+    var out = new Uint8Array(gesamt), pos = 0;
+    for (i = 0; i < alle.length; i++) { out.set(alle[i], pos); pos += alle[i].length; }
+    return out;
+  }
+  function xml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // 3MF mit allen Teilen: jedes Teil einmal als Objekt, auf Platten nebeneinander gelegt
+  function dreiMF(teile, titel, plan) {
+    var R = [], B = [];
+    teile.forEach(function (t, i) {
+      var v = [], d = [], P = t.g.pos, I = t.g.idx, n;
+      for (n = 0; n < P.length; n += 3) v.push('<vertex x="' + P[n].toFixed(4) + '" y="' + P[n + 1].toFixed(4) + '" z="' + P[n + 2].toFixed(4) + '"/>');
+      for (n = 0; n < I.length; n += 3) d.push('<triangle v1="' + I[n] + '" v2="' + I[n + 1] + '" v3="' + I[n + 2] + '"/>');
+      R.push('<object id="' + (i + 1) + '" type="model" name="' + xml(t.name) + '">\n<mesh>\n<vertices>\n' + v.join('\n') + '\n</vertices>\n<triangles>\n' + d.join('\n') + '\n</triangles>\n</mesh>\n</object>');
+    });
+    plan.forEach(function (s) { B.push('<item objectid="' + (s.teil + 1) + '" transform="1 0 0 0 1 0 0 0 1 ' + s.x.toFixed(3) + ' ' + s.y.toFixed(3) + ' ' + s.z.toFixed(3) + '"/>'); });
+    var model = '<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">' + xml(titel) + '</metadata>\n<metadata name="Application">Sternwerk</metadata>\n<resources>\n' + R.join('\n') + '\n</resources>\n<build>\n' + B.join('\n') + '\n</build>\n</model>\n';
+    var typen = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+    var rels = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+    return zip([{ name: '[Content_Types].xml', daten: utf8(typen) }, { name: '_rels/.rels', daten: utf8(rels) }, { name: '3D/3dmodel.model', daten: utf8(model) }]);
+  }
+
+  var api = { STERNE: STERNE, STANDARD: STANDARD, fehler: fehler, neck: neck, runde: runde, norm: norm, lage: lage, mal: mal, drehZ: drehZ, schieb: schieb, KOPF: KOPF, werkzeug: werkzeug, netz: netz, pyramide: pyramide, wulst: wulst, kragenflaeche: kragenflaeche, masse: masse, umlauf: umlauf, leiste: leiste, erzeuge: erzeuge, gedreht: gedreht, platten: platten, stl: stl, zip: zip, dreiMF: dreiMF };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Stern = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+// Gemeinsame Bedienung der Generatoren: Gruppen auf- und zuklappen, Zahlen eintippen, Werke wechseln.
+// Zahlen: das ursprüngliche Feld (Regler oder Zahl) bleibt versteckt und hält Wert und Grenzen, davor steht das Feld mit Minus und Plus.
+window.Bedienung = (() => {
+  const zeichen = (d, g) => `<svg class="i" width="${g}" height="${g}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const PFEIL = 'm6 9 6 6 6-6';
+  let felder = [], nr = 0, offen = null;
+  const stellen = (s) => (String(s).split('.')[1] || '').length;
+  const rund = (x) => Math.round(x * 100) / 100;
+  const grenzen = (f) => { const lo = parseFloat(f.regler.min), hi = parseFloat(f.regler.max); return [Number.isNaN(lo) ? -Infinity : lo, Number.isNaN(hi) ? Infinity : hi]; };
+  const komma = (x) => String(x).replace('.', ',').replace('-', '−');
+
+  const plus = (f) => +f.regler.dataset.plus || 0;
+  function text(f) {
+    const v = parseFloat(f.regler.value);
+    if (Number.isNaN(v)) return '';
+    if (f.null && v === 0) return f.null;
+    const w = v * f.mal + plus(f);
+    return w.toFixed(Math.max(f.min, stellen(rund(w)))).replace('.', ',');
+  }
+  function zeige() {
+    felder = felder.filter((f) => f.feld.isConnected);
+    felder.forEach((f) => {
+      if (document.activeElement !== f.feld || !f.tippt) f.feld.value = text(f);
+      const v = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+      const zu = f.regler.disabled;
+      f.feld.disabled = zu; f.weg.disabled = zu || v <= lo; f.dazu.disabled = zu || v >= hi;
+      if (f.einheit) f.einheit.hidden = !!(f.null && v === 0) || Number.isNaN(v);
+    });
+  }
+  function setze(f, v) {
+    f.regler.value = v === '' ? '' : rund(v);
+    f.regler.dispatchEvent(new Event('input', { bubbles: true }));
+    f.regler.dispatchEvent(new Event('change', { bubbles: true }));
+    zeige();
+  }
+  function schritt(f, richtung) {
+    f.grenze.hidden = true; f.tippt = false;
+    const s = f.schritt, alt = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+    if (Number.isNaN(alt)) { setze(f, f.start); return; }
+    // auf den nächsten vollen Schritt, damit aus 52,3 mit Plus 52,5 wird
+    const v = alt / s, neu = (richtung > 0 ? Math.floor(v + 1e-6) + 1 : Math.ceil(v - 1e-6) - 1) * s;
+    setze(f, Math.min(hi, Math.max(lo, neu)));
+  }
+  function uebernehmen(f) {
+    if (!f.tippt) return;
+    f.tippt = false;
+    const roh = f.feld.value.trim().replace(/\s|mm|%|°/g, '').replace(',', '.').replace('−', '-');
+    if (roh === '' && f.leer) { f.grenze.hidden = true; setze(f, ''); return; }
+    const v = f.null && /^(auto|ohne)/i.test(roh) ? 0 : (Number(roh) - plus(f)) / f.mal;
+    const [lo, hi] = grenzen(f), falsch = roh === '' || !Number.isFinite(v);
+    f.grenze.hidden = !(falsch || v < lo - 1e-9 || v > hi + 1e-9);
+    if (!f.grenze.hidden) {
+      const e = f.einheit ? ' ' + f.einheit.textContent : '';
+      f.grenze.textContent = lo > -Infinity && hi < Infinity ? 'Möglich sind ' + komma(rund(lo * f.mal + plus(f))) + ' bis ' + komma(rund(hi * f.mal + plus(f))) + e + '.' : lo > -Infinity ? 'Möglich ist ab ' + komma(lo) + e + '.' : 'Bitte eine Zahl eintippen.';
+    }
+    if (falsch) { zeige(); return; }
+    const merken = f.grenze.hidden ? '' : f.grenze.textContent;
+    setze(f, Math.min(hi, Math.max(lo, v)));
+    // Baut die Seite das Formular dabei neu auf, gehört der Hinweis ins neue Feld
+    if (merken && !f.feld.isConnected) { const n = felder.find((x) => x.name === f.name); if (n) { n.grenze.textContent = merken; n.grenze.hidden = false; } }
+  }
+  // Knopf gedrückt halten zählt weiter
+  let lauf = 0;
+  const aus = () => { clearTimeout(lauf); lauf = 0; };
+  ['pointerup', 'pointercancel', 'blur'].forEach((n) => window.addEventListener(n, aus, true));
+  function halten(f, knopf, richtung) {
+    let lief = false;
+    knopf.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      lief = false; let pause = 130;
+      const tick = () => { const [lo, hi] = grenzen(f), v = parseFloat(f.regler.value); if (richtung > 0 ? v >= hi : v <= lo) return aus(); lief = true; pause = Math.max(45, pause * 0.94); schritt(f, richtung); lauf = setTimeout(tick, pause); };
+      aus(); lauf = setTimeout(tick, 420);
+    });
+    knopf.addEventListener('pointerleave', () => { if (knopf.isConnected) aus(); });
+    knopf.addEventListener('contextmenu', (e) => e.preventDefault());
+    knopf.addEventListener('click', () => { if (lief) { lief = false; return; } schritt(f, richtung); });
+  }
+  // Zeile mit Zahl: o = { name, einheit, null, leer, start, mal }
+  function zahl(z, regler, label, o) {
+    const s = parseFloat(regler.step) || 1, id = 'w_' + (regler.id || 'z' + (++nr)), mal = o.mal || 1;
+    const f = { regler, name: o.name, schritt: s, mal, min: Math.min(2, stellen(rund(s * mal))) || (o.einheit === 'mm' && s % 1 ? 1 : 0), null: o.null || '', leer: !!o.leer, start: o.start || 0, tippt: false };
+    if (o.einheit === 'mm') regler.step = '0.01'; else if (regler.type === 'number') regler.step = 'any';
+    regler.hidden = true;
+    const k = document.createElement('div');
+    k.className = 'zahl' + (o.einheit ? '' : ' ohne');
+    k.innerHTML = `<button type="button">${zeichen('M5 12h14', 20)}</button><input type="text" id="${id}" inputmode="decimal" enterkeyhint="done" autocomplete="off">${o.einheit ? `<i>${o.einheit}</i>` : ''}<button type="button">${zeichen('M5 12h14M12 5v14', 20)}</button>`;
+    z.append(k); label.htmlFor = id;
+    [f.weg, f.dazu] = k.querySelectorAll('button'); f.feld = k.querySelector('input'); f.einheit = k.querySelector('i');
+    f.weg.setAttribute('aria-label', o.name + ': weniger'); f.dazu.setAttribute('aria-label', o.name + ': mehr');
+    if (o.leer) f.feld.placeholder = o.leer;
+    f.grenze = document.createElement('p'); f.grenze.className = 'grenze'; f.grenze.hidden = true; f.grenze.setAttribute('role', 'alert'); z.after(f.grenze);
+    halten(f, f.weg, -1); halten(f, f.dazu, 1);
+    f.feld.addEventListener('focus', () => f.feld.select());
+    f.feld.addEventListener('input', () => { f.tippt = true; });
+    f.feld.addEventListener('blur', () => uebernehmen(f));
+    f.feld.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); uebernehmen(f); f.feld.blur(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); uebernehmen(f); schritt(f, e.key === 'ArrowUp' ? 1 : -1); }
+    });
+    felder.push(f);
+  }
+  function zahlenfelder() {
+    document.querySelectorAll('.zeile').forEach((z) => {
+      const regler = z.querySelector('input[type=range],input[type=number]'), label = z.querySelector('label');
+      if (!regler) return;
+      zahl(z, regler, label, { name: label.firstChild.textContent.trim(), leer: regler.placeholder, einheit: z.dataset.einheit === undefined ? 'mm' : z.dataset.einheit, null: z.dataset.null, mal: +z.dataset.mal || 1 });
+    });
+  }
+
+  // ---------- Formulare, die das Werk selbst aufbaut (Gridwerk, Lichtwerk, Backwerk) ----------
+  // Überschriften (h3) werden zu Gruppen, Beschriftungen mit Feld zu Zeilen. data-kurz am h3 ist der Kurzwert rechts.
+  function beschriften(label, roh) {
+    let name = roh.trim(), klein = '', einheit = '';
+    const e = name.match(/\s*(?:\((mm|%|°)\)|\s(mm|%|°))$/);
+    if (e) { einheit = e[1] || e[2]; name = name.slice(0, e.index).trim(); }
+    const k = name.match(/^(.*?)\s*\((.+)\)$/);
+    if (k) { name = k[1]; klein = k[2]; }
+    const t = document.createElement('span'); t.className = 'name'; t.textContent = name;
+    if (klein) { const s = document.createElement('small'); s.textContent = klein; t.append(s); }
+    return { t, name, einheit };
+  }
+  function feld(label) {
+    const ein = label.querySelector('input,select,textarea');
+    if (!ein || label.classList.contains('fertig')) { label.classList.add('stapel'); return; }
+    label.classList.add('fertig');
+    if (ein.type === 'checkbox') { label.classList.add('zeile', 'schalter'); const t = beschriften(label, label.textContent).t; label.replaceChildren(t, ein); return; }
+    const b = beschriften(label, [...label.childNodes].filter((n) => n !== ein).map((n) => n.textContent).join(''));
+    if (ein.type === 'number' || ein.type === 'range') {
+      const z = document.createElement('div'); z.className = 'zeile';
+      const l = document.createElement('label'); l.append(b.t);
+      label.replaceWith(z); z.append(l, ein);
+      zahl(z, ein, l, { name: b.name, einheit: ein.dataset.einheit === undefined ? b.einheit : ein.dataset.einheit, null: ein.dataset.null, leer: ein.placeholder, start: +ein.dataset.start || 0, mal: +ein.dataset.mal || 1 });
+    } else {
+      label.classList.add(ein.type === 'color' || ein.tagName === 'SELECT' ? 'zeile' : 'textfeld');
+      label.replaceChildren(b.t, ein);
+    }
+  }
+  function gruppeBauen(titel, kurz, warn) {
+    const g = document.createElement('div'), an = titel === offen, id = 'd' + (++nr);
+    g.className = 'gruppe';
+    g.innerHTML = `<h2><button type="button" class="zu" aria-expanded="${an}" aria-controls="${id}"><span></span><em></em>${zeichen(PFEIL, 19)}</button></h2><div class="innen" id="${id}"></div>`;
+    const b = g.querySelector('.zu'); b.dataset.gruppe = titel; b.children[0].textContent = titel; b.children[1].textContent = kurz || ''; b.children[1].classList.toggle('warn', !!warn);
+    const i = g.lastChild; i.hidden = !an;
+    return [g, i];
+  }
+  function aufruesten(kasten) {
+    const kinder = [...kasten.children];
+    if (!kinder.length || kinder[0].classList.contains('gruppe')) return;
+    const raus = []; let innen = null;
+    kinder.forEach((k) => {
+      if (k.tagName === 'H3' || !innen) {
+        const h3 = k.tagName === 'H3', [g, i] = gruppeBauen(h3 ? k.firstChild.textContent : kasten.dataset.titel || 'Einstellungen', h3 ? k.dataset.kurz : kasten.dataset.kurz, h3 && k.dataset.warn);
+        raus.push(g); innen = i;
+        if (h3) { [...k.children].forEach((c) => { c.classList.add('klein'); i.append(c); }); return; }
+      }
+      innen.append(k);
+    });
+    kasten.replaceChildren(...raus);
+    kasten.querySelectorAll('label').forEach(feld);
+    zeige();
+  }
+
+  // Erst den gedrückten Knopf zeigen, dann rechnen: nachMalen startet die Arbeit nach dem nächsten Bild, erledigen holt sie sofort nach
+  let arbeit = null;
+  function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+  function nachMalen(f) {
+    arbeit = f;
+    const los = () => { if (arbeit === f) erledigen(); };
+    requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+  }
+
+  let neuZeichnen = null;
+  function klappen(b) {
+    const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
+    offen = auf ? titel : null;
+    if (neuZeichnen) neuZeichnen();
+    let ziel = null;
+    document.querySelectorAll('.zu').forEach((x) => {
+      const an = (x.dataset.gruppe || x.getAttribute('aria-controls')) === offen;
+      x.setAttribute('aria-expanded', String(an)); document.getElementById(x.getAttribute('aria-controls')).hidden = !an;
+      if ((x.dataset.gruppe || x.getAttribute('aria-controls')) === titel) ziel = x;
+    });
+    if (!ziel) return;
+    if (auf) ziel.closest('.gruppe').scrollIntoView({ block: 'nearest' });
+    if (!ziel.contains(document.activeElement)) ziel.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.zu'); if (b) klappen(b); });
+
+  // Kamera beim Ändern der Bühne mitziehen: Modell bleibt ganz im Bild, die Drehung bleibt
+  function mitziehen(kamera, ziel, aspekt) {
+    const v = kamera.fov * Math.PI / 180, eng = (a) => Math.sin(Math.min(v, 2 * Math.atan(Math.tan(v / 2) * a)) / 2);
+    kamera.position.sub(ziel).multiplyScalar(eng(kamera.aspect) / eng(aspekt)).add(ziel);
+    kamera.aspect = aspekt; kamera.updateProjectionMatrix();
+  }
+
+  // Andere Werke: Auswahl am Namen. Auf der Werke-Startseite wechselt sie den Reiter, sonst direkt die Seite.
+  const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Sternwerk', 8144], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
+  function wechsler() {
+    const h = document.querySelector('.kopf h1'), name = h.textContent.trim();
+    if (window.claude) return;
+    const wirt = 'http://' + location.hostname + ':', imRahmen = window.self !== window.top;
+    const ziel = (w) => imRahmen ? wirt + '8090/#g=Generatorwerk&w=' + w[0] : wirt + w[1] + '/';
+    h.innerHTML = `<button type="button" aria-expanded="false" aria-controls="werkeListe">${name}${zeichen(PFEIL, 20)}</button>`;
+    const n = document.createElement('nav'); n.className = 'werke'; n.id = 'werkeListe'; n.hidden = true; n.setAttribute('aria-label', 'Andere Werke');
+    n.innerHTML = WERKE.map((w) => `<a target="_top" href="${ziel(w)}"${w[0] === name ? ' aria-current="page"' : ''}>${w[0]}</a>`).join('') + `<a target="_top" href="${wirt}8090/#">Alle Werke</a>`;
+    h.after(n);
+    const b = h.firstChild, stelle = (an) => { n.hidden = !an; b.setAttribute('aria-expanded', String(an)); };
+    b.addEventListener('click', (e) => { e.stopPropagation(); stelle(n.hidden); });
+    n.addEventListener('click', () => stelle(false));
+    document.addEventListener('pointerdown', (e) => { if (!n.contains(e.target) && !b.contains(e.target)) stelle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !n.hidden) { stelle(false); b.focus(); } });
+  }
+  function auge() {
+    const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
+    if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
+  }
+  zahlenfelder(); wechsler(); auge();
+  return {
+    zeige, aufruesten, mitziehen, nachMalen, erledigen,
+    felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
+    beimKlappen: (f) => { neuZeichnen = f; },
+    oeffne: (titel) => { offen = titel; },
+    wert: (id, inhalt, warnung) => { const e = document.getElementById(id); e.textContent = inhalt; e.classList.toggle('warn', !!warnung); },
+  };
+})();
+
+</script>
+<script type="module">
+// Oberfläche: hält die Einstellungen, baut den Stern neu und zeichnet die Vorschau.
+const $ = (id) => document.getElementById(id);
+const Stern = window.Stern, THREE = window.THREE;
+const FELDER = ['spitz', 'magnetD', 'magnetH', 'spielM', 'led', 'spielZ', 'kabel'];
+const DICHTE = 1.27; // g/cm³, PETG
+const MODELL = { zwoelf: 'https://claude.ai/artifact/33LbEJzs1QoJA7N8fPhK6U', zwanzig: 'https://claude.ai/artifact/9tzbk4CY9BYF95qfMKBoC7', rot: 'https://claude.ai/artifact/16VYvi5cnfAkV1v1sNWRaj' };
+
+let zustand = Object.assign({}, Stern.STANDARD, { kabel: 6.4 }), sicht = { licht: 'aus', weit: 0, farben: {}, was: 'alles', bett: '256' };
+let M = null, bau = null, fehlerText = '', status = '', speicher = null;
+let szene, kamera, renderer, steuerung, gruppe = null, himmel, lampen = [];
+
+const de = (x, n) => x.toFixed(n).replace('.', ',');
+const S = () => Stern.STERNE[zustand.stern];
+const farbeZ = () => sicht.farben[zustand.stern] || S().farbe;
+const zeigen = (attr, wert) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === wert)));
+
+function zeigeWerte() {
+  const z = zustand, r = $('durchmesser');
+  zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett);
+  r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
+  FELDER.forEach((k) => { $(k).value = z[k]; });
+  $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %';
+  $('grMagnete').hidden = z.stern !== 'zwoelf'; $('z_kabel').hidden = z.stern !== 'rot';
+  $('aBauen').href = MODELL[z.stern];
+  Bedienung.zeige(); kurzwerte();
+}
+
+function auswahl() {
+  const t = bau.teile, w = sicht.was;
+  if (w === 'kern') return t.filter((x) => x.art === 'kern');
+  if (w === 'zacken') return t.filter((x) => x.art === 'zacke');
+  // Probedruck: eine Zacke zum Testen von Passung, Magneten und Licht
+  if (w === 'probe') return t.filter((x) => x.id === 'zacke' || x.id === 'quadrat').map((x) => Object.assign({}, x, { anzahl: 1 }));
+  return t;
+}
+const gewicht = (l) => l.reduce((s, t) => s + t.netz.volumen * t.anzahl, 0) / 1000 * DICHTE;
+
+function kurzwerte() {
+  const z = zustand, W = Bedienung.wert;
+  W('kGroesse', fehlerText ? 'geht nicht' : de(z['d_' + z.stern] / 10, 1) + ' cm', !!fehlerText);
+  W('kMagnete', de(z.magnetD, 1).replace(',0', '') + ' × ' + de(z.magnetH, 1).replace(',0', '') + ' mm');
+  W('kPassung', 'LED ' + de(z.led, 1) + ' mm');
+  if (!bau) return;
+  W('kTeile', bau.teile.reduce((s, t) => s + t.anzahl, 0) + ' Stück');
+  W('kKauf', S().pixel + ' LEDs' + (z.stern === 'zwoelf' ? ', 120 Magnete' : ''));
+  W('kDatei', { alles: 'Alles', kern: 'Nur Kern', zacken: 'Nur Zacken', probe: 'Probedruck' }[sicht.was]);
+}
+
+const punkt = (name, wert, klein) => { const l = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'); s.textContent = name; b.textContent = wert; if (klein) { const k = document.createElement('small'); k.textContent = klein; s.append(k); } l.append(s, b); return l; };
+
+function platten() { const b = +sicht.bett - 6; return Stern.platten(auswahl(), b, b, 5); }
+function hinweise() {
+  const z = zustand, m = bau.masse;
+  $('tGroesse').textContent = 'Der Kern misst ' + de(m.kern / 10, 1) + ' cm, die Zacken sind ' + de(m.L / 10, 1) + ' cm lang.' + (m.kernFest ? ' Kleiner wird der Kern nicht, damit LEDs und Kabel hineinpassen. Kürzer werden nur die Zacken.' : '');
+  $('tGleich').textContent = 'Bei jeder Größe gleich bleiben ' + { zwoelf: 'Magnetfächer, LED-Löcher, Schrauben, USB-C-Ausschnitt und Wandstärken.', zwanzig: 'LED-Löcher, Steckkragen, Schrauben, USB-C-Ausschnitt und Wandstärken.', rot: 'LED-Löcher, Steckkragen, Schrauben, Stecker, Kabeltülle in der Höhe und Wandstärken.' }[z.stern] + (z['d_' + z.stern] > 300 ? ' Über 30 cm ist mit einer LED je Zacke mit weniger Licht zu rechnen. Halt und Aufhängung sind für 25 cm ausgelegt, größer ist nicht erprobt.' : '');
+  $('tMagnete').textContent = 'Gebraucht werden 120 Magnete: 5 je Zacke und 5 je Kernfläche. Sie sitzen immer gleich, Zacken passen aber nur auf einen Kern derselben Größe. Halte kleine Magnete von Kindern fern, verschluckt sind sie gefährlich.';
+  $('lTeile').replaceChildren(...bau.teile.map((t) => { const g = Stern.gedreht(t.netz, t.druck).groesse; return punkt(t.name, t.anzahl + ' ×', g.map((x) => de(x, 0)).join(' × ') + ' mm, je ' + de(t.netz.volumen / 1000 * DICHTE, 0) + ' g'); }));
+  $('tTeile').textContent = 'Kern in PETG drucken, PLA wird in der Wärme der LEDs weich. Zacken mit 2 Wänden.' + (z.stern === 'zwoelf' ? ' Alle Teile sind so gedacht, dass sie ohne Stützen drucken.' : z.stern === 'rot' ? ' Kern und Deckel brauchen Stützen, Zacken und Tülle nicht.' : ' Der Kern braucht innen wenig, der Deckel etwas Stütze.');
+  const k = [['LED-Pixel 12 mm, 5 V', S().pixel, 'fertig verdrahtete Kette']];
+  if (z.stern === 'zwoelf') k.push(['Magnete ' + de(z.magnetD, 1).replace(',0', '') + ' × ' + de(z.magnetH, 1).replace(',0', '') + ' mm', 120, ''], ['Schrauben M3, Senkkopf', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
+  if (z.stern === 'zwanzig') k.push(['Schrauben M3 × 12', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
+  if (z.stern === 'rot') k.push(['Schrauben M3 × 12', 6, ''], ['Einbaustecker SP13, 3-polig', 1, 'Weipu SP1312/P3, mit Stiften'], ['Kabelstecker SP13, 3-polig', 1, 'Weipu SP1310/S3 I, mit Löchern'], ['Kabel 3-adrig, ' + de(z.kabel, 1) + ' mm', '2 m', 'Kleinspannung, für draußen']);
+  k.push(['ESP mit WLED', 1, ''], ['Sicherung 1,1 A, rückstellend', 1, 'in die Plusleitung'], ['Netzteil 5 V, 1 A', 1, 'kein stärkeres nehmen']);
+  $('lKauf').replaceChildren(...k.map((x) => punkt(x[0], typeof x[1] === 'number' ? x[1] + ' ×' : x[1], x[2])));
+  const p = platten(), n = auswahl().reduce((s, t) => s + t.anzahl, 0), eng = p.plan.some((x) => !x.passt), td = $('tDatei');
+  td.classList.toggle('fehler', eng);
+  td.textContent = eng ? 'Mindestens ein Teil ist größer als dieses Druckbett. Nimm ein größeres Bett oder einen kleineren Stern.' : n + (n === 1 ? ' Teil, ' : ' Teile, ') + 'rund ' + de(gewicht(auswahl()), 0) + ' g, etwa ' + p.anzahl + (p.anzahl === 1 ? ' Platte.' : ' Platten.') + ' Die 3MF enthält alle Teile in Drucklage. Im Slicer einmal „Anordnen“ wählen, dann verteilt er sie auf die Platten. STL kommt als ZIP mit einer Datei je Teil.';
+}
+function meldungen() { const m = $('meldung'); m.classList.toggle('fehler', !!fehlerText); m.textContent = fehlerText || status; }
+
+function baue() {
+  if (!M) return;
+  const t0 = performance.now(); let neu;
+  try { neu = Stern.erzeuge(M, zustand); }
+  catch (e) {
+    fehlerText = e && e.stern ? e.message : 'Diese Einstellung lässt sich nicht bauen. Nimm die letzte Änderung zurück.';
+    if (!e || !e.stern) console.error(e);
+    if (bau) fehlerText += ' Die Vorschau zeigt noch den letzten gültigen Stern.';
+    $('b3mf').disabled = $('bStl').disabled = true; kurzwerte(); meldungen(); return;
+  }
+  fehlerText = ''; status = ''; bau = neu;
+  $('aGroesse').textContent = 'Ø ' + de(bau.masse.D / 10, 1) + ' cm';
+  $('aGewicht').textContent = 'rund ' + de(gewicht(bau.teile), 0) + ' g Druck';
+  $('b3mf').disabled = $('bStl').disabled = !speicher;
+  hinweise(); kurzwerte(); meldungen(); szeneBauen();
+  console.debug('Stern gebaut in', Math.round(performance.now() - t0), 'ms');
+}
+
+// Vorschau: jedes Teil an seinem Platz, Zacken lassen sich nach außen ziehen
+function szeneBauen() {
+  if (!szene || !bau) return;
+  if (gruppe) { szene.remove(gruppe); gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  gruppe = new THREE.Group(); let nr = 0;
+  bau.teile.forEach((t) => {
+    const roh = new THREE.BufferGeometry();
+    roh.setAttribute('position', new THREE.BufferAttribute(t.netz.pos, 3)); roh.setIndex(new THREE.BufferAttribute(t.netz.idx, 1));
+    const geo = roh.toNonIndexed(); geo.computeVertexNormals(); roh.dispose();
+    const kanten = new THREE.EdgesGeometry(geo, 24);
+    t.orte.forEach((o) => {
+      const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
+      const k = new THREE.Mesh(geo, mat), l = new THREE.LineSegments(kanten, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })), g = new THREE.Group();
+      k.matrixAutoUpdate = false; k.matrix.fromArray(o); l.matrixAutoUpdate = false; l.matrix.fromArray(o);
+      g.add(k, l); g.userData = { art: t.art, id: t.id, nr: t.art === 'zacke' ? nr++ : 0, weg: t.art === 'zacke' ? new THREE.Vector3(o[8], o[9], o[10]) : new THREE.Vector3(0, 0, { oben: 1, deckel: 1, tuelle: 1.75, klemme: 1.4, unten: 0, kern: 0, traeger: 0.5 }[t.id] || 0) };
+      gruppe.add(g);
+    });
+  });
+  szene.add(gruppe); faerben(); ziehen();
+}
+function ziehen() {
+  if (!gruppe) return;
+  const w = sicht.weit / 100 * bau.masse.D * 0.42;
+  gruppe.children.forEach((g) => {
+    const u = g.userData, f = w * (u.art === 'zacke' ? 1 : 0.62);
+    g.position.copy(u.weg).multiplyScalar(f);
+  });
+  zeichne();
+}
+function faerben() {
+  if (!gruppe) return;
+  const an = sicht.licht !== 'aus', n = S().pixel, c = new THREE.Color(), basis = new THREE.Color(farbeZ());
+  himmel.intensity = an ? 0.3 : 0.62; lampen.forEach((l, i) => { l.intensity = (an ? 0.25 : 1) * [0.9, 0.35][i]; });
+  gruppe.children.forEach((g) => {
+    const m = g.children[0].material, u = g.userData;
+    m.color.copy(u.art === 'zacke' ? basis : c.set(S().farbe === '#b3121d' ? '#8f0f18' : '#d9cba8'));
+    if (an && u.art === 'zacke') { if (sicht.licht === 'bunt') c.setHSL(u.nr / n, 1, 0.5); else c.set(0xffc36b); m.emissive.copy(c).multiply(basis); m.emissiveIntensity = 0.85; } else m.emissive.set(0);
+    g.children[1].material.opacity = an ? 0.18 : 0.28;
+  });
+  zeichne();
+}
+
+let warte = 0, ansichtNeu = false;
+function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 160); merken(); }
+function gleich(mitAnsicht) { clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht; Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } }); }
+
+function ansichtSetzen(vonUnten) {
+  if (!kamera) return;
+  const r = zustand['d_' + zustand.stern] / 2 * (1 + sicht.weit / 100 * 0.84), hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
+  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.0;
+  kamera.position.set(0.42 * d, -0.84 * d, (vonUnten === true ? -0.5 : 0.34) * d); steuerung.target.set(0, 0, 0); steuerung.update(); zeichne();
+}
+function zeichne() { if (renderer) renderer.render(szene, kamera); }
+function groesse() { const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight; if (!b || !h) return; renderer.setSize(b, h, false); Bedienung.mitziehen(kamera, steuerung.target, b / h); zeichne(); }
+function dreiD() {
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('ansicht'), antialias: true, alpha: true }); } catch (e) { renderer = null; }
+  if (!renderer) return false;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  szene = new THREE.Scene(); kamera = new THREE.PerspectiveCamera(30, 1, 5, 8000); kamera.up.set(0, 0, 1);
+  himmel = new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.62); szene.add(himmel);
+  [[0xffffff, 260, -300, 420], [0xfff0d8, -260, 200, 60]].forEach((l) => { const x = new THREE.DirectionalLight(l[0], 1); x.position.set(l[1], l[2], l[3]); szene.add(x); lampen.push(x); });
+  steuerung = new THREE.OrbitControls(kamera, renderer.domElement); steuerung.addEventListener('change', zeichne);
+  renderer.domElement.addEventListener('webglcontextrestored', zeichne); window.addEventListener('resize', groesse);
+  if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
+  return true;
+}
+
+function name() { return { zwoelf: 'Stern_12_Zacken_', zwanzig: 'Stern_20_Zacken_', rot: 'Stern_rot_25_Zacken_' }[zustand.stern] + Math.round(bau.masse.D) + 'mm' + { alles: '', kern: '_Kern', zacken: '_Zacken', probe: '_Probe' }[sicht.was]; }
+function sagen(t) { status = t; meldungen(); }
+function sichern(art) {
+  if (!speicher) { sagen('Speichern ist in dieser Ansicht nicht möglich.'); return; }
+  if (warte) { clearTimeout(warte); warte = 0; baue(); }
+  Bedienung.erledigen();
+  if (fehlerText || !bau) return;
+  sagen('Die Datei wird erstellt …');
+  setTimeout(() => {
+    const teile = auswahl().map((t) => ({ name: t.name, anzahl: t.anzahl, g: Stern.gedreht(t.netz, t.druck) }));
+    const glatt = (n) => n.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^A-Za-z0-9]+/g, '_');
+    const zip = art === 'stl', datei = name() + (zip ? '_STL.zip' : '.3mf');
+    const daten = zip ? Stern.zip(teile.map((t) => { t.g.pos = t.g.pos.map((v, i) => i % 3 === 2 ? v - t.g.lo[2] : v); return { name: glatt(t.name) + '_' + t.anzahl + 'x.stl', daten: Stern.stl(t.g) }; })) : Stern.dreiMF(teile, name(), platten().plan.map((p) => Object.assign({}, p, { x: p.x + p.platte * (+sicht.bett * 1.2) })));
+    Promise.resolve(speicher.save({ filename: datei, data: new Blob([daten], { type: zip ? 'application/zip' : 'model/3mf' }) }))
+      .then(() => { sagen('Gespeichert: ' + datei); const s = status; setTimeout(() => { if (status === s) sagen(''); }, 6000); })
+      .catch(() => sagen('Das Speichern wurde abgebrochen oder abgelehnt. Tippe noch einmal auf den Knopf.'));
+  }, 30);
+}
+
+function merken() { try { localStorage.setItem('sternwerk.zustand', JSON.stringify({ z: zustand, v: sicht })); } catch (e) { /* ohne Speicher geht es auch */ } }
+function gemerkt() { try { return JSON.parse(localStorage.getItem('sternwerk.zustand') || 'null'); } catch (e) { return null; } }
+
+function start(altDaten) {
+  const alt = (altDaten && altDaten.z) ? altDaten : gemerkt();
+  if (alt && alt.z) for (const k in alt.z) if (k in zustand && typeof alt.z[k] === typeof zustand[k]) zustand[k] = alt.z[k];
+  if (!Stern.STERNE[zustand.stern]) zustand.stern = 'zwoelf';
+  if (alt && alt.v) Object.assign(sicht, alt.v);
+  zeigeWerte();
+  const hat3d = dreiD();
+  if (hat3d) { groesse(); ansichtSetzen(); }
+  $('durchmesser').addEventListener('input', () => { zustand['d_' + zustand.stern] = parseFloat($('durchmesser').value); zeigeWerte(); spaeter(); });
+  $('durchmesser').addEventListener('change', () => ansichtSetzen());
+  FELDER.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
+  const knopf = (attr, tun) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => { tun(b.dataset[attr]); zeigeWerte(); merken(); }));
+  knopf('stern', (w) => { zustand.stern = w; gleich(true); });
+  knopf('licht', (w) => { sicht.licht = w; faerben(); });
+  knopf('farbe', (w) => { sicht.farben[zustand.stern] = w; faerben(); });
+  knopf('was', (w) => { sicht.was = w; if (bau) hinweise(); });
+  knopf('bett', (w) => { sicht.bett = w; if (bau) hinweise(); });
+  $('weit').addEventListener('input', () => { sicht.weit = parseFloat($('weit').value); $('oWeit').textContent = sicht.weit + ' %'; ziehen(); });
+  $('weit').addEventListener('change', () => { merken(); ansichtSetzen(); });
+  $('b3mf').addEventListener('click', () => sichern('3mf')); $('bStl').addEventListener('click', () => sichern('stl'));
+  $('bAnsicht').addEventListener('click', () => { sicht.weit = 0; zeigeWerte(); ziehen(); ansichtSetzen(); }); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
+
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ z: zustand, v: sicht }));
+  if (window.claude && window.claude.use) {
+    window.claude.use('downloads').then((d) => { speicher = d; if (d) $('b3mf').disabled = $('bStl').disabled = !bau || !!fehlerText; else sagen('Speichern ist nur möglich, wenn du die Seite angemeldet in Claude öffnest.'); }).catch(() => {});
+  } else {
+    // auf dem NUC: Datei über einen Download-Link des Browsers ausgeben
+    speicher = { save: (o) => { const a = document.createElement('a'); a.href = URL.createObjectURL(o.data); a.download = o.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return Promise.resolve(); } };
+  }
+
+  // Geometriekern laden: kommt einmal aus dem Netz und danach vom NUC (Zwischenspeicher unter ./cdn/)
+  const hin = $('hinweis3d');
+  import('./cdn/npm/manifold-3d@4.0.0/manifold.js').then(async (kern) => {
+    const modul = await kern.default();
+    modul.setup(); M = modul;
+    hin.hidden = hat3d;
+    if (!hat3d) hin.textContent = 'Die 3D-Vorschau lässt sich auf diesem Gerät nicht starten. Die Maße und die Ausgabe funktionieren trotzdem.';
+    baue();
+    if (hat3d) ansichtSetzen();
+  }).catch((e) => {
+    console.error(e);
+    hin.hidden = false; hin.textContent = 'Der Geometriekern konnte nicht geladen werden. Lade die Seite neu. Beim allerersten Aufruf braucht der NUC dafür Internet.';
+  });
+}
+
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+</script>
+</body>
+</html>

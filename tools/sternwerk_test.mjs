@@ -1,0 +1,58 @@
+// Selbsttest Sternwerk: baut alle drei Sterne in vielen Größen und prüft geschlossene Netze, zusammenhängende Teile,
+// Durchmesser, gleiche Magnet- und LED-Maße und dass sich zusammengesteckte Teile nicht durchdringen.
+// Aufruf: node tools/sternwerk_test.mjs <sternwerk> <node_modules mit manifold-3d 4.x>
+import path from 'path';
+import { createRequire } from 'module';
+import { pathToFileURL } from 'url';
+const ordner = path.resolve(process.argv[2]), nm = path.resolve(process.argv[3]), laut = process.argv[4] === 'laut';
+const Stern = createRequire(import.meta.url)(path.join(ordner, 'src', 'stern.js'));
+const M = await (await import(pathToFileURL(path.join(nm, 'manifold-3d', 'manifold.js')).href)).default();
+M.setup();
+let ok = true;
+const soll = (name, bed) => { if (!bed) { ok = false; console.log('FEHLER', name); } };
+function geschlossen(n) {
+  const k = new Map();
+  for (let i = 0; i < n.idx.length; i += 3) for (let j = 0; j < 3; j++) { const a = n.idx[i + j], b = n.idx[i + (j + 1) % 3], s = a < b ? a * 1e7 + b : b * 1e7 + a, v = k.get(s) || [0, 0]; v[a < b ? 0 : 1]++; k.set(s, v); }
+  for (const v of k.values()) if (v[0] !== 1 || v[1] !== 1) return false;
+  return true;
+}
+const koerper = (n) => new M.Manifold(new M.Mesh({ numProp: 3, vertProperties: n.pos, triVerts: n.idx }));
+const bau = (z) => Stern.erzeuge(M, Object.assign({}, Stern.STANDARD, z));
+
+// Maße der Vorlage: Volumen wie im 3D-Modell
+const vorlage = { zwoelf: { unten: 35620, oben: 34194, traeger: 3190, zacke: 8754 }, zwanzig: { kern: 60054, deckel: 19689, zacke: 7834, zackeHals: 7693 }, rot: { kern: 59407, deckel: 25409, tuelle: 10207, klemme: 182, quadrat: 5901, dreieck: 3744 } };
+for (const s in vorlage) {
+  const e = bau({ stern: s, ['d_' + s]: Stern.STERNE[s].normal });
+  for (const id in vorlage[s]) { const v = e.teile.find((t) => t.id === id).netz.volumen; soll(s + ' ' + id + ' weicht von der Vorlage ab: ' + v.toFixed(0), Math.abs(v / vorlage[s][id] - 1) < 0.006); }
+}
+for (const s in Stern.STERNE) {
+  const S = Stern.STERNE[s];
+  for (const [D, spitz] of [[S.min, 100], [250, 100], [250, 130], [300, 100], [300, 80], [350, 100], [S.max, 100], [S.max, 80], [S.max, 130]]) {
+    const name = s + ' ' + D + ' mm Form ' + spitz;
+    let e; try { e = bau({ stern: s, ['d_' + s]: D, spitz }); } catch (x) { soll(name + ': ' + x.message, false); continue; }
+    let r = 0; const alle = [];
+    for (const t of e.teile) {
+      soll(name + ' ' + t.id + ' Netz', t.netz.ok && geschlossen(t.netz));
+      soll(name + ' ' + t.id + ' hat ' + t.netz.stuecke.length + ' Stücke', t.netz.stuecke.length === 1);
+      soll(name + ' ' + t.id + ' zu groß fürs Bett', Math.max(...Stern.gedreht(t.netz, t.druck).groesse) < 250);
+      const k = koerper(t.netz);
+      t.orte.forEach((o, i) => { const q = k.transform(o), b = q.boundingBox(); alle.push([t.id + i, q, b]); if (t.art === 'zacke') for (let n = 0; n < t.netz.pos.length; n += 3) { const P = t.netz.pos; r = Math.max(r, Math.hypot(o[0] * P[n] + o[4] * P[n + 1] + o[8] * P[n + 2] + o[12], o[1] * P[n] + o[5] * P[n + 1] + o[9] * P[n + 2] + o[13], o[2] * P[n] + o[6] * P[n + 1] + o[10] * P[n + 2] + o[14])); } });
+    }
+    soll(name + ' Durchmesser ' + (2 * r).toFixed(1), Math.abs(2 * r - D) < 1.5);
+    let worst = 0, wer = '';
+    for (let i = 0; i < alle.length; i++) for (let j = i + 1; j < alle.length; j++) {
+      const a = alle[i][2], b = alle[j][2]; if ([0, 1, 2].some((x) => a.min[x] > b.max[x] - 0.01 || b.min[x] > a.max[x] - 0.01)) continue;
+      const d = alle[i][1].intersect(alle[j][1]).volume(); if (d > worst) { worst = d; wer = alle[i][0] + '/' + alle[j][0]; }
+    }
+    soll(name + ' Teile überschneiden sich: ' + worst.toFixed(1) + ' mm³ ' + wer, worst < 1.5);
+    if (laut) console.log(name, 'Kern', e.masse.kern.toFixed(0), 'Zacke', e.masse.L.toFixed(0), 'Überschneidung', worst.toFixed(2), wer);
+    alle.forEach((a) => a[1].delete());
+  }
+}
+// Magnetfächer bleiben gleich groß: gleicher Aushub bei jeder Größe
+const loch = (D) => { const a = bau({ d_zwoelf: D }).teile.find((t) => t.id === 'unten').netz, b = bau({ d_zwoelf: D, spielM: 0.3 }).teile.find((t) => t.id === 'unten').netz; return a.volumen - b.volumen; };
+soll('Magnetfächer ändern sich mit der Größe', Math.abs(loch(250) - loch(380)) < 0.5);
+let klartext = 0; for (const z of [{ d_zwoelf: 90 }, { magnetD: 14 }]) try { bau(z); } catch (e) { klartext += e.stern ? 1 : 0; } soll('Klartext bei unbaubaren Werten', klartext === 2);
+const e = bau({}), g = e.teile.map((t) => ({ name: t.name, g: Stern.gedreht(t.netz, t.druck) })), p = Stern.platten(e.teile, 250, 250, 5);
+soll('Platten', p.plan.length === e.teile.reduce((n, t) => n + t.anzahl, 0) && p.plan.every((x) => x.passt) && Stern.dreiMF(g, 'Test', p.plan).length > 1e5);
+console.log(ok);
