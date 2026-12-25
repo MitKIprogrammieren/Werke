@@ -616,11 +616,11 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     lasche = T.minus(T.saeule(T.eck(4.4, 10.8, lx, -7.4 - dy), pz - 0.5, pz + 10.1), T.setze(T.saeule(T.kreis(1.3, lx, rin + lh, 24), 1.8 + dy, 13.8 + dy), [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]));
     deckel = T.ab(T.plus([deckel].concat(T.rund(lasche, 2))), h, true);
     deckel = T.minus(deckel, [T.kegel(acht(rin - 1.25 + 0.1), h - 0.1, acht(rin - 1.35 - st), h + st + 0.1)].concat(T.rund(T.setze(loch, hochL), 4), T.rund(T.setze(loch, dO), 4), T.rund(T.plus([T.saeule(T.kreis(3.3, sx, sy, 32), kz, rin), T.saeule(T.kreis(1.7, sx, sy, 32), 0, rin)]), 4)));
-    // Beleuchtete Spitze: zwei runde LED-Platinen (10 mm) auf Sockeln neben dem Stecker, darunter je ein Loch für die Adern
-    var pc = 10.8, sockel = 1.5;
+    // Beleuchtete Spitze: zwei bedrahtete 8-mm-LEDs neben dem Stecker, von innen eingesteckt bis zum Bund. Der Rand hält Wasser ab.
+    var pc = 10.8;
     if (z.krone) {
-      deckel = T.plus([deckel].concat(T.rund(T.saeule(T.kreis(4.9, pc, pc, 48), pz - 0.5, pz + sockel), 2)));
-      deckel = T.minus(deckel, T.rund(T.saeule(T.kreis(3.2, pc, pc, 32), pz - pt - 1, pz + sockel + 1), 2));
+      deckel = T.plus([deckel].concat(T.rund(T.saeule(T.kreis(5.2, pc, pc, 48), pz - 0.5, pz + 1), 2)));
+      deckel = T.minus(deckel, T.rund(T.plus([T.saeule(T.kreis(4.15, pc, pc, 48), pz - pt - 0.5, pz + 2), T.saeule(T.kreis(5.1, pc, pc, 48), pz - pt - 5, pz - pt)]), 2));
     }
     teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -h), orte: [schieb(0, 0, 0)], farbe: 'kern' });
 
@@ -668,7 +668,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
       { id: 'stecker', name: 'Kabelstecker SP13', farbe: '#1f5fb8', k: stecker, orte: [schieb(0, 0, oben)] },
       { id: 'kabel', name: 'Kabel, 3-adrig', farbe: '#26272a', k: T.saeule(T.kreis(cab / 2 - 0.02), oben + 37.1, rin + H + 45), orte: [schieb(0, 0, 0)] },
       { id: 'binder', name: 'Kabelbinder an der Klemme', farbe: '#e8e8e8', stueck: 2, k: T.plus([T.setze(band(cab / 2 + 1.05), schieb(0, 0, -8.8)), T.setze(band(cab / 2 + 0.05), schieb(0, 0, -11.9))]), orte: [mal(schieb(0, 0, rin + ct), drehZ(45))] }];
-    if (z.krone) teile.kauf.push({ id: 'platine', name: 'LED-Platine 10 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.saeule(T.kreis(5), 0, 1.4), T.saeule(T.eck(5, 5), 1.3, 3)]), orte: [schieb(pc, pc, pz + sockel), schieb(-pc, -pc, pz + sockel)] });
+    if (z.krone) teile.kauf.push({ id: 'ledSpitze', name: 'LED 8 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.dreh([[0, -1.5], [4.7, -1.5], [4.7, 0], [4, 0], [4, 5.5], [3.46, 7.5], [2, 8.96], [0, 9.5]], 40)].concat([-1.9, -0.63, 0.63, 1.9].map(function (x) { return T.saeule(T.eck(0.5, 0.5, x, 0), -7, -1.4); }))), orte: [schieb(pc, pc, pz - pt), schieb(-pc, -pc, pz - pt)] });
     return teile;
   }
 
@@ -840,7 +840,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     ]
   };
 
-  // Bauanleitung passend zu den Einstellungen: mit beleuchteter Spitze kommen beim 25er zwei LED-Platinen dazu
+  // Bauanleitung passend zu den Einstellungen: mit beleuchteter Spitze kommen beim 25er zwei 8-mm-LEDs dazu
   function schritte(z) {
     var l = SCHRITTE[z.stern];
     if (z.stern !== 'rot' || !z.krone) return l;
@@ -850,16 +850,22 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
       if (/^Erst zur Probe/.test(s.t)) k.x = s.x.concat(['Die Tülle aus durchscheinendem PETG drucken, nie aus PLA. Sie trägt den ganzen Stern.']);
       if (/^WLED auf/.test(s.t)) k.x = s.x.map(function (x) { return x.replace('25 LEDs', '27 LEDs'); });
       if (/^Lichterkette/.test(s.t)) k.x = ['Am Eingang beginnen (Pfeil oder „DI“) und 25 Pixel abzählen. Nur ohne Strom schneiden.', 'Erst kurz vor Pixel 26 abschneiden: Die drei Adern hinter Pixel 25 gehen weiter zur Spitze.', 'Freie Adern am Kettenanfang isolieren.', ISO];
-      if (/^Testen/.test(s.t)) k.x = [s.x[0], 'Zeigen nur die zwei LEDs der Spitze falsche Farben, in WLED unter „LED Preferences“ einen „Color Order Override“ anlegen: Start 25, Länge 2.', s.x[1], 'Auch die zwei Löcher unter den Platinen ganz mit neutralem Silikon füllen und die Platinen samt Rand mit klarem, neutralem Silikon überziehen.'];
-      if (/^Deckel aufsetzen/.test(s.t)) k.neu = s.neu.concat(['platine']);
+      if (/^Testen/.test(s.t)) k.x = [s.x[0], 'Zeigen nur die zwei LEDs der Spitze falsche Farben, in WLED unter „LED Preferences“ einen „Color Order Override“ anlegen: Start 25, Länge 2.', s.x[1], 'Auch rund um die zwei 8-mm-LEDs abdichten: von oben eine Naht Silikon am Rand, von innen über Bund und Beine. Der Leuchtkopf bleibt frei.'];
+      if (/^Deckel aufsetzen/.test(s.t)) k.neu = s.neu.concat(['ledSpitze']);
       neu.push(k);
-      if (/^Acht Pixel/.test(s.t)) neu.push({ t: 'Zwei LEDs für die Spitze anlöten', x: ['Von Pixel 25 durch das erste Loch zu Platine 1: Plus an 5V, Minus an GND, Daten an DIN.', 'Von Platine 1 zurück durch dasselbe Loch und durch das andere zu Platine 2: wieder 5V und GND, dazu DOUT an DIN.', 'Dünne Litze nehmen, etwa 0,14 mm². Durchs erste Loch gehen vier Adern, wenn du Plus und Minus innen abzweigst.', 'Platinen auf die Sockel legen und mit je einem Tropfen Silikon festhalten. Ganz abgedichtet wird erst nach dem Test.'], sicht: 'o', neu: ['platine'], blick: 'schraeg' });
+      if (/^Acht Pixel/.test(s.t)) neu.push({ t: 'Zwei LEDs für die Spitze anlöten', x: ['Beine nach dem Datenblatt der LED bestimmen. Bei der PL9823-F8 ist das längste Bein Minus, die Reihenfolge der anderen ist nicht überall gleich.', 'Plus von Pixel 25 an 5V beider LEDs, Minus an Minus beider LEDs.', 'Daten von Pixel 25 an DIN der ersten LED, deren DOUT an DIN der zweiten. Der letzte DOUT bleibt frei und wird isoliert.', 'An jede LED einen 100-nF-Kondensator zwischen Plus und Minus.', 'LEDs von innen bis zum Bund ins Loch stecken und mit einem Tropfen Silikon halten. Ganz abgedichtet wird erst nach dem Test.', ISO], sicht: 'o', neu: ['ledSpitze'], blick: 'schraeg', plan: 'spitze' });
     });
     return neu;
   }
 
   // Schaltplan als Bild: usb = alles im Stern, sp13 = ESP in der Dose, Kabel mit Stecker zum Stern
   function plan(art) {
+    if (art === 'spitze') {
+      var k = function (x, t, ein) { return '<rect x="' + x + '" y="70" width="88" height="70" rx="9" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="' + (x + 44) + '" y="93" text-anchor="middle">' + t + '</text>' + (ein ? '<text class="k" x="' + (x + 6) + '" y="123">DIN</text>' : '') + '<text class="k" x="' + (x + 82) + '" y="123" text-anchor="end">DOUT</text>'; };
+      return '<svg viewBox="0 0 340 208" role="img" aria-label="Schaltplan: Plus und Minus von Pixel 25 an beide LEDs, Daten von Pixel 25 zu LED 1 und weiter zu LED 2">' +
+        '<path d="M46 70V34H294V70M170 34V70" fill="none" stroke="#d23b2f" stroke-width="3"/><circle cx="170" cy="34" r="4.5" fill="#d23b2f"/><path d="M46 140V176H294V140M170 176V140" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="170" cy="176" r="4.5" fill="currentColor"/>' +
+        '<path d="M90 119H126M214 119H250" fill="none" stroke="#1f9d55" stroke-width="3"/>' + k(2, 'Pixel 25') + k(126, 'LED 1', 1) + k(250, 'LED 2', 1) + '<text class="k" x="2" y="22">Plus 5 V</text><text class="k" x="2" y="198">Minus</text></svg><p class="klein">Rot: Plus 5 V. Grün: Daten. Die dritte Leitung ist Minus.</p>';
+    }
     var R = '#d23b2f', S = 'currentColor', G = '#1f9d55', o = '', w = 340, sp = art === 'sp13';
     var kasten = function (x, y, b, h, t, t2) { return '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="' + h + '" rx="9" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="' + (x + b / 2) + '" y="' + (y + h / 2 + (t2 ? -3 : 5)) + '" text-anchor="middle">' + t + '</text>' + (t2 ? '<text class="k" x="' + (x + b / 2) + '" y="' + (y + h / 2 + 13) + '" text-anchor="middle">' + t2 + '</text>' : ''); };
     var linie = function (d, f) { return '<path d="' + d + '" fill="none" stroke="' + f + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'; };
@@ -880,7 +886,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     if (id === 'usb' && stern === 'zwoelf') return [n[0] * 0.62, n[1] * 0.62, 0.27];
     if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 0.3, n[1] * 0.3, n[2] * 0.3 + B];
     if (id === 'schraubeTuelle') return [n[0] * 0.3, n[1] * 0.3, 1.05];
-    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, platine: B + 0.12, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
+    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, ledSpitze: B + 0.12, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
   }
   // Woher ein Teil in der Bauanleitung kommt, in mm
   function woher(stern, id, n, oben) {
@@ -1145,7 +1151,7 @@ function zeigeWerte() {
   if (sicht.was === 'spitze' && !krone()) sicht.was = 'alles';
   zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett); zeigen('fuer', sicht.fuer); zeigen('krone', String(z.krone));
   $('kroneL').hidden = $('kroneM').hidden = z.stern !== 'rot'; $('bSpitze').hidden = !krone();
-  $('tKrone').textContent = krone() ? 'Zwei kleine LEDs auf dem Deckel leuchten von unten in die Spitze. Dafür hat der Deckel zwei Löcher, die du mit Silikon abdichten musst. Drinnen oder unter einem Dach ist das unkritisch, frei im Regen besser auf „Aus“.' : 'Der Deckel bleibt ohne Zusatzlöcher. Das ist im Regen die sicherere Wahl.';
+  $('tKrone').textContent = krone() ? 'Zwei 8-mm-LEDs im Deckel leuchten von unten in die Spitze. Rund um ihre Löcher musst du mit Silikon abdichten. Drinnen oder unter einem Dach ist das unkritisch, frei im Regen besser auf „Aus“.' : 'Der Deckel bleibt ohne Zusatzlöcher. Das ist im Regen die sicherere Wahl.';
   r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
   FELDER.forEach((k) => { $(k).value = z[k]; });
   $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %'; $('hell').value = sicht.hell; $('oHell').textContent = sicht.hell + ' %';
@@ -1195,9 +1201,9 @@ function ware(id, n) {
   return {
     pixel: { t: 'LED-Pixelkette 12 mm, 5 V, WS2811', m: Math.ceil(n / 50) + ' × 50 Stück', k: 'Gebraucht werden ' + n + ' Pixel. Unbedingt 5 V nehmen, nicht 12 V.', l: [['Amazon', 'https://www.amazon.de/dp/B07DLVWPM9']] },
     magnet: { t: 'Neodym-Scheibenmagnete ' + mm + ' mm', m: n + ' Stück', k: vier ? 'Bei Amazon ' + pack(100) + ', bei supermagnete ' + pack(20) + '.' : 'Größe wie unter „Magnete“ eingestellt.', l: vier ? [['supermagnete S-04-02-N', 'https://www.supermagnete.de/scheibenmagnete-neodym/scheibenmagnet-4mm-2mm_S-04-02-N'], ['Amazon', 'https://www.amazon.de/dp/B07W13RKJS']] : [suche('Neodym Scheibenmagnet ' + mm.replace(' × ', 'x') + ' mm')] },
-    platine: { t: 'LED-Platinen WS2812B, rund 10 mm, 5 V', m: n + ' ×', k: 'Für die Spitze. BTF-Lighting, 10 × 3 mm, kommt als größere Packung.', l: [['Amazon', 'https://www.amazon.de/dp/B07FMR87G2']] },
-    litze: { t: 'Dünne Litze 0,14 mm²', m: '1 Set', k: 'Von Pixel 25 zu den Platinen, am besten drei Farben', l: [suche('Litze 0,14 mm² Set')] },
-    klar: { t: 'Klares Silikon, neutral vernetzend', m: '1 Tube', k: 'Zum Überziehen der Platinen. Reicht auch für die anderen Lötstellen.', l: [suche('Silikon transparent neutral vernetzend')] },
+    ledSpitze: { t: 'LED PL9823-F8, 8 mm, matt, 5 V', m: n + ' ×', k: 'Für die Spitze, mit eingebautem Steuerchip. Am besten zwei als Reserve dazu.', l: [['BerryBase PL9823-F8', 'https://www.berrybase.de/digitale-pl9823-8mm-led-bgl.-ws2812-diffus'], ['Amazon, 10 Stück', 'https://www.amazon.de/dp/B00L9I078W']] },
+    kondi: { t: 'Keramikkondensator 100 nF', m: n + ' ×', k: 'Je einer an Plus und Minus der 8-mm-LEDs', l: [suche('Keramikkondensator 100nF bedrahtet')] },
+    litze: { t: 'Dünne Litze 0,14 mm²', m: '1 Set', k: 'Von Pixel 25 zu den 8-mm-LEDs, am besten drei Farben', l: [suche('Litze 0,14 mm² Set')] },
     senk: { t: 'Senkschrauben M3 × 6', m: n + ' Stück', k: 'Senkkopf, Stahl', l: [suche('Senkkopfschrauben M3x6')] },
     m3x12: { t: 'Zylinderkopfschrauben M3 × 12', m: n + ' Stück', k: z.stern === 'rot' || sicht.fuer === 'alle' ? 'Für draußen Edelstahl A2 oder A4' : 'Innensechskant', l: [suche('Zylinderkopfschrauben M3x12 Edelstahl')] },
     usb: { t: 'USB-C-Einbaubuchse, 2 Adern', m: n + ' ×', k: 'Zum Einschnappen, Ausschnitt etwa 12,3 × 5,6 mm. Hast du schon da, bitte nachzählen.', l: [suche('USB-C Einbaubuchse 2 Draht 3A Snap-in')] },
@@ -1223,7 +1229,7 @@ function ware(id, n) {
 }
 function bedarf() {
   const m = new Map();
-  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['platine', 2], ['litze', 1], ['klar', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
+  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['ledSpitze', 2], ['kondi', 2], ['litze', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
   return [...m].map(([id, n]) => Object.assign({ id }, ware(id, EINMAL.includes(id) ? 1 : n)));
 }
 function kaufliste() {
@@ -1282,7 +1288,7 @@ function baue() {
 
 // ---------- 3D ----------
 // Ein „Ding“ ist ein einzelnes Teil an seinem Platz: gedruckt oder gekauft. Alles Weitere (Explosion, Bauanleitung) verschiebt nur diese Dinge.
-const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, platine: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
+const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, ledSpitze: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
 function istOben(id, n) {
   if (IMMER_OBEN[id]) return true; if (IMMER_UNTEN[id]) return false;
   if (id === 'usb') return zustand.stern === 'zwanzig';
@@ -1356,7 +1362,7 @@ function faerben() {
     if (d.art === 'zacke' || (d.id === 'tuelle' && krone())) s.color.copy(basis); else s.color.set(d.art === 'kauf' ? art[d.id].farbe : kern);
     s.emissive.set(0);
     if (m === 'explosion' && wahl === d.id) { s.emissive.set(0x008537); s.emissiveIntensity = 0.35; }
-    if (test && (d.id === 'pixel' || d.id === 'platine')) { s.emissive.set(rot ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
+    if (test && (d.id === 'pixel' || d.id === 'ledSpitze')) { s.emissive.set(rot ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
     if (s.transparent !== !!blass) { s.transparent = !!blass; s.needsUpdate = true; }
     s.opacity = blass ? 0.16 : 1; s.depthWrite = !blass;
   });

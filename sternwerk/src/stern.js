@@ -320,11 +320,11 @@
     lasche = T.minus(T.saeule(T.eck(4.4, 10.8, lx, -7.4 - dy), pz - 0.5, pz + 10.1), T.setze(T.saeule(T.kreis(1.3, lx, rin + lh, 24), 1.8 + dy, 13.8 + dy), [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]));
     deckel = T.ab(T.plus([deckel].concat(T.rund(lasche, 2))), h, true);
     deckel = T.minus(deckel, [T.kegel(acht(rin - 1.25 + 0.1), h - 0.1, acht(rin - 1.35 - st), h + st + 0.1)].concat(T.rund(T.setze(loch, hochL), 4), T.rund(T.setze(loch, dO), 4), T.rund(T.plus([T.saeule(T.kreis(3.3, sx, sy, 32), kz, rin), T.saeule(T.kreis(1.7, sx, sy, 32), 0, rin)]), 4)));
-    // Beleuchtete Spitze: zwei runde LED-Platinen (10 mm) auf Sockeln neben dem Stecker, darunter je ein Loch für die Adern
-    var pc = 10.8, sockel = 1.5;
+    // Beleuchtete Spitze: zwei bedrahtete 8-mm-LEDs neben dem Stecker, von innen eingesteckt bis zum Bund. Der Rand hält Wasser ab.
+    var pc = 10.8;
     if (z.krone) {
-      deckel = T.plus([deckel].concat(T.rund(T.saeule(T.kreis(4.9, pc, pc, 48), pz - 0.5, pz + sockel), 2)));
-      deckel = T.minus(deckel, T.rund(T.saeule(T.kreis(3.2, pc, pc, 32), pz - pt - 1, pz + sockel + 1), 2));
+      deckel = T.plus([deckel].concat(T.rund(T.saeule(T.kreis(5.2, pc, pc, 48), pz - 0.5, pz + 1), 2)));
+      deckel = T.minus(deckel, T.rund(T.plus([T.saeule(T.kreis(4.15, pc, pc, 48), pz - pt - 0.5, pz + 2), T.saeule(T.kreis(5.1, pc, pc, 48), pz - pt - 5, pz - pt)]), 2));
     }
     teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -h), orte: [schieb(0, 0, 0)], farbe: 'kern' });
 
@@ -372,7 +372,7 @@
       { id: 'stecker', name: 'Kabelstecker SP13', farbe: '#1f5fb8', k: stecker, orte: [schieb(0, 0, oben)] },
       { id: 'kabel', name: 'Kabel, 3-adrig', farbe: '#26272a', k: T.saeule(T.kreis(cab / 2 - 0.02), oben + 37.1, rin + H + 45), orte: [schieb(0, 0, 0)] },
       { id: 'binder', name: 'Kabelbinder an der Klemme', farbe: '#e8e8e8', stueck: 2, k: T.plus([T.setze(band(cab / 2 + 1.05), schieb(0, 0, -8.8)), T.setze(band(cab / 2 + 0.05), schieb(0, 0, -11.9))]), orte: [mal(schieb(0, 0, rin + ct), drehZ(45))] }];
-    if (z.krone) teile.kauf.push({ id: 'platine', name: 'LED-Platine 10 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.saeule(T.kreis(5), 0, 1.4), T.saeule(T.eck(5, 5), 1.3, 3)]), orte: [schieb(pc, pc, pz + sockel), schieb(-pc, -pc, pz + sockel)] });
+    if (z.krone) teile.kauf.push({ id: 'ledSpitze', name: 'LED 8 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.dreh([[0, -1.5], [4.7, -1.5], [4.7, 0], [4, 0], [4, 5.5], [3.46, 7.5], [2, 8.96], [0, 9.5]], 40)].concat([-1.9, -0.63, 0.63, 1.9].map(function (x) { return T.saeule(T.eck(0.5, 0.5, x, 0), -7, -1.4); }))), orte: [schieb(pc, pc, pz - pt), schieb(-pc, -pc, pz - pt)] });
     return teile;
   }
 

@@ -185,7 +185,7 @@ function zeigeWerte() {
   if (sicht.was === 'spitze' && !krone()) sicht.was = 'alles';
   zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett); zeigen('fuer', sicht.fuer); zeigen('krone', String(z.krone));
   $('kroneL').hidden = $('kroneM').hidden = z.stern !== 'rot'; $('bSpitze').hidden = !krone();
-  $('tKrone').textContent = krone() ? 'Zwei kleine LEDs auf dem Deckel leuchten von unten in die Spitze. Dafür hat der Deckel zwei Löcher, die du mit Silikon abdichten musst. Drinnen oder unter einem Dach ist das unkritisch, frei im Regen besser auf „Aus“.' : 'Der Deckel bleibt ohne Zusatzlöcher. Das ist im Regen die sicherere Wahl.';
+  $('tKrone').textContent = krone() ? 'Zwei 8-mm-LEDs im Deckel leuchten von unten in die Spitze. Rund um ihre Löcher musst du mit Silikon abdichten. Drinnen oder unter einem Dach ist das unkritisch, frei im Regen besser auf „Aus“.' : 'Der Deckel bleibt ohne Zusatzlöcher. Das ist im Regen die sicherere Wahl.';
   r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
   FELDER.forEach((k) => { $(k).value = z[k]; });
   $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %'; $('hell').value = sicht.hell; $('oHell').textContent = sicht.hell + ' %';
@@ -235,9 +235,9 @@ function ware(id, n) {
   return {
     pixel: { t: 'LED-Pixelkette 12 mm, 5 V, WS2811', m: Math.ceil(n / 50) + ' × 50 Stück', k: 'Gebraucht werden ' + n + ' Pixel. Unbedingt 5 V nehmen, nicht 12 V.', l: [['Amazon', 'https://www.amazon.de/dp/B07DLVWPM9']] },
     magnet: { t: 'Neodym-Scheibenmagnete ' + mm + ' mm', m: n + ' Stück', k: vier ? 'Bei Amazon ' + pack(100) + ', bei supermagnete ' + pack(20) + '.' : 'Größe wie unter „Magnete“ eingestellt.', l: vier ? [['supermagnete S-04-02-N', 'https://www.supermagnete.de/scheibenmagnete-neodym/scheibenmagnet-4mm-2mm_S-04-02-N'], ['Amazon', 'https://www.amazon.de/dp/B07W13RKJS']] : [suche('Neodym Scheibenmagnet ' + mm.replace(' × ', 'x') + ' mm')] },
-    platine: { t: 'LED-Platinen WS2812B, rund 10 mm, 5 V', m: n + ' ×', k: 'Für die Spitze. BTF-Lighting, 10 × 3 mm, kommt als größere Packung.', l: [['Amazon', 'https://www.amazon.de/dp/B07FMR87G2']] },
-    litze: { t: 'Dünne Litze 0,14 mm²', m: '1 Set', k: 'Von Pixel 25 zu den Platinen, am besten drei Farben', l: [suche('Litze 0,14 mm² Set')] },
-    klar: { t: 'Klares Silikon, neutral vernetzend', m: '1 Tube', k: 'Zum Überziehen der Platinen. Reicht auch für die anderen Lötstellen.', l: [suche('Silikon transparent neutral vernetzend')] },
+    ledSpitze: { t: 'LED PL9823-F8, 8 mm, matt, 5 V', m: n + ' ×', k: 'Für die Spitze, mit eingebautem Steuerchip. Am besten zwei als Reserve dazu.', l: [['BerryBase PL9823-F8', 'https://www.berrybase.de/digitale-pl9823-8mm-led-bgl.-ws2812-diffus'], ['Amazon, 10 Stück', 'https://www.amazon.de/dp/B00L9I078W']] },
+    kondi: { t: 'Keramikkondensator 100 nF', m: n + ' ×', k: 'Je einer an Plus und Minus der 8-mm-LEDs', l: [suche('Keramikkondensator 100nF bedrahtet')] },
+    litze: { t: 'Dünne Litze 0,14 mm²', m: '1 Set', k: 'Von Pixel 25 zu den 8-mm-LEDs, am besten drei Farben', l: [suche('Litze 0,14 mm² Set')] },
     senk: { t: 'Senkschrauben M3 × 6', m: n + ' Stück', k: 'Senkkopf, Stahl', l: [suche('Senkkopfschrauben M3x6')] },
     m3x12: { t: 'Zylinderkopfschrauben M3 × 12', m: n + ' Stück', k: z.stern === 'rot' || sicht.fuer === 'alle' ? 'Für draußen Edelstahl A2 oder A4' : 'Innensechskant', l: [suche('Zylinderkopfschrauben M3x12 Edelstahl')] },
     usb: { t: 'USB-C-Einbaubuchse, 2 Adern', m: n + ' ×', k: 'Zum Einschnappen, Ausschnitt etwa 12,3 × 5,6 mm. Hast du schon da, bitte nachzählen.', l: [suche('USB-C Einbaubuchse 2 Draht 3A Snap-in')] },
@@ -263,7 +263,7 @@ function ware(id, n) {
 }
 function bedarf() {
   const m = new Map();
-  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['platine', 2], ['litze', 1], ['klar', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
+  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['ledSpitze', 2], ['kondi', 2], ['litze', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
   return [...m].map(([id, n]) => Object.assign({ id }, ware(id, EINMAL.includes(id) ? 1 : n)));
 }
 function kaufliste() {
@@ -322,7 +322,7 @@ function baue() {
 
 // ---------- 3D ----------
 // Ein „Ding“ ist ein einzelnes Teil an seinem Platz: gedruckt oder gekauft. Alles Weitere (Explosion, Bauanleitung) verschiebt nur diese Dinge.
-const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, platine: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
+const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, ledSpitze: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
 function istOben(id, n) {
   if (IMMER_OBEN[id]) return true; if (IMMER_UNTEN[id]) return false;
   if (id === 'usb') return zustand.stern === 'zwanzig';
@@ -396,7 +396,7 @@ function faerben() {
     if (d.art === 'zacke' || (d.id === 'tuelle' && krone())) s.color.copy(basis); else s.color.set(d.art === 'kauf' ? art[d.id].farbe : kern);
     s.emissive.set(0);
     if (m === 'explosion' && wahl === d.id) { s.emissive.set(0x008537); s.emissiveIntensity = 0.35; }
-    if (test && (d.id === 'pixel' || d.id === 'platine')) { s.emissive.set(rot ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
+    if (test && (d.id === 'pixel' || d.id === 'ledSpitze')) { s.emissive.set(rot ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
     if (s.transparent !== !!blass) { s.transparent = !!blass; s.needsUpdate = true; }
     s.opacity = blass ? 0.16 : 1; s.depthWrite = !blass;
   });
