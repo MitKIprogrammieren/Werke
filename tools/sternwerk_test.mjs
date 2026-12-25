@@ -22,7 +22,7 @@ const bau = (z) => Stern.erzeuge(M, Object.assign({}, Stern.STANDARD, z));
 // Maße der Vorlage: Volumen wie im 3D-Modell
 const vorlage = { zwoelf: { unten: 35620, oben: 34194, traeger: 3190, zacke: 8754, zackeKabel: 8668 }, zwanzig: { kern: 60054, deckel: 19689, zacke: 7834, zackeHals: 7693 }, rot: { kern: 59407, deckel: 25409, tuelle: 10207, klemme: 182, quadrat: 5901, dreieck: 3744 } };
 for (const s in vorlage) {
-  const e = bau({ stern: s, ['d_' + s]: Stern.STERNE[s].normal });
+  const e = bau({ stern: s, ['d_' + s]: Stern.STERNE[s].normal, kabel: 6.4 });
   for (const id in vorlage[s]) { const v = e.teile.find((t) => t.id === id).netz.volumen; soll(s + ' ' + id + ' weicht von der Vorlage ab: ' + v.toFixed(0), Math.abs(v / vorlage[s][id] - 1) < 0.006); }
 }
 for (const s in Stern.STERNE) {
@@ -59,6 +59,14 @@ for (const s in Stern.STERNE) {
   const e = bau({ stern: s }), ids = new Set(e.teile.concat(e.kauf).map((t) => t.id)), dran = new Set();
   for (const l of Anleitung.SCHRITTE[s]) for (const w of [...l.neu, ...(l.zeig || []), ...(l.ohne || []), ...(l.still || []), ...(l.nah || [])]) { const id = w.split(/[:#]/)[0]; soll('Anleitung ' + s + ': unbekanntes Teil ' + w, ids.has(id)); if (l.neu.includes(w) && !l.allein) dran.add(id); }
   for (const id of ids) soll('Anleitung ' + s + ': ' + id + ' wird nie eingebaut', dran.has(id));
+}
+// Kabelklemme und Tülle bei jedem erlaubten Kabel: ganz, geschlossen, und der Konus sitzt in der Tülle ohne Überschneidung
+for (const kabel of [5, 5.2, 5.8, 6.5]) {
+  const e = bau({ stern: 'rot', kabel }), t = (id) => e.teile.concat(e.kauf).find((x) => x.id === id), k = (id) => koerper(t(id).netz).transform(t(id).orte[0]);
+  for (const id of ['tuelle', 'klemme', 'binder', 'kabel']) soll('Kabel ' + kabel + ' ' + id, geschlossen(t(id).netz) && (id === 'binder' || !t(id).netz.stuecke || t(id).netz.stuecke.length === 1));
+  soll('Kabel ' + kabel + ': Klemme passt nicht in die Tülle', k('klemme').intersect(k('tuelle')).volume() < 0.5);
+  soll('Kabel ' + kabel + ': Klemme rutscht durch die Tülle', k('klemme').translate([0, 0, 1.5]).intersect(k('tuelle')).volume() > 5);
+  soll('Kabel ' + kabel + ': Binder stößt an', k('binder').intersect(k('tuelle')).volume() < 1.5);
 }
 // Magnetfächer bleiben gleich groß: gleicher Aushub bei jeder Größe
 const loch = (D) => { const a = bau({ d_zwoelf: D }).teile.find((t) => t.id === 'unten').netz, b = bau({ d_zwoelf: D, spielM: 0.3 }).teile.find((t) => t.id === 'unten').netz; return a.volumen - b.volumen; };

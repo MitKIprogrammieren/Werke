@@ -323,7 +323,7 @@
     teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -h), orte: [schieb(0, 0, 0)], farbe: 'kern' });
 
     // Kabeltülle: Höhe bleibt 70 mm, weil darunter der 49 mm lange Stecker sitzt
-    var H = 70, o = 6.4, cw = 1.4, kk = (qf - o) / H, cn = cw * Math.sqrt(1 + kk * kk), cab = z.kabel || 6.4, ct = H - 2.8, cl = 8, cr = cab / 2 + 1, ck = 0.1405, dz = ct - cl, dh = qf - kk * dz - cn, hy = 14.4 + dy, v = function (r) { return neck(4, r); };
+    var H = 70, o = 6.4, cw = 1.4, kk = (qf - o) / H, cn = cw * Math.sqrt(1 + kk * kk), cab = z.kabel || 5.2, ct = H - 2.8, cl = 8, cr = cab / 2 + 1, ck = 0.1405, dz = ct - cl, dh = qf - kk * dz - cn, hy = 14.4 + dy, v = function (r) { return neck(4, r); };
     var tuelle = T.plus([T.kegel(v(qf + kk * leisteT), -leisteT, v(o + 2 * kk), H - 2), T.kegel(v(o + 2 * kk), H - 2, v(4.6), H)]);
     tuelle = T.minus(tuelle, [T.kegel(v(qf + kk * (leisteT + 1) - cn), -leisteT - 1, v(dh), dz), T.kegel(v(dh), dz - 0.01, v(3.5), dz + dh - 3.5), T.dreh([[0, dz], [cr + cl * ck, dz], [cr, ct], [0, ct]], 64), T.saeule(T.kreis(cab / 2 + 0.2, 0, 0, 48), dz, H + 1)]);
     var quer = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]; // (x, z, −y)
