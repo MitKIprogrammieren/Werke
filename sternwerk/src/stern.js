@@ -324,7 +324,7 @@
     var pc = 10.8;
     if (z.krone) {
       deckel = T.plus([deckel].concat(T.rund(T.saeule(T.kreis(5.2, pc, pc, 48), pz - 0.5, pz + 1), 2)));
-      deckel = T.minus(deckel, T.rund(T.plus([T.saeule(T.kreis(4.15, pc, pc, 48), pz - pt - 0.5, pz + 2), T.saeule(T.kreis(5.1, pc, pc, 48), pz - pt - 5, pz - pt)]), 2));
+      deckel = T.minus(deckel, T.rund(T.plus([T.saeule(T.kreis(4, pc, pc, 64), pz - pt - 0.5, pz + 2), T.saeule(T.kreis(5.1, pc, pc, 48), pz - pt - 5, pz - pt)]), 2));
     }
     teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -h), orte: [schieb(0, 0, 0)], farbe: 'kern' });
 
@@ -372,7 +372,7 @@
       { id: 'stecker', name: 'Kabelstecker SP13', farbe: '#1f5fb8', k: stecker, orte: [schieb(0, 0, oben)] },
       { id: 'kabel', name: 'Kabel, 3-adrig', farbe: '#26272a', k: T.saeule(T.kreis(cab / 2 - 0.02), oben + 37.1, rin + H + 45), orte: [schieb(0, 0, 0)] },
       { id: 'binder', name: 'Kabelbinder an der Klemme', farbe: '#e8e8e8', stueck: 2, k: T.plus([T.setze(band(cab / 2 + 1.05), schieb(0, 0, -8.8)), T.setze(band(cab / 2 + 0.05), schieb(0, 0, -11.9))]), orte: [mal(schieb(0, 0, rin + ct), drehZ(45))] }];
-    if (z.krone) teile.kauf.push({ id: 'ledSpitze', name: 'LED 8 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.dreh([[0, -1.5], [4.7, -1.5], [4.7, 0], [4, 0], [4, 5.5], [3.46, 7.5], [2, 8.96], [0, 9.5]], 40)].concat([-1.9, -0.63, 0.63, 1.9].map(function (x) { return T.saeule(T.eck(0.5, 0.5, x, 0), -7, -1.4); }))), orte: [schieb(pc, pc, pz - pt), schieb(-pc, -pc, pz - pt)] });
+    if (z.krone) teile.kauf.push({ id: 'ledSpitze', name: 'LED 8 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.dreh([[0, -1.5], [4.7, -1.5], [4.7, 0], [3.95, 0], [3.95, 5.5], [3.42, 7.5], [2, 8.96], [0, 9.5]], 40)].concat([-1.9, -0.63, 0.63, 1.9].map(function (x) { return T.saeule(T.eck(0.5, 0.5, x, 0), -7, -1.4); }))), orte: [schieb(pc, pc, pz - pt), schieb(-pc, -pc, pz - pt)] });
     return teile;
   }
 

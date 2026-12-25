@@ -75,7 +75,7 @@
       if (/^Testen/.test(s.t)) k.x = [s.x[0], 'Zeigen nur die zwei LEDs der Spitze falsche Farben, in WLED unter „LED Preferences“ einen „Color Order Override“ anlegen: Start 25, Länge 2.', s.x[1], 'Auch rund um die zwei 8-mm-LEDs abdichten: von oben eine Naht Silikon am Rand, von innen über Bund und Beine. Der Leuchtkopf bleibt frei.'];
       if (/^Deckel aufsetzen/.test(s.t)) k.neu = s.neu.concat(['ledSpitze']);
       neu.push(k);
-      if (/^Acht Pixel/.test(s.t)) neu.push({ t: 'Zwei LEDs für die Spitze anlöten', x: ['Beine nach dem Datenblatt der LED bestimmen. Bei der PL9823-F8 ist das längste Bein Minus, die Reihenfolge der anderen ist nicht überall gleich.', 'Plus von Pixel 25 an 5V beider LEDs, Minus an Minus beider LEDs.', 'Daten von Pixel 25 an DIN der ersten LED, deren DOUT an DIN der zweiten. Der letzte DOUT bleibt frei und wird isoliert.', 'An jede LED einen 100-nF-Kondensator zwischen Plus und Minus.', 'LEDs von innen bis zum Bund ins Loch stecken und mit einem Tropfen Silikon halten. Ganz abgedichtet wird erst nach dem Test.', ISO], sicht: 'o', neu: ['ledSpitze'], blick: 'schraeg', plan: 'spitze' });
+      if (/^Acht Pixel/.test(s.t)) neu.push({ t: 'Zwei LEDs für die Spitze anlöten', x: ['Beine nach dem Datenblatt der LED bestimmen. Bei der PL9823-F8 ist das längste Bein Minus, die Reihenfolge der anderen ist nicht überall gleich.', 'Plus von Pixel 25 an 5V beider LEDs, Minus an Minus beider LEDs.', 'Daten von Pixel 25 an DIN der ersten LED, deren DOUT an DIN der zweiten. Der letzte DOUT bleibt frei und wird isoliert.', 'An jede LED einen 100-nF-Kondensator zwischen Plus und Minus.', 'Die Löcher haben genau 8 mm. Klemmt es nach dem Druck, von Hand mit einem 8-mm-Bohrer nachgehen, nicht drücken.', 'LEDs von innen bis zum Bund ins Loch stecken und mit einem Tropfen Silikon halten. Ganz abgedichtet wird erst nach dem Test.', ISO], sicht: 'o', neu: ['ledSpitze'], blick: 'schraeg', plan: 'spitze' });
     });
     return neu;
   }
@@ -108,7 +108,7 @@
     if (id === 'usb' && stern === 'zwoelf') return [n[0] * 0.62, n[1] * 0.62, 0.27];
     if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 0.3, n[1] * 0.3, n[2] * 0.3 + B];
     if (id === 'schraubeTuelle') return [n[0] * 0.3, n[1] * 0.3, 1.05];
-    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, ledSpitze: B + 0.12, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
+    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, ledSpitze: 0.36, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
   }
   // Woher ein Teil in der Bauanleitung kommt, in mm
   function woher(stern, id, n, oben) {
@@ -117,7 +117,7 @@
     if (id === 'usb' && stern === 'zwoelf') return [n[0] * 45, n[1] * 45, 0];
     if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 60, n[1] * 60, n[2] * 60];
     if (id === 'schraubeTuelle') return [n[0] * 45, n[1] * 45, 0];
-    return [0, 0, id === 'mutter' ? -40 : id === 'schraube' ? 110 : 70];
+    return [0, 0, id === 'mutter' || id === 'ledSpitze' ? -40 : id === 'schraube' ? 110 : 70];
   }
   var api = { SCHRITTE: SCHRITTE, schritte: schritte, plan: plan, weg: weg, woher: woher };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Anleitung = api;

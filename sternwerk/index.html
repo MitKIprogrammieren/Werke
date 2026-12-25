@@ -620,7 +620,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     var pc = 10.8;
     if (z.krone) {
       deckel = T.plus([deckel].concat(T.rund(T.saeule(T.kreis(5.2, pc, pc, 48), pz - 0.5, pz + 1), 2)));
-      deckel = T.minus(deckel, T.rund(T.plus([T.saeule(T.kreis(4.15, pc, pc, 48), pz - pt - 0.5, pz + 2), T.saeule(T.kreis(5.1, pc, pc, 48), pz - pt - 5, pz - pt)]), 2));
+      deckel = T.minus(deckel, T.rund(T.plus([T.saeule(T.kreis(4, pc, pc, 64), pz - pt - 0.5, pz + 2), T.saeule(T.kreis(5.1, pc, pc, 48), pz - pt - 5, pz - pt)]), 2));
     }
     teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -h), orte: [schieb(0, 0, 0)], farbe: 'kern' });
 
@@ -668,7 +668,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
       { id: 'stecker', name: 'Kabelstecker SP13', farbe: '#1f5fb8', k: stecker, orte: [schieb(0, 0, oben)] },
       { id: 'kabel', name: 'Kabel, 3-adrig', farbe: '#26272a', k: T.saeule(T.kreis(cab / 2 - 0.02), oben + 37.1, rin + H + 45), orte: [schieb(0, 0, 0)] },
       { id: 'binder', name: 'Kabelbinder an der Klemme', farbe: '#e8e8e8', stueck: 2, k: T.plus([T.setze(band(cab / 2 + 1.05), schieb(0, 0, -8.8)), T.setze(band(cab / 2 + 0.05), schieb(0, 0, -11.9))]), orte: [mal(schieb(0, 0, rin + ct), drehZ(45))] }];
-    if (z.krone) teile.kauf.push({ id: 'ledSpitze', name: 'LED 8 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.dreh([[0, -1.5], [4.7, -1.5], [4.7, 0], [4, 0], [4, 5.5], [3.46, 7.5], [2, 8.96], [0, 9.5]], 40)].concat([-1.9, -0.63, 0.63, 1.9].map(function (x) { return T.saeule(T.eck(0.5, 0.5, x, 0), -7, -1.4); }))), orte: [schieb(pc, pc, pz - pt), schieb(-pc, -pc, pz - pt)] });
+    if (z.krone) teile.kauf.push({ id: 'ledSpitze', name: 'LED 8 mm für die Spitze', farbe: '#f4f4f0', k: T.plus([T.dreh([[0, -1.5], [4.7, -1.5], [4.7, 0], [3.95, 0], [3.95, 5.5], [3.42, 7.5], [2, 8.96], [0, 9.5]], 40)].concat([-1.9, -0.63, 0.63, 1.9].map(function (x) { return T.saeule(T.eck(0.5, 0.5, x, 0), -7, -1.4); }))), orte: [schieb(pc, pc, pz - pt), schieb(-pc, -pc, pz - pt)] });
     return teile;
   }
 
@@ -853,7 +853,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
       if (/^Testen/.test(s.t)) k.x = [s.x[0], 'Zeigen nur die zwei LEDs der Spitze falsche Farben, in WLED unter „LED Preferences“ einen „Color Order Override“ anlegen: Start 25, Länge 2.', s.x[1], 'Auch rund um die zwei 8-mm-LEDs abdichten: von oben eine Naht Silikon am Rand, von innen über Bund und Beine. Der Leuchtkopf bleibt frei.'];
       if (/^Deckel aufsetzen/.test(s.t)) k.neu = s.neu.concat(['ledSpitze']);
       neu.push(k);
-      if (/^Acht Pixel/.test(s.t)) neu.push({ t: 'Zwei LEDs für die Spitze anlöten', x: ['Beine nach dem Datenblatt der LED bestimmen. Bei der PL9823-F8 ist das längste Bein Minus, die Reihenfolge der anderen ist nicht überall gleich.', 'Plus von Pixel 25 an 5V beider LEDs, Minus an Minus beider LEDs.', 'Daten von Pixel 25 an DIN der ersten LED, deren DOUT an DIN der zweiten. Der letzte DOUT bleibt frei und wird isoliert.', 'An jede LED einen 100-nF-Kondensator zwischen Plus und Minus.', 'LEDs von innen bis zum Bund ins Loch stecken und mit einem Tropfen Silikon halten. Ganz abgedichtet wird erst nach dem Test.', ISO], sicht: 'o', neu: ['ledSpitze'], blick: 'schraeg', plan: 'spitze' });
+      if (/^Acht Pixel/.test(s.t)) neu.push({ t: 'Zwei LEDs für die Spitze anlöten', x: ['Beine nach dem Datenblatt der LED bestimmen. Bei der PL9823-F8 ist das längste Bein Minus, die Reihenfolge der anderen ist nicht überall gleich.', 'Plus von Pixel 25 an 5V beider LEDs, Minus an Minus beider LEDs.', 'Daten von Pixel 25 an DIN der ersten LED, deren DOUT an DIN der zweiten. Der letzte DOUT bleibt frei und wird isoliert.', 'An jede LED einen 100-nF-Kondensator zwischen Plus und Minus.', 'Die Löcher haben genau 8 mm. Klemmt es nach dem Druck, von Hand mit einem 8-mm-Bohrer nachgehen, nicht drücken.', 'LEDs von innen bis zum Bund ins Loch stecken und mit einem Tropfen Silikon halten. Ganz abgedichtet wird erst nach dem Test.', ISO], sicht: 'o', neu: ['ledSpitze'], blick: 'schraeg', plan: 'spitze' });
     });
     return neu;
   }
@@ -886,7 +886,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     if (id === 'usb' && stern === 'zwoelf') return [n[0] * 0.62, n[1] * 0.62, 0.27];
     if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 0.3, n[1] * 0.3, n[2] * 0.3 + B];
     if (id === 'schraubeTuelle') return [n[0] * 0.3, n[1] * 0.3, 1.05];
-    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, ledSpitze: B + 0.12, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
+    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, ledSpitze: 0.36, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
   }
   // Woher ein Teil in der Bauanleitung kommt, in mm
   function woher(stern, id, n, oben) {
@@ -895,7 +895,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     if (id === 'usb' && stern === 'zwoelf') return [n[0] * 45, n[1] * 45, 0];
     if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 60, n[1] * 60, n[2] * 60];
     if (id === 'schraubeTuelle') return [n[0] * 45, n[1] * 45, 0];
-    return [0, 0, id === 'mutter' ? -40 : id === 'schraube' ? 110 : 70];
+    return [0, 0, id === 'mutter' || id === 'ledSpitze' ? -40 : id === 'schraube' ? 110 : 70];
   }
   var api = { SCHRITTE: SCHRITTE, schritte: schritte, plan: plan, weg: weg, woher: woher };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Anleitung = api;
