@@ -62,6 +62,24 @@
     ]
   };
 
+  // Bauanleitung passend zu den Einstellungen: mit beleuchteter Spitze kommen beim 25er zwei LED-Platinen dazu
+  function schritte(z) {
+    var l = SCHRITTE[z.stern];
+    if (z.stern !== 'rot' || !z.krone) return l;
+    var neu = [];
+    l.forEach(function (s) {
+      var k = {}, i; for (i in s) k[i] = s[i];
+      if (/^Erst zur Probe/.test(s.t)) k.x = s.x.concat(['Die Tülle aus durchscheinendem PETG drucken, nie aus PLA. Sie trägt den ganzen Stern.']);
+      if (/^WLED auf/.test(s.t)) k.x = s.x.map(function (x) { return x.replace('25 LEDs', '27 LEDs'); });
+      if (/^Lichterkette/.test(s.t)) k.x = ['Am Eingang beginnen (Pfeil oder „DI“) und 25 Pixel abzählen. Nur ohne Strom schneiden.', 'Erst kurz vor Pixel 26 abschneiden: Die drei Adern hinter Pixel 25 gehen weiter zur Spitze.', 'Freie Adern am Kettenanfang isolieren.', ISO];
+      if (/^Testen/.test(s.t)) k.x = [s.x[0], 'Zeigen nur die zwei LEDs der Spitze falsche Farben, in WLED unter „LED Preferences“ einen „Color Order Override“ anlegen: Start 25, Länge 2.', s.x[1], 'Auch die zwei Löcher unter den Platinen ganz mit neutralem Silikon füllen und die Platinen samt Rand mit klarem, neutralem Silikon überziehen.'];
+      if (/^Deckel aufsetzen/.test(s.t)) k.neu = s.neu.concat(['platine']);
+      neu.push(k);
+      if (/^Acht Pixel/.test(s.t)) neu.push({ t: 'Zwei LEDs für die Spitze anlöten', x: ['Von Pixel 25 durch das erste Loch zu Platine 1: Plus an 5V, Minus an GND, Daten an DIN.', 'Von Platine 1 zurück durch dasselbe Loch und durch das andere zu Platine 2: wieder 5V und GND, dazu DOUT an DIN.', 'Dünne Litze nehmen, etwa 0,14 mm². Durchs erste Loch gehen vier Adern, wenn du Plus und Minus innen abzweigst.', 'Platinen auf die Sockel legen und mit je einem Tropfen Silikon festhalten. Ganz abgedichtet wird erst nach dem Test.'], sicht: 'o', neu: ['platine'], blick: 'schraeg' });
+    });
+    return neu;
+  }
+
   // Schaltplan als Bild: usb = alles im Stern, sp13 = ESP in der Dose, Kabel mit Stecker zum Stern
   function plan(art) {
     var R = '#d23b2f', S = 'currentColor', G = '#1f9d55', o = '', w = 340, sp = art === 'sp13';
@@ -84,7 +102,7 @@
     if (id === 'usb' && stern === 'zwoelf') return [n[0] * 0.62, n[1] * 0.62, 0.27];
     if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 0.3, n[1] * 0.3, n[2] * 0.3 + B];
     if (id === 'schraubeTuelle') return [n[0] * 0.3, n[1] * 0.3, 1.05];
-    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
+    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, platine: B + 0.12, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
   }
   // Woher ein Teil in der Bauanleitung kommt, in mm
   function woher(stern, id, n, oben) {
@@ -95,6 +113,6 @@
     if (id === 'schraubeTuelle') return [n[0] * 45, n[1] * 45, 0];
     return [0, 0, id === 'mutter' ? -40 : id === 'schraube' ? 110 : 70];
   }
-  var api = { SCHRITTE: SCHRITTE, plan: plan, weg: weg, woher: woher };
+  var api = { SCHRITTE: SCHRITTE, schritte: schritte, plan: plan, weg: weg, woher: woher };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Anleitung = api;
 })(typeof window !== 'undefined' ? window : this);

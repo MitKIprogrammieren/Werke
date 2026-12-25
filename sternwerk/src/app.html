@@ -71,6 +71,7 @@
         <div class="schieber" style="margin-top:0"><label for="hell">Helligkeit</label><output id="oHell"></output><input type="range" id="hell" min="10" max="100" step="5"></div>
         <p class="klein" style="margin-bottom:8px">Filament der Zacken</p><div class="farben" role="group" aria-label="Filament der Zacken"><button type="button" data-farbe="#f3ecd9" style="--f:#f3ecd9" aria-label="Naturweiß"></button><button type="button" data-farbe="#b3121d" style="--f:#b3121d" aria-label="Rot"></button><button type="button" data-farbe="#e0a41b" style="--f:#e0a41b" aria-label="Gelb"></button><button type="button" data-farbe="#2f7d4f" style="--f:#2f7d4f" aria-label="Grün"></button><button type="button" data-farbe="#2a5db0" style="--f:#2a5db0" aria-label="Blau"></button></div>
         <p class="klein" id="tLicht"></p>
+        <div id="kroneL"><p class="klein" style="margin-bottom:8px">Spitze am Kabel beleuchten</p><div class="wahl" role="group" aria-label="Spitze am Kabel beleuchten"><button type="button" data-krone="0">Aus</button><button type="button" data-krone="1">An</button></div><p class="klein" id="tKrone"></p></div>
       </div>
     </div>
     <div class="karte nur-werte" id="mModell">
@@ -98,6 +99,7 @@
           <div class="zeile" id="z_led"><label for="led">LED-Loch<small>Durchmesser</small></label><input type="range" id="led" min="11.5" max="13.5" step="0.1"></div>
           <div class="zeile" id="z_spielZ"><label for="spielZ">Luft zwischen Zacken<small>je Seite</small></label><input type="range" id="spielZ" min="0.05" max="0.4" step="0.05"></div>
           <div class="zeile" id="z_kabel"><label for="kabel">Kabel außen<small>Durchmesser</small></label><input type="range" id="kabel" min="5" max="6.5" step="0.1"></div>
+          <div id="kroneM"><p class="klein" style="margin-bottom:8px">Spitze am Kabel beleuchten</p><div class="wahl" role="group" aria-label="Spitze am Kabel beleuchten"><button type="button" data-krone="0">Aus</button><button type="button" data-krone="1">An</button></div></div>
           <p class="klein">Miss ein LED-Pixel deiner Kette nach und druck zuerst eine einzelne Zacke, bevor du alles druckst.</p>
         </div>
       </div>
@@ -122,7 +124,7 @@
       <div class="gruppe">
         <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDatei"><span>Speichern</span><em id="kDatei"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
         <div class="innen" id="gDatei" hidden>
-          <div class="knopfreihe" role="group" aria-label="Was speichern"><button type="button" data-was="alles">Alles</button><button type="button" data-was="kern">Nur Kern</button><button type="button" data-was="zacken">Nur Zacken</button><button type="button" data-was="probe">Probedruck</button></div>
+          <div class="knopfreihe" role="group" aria-label="Was speichern"><button type="button" data-was="alles">Alles</button><button type="button" data-was="kern">Nur Kern</button><button type="button" data-was="zacken">Nur Zacken</button><button type="button" data-was="spitze" id="bSpitze">Nur Spitze</button><button type="button" data-was="probe">Probedruck</button></div>
           <div class="wahl" role="group" aria-label="Druckbett"><button type="button" data-bett="180">Bett 180</button><button type="button" data-bett="256">Bett 256</button><button type="button" data-bett="320">Bett 320</button></div>
           <p class="klein" id="tDatei"></p>
         </div>
@@ -174,12 +176,16 @@ let szene, kamera, renderer, steuerung, gruppe = null, himmel, lampen = [], ding
 
 const de = (x, n) => x.toFixed(n).replace('.', ',');
 const S = () => Stern.STERNE[zustand.stern];
+const krone = () => zustand.stern === 'rot' && zustand.krone === 1;
 const farbeZ = () => sicht.farben[zustand.stern] || S().farbe;
 const zeigen = (attr, wert) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === wert)));
 
 function zeigeWerte() {
   const z = zustand, r = $('durchmesser');
-  zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett); zeigen('fuer', sicht.fuer);
+  if (sicht.was === 'spitze' && !krone()) sicht.was = 'alles';
+  zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett); zeigen('fuer', sicht.fuer); zeigen('krone', String(z.krone));
+  $('kroneL').hidden = $('kroneM').hidden = z.stern !== 'rot'; $('bSpitze').hidden = !krone();
+  $('tKrone').textContent = krone() ? 'Zwei kleine LEDs auf dem Deckel leuchten von unten in die Spitze. Dafür hat der Deckel zwei Löcher, die du mit Silikon abdichten musst. Drinnen oder unter einem Dach ist das unkritisch, frei im Regen besser auf „Aus“.' : 'Der Deckel bleibt ohne Zusatzlöcher. Das ist im Regen die sicherere Wahl.';
   r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
   FELDER.forEach((k) => { $(k).value = z[k]; });
   $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %'; $('hell').value = sicht.hell; $('oHell').textContent = sicht.hell + ' %';
@@ -192,7 +198,8 @@ function zeigeWerte() {
 
 function auswahl() {
   const t = bau.teile, w = sicht.was;
-  if (w === 'kern') return t.filter((x) => x.art === 'kern');
+  if (w === 'spitze') return t.filter((x) => x.id === 'tuelle');
+  if (w === 'kern') return t.filter((x) => x.art === 'kern' && !(krone() && x.id === 'tuelle'));
   if (w === 'zacken') return t.filter((x) => x.art === 'zacke');
   // Probedruck: eine Zacke zum Testen von Passung, Magneten und Licht
   if (w === 'probe') return t.filter((x) => x.id === 'zacke' || x.id === 'quadrat').map((x) => Object.assign({}, x, { anzahl: 1 }));
@@ -207,8 +214,8 @@ function kurzwerte() {
   W('kPassung', 'LED ' + de(z.led, 1) + ' mm');
   if (!bau) return;
   W('kTeile', bau.teile.reduce((s, t) => s + t.anzahl, 0) + ' Stück');
-  W('kKauf', S().pixel + ' LEDs' + (z.stern === 'zwoelf' ? ', 120 Magnete' : ''));
-  W('kDatei', { alles: 'Alles', kern: 'Nur Kern', zacken: 'Nur Zacken', probe: 'Probedruck' }[sicht.was]);
+  W('kKauf', (S().pixel + (krone() ? 2 : 0)) + ' LEDs' + (z.stern === 'zwoelf' ? ', 120 Magnete' : ''));
+  W('kDatei', { alles: 'Alles', kern: 'Nur Kern', zacken: 'Nur Zacken', spitze: 'Nur Spitze', probe: 'Probedruck' }[sicht.was]);
 }
 
 const punkt = (name, wert, klein) => { const l = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'); s.textContent = name; b.textContent = wert; if (klein) { const k = document.createElement('small'); k.textContent = klein; s.append(k); } l.append(s, b); return l; };
@@ -228,6 +235,9 @@ function ware(id, n) {
   return {
     pixel: { t: 'LED-Pixelkette 12 mm, 5 V, WS2811', m: Math.ceil(n / 50) + ' × 50 Stück', k: 'Gebraucht werden ' + n + ' Pixel. Unbedingt 5 V nehmen, nicht 12 V.', l: [['Amazon', 'https://www.amazon.de/dp/B07DLVWPM9']] },
     magnet: { t: 'Neodym-Scheibenmagnete ' + mm + ' mm', m: n + ' Stück', k: vier ? 'Bei Amazon ' + pack(100) + ', bei supermagnete ' + pack(20) + '.' : 'Größe wie unter „Magnete“ eingestellt.', l: vier ? [['supermagnete S-04-02-N', 'https://www.supermagnete.de/scheibenmagnete-neodym/scheibenmagnet-4mm-2mm_S-04-02-N'], ['Amazon', 'https://www.amazon.de/dp/B07W13RKJS']] : [suche('Neodym Scheibenmagnet ' + mm.replace(' × ', 'x') + ' mm')] },
+    platine: { t: 'LED-Platinen WS2812B, rund 10 mm, 5 V', m: n + ' ×', k: 'Für die Spitze. BTF-Lighting, 10 × 3 mm, kommt als größere Packung.', l: [['Amazon', 'https://www.amazon.de/dp/B07FMR87G2']] },
+    litze: { t: 'Dünne Litze 0,14 mm²', m: '1 Set', k: 'Von Pixel 25 zu den Platinen, am besten drei Farben', l: [suche('Litze 0,14 mm² Set')] },
+    klar: { t: 'Klares Silikon, neutral vernetzend', m: '1 Tube', k: 'Zum Überziehen der Platinen. Reicht auch für die anderen Lötstellen.', l: [suche('Silikon transparent neutral vernetzend')] },
     senk: { t: 'Senkschrauben M3 × 6', m: n + ' Stück', k: 'Senkkopf, Stahl', l: [suche('Senkkopfschrauben M3x6')] },
     m3x12: { t: 'Zylinderkopfschrauben M3 × 12', m: n + ' Stück', k: z.stern === 'rot' || sicht.fuer === 'alle' ? 'Für draußen Edelstahl A2 oder A4' : 'Innensechskant', l: [suche('Zylinderkopfschrauben M3x12 Edelstahl')] },
     usb: { t: 'USB-C-Einbaubuchse, 2 Adern', m: n + ' ×', k: 'Zum Einschnappen, Ausschnitt etwa 12,3 × 5,6 mm. Hast du schon da, bitte nachzählen.', l: [suche('USB-C Einbaubuchse 2 Draht 3A Snap-in')] },
@@ -253,7 +263,7 @@ function ware(id, n) {
 }
 function bedarf() {
   const m = new Map();
-  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
+  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['platine', 2], ['litze', 1], ['klar', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
   return [...m].map(([id, n]) => Object.assign({ id }, ware(id, EINMAL.includes(id) ? 1 : n)));
 }
 function kaufliste() {
@@ -284,7 +294,7 @@ function hinweise() {
   $('tGleich').textContent = 'Bei jeder Größe gleich bleiben ' + { zwoelf: 'Magnetfächer, LED-Löcher, Schrauben, USB-C-Ausschnitt und Wandstärken.', zwanzig: 'LED-Löcher, Steckkragen, Schrauben, USB-C-Ausschnitt und Wandstärken.', rot: 'LED-Löcher, Steckkragen, Schrauben, Stecker, Kabeltülle in der Höhe und Wandstärken.' }[z.stern] + (z['d_' + z.stern] > 300 ? ' Über 30 cm ist mit einer LED je Zacke mit weniger Licht zu rechnen. Halt und Aufhängung sind für 25 cm ausgelegt, größer ist nicht erprobt.' : '');
   $('tMagnete').textContent = 'Gebraucht werden 120 Magnete: 5 je Zacke und 5 je Kernfläche. Sie sitzen immer gleich, Zacken passen aber nur auf einen Kern derselben Größe. Halte kleine Magnete von Kindern fern, verschluckt sind sie gefährlich.';
   $('lTeile').replaceChildren(...bau.teile.map((t) => { const g = Stern.gedreht(t.netz, t.druck).groesse; return punkt(t.name, t.anzahl + ' ×', g.map((x) => de(x, 0)).join(' × ') + ' mm, je ' + de(t.netz.volumen / 1000 * DICHTE, 0) + ' g'); }));
-  $('tTeile').textContent = 'Kern in PETG drucken, PLA wird in der Wärme der LEDs weich. Zacken mit 2 Wänden.' + (z.stern === 'zwoelf' ? ' Alle Teile sind so gedacht, dass sie ohne Stützen drucken.' : z.stern === 'rot' ? ' Kern und Deckel brauchen Stützen, Zacken und Tülle nicht.' : ' Der Kern braucht innen wenig, der Deckel etwas Stütze.');
+  $('tTeile').textContent = 'Kern in PETG drucken, PLA wird in der Wärme der LEDs weich. Zacken mit 2 Wänden.' + (krone() ? ' Die Kabeltülle einzeln aus durchscheinendem PETG drucken, sie trägt den Stern: unter „Speichern“ auf „Nur Spitze“.' : '') + (z.stern === 'zwoelf' ? ' Alle Teile sind so gedacht, dass sie ohne Stützen drucken.' : z.stern === 'rot' ? ' Kern und Deckel brauchen Stützen, Zacken und Tülle nicht.' : ' Der Kern braucht innen wenig, der Deckel etwas Stütze.');
   kaufliste();
   const p = platten(), n = auswahl().reduce((s, t) => s + t.anzahl, 0), eng = p.plan.some((x) => !x.passt), td = $('tDatei');
   td.classList.toggle('fehler', eng);
@@ -312,7 +322,7 @@ function baue() {
 
 // ---------- 3D ----------
 // Ein „Ding“ ist ein einzelnes Teil an seinem Platz: gedruckt oder gekauft. Alles Weitere (Explosion, Bauanleitung) verschiebt nur diese Dinge.
-const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
+const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, platine: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
 function istOben(id, n) {
   if (IMMER_OBEN[id]) return true; if (IMMER_UNTEN[id]) return false;
   if (id === 'usb') return zustand.stern === 'zwanzig';
@@ -333,7 +343,7 @@ function szeneBauen() {
     let stoff = null;
     t.orte.forEach((o, i) => {
       // Zacken und Pixel leuchten einzeln, alles andere teilt sich einen Stoff je Teil
-      if (!stoff || t.art === 'zacke' || t.id === 'pixel') { stoff = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide }); stoffe.push(stoff); }
+      if (!stoff || t.art === 'zacke' || t.id === 'pixel' || t.id === 'tuelle') { stoff = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide }); stoffe.push(stoff); }
       const k = new THREE.Mesh(geo, stoff), l = new THREE.LineSegments(kanten, strich), g = new THREE.Group(), n = [o[8], o[9], o[10]];
       k.matrixAutoUpdate = false; k.matrix.fromArray(o); l.matrixAutoUpdate = false; l.matrix.fromArray(o);
       g.add(k, l); gruppe.add(g);
@@ -383,10 +393,10 @@ function faerben() {
   stoffe[0].opacity = hell ? 0.18 : wahl && m === 'explosion' ? 0.1 : 0.28;
   dinge.forEach((d) => {
     const s = d.stoff, blass = m === 'explosion' && wahl && d.id !== wahl;
-    if (d.art === 'zacke') s.color.copy(basis); else s.color.set(d.art === 'kauf' ? art[d.id].farbe : kern);
+    if (d.art === 'zacke' || (d.id === 'tuelle' && krone())) s.color.copy(basis); else s.color.set(d.art === 'kauf' ? art[d.id].farbe : kern);
     s.emissive.set(0);
     if (m === 'explosion' && wahl === d.id) { s.emissive.set(0x008537); s.emissiveIntensity = 0.35; }
-    if (test && d.id === 'pixel') { s.emissive.set(rot ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
+    if (test && (d.id === 'pixel' || d.id === 'platine')) { s.emissive.set(rot ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
     if (s.transparent !== !!blass) { s.transparent = !!blass; s.needsUpdate = true; }
     s.opacity = blass ? 0.16 : 1; s.depthWrite = !blass;
   });
@@ -394,15 +404,16 @@ function faerben() {
 }
 const farbeL = THREE ? new THREE.Color() : null;
 function lichtBild(t) {
-  const n = S().pixel, basis = new THREE.Color(farbeZ()), art = sicht.licht;
+  const an = krone(), n = S().pixel + (an ? 1 : 0), basis = new THREE.Color(farbeZ()), art = sicht.licht;
   dinge.forEach((d) => {
-    if (d.art !== 'zacke') return;
-    let h = 1;
-    if (art === 'bunt') farbeL.setHSL(d.nr / n, 1, 0.5);
+    const spitze = an && d.id === 'tuelle';
+    if (d.art !== 'zacke' && !spitze) return;
+    let h = 1; const nr = spitze ? n - 1 : d.nr;
+    if (art === 'bunt') farbeL.setHSL(nr / n, 1, 0.5);
     else if (art === 'regenbogen') farbeL.setHSL((d.mitte.z / bau.masse.D + 0.5 + t / 9000) % 1, 1, 0.5);
     else farbeL.set(art === 'weiss' ? 0xffffff : 0xffc36b);
-    if (art === 'funkeln') { const x = Math.sin(t / 420 + d.nr * 2.4) * Math.sin(t / 670 + d.nr * 5.1); h = 0.45 + 0.55 * Math.max(0, x); }
-    d.stoff.emissive.copy(farbeL).multiply(basis); d.stoff.emissiveIntensity = 0.95 * h * sicht.hell / 100;
+    if (art === 'funkeln') { const x = Math.sin(t / 420 + nr * 2.4) * Math.sin(t / 670 + nr * 5.1); h = 0.45 + 0.55 * Math.max(0, x); }
+    d.stoff.emissive.copy(farbeL).multiply(basis); d.stoff.emissiveIntensity = (spitze ? 0.7 : 0.95) * h * sicht.hell / 100;
   });
 }
 // Bewegtes Licht zeichnet nur, solange der Bereich „Licht“ offen und die Seite sichtbar ist
@@ -475,7 +486,7 @@ function antippen(e) {
 }
 
 // ---------- Bauanleitung ----------
-const schritte = () => Anleitung.SCHRITTE[zustand.stern];
+const schritte = () => Anleitung.schritte(zustand);
 const schrittNr = () => Math.min(schritte().length - 1, Math.max(0, sicht.schritt[zustand.stern] | 0));
 const schritt = () => schritte()[schrittNr()];
 function trifft(d, wer) { const m = wer.match(/^(\w+?)(?::([uo])|#(\d+))?$/); return d.id === m[1] && (!m[2] || d.oben === (m[2] === 'o')) && (!m[3] || d.i === +m[3]); }
@@ -576,7 +587,8 @@ function start(altDaten) {
   $('durchmesser').addEventListener('change', () => ansichtSetzen());
   FELDER.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
   const knopf = (attr, tun) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => { tun(b.dataset[attr]); zeigeWerte(); merken(); }));
-  knopf('stern', (w) => { if (zustand.stern === w) return; zustand.stern = w; wahl = ''; $('hinweis3d').hidden = true; gleich(true); });
+  knopf('stern', (w) => { if (zustand.stern === w) return; zustand.stern = w; wahl = ''; if (sicht.was === 'spitze') sicht.was = 'alles'; $('hinweis3d').hidden = true; gleich(true); });
+  knopf('krone', (w) => { if (zustand.krone === +w) return; zustand.krone = +w; if (sicht.was === 'spitze') sicht.was = 'alles'; wahl = ''; gleich(); });
   knopf('modus', (w) => { Bedienung.erledigen(); sicht.modus = w; wahl = ''; $('hinweis3d').hidden = hat3d; if (!bau) return; legende(); schrittText(); Bedienung.nachMalen(() => { groesse(); aufbauen(true); }); });
   knopf('licht', (w) => { sicht.licht = w; faerben(); leuchten(); });
   knopf('farbe', (w) => { sicht.farben[zustand.stern] = w; faerben(); zeichne(); });

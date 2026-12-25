@@ -55,9 +55,9 @@ for (const s in Stern.STERNE) {
 }
 // Bauanleitung: alle genannten Teile gibt es, und am Ende ist jedes Teil eingebaut
 const Anleitung = createRequire(import.meta.url)(path.join(ordner, 'src', 'anleitung.js'));
-for (const s in Stern.STERNE) {
-  const e = bau({ stern: s }), ids = new Set(e.teile.concat(e.kauf).map((t) => t.id)), dran = new Set();
-  for (const l of Anleitung.SCHRITTE[s]) for (const w of [...l.neu, ...(l.zeig || []), ...(l.ohne || []), ...(l.still || []), ...(l.nah || [])]) { const id = w.split(/[:#]/)[0]; soll('Anleitung ' + s + ': unbekanntes Teil ' + w, ids.has(id)); if (l.neu.includes(w) && !l.allein) dran.add(id); }
+for (const [s, krone] of [['zwoelf', 0], ['zwanzig', 0], ['rot', 0], ['rot', 1]]) {
+  const e = bau({ stern: s, krone }), ids = new Set(e.teile.concat(e.kauf).map((t) => t.id)), dran = new Set();
+  for (const l of Anleitung.schritte({ stern: s, krone })) for (const w of [...l.neu, ...(l.zeig || []), ...(l.ohne || []), ...(l.still || []), ...(l.nah || [])]) { const id = w.split(/[:#]/)[0]; soll('Anleitung ' + s + ': unbekanntes Teil ' + w, ids.has(id)); if (l.neu.includes(w) && !l.allein) dran.add(id); }
   for (const id of ids) soll('Anleitung ' + s + ': ' + id + ' wird nie eingebaut', dran.has(id));
 }
 // Kabelklemme und Tülle bei jedem erlaubten Kabel: ganz, geschlossen, und der Konus sitzt in der Tülle ohne Überschneidung
@@ -67,6 +67,18 @@ for (const kabel of [5, 5.2, 5.8, 6.5]) {
   soll('Kabel ' + kabel + ': Klemme passt nicht in die Tülle', k('klemme').intersect(k('tuelle')).volume() < 0.5);
   soll('Kabel ' + kabel + ': Klemme rutscht durch die Tülle', k('klemme').translate([0, 0, 1.5]).intersect(k('tuelle')).volume() > 5);
   soll('Kabel ' + kabel + ': Binder stößt an', k('binder').intersect(k('tuelle')).volume() < 1.5);
+}
+// Beleuchtete Spitze: Platinen haben Platz neben Stecker, Mutter und Tülle, und aus bleibt der Deckel wie vorher
+for (const D of [230, 250, 300, 400]) {
+  const e = bau({ stern: 'rot', d_rot: D, krone: 1 }), alle = e.teile.concat(e.kauf), d = e.teile.find((x) => x.id === 'deckel');
+  soll('Spitze ' + D + ' Deckel', geschlossen(d.netz) && d.netz.stuecke.length === 1);
+  const l = []; alle.forEach((t) => t.orte.forEach((o) => l.push([t.id, koerper(t.netz).transform(o)])));
+  for (const id of ['platine', 'deckel', 'tuelle']) for (const a of l.filter((x) => x[0] === id)) for (const b of l) {
+    if (a === b || !(id === 'platine' || b[0] === 'deckel' || b[0] === 'tuelle') || /schraube/.test(b[0]) || /^(quadrat|dreieck|einbau|pixel|klemme|binder|kabel)/.test(b[0]) && id !== 'platine') continue;
+    soll('Spitze ' + D + ': ' + id + ' stößt an ' + b[0], a[1].intersect(b[1]).volume() < 0.5);
+  }
+  const p = l.filter((x) => x[0] === 'platine')[0][1]; if (laut) for (const n of ['tuelle', 'einbau', 'stecker']) console.log('Luft Platine', D, n, p.minGap(l.find((x) => x[0] === n)[1], 5).toFixed(2));
+  soll('Spitze ' + D + ': zu wenig Luft', ['tuelle', 'einbau', 'stecker'].every((n) => p.minGap(l.find((x) => x[0] === n)[1], 5) > 0.15));
 }
 // Magnetfächer bleiben gleich groß: gleicher Aushub bei jeder Größe
 const loch = (D) => { const a = bau({ d_zwoelf: D }).teile.find((t) => t.id === 'unten').netz, b = bau({ d_zwoelf: D, spielM: 0.3 }).teile.find((t) => t.id === 'unten').netz; return a.volumen - b.volumen; };
