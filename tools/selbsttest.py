@@ -899,6 +899,20 @@ _drive("https://drive.google.com/file/d/DATEI000002/view", "Boese"); _drive("htt
 assert not os.path.exists(os.path.join(pgm, "Boese")) and not os.path.exists(os.path.join(pgm, "Kaputt"))
 try: _drive("https://example.com/uc?id=DATEI000001", "Fremd"); raise SystemExit("fremder Link angenommen")
 except ValueError: pass
+def _imp(url):
+    s.AUFTRAEGE["dr"] = {"id": "dr", "status": "läuft"}; s.importieren("dr", url); return s.AUFTRAEGE.pop("dr")
+def _gdr3(fid, ordner):
+    n = {"DATEI000001": "MMM_Otter_v01.zip", "DATEI000003": "MMM_Seal_p.zip", "DATEI000004": "Halter_Lampe.stl", "DATEI000005": "boese.exe"}[fid]
+    open(os.path.join(ordner, n), "wb").write(b"z"); return n
+s.gdr_datei_laden = _gdr3
+e_ = _imp("https://drive.google.com/uc?export=download&id=DATEI000003")
+assert (e_["status"], e_["plattform"], e_["modell"]) == ("fertig", "Matmire Makes", "Seal"), e_
+e_ = _imp("https://drive.google.com/uc?export=download&id=DATEI000001")
+assert e_["modell"] == "Otter" and "schon da" in e_["schritt"] and len(os.listdir(os.path.join(ot, "Daten"))) == 1, e_
+e_ = _imp("https://drive.google.com/file/d/DATEI000004/view?usp=sharing")
+assert e_["plattform"] == "Google Drive" and os.path.exists(os.path.join(s.pfad("Google Drive", e_["modell"]), "Daten", "Halter_Lampe.stl")), e_
+assert _imp("https://drive.google.com/uc?id=DATEI000005")["status"] == "fehler"
+assert not s.GDR_DATEI_LINK.match("https://drive.google.com/drive/folders/WURZEL00001")
 s.patreon_beitraege, s.patreon_anreichern = _pb, _pa
 s.AUFTRAEGE["kb1"] = {"id": "kb1", "status": "läuft"}
 s.seite_import_auftrag("kb1", ('<html><head><title>Christmas Star | Printables.com</title><meta property="og:title" content="Christmas Star">'

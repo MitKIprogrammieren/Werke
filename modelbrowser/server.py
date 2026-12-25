@@ -1891,6 +1891,8 @@ def seite_ablegen(html_bytes, p=None, m=None, url=""):
 
 def importieren(aid, url, p=None, m=None):
     a = AUFTRAEGE[aid]
+    if GDR_DATEI_LINK.match(url.strip()):
+        return drive_import(aid, url, p, m)
     tmp = os.path.join(DATEN, ".tmp", aid)
     os.makedirs(tmp, exist_ok=True)
     datei = os.path.join(tmp, "seite.html")
@@ -6119,6 +6121,68 @@ def claude_nas_kopieren(quelle, p, m):
 GDR_DATEI_LINK = re.compile(r"https://(?:drive|docs|drive\.usercontent)\.google\.com/(?:file/d/|(?:uc|open|download)\?(?:[^#\s]*&)?id=)([\w-]{10,80})(?![\w-])")
 
 
+def drive_fotos(o, p, m):
+    """Fotos aus dem Patreon-Beitrag des Designers, wenn das Modell noch keine hat. Gibt die Anzahl zurück."""
+    if p not in PATREON_KAMPAGNE or any(x["name"].startswith(("0web_", "eigen_")) for x in dateien(os.path.join(o, "Bilder"))):
+        return 0
+    try:
+        b = patreon_treffer(m, patreon_beitraege(PATREON_KAMPAGNE[p]))
+        n = patreon_anreichern(o, b) if b else 0
+        print(f"Drive-Datei: {p}/{m} – " + (f"{n} Fotos von Patreon ({b['titel']})" if b else "kein Patreon-Beitrag gefunden"), flush=True)
+        return n
+    except Exception as e:
+        print(f"Drive-Datei: {p}/{m} – Patreon: {e}", flush=True)
+        return 0
+
+
+def drive_ziel(datei):
+    """Dateiname → (Sammlung, Modell): „MMM_Walrus_p.zip“ → Matmire Makes/Walrus, sonst Google Drive/<Name>.
+    Gibt es das Modell schon (gleicher lesbarer Name), wird es genommen."""
+    stamm = os.path.splitext(datei)[0]
+    p = "Matmire Makes" if re.match(r"MMM(ini)?[ _]", stamm) and os.path.isdir(pfad("Matmire Makes")) else "Google Drive"
+    name = sauber(anzeige_titel(stamm, p) or stamm)
+    if os.path.isdir(pfad(p)):
+        for x in sorted(os.listdir(pfad(p))):
+            if not x.startswith(".") and anzeige_titel(x, p).lower() == name.lower():
+                return p, x
+    return p, name
+
+
+def drive_import(aid, url, p=None, m=None):
+    """Link-Feld und Teilen-Kurzbefehl: einzelne Google-Drive-Datei laden und passend einsortieren."""
+    a = AUFTRAEGE[aid]
+    tmp = os.path.join(DATEN, ".tmp", aid)
+    os.makedirs(tmp, exist_ok=True)
+    try:
+        a["schritt"] = "Lädt von Google Drive …"
+        n = gdr_datei_laden(GDR_DATEI_LINK.match(url.strip()).group(1), tmp)
+        geladen = [x["name"] for x in dateien(tmp) if not x["name"].startswith(".")]
+        if not geladen or not n.lower().endswith(DBX_ENDUNGEN):
+            raise ValueError(f"{n} ist keine Modelldatei")
+        if not (p and m):
+            p, m = drive_ziel(n)
+        o = pfad(p, m)
+        neu, d = not os.path.isdir(o), os.path.join(o, "Daten")
+        os.makedirs(d, exist_ok=True)
+        quelle = os.path.join(tmp, geladen[0])
+        z = freier_platz_name(d, n, os.path.getsize(quelle))
+        if z:
+            shutil.move(quelle, z)
+        info_setzen(o, platzhalter=None, **({"titel": m, "autor": p, "quelle": "Google Drive"} if neu else {}))
+        a["schritt"] = "Fotos werden gesucht …"
+        fotos = drive_fotos(o, p, m)
+        BAUM_ZWISCHEN["veraltet"] = True
+        a.update(status="fertig", plattform=p, modell=m,
+                 schritt=(f"{n} geladen" if z else f"{n} lag schon da") + (f" mit {fotos} Fotos" if fotos else ""))
+        print(f"Drive-Datei: {n} → {p}/{m}" + ("" if z else " (lag schon da)"), flush=True)
+    except Exception as e:
+        text = gdr_fehler(e).replace("der Ordner", "die Datei") if isinstance(e, urllib.error.URLError) else str(e)
+        a.update(status="fehler", schritt=text)
+        print("Drive-Datei: Import-Fehler:", text, flush=True)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def claude_drive_datei(url, p, m):
     """Einzelne, per Link geteilte Google-Drive-Datei in ein Modell laden; fehlt das Modell, wird es angelegt."""
     t = GDR_DATEI_LINK.match(url.strip())
@@ -6155,12 +6219,7 @@ def claude_drive_datei(url, p, m):
                 shutil.rmtree(o)
             print(f"Drive-Datei: {p}/{m} – Fehler: {gdr_fehler(e) if isinstance(e, urllib.error.URLError) else e}", flush=True)
             return
-        if p in PATREON_KAMPAGNE and not any(x["name"].startswith(("0web_", "eigen_")) for x in dateien(os.path.join(o, "Bilder"))):
-            try:
-                b = patreon_treffer(m, patreon_beitraege(PATREON_KAMPAGNE[p]))
-                print(f"Drive-Datei: {p}/{m} – " + (f"{patreon_anreichern(o, b)} Fotos von Patreon ({b['titel']})" if b else "kein Patreon-Beitrag gefunden"), flush=True)
-            except Exception as e:
-                print(f"Drive-Datei: {p}/{m} – Patreon: {e}", flush=True)
+        drive_fotos(o, p, m)
         BAUM_ZWISCHEN["veraltet"] = True
 
     threading.Thread(target=lauf, daemon=True, name="claude-drive").start()
