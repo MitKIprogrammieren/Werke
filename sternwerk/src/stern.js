@@ -10,7 +10,7 @@
   var STERNE = {
     zwoelf: { name: '12 Zacken', titel: 'Stern mit 12 Zacken', normal: 249.07, min: 210, max: 400, kante: 36.4, kanteMin: 36.4, farbe: '#f3ecd9', pixel: 12 },
     zwanzig: { name: '20 Zacken', titel: 'Stern mit 20 Zacken', normal: 250.69, min: 220, max: 400, kante: 60, kanteMin: 58, farbe: '#f3ecd9', pixel: 20 },
-    rot: { name: '25 Zacken', titel: 'Roter Stern mit 25 Zacken', normal: 250.57, min: 230, max: 400, kante: 40, kanteMin: 40, farbe: '#b3121d', pixel: 25 }
+    rot: { name: '25 Zacken', titel: 'Stern mit 25 Zacken', normal: 250.57, min: 230, max: 400, kante: 40, kanteMin: 40, farbe: '#f3ecd9', pixel: 25 }
   };
   var STANDARD = { stern: 'zwoelf', d_zwoelf: 250, d_zwanzig: 250, d_rot: 250, spitz: 100, led: 12.2, magnetD: 4, magnetH: 2, spielM: 0.1, spielZ: 0.15 };
 

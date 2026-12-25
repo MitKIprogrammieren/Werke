@@ -47,7 +47,7 @@
   <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
 
   <section class="tafel" aria-label="Einstellungen">
-    <div class="wahl sterne" role="group" aria-label="Stern wählen" style="margin-left:0"><button type="button" data-stern="zwoelf">12 Zacken</button><button type="button" data-stern="zwanzig">20 Zacken</button><button type="button" data-stern="rot">Roter Stern</button></div>
+    <div class="wahl sterne" role="group" aria-label="Stern wählen" style="margin-left:0"><button type="button" data-stern="zwoelf">12 Zacken</button><button type="button" data-stern="zwanzig">20 Zacken</button><button type="button" data-stern="rot">25 Zacken</button></div>
     <div class="wahl" role="group" aria-label="Bereich wählen"><button type="button" data-modus="modell">Modell</button><button type="button" data-modus="explosion">Explosion</button><button type="button" data-modus="bauen">Bauen</button><button type="button" data-modus="licht">Licht</button></div>
     <div class="karte nur-werte" id="mExplosion" hidden>
       <div class="innen lose">
@@ -67,9 +67,10 @@
     </div>
     <div class="karte nur-werte" id="mLicht" hidden>
       <div class="innen lose">
-        <div class="knopfreihe" role="group" aria-label="Lichtprogramm"><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Jede Zacke anders</button><button type="button" data-licht="regenbogen">Regenbogen</button><button type="button" data-licht="funkeln">Funkeln</button></div>
+        <div class="knopfreihe" role="group" aria-label="Lichtprogramm"><button type="button" data-licht="weiss">Weiß</button><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Jede Zacke anders</button><button type="button" data-licht="regenbogen">Regenbogen</button><button type="button" data-licht="funkeln">Funkeln</button></div>
         <div class="schieber" style="margin-top:0"><label for="hell">Helligkeit</label><output id="oHell"></output><input type="range" id="hell" min="10" max="100" step="5"></div>
-        <p class="klein">So ungefähr wirkt es später mit WLED. Farbiges Filament lässt fast nur seine eigene Farbe durch: Für bunte Zacken nimm Weiß.</p>
+        <p class="klein" style="margin-bottom:8px">Filament der Zacken</p><div class="farben" role="group" aria-label="Filament der Zacken"><button type="button" data-farbe="#f3ecd9" style="--f:#f3ecd9" aria-label="Naturweiß"></button><button type="button" data-farbe="#b3121d" style="--f:#b3121d" aria-label="Rot"></button><button type="button" data-farbe="#e0a41b" style="--f:#e0a41b" aria-label="Gelb"></button><button type="button" data-farbe="#2f7d4f" style="--f:#2f7d4f" aria-label="Grün"></button><button type="button" data-farbe="#2a5db0" style="--f:#2a5db0" aria-label="Blau"></button></div>
+        <p class="klein" id="tLicht"></p>
       </div>
     </div>
     <div class="karte nur-werte" id="mModell">
@@ -374,7 +375,8 @@ function ziehen(anteil) {
 // ---------- Farben und Licht ----------
 function faerben() {
   if (!gruppe) return;
-  const m = sicht.modus, hell = m === 'licht', basis = new THREE.Color(farbeZ()), kern = S().farbe === '#b3121d' ? '#8f0f18' : '#d9cba8', art = {};
+  const m = sicht.modus, hell = m === 'licht', basis = new THREE.Color(farbeZ()), rot = farbeZ() === '#b3121d', kern = rot ? '#8f0f18' : '#d9cba8', art = {};
+  $('tLicht').textContent = farbeZ() === '#f3ecd9' ? 'So ungefähr wirkt es später mit WLED. Weißes Filament zeigt alle Farben.' : 'Farbiges Filament lässt fast nur seine eigene Farbe durch. Für Weiß und Regenbogen die Zacken weiß drucken.';
   typen.forEach((t) => { art[t.id] = t; });
   const test = m === 'bauen' && schritt().licht;
   himmel.intensity = hell ? 0.3 : 0.62; lampen.forEach((l, i) => { l.intensity = (hell ? 0.25 : 1) * [0.9, 0.35][i]; });
@@ -384,7 +386,7 @@ function faerben() {
     if (d.art === 'zacke') s.color.copy(basis); else s.color.set(d.art === 'kauf' ? art[d.id].farbe : kern);
     s.emissive.set(0);
     if (m === 'explosion' && wahl === d.id) { s.emissive.set(0x008537); s.emissiveIntensity = 0.35; }
-    if (test && d.id === 'pixel') { s.emissive.set(S().farbe === '#b3121d' ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
+    if (test && d.id === 'pixel') { s.emissive.set(rot ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
     if (s.transparent !== !!blass) { s.transparent = !!blass; s.needsUpdate = true; }
     s.opacity = blass ? 0.16 : 1; s.depthWrite = !blass;
   });
@@ -398,7 +400,7 @@ function lichtBild(t) {
     let h = 1;
     if (art === 'bunt') farbeL.setHSL(d.nr / n, 1, 0.5);
     else if (art === 'regenbogen') farbeL.setHSL((d.mitte.z / bau.masse.D + 0.5 + t / 9000) % 1, 1, 0.5);
-    else farbeL.set(0xffc36b);
+    else farbeL.set(art === 'weiss' ? 0xffffff : 0xffc36b);
     if (art === 'funkeln') { const x = Math.sin(t / 420 + d.nr * 2.4) * Math.sin(t / 670 + d.nr * 5.1); h = 0.45 + 0.55 * Math.max(0, x); }
     d.stoff.emissive.copy(farbeL).multiply(basis); d.stoff.emissiveIntensity = 0.95 * h * sicht.hell / 100;
   });

@@ -1,6 +1,6 @@
 # Sternwerk – Leuchtsterne in jeder Größe
 
-Web-App auf dem Proxmox-NUC (Port 8144, Reiter im Generatorwerk) für drei 3D-gedruckte Leuchtsterne: 12 Zacken mit Magneten, 20 Zacken (Bascetta-Art) und der rote Stern mit 25 Zacken.
+Web-App auf dem Proxmox-NUC (Port 8144, Reiter im Generatorwerk) für drei 3D-gedruckte Leuchtsterne: 12 Zacken mit Magneten, 20 Zacken (Bascetta-Art) und 25 Zacken (quadratisch und dreieckig, weiß oder rot).
 
 - **Größe** – Durchmesser und Zackenform; Kern und Zacken wachsen mit.
 - **Immer gleich** – Magnetfächer, LED-Löcher, Schrauben, Buchse, Stecker, Wandstärken und Spiel. Der Kern wird nie kleiner als im 3D-Modell.
