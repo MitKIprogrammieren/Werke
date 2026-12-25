@@ -26,6 +26,7 @@
 .app[data-bereich="explosion"],.app[data-bereich="licht"]{grid-template-rows:auto minmax(44vh,1.2fr) auto minmax(0,1fr) auto}
 @media (min-width:821px){.app[data-bereich]{grid-template-rows:auto minmax(0,1fr) auto auto}}
 .kauf{margin:6px 0 0;padding:0;list-style:none}.kauf li{display:flex;gap:10px;padding:9px 0}.kauf li+li{border-top:1px solid var(--linie)}
+.kauf li.shop{padding:18px 0 4px;font-weight:700;font-size:17px}.kauf li.shop:first-child{padding-top:6px}.kauf li.shop+li{border-top:0}
 .kauf input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:44px;margin:-8px 0 -8px -12px;display:grid;place-items:center;cursor:pointer}.kauf input::before{content:"";width:24px;height:24px;border-radius:50%;border:2px solid var(--leise);display:block}.kauf input:checked::before{border-color:var(--akzent);background:var(--akzent) center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4.5 4.5L19 7'/%3E%3C/svg%3E")}
 .kauf .t{flex:1;min-width:0;line-height:1.3}.kauf label{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.kauf label b{font-weight:600;white-space:nowrap}.kauf small{display:block;font-size:13.5px;color:var(--leise);margin-top:2px}.kauf small.warn{color:var(--warn)}
 .kauf .wo{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}.kauf .wo a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:11px;background:var(--feld);color:var(--akzent);font-size:14px;font-weight:600;text-decoration:none}.kauf li.da label,.kauf li.da small{opacity:.55}.kauf li.da .wo{display:none}
@@ -229,21 +230,28 @@ const BEDARF = {
   rot: [['pixel', 25], ['einbau', 1], ['stecker', 1], ['kabel', 2], ['m3x12', 6], ['dose', 1], ['gland', 1], ['usb', 1], ['esp', 1], ['sicherung', 1], ['netzteil', 1], ['usbkabel', 1], ['klemme', 1], ['schrumpf', 1], ['silikon', 1], ['binder', 4], ['etikett', 2], ['haken', 1]]
 };
 const EINMAL = ['schrumpf', 'schrumpfbreit', 'kleber', 'silikon', 'schnur', 'binder']; // eine Packung reicht für alles
+// Wo gekauft wird, in dieser Reihenfolge
+const LAEDEN = [
+  ['Conrad', ['einbau', 'stecker', 'sicherung', 'gland', 'kondi', 'netzteil']],
+  ['Amazon', ['pixel', 'ledSpitze', 'magnet', 'kabel', 'dose', 'usbkabel', 'schrumpf', 'schrumpfbreit', 'litze']],
+  ['Baumarkt', ['m3x12', 'senk', 'silikon', 'kleber', 'binder', 'schnur', 'haken', 'klemme', 'etikett']],
+  ['Hast du vermutlich schon', ['usb', 'esp']]
+];
 function ware(id, n) {
   const z = zustand, mm = de(z.magnetD, 1).replace(',0', '') + ' × ' + de(z.magnetH, 1).replace(',0', ''), vier = z.magnetD === 4 && z.magnetH === 2;
   const pack = (g) => Math.ceil(n / g) + ' × ' + g + 'er-Pack';
   return {
     pixel: { t: 'LED-Pixelkette 12 mm, 5 V, WS2811', m: Math.ceil(n / 50) + ' × 50 Stück', k: 'Gebraucht werden ' + n + ' Pixel. Unbedingt 5 V nehmen, nicht 12 V.', l: [['Amazon', 'https://www.amazon.de/dp/B07DLVWPM9']] },
-    magnet: { t: 'Neodym-Scheibenmagnete ' + mm + ' mm', m: n + ' Stück', k: vier ? 'Bei Amazon ' + pack(100) + ', bei supermagnete ' + pack(20) + '.' : 'Größe wie unter „Magnete“ eingestellt.', l: vier ? [['supermagnete S-04-02-N', 'https://www.supermagnete.de/scheibenmagnete-neodym/scheibenmagnet-4mm-2mm_S-04-02-N'], ['Amazon', 'https://www.amazon.de/dp/B07W13RKJS']] : [suche('Neodym Scheibenmagnet ' + mm.replace(' × ', 'x') + ' mm')] },
-    ledSpitze: { t: 'LED PL9823-F8, 8 mm, matt, 5 V', m: n + ' ×', k: 'Für die Spitze, mit eingebautem Steuerchip. Am besten zwei als Reserve dazu.', l: [['BerryBase PL9823-F8', 'https://www.berrybase.de/digitale-pl9823-8mm-led-bgl.-ws2812-diffus'], ['Amazon, 10 Stück', 'https://www.amazon.de/dp/B00L9I078W']] },
-    kondi: { t: 'Keramikkondensator 100 nF', m: n + ' ×', k: 'Je einer an Plus und Minus der 8-mm-LEDs', l: [suche('Keramikkondensator 100nF bedrahtet')] },
+    magnet: { t: 'Neodym-Scheibenmagnete ' + mm + ' mm', m: n + ' Stück', k: vier ? 'Bei Amazon ' + pack(100) + ', bei supermagnete ' + pack(20) + '.' : 'Größe wie unter „Magnete“ eingestellt.', l: vier ? [['Amazon', 'https://www.amazon.de/dp/B07W13RKJS'], ['supermagnete S-04-02-N', 'https://www.supermagnete.de/scheibenmagnete-neodym/scheibenmagnet-4mm-2mm_S-04-02-N']] : [suche('Neodym Scheibenmagnet ' + mm.replace(' × ', 'x') + ' mm')] },
+    ledSpitze: { t: 'LED PL9823-F8, 8 mm, matt, 5 V', m: n + ' ×', k: 'Für die Spitze, mit eingebautem Steuerchip. Am besten zwei als Reserve dazu.', l: [['Amazon, 10 Stück', 'https://www.amazon.de/dp/B00L9I078W'], ['BerryBase PL9823-F8', 'https://www.berrybase.de/digitale-pl9823-8mm-led-bgl.-ws2812-diffus']] },
+    kondi: { t: 'Keramikkondensator 100 nF', m: n + ' ×', k: 'Je einer an Plus und Minus der 8-mm-LEDs. Mindestmenge 30 Stück, kosten nur Cent.', l: [['Conrad 1589524', 'https://www.conrad.de/de/p/tru-components-tc-k100nf5-keramik-kondensator-tht-100-nf-50-v-20-1-st-1589524.html']] },
     litze: { t: 'Dünne Litze 0,14 mm²', m: '1 Set', k: 'Von Pixel 25 zu den 8-mm-LEDs, am besten drei Farben', l: [suche('Litze 0,14 mm² Set')] },
     senk: { t: 'Senkschrauben M3 × 6', m: n + ' Stück', k: 'Senkkopf, Stahl', l: [suche('Senkkopfschrauben M3x6')] },
     m3x12: { t: 'Zylinderkopfschrauben M3 × 12', m: n + ' Stück', k: z.stern === 'rot' || sicht.fuer === 'alle' ? 'Für draußen Edelstahl A2 oder A4' : 'Innensechskant', l: [suche('Zylinderkopfschrauben M3x12 Edelstahl')] },
     usb: { t: 'USB-C-Einbaubuchse, 2 Adern', m: n + ' ×', k: 'Zum Einschnappen, Ausschnitt etwa 12,3 × 5,6 mm. Hast du schon da, bitte nachzählen.', l: [suche('USB-C Einbaubuchse 2 Draht 3A Snap-in')] },
     esp: { t: 'ESP8266-Board D1 mini', m: n + ' ×', k: 'Hast du schon da, bitte nachzählen.', l: [suche('D1 mini ESP8266 USB-C')] },
-    sicherung: { t: 'Rückstellende Sicherung 1,1 A', m: n + ' ×', k: 'Fuzetec FUSB110F, bedrahtet. Kommt in die Plusleitung.', l: [['Reichelt PTC FUSB110F', 'https://www.reichelt.de/de/de/shop/produkt/ptc-sicherung_radial_16v_1_1a_rueckstellend-279388']] },
-    netzteil: { t: 'USB-Netzteil 5 V, 1 A', m: n + ' ×', k: 'Mit USB-A-Ausgang. Kein stärkeres nehmen.', l: [['Reichelt LOGILINK PA0093A', 'https://www.reichelt.de/usb-ladegeraet-5-v-1-a-logilink-pa0093a-p270553.html']] },
+    sicherung: { t: 'Rückstellende Sicherung 1,1 A', m: n + ' ×', k: 'Bourns MF-R110, bedrahtet, mindestens 3 Stück. Kommt in die Plusleitung.', l: [['Conrad 2996431', 'https://www.conrad.de/de/p/bourns-mf-r110-ptc-sicherung-strom-i-h-1-1-a-30-v-1-st-2996431.html']] },
+    netzteil: { t: 'USB-Netzteil 5 V, 1 A', m: n + ' ×', k: 'Mit USB-A-Ausgang, nur für innen. Kein stärkeres nehmen.', l: [['Conrad 3593940', 'https://www.conrad.de/de/p/voltcraft-uc-5w01-usb-ladegeraet-5-w-1x-usb-a-weiss-innenbereich-3593940.html']] },
     usbkabel: { t: 'Kabel USB-A auf USB-C', m: n + ' ×', k: 'Nicht C auf C, das liefert an der Einbaubuchse eventuell keinen Strom.', l: [suche('USB-A auf USB-C Kabel 2m')] },
     schrumpf: { t: 'Schrumpfschlauch mit Kleber, 3 mm', m: '1 Set', k: 'Für jede Lötstelle und jedes Aderende', l: [suche('Schrumpfschlauch mit Kleber 3:1 3mm')] },
     schrumpfbreit: { t: 'Breiter Schrumpfschlauch für den ESP', m: '1 Set', k: 'Muss über das 26 mm breite Board passen. Isolierband geht auch.', l: [suche('Schrumpfschlauch 30mm transparent')] },
@@ -256,7 +264,7 @@ function ware(id, n) {
     stecker: { t: 'Kabelstecker SP13, 3 Löcher', m: n + ' ×', k: 'Weipu SP1310/S3 I, kommt ans Kabel. Nicht mit P3 I verwechseln.', l: [['Conrad 734827', 'https://www.conrad.de/de/p/weipu-sp1310-s-3-i-rundstecker-buchse-gerade-gesamtpolzahl-3-serie-rundsteckverbinder-sp13-1-st-734827.html'], ['Amazon', 'https://www.amazon.de/dp/B0114H2N66']] },
     kabel: { t: 'Wetterfestes Steuerkabel 3 × 0,5 mm²', m: n + ' m', k: 'Lapp Ölflex Robust 210, Nr. 0021882, 5,2 mm dick, ohne grün-gelbe Ader. Die mit „3G“ ist die falsche.', w: Math.abs(z.kabel - 5.2) > 0.05 ? 'Im Modell sind ' + de(z.kabel, 1) + ' mm eingestellt. Für dieses Kabel unter „LEDs und Passung“ 5,2 mm eintragen, sonst hält die Klemme nicht.' : '', l: [['Amazon, 10 m', 'https://www.amazon.de/dp/B09JSHYLJ4']] },
     dose: { t: 'Dose IP67, etwa 95 × 65 × 55 mm', m: n + ' ×', k: 'Für ESP, USB-Buchse und Sicherung', l: [['Amazon', 'https://www.amazon.de/dp/B085NPNDS5']] },
-    gland: { t: 'Kabelverschraubung M12 mit Gegenmutter', m: n + ' ×', k: 'Klemmbereich 3 bis 6,5 mm. Prüf, ob die Gegenmutter dabei ist.', l: [['Conrad 1593299', 'https://www.conrad.de/de/search.html?search=1593299']] },
+    gland: { t: 'Kabelverschraubung M12 mit Gegenmutter', m: n + ' ×', k: 'Klemmbereich 3 bis 6,5 mm, Gegenmutter ist dabei. Mindestens 3 Stück.', l: [['Conrad 1593299', 'https://www.conrad.de/de/p/tru-components-1593299-kabelverschraubung-m12-polyamid-schwarz-ral-9005-1-st-1593299.html']] },
     klemme: { t: 'Abspannklemme fürs Rundkabel', m: n + ' ×', k: 'Muss 5,2-mm-Kabel greifen und mindestens 5 kg tragen. Nur mit angegebener Traglast kaufen.', l: [suche('Abspannklemme Rundkabel 5mm Traglast')] },
     etikett: { t: 'Wetterfeste Etiketten', m: n + ' ×', k: '„Nur 5 V – niemals an 230 V“ für Kabel und Dose', l: [] }
   }[id];
@@ -264,23 +272,28 @@ function ware(id, n) {
 function bedarf() {
   const m = new Map();
   (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['ledSpitze', 2], ['kondi', 2], ['litze', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
-  return [...m].map(([id, n]) => Object.assign({ id }, ware(id, EINMAL.includes(id) ? 1 : n)));
+  const l = [];
+  LAEDEN.forEach(([laden, ids]) => ids.forEach((id) => { if (m.has(id)) l.push(Object.assign({ id, laden }, ware(id, EINMAL.includes(id) ? 1 : m.get(id)))); }));
+  return l;
 }
 function kaufliste() {
   const l = bedarf(), offen = () => l.filter((w) => !sicht.haken[w.id]).length;
   const stand = () => { $('tKauf').textContent = offen() ? offen() + ' von ' + l.length + ' Teilen fehlen noch. Abhaken, was du hast oder bestellt hast.' : 'Alles da oder bestellt.'; };
-  $('lKauf').replaceChildren(...l.map((w) => {
+  let laden = '';
+  $('lKauf').replaceChildren(...l.flatMap((w) => {
+    const kopf = []; if (w.laden !== laden) { const h = document.createElement('li'); h.className = 'shop'; h.textContent = laden = w.laden; kopf.push(h); }
     const li = document.createElement('li'), c = document.createElement('input'), t = document.createElement('div'), b = document.createElement('label'), n = document.createElement('span'), m = document.createElement('b'), k = document.createElement('small'), wo = document.createElement('div');
     c.type = 'checkbox'; c.id = 'h_' + w.id; c.checked = !!sicht.haken[w.id]; b.htmlFor = c.id; n.textContent = w.t; m.textContent = w.m; b.append(n, m); k.textContent = w.k; t.className = 't'; t.append(b, k);
     if (w.w) { const x = document.createElement('small'); x.className = 'warn'; x.textContent = w.w; t.append(x); }
     wo.className = 'wo'; w.l.forEach(([name, url]) => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = name; wo.append(a); }); if (w.l.length) t.append(wo);
     li.classList.toggle('da', c.checked); c.addEventListener('change', () => { sicht.haken[w.id] = c.checked; li.classList.toggle('da', c.checked); stand(); merken(); });
-    li.append(c, t); return li;
+    li.append(c, t); return [...kopf, li];
   }));
   stand();
 }
 function kopieren() {
-  const text = bedarf().filter((w) => !sicht.haken[w.id]).map((w) => '- ' + w.m + ' ' + w.t + (w.l[0] ? '\n  ' + w.l[0][1] : '')).join('\n'), knopf = $('bKopie');
+  let laden = '';
+  const text = bedarf().filter((w) => !sicht.haken[w.id]).map((w) => (w.laden !== laden ? (laden ? '\n' : '') + (laden = w.laden) + '\n' : '') + '- ' + w.m + ' ' + w.t + (w.l[0] ? '\n  ' + w.l[0][1] : '')).join('\n'), knopf = $('bKopie');
   const fertig = (ok) => { knopf.textContent = ok ? 'Kopiert' : 'Kopieren geht hier nicht'; setTimeout(() => { knopf.textContent = 'Offene Teile kopieren'; }, 2500); };
   // im Heimnetz ohne https gibt es die neue Zwischenablage nicht, dann der alte Weg
   const alt = () => { const f = document.createElement('textarea'); f.value = text; f.style.cssText = 'position:fixed;top:0;opacity:0'; f.readOnly = true; document.body.append(f); f.select(); f.setSelectionRange(0, text.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* nicht erlaubt */ } f.remove(); fertig(ok); };
