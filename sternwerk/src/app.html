@@ -11,6 +11,21 @@
 /*STIL*/
 .sterne{margin:0 0 10px;background:var(--karte)}.sterne button{min-height:46px;font-size:15.5px}
 .liste{margin:0;padding:0;list-style:none;font-size:15px}.liste li{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.liste li+li{border-top:1px solid var(--linie)}.liste b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.liste small{display:block;color:var(--leise);font-size:13.5px}
+.sterne+.wahl{margin-top:-2px}
+.nummern{position:absolute;inset:0;pointer-events:none;overflow:hidden}.nummern svg{position:absolute;inset:0;width:100%;height:100%}.nummern line{stroke:var(--leise);stroke-width:1;opacity:.75}.nummern circle{fill:var(--leise)}
+.nummern button{position:absolute;left:0;top:0;width:40px;height:32px;margin:-16px 0 0 -20px;display:grid;place-items:center;pointer-events:auto}
+.nr{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--karte);color:var(--tinte);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1.5px var(--leise)}
+[aria-pressed="true"]>.nr{background:var(--akzent);color:var(--akzent-tinte);box-shadow:none}
+.legende{margin:6px 0 0 -8px;padding:0;list-style:none}.legende button{width:100%;min-height:50px;display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;text-align:left}
+.legende button[aria-pressed="true"]{background:var(--feld)}.legende span.t{flex:1;min-width:0;line-height:1.25}.legende small{display:block;font-size:13.5px;color:var(--leise)}.legende b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.schritt h2{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.015em}.schritt .oben{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--leise);margin-bottom:4px}
+.schritt .oben button{min-height:36px;padding:0 12px;margin:-4px -6px 0 0;border-radius:12px;color:var(--akzent);font-weight:600}
+.schritt ul{margin:10px 0 0;padding:0 0 0 18px;line-height:1.42}.schritt li{margin:0 0 7px}.schritt .bild{margin:12px 0 0}.schritt .bild svg{display:block;width:100%;max-width:380px;height:auto}.schritt .bild text{fill:currentColor;font-size:14px;font-weight:600}.schritt .bild .k{font-size:12.5px;font-weight:500}
+.balken{height:4px;border-radius:2px;background:var(--feld);margin:0 0 12px;overflow:hidden}.balken i{display:block;height:100%;background:var(--akzent);border-radius:2px;transition:width .25s}
+@media (max-width:820px){.app[data-bereich="bauen"]{grid-template-rows:auto 31vh auto minmax(0,1fr) auto}.app[data-bereich="bauen"] .masse{font-size:0;padding:0 0 8px}}
+.app[data-bereich="explosion"],.app[data-bereich="licht"]{grid-template-rows:auto minmax(44vh,1.2fr) auto minmax(0,1fr) auto}
+@media (min-width:821px){.app[data-bereich]{grid-template-rows:auto minmax(0,1fr) auto auto}}
+.hinweis3d.unten{inset:auto 0 8px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -22,13 +37,38 @@
 
   <section class="buehne" aria-label="Vorschau">
     <canvas id="ansicht"></canvas>
+    <div class="nummern" id="nummern" hidden></div>
     <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
   </section>
   <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
 
   <section class="tafel" aria-label="Einstellungen">
     <div class="wahl sterne" role="group" aria-label="Stern wählen" style="margin-left:0"><button type="button" data-stern="zwoelf">12 Zacken</button><button type="button" data-stern="zwanzig">20 Zacken</button><button type="button" data-stern="rot">Roter Stern</button></div>
-    <div class="karte nur-werte">
+    <div class="wahl" role="group" aria-label="Bereich wählen"><button type="button" data-modus="modell">Modell</button><button type="button" data-modus="explosion">Explosion</button><button type="button" data-modus="bauen">Bauen</button><button type="button" data-modus="licht">Licht</button></div>
+    <div class="karte nur-werte" id="mExplosion" hidden>
+      <div class="innen lose">
+        <div class="schieber" style="margin-top:0"><label for="weit">Auseinanderziehen</label><output id="oWeit"></output><input type="range" id="weit" min="0" max="100" step="1"></div>
+        <p class="klein">Tippe auf eine Nummer oder ein Teil, dann wird es hervorgehoben.</p>
+        <ul class="legende" id="legende"></ul>
+      </div>
+    </div>
+    <div class="karte nur-werte" id="mBauen" hidden>
+      <div class="innen lose schritt">
+        <div class="oben"><span id="sNr"></span><button type="button" id="bNochmal">Noch mal zeigen</button></div>
+        <div class="balken" aria-hidden="true"><i id="sBalken"></i></div>
+        <h2 id="sTitel"></h2>
+        <div class="bild" id="sBild"></div>
+        <ul id="sText"></ul>
+      </div>
+    </div>
+    <div class="karte nur-werte" id="mLicht" hidden>
+      <div class="innen lose">
+        <div class="knopfreihe" role="group" aria-label="Lichtprogramm"><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Jede Zacke anders</button><button type="button" data-licht="regenbogen">Regenbogen</button><button type="button" data-licht="funkeln">Funkeln</button></div>
+        <div class="schieber" style="margin-top:0"><label for="hell">Helligkeit</label><output id="oHell"></output><input type="range" id="hell" min="10" max="100" step="5"></div>
+        <p class="klein">So ungefähr wirkt es später mit WLED. Farbiges Filament lässt fast nur seine eigene Farbe durch: Für bunte Zacken nimm Weiß.</p>
+      </div>
+    </div>
+    <div class="karte nur-werte" id="mModell">
       <div class="gruppe">
         <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGroesse"><span>Größe</span><em id="kGroesse"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
         <div class="innen" id="gGroesse" hidden>
@@ -67,7 +107,7 @@
         <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gKauf"><span>Kaufteile</span><em id="kKauf"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
         <div class="innen" id="gKauf" hidden>
           <ul class="liste" id="lKauf"></ul>
-          <p class="klein">Stell in WLED höchstens 500 mA ein und erhöhe den Wert nie, sonst wird der Kern zu warm. Verkabelung und Aufhängung stehen Schritt für Schritt unter „Bauen“ im <a id="aBauen" target="_blank" rel="noopener" style="color:var(--akzent)">3D-Modell des Sterns</a>.</p>
+          <p class="klein">Stell in WLED höchstens 500 mA ein und erhöhe den Wert nie, sonst wird der Kern zu warm. Verkabelung und Aufhängung stehen Schritt für Schritt unter „Bauen“.</p>
         </div>
       </div>
       <div class="gruppe">
@@ -81,19 +121,21 @@
     </div>
     <div class="karte nur-ansicht">
       <div class="innen lose">
-        <div class="wahl" role="group" aria-label="Licht"><button type="button" data-licht="aus">Licht aus</button><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Bunt</button></div>
-        <div class="schieber"><label for="weit">Auseinanderziehen</label><output id="oWeit"></output><input type="range" id="weit" min="0" max="100" step="1"></div>
-        <p class="klein" style="margin:12px 0 4px">Farbe der Zacken</p>
+        <p class="klein" style="margin:0 0 4px">Farbe der Zacken</p>
         <div class="farben" role="group" aria-label="Farbe der Zacken"><button type="button" data-farbe="#f3ecd9" style="--f:#f3ecd9" aria-label="Naturweiß"></button><button type="button" data-farbe="#b3121d" style="--f:#b3121d" aria-label="Rot"></button><button type="button" data-farbe="#e0a41b" style="--f:#e0a41b" aria-label="Gelb"></button><button type="button" data-farbe="#2f7d4f" style="--f:#2f7d4f" aria-label="Grün"></button><button type="button" data-farbe="#2a5db0" style="--f:#2a5db0" aria-label="Blau"></button></div>
-        <div class="knopfreihe"><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
-        <p class="klein">Das gilt nur für die Vorschau. Farbiges Filament lässt fast nur seine eigene Farbe durch: Für bunte Zacken nimm Weiß.</p>
+        <div class="knopfreihe"><button type="button" id="bSchnitt" aria-pressed="false">Aufschneiden</button><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
+        <p class="klein">Das gilt nur für die Vorschau.</p>
       </div>
     </div>
   </section>
 
   <div class="speichern">
     <p class="meldung" id="meldung" role="status"></p>
-    <div class="leiste">
+    <div class="leiste" id="lSchritt" hidden>
+      <button type="button" id="bZurueck">Zurück</button>
+      <button type="button" class="haupt" id="bWeiter">Weiter</button>
+    </div>
+    <div class="leiste" id="lSpeichern">
       <button type="button" class="haupt" id="b3mf" disabled><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
       <button type="button" id="bStl" aria-label="STL speichern" disabled>STL</button>
     </div>
@@ -106,19 +148,20 @@
 /*STERN*/
 </script>
 <script>
+/*ANLEITUNG*/
+</script>
+<script>
 /*BEDIENUNG*/
 </script>
 <script type="module">
 // Oberfläche: hält die Einstellungen, baut den Stern neu und zeichnet die Vorschau.
 const $ = (id) => document.getElementById(id);
-const Stern = window.Stern, THREE = window.THREE;
+const Stern = window.Stern, Anleitung = window.Anleitung, THREE = window.THREE;
 const FELDER = ['spitz', 'magnetD', 'magnetH', 'spielM', 'led', 'spielZ', 'kabel'];
 const DICHTE = 1.27; // g/cm³, PETG
-const MODELL = { zwoelf: 'https://claude.ai/artifact/33LbEJzs1QoJA7N8fPhK6U', zwanzig: 'https://claude.ai/artifact/9tzbk4CY9BYF95qfMKBoC7', rot: 'https://claude.ai/artifact/16VYvi5cnfAkV1v1sNWRaj' };
-
-let zustand = Object.assign({}, Stern.STANDARD, { kabel: 6.4 }), sicht = { licht: 'aus', weit: 0, farben: {}, was: 'alles', bett: '256' };
+let zustand = Object.assign({}, Stern.STANDARD, { kabel: 6.4 }), sicht = { modus: 'modell', licht: 'bunt', hell: 80, weit: 70, farben: {}, schritt: {}, was: 'alles', bett: '256' };
 let M = null, bau = null, fehlerText = '', status = '', speicher = null;
-let szene, kamera, renderer, steuerung, gruppe = null, himmel, lampen = [];
+let szene, kamera, renderer, steuerung, gruppe = null, himmel, lampen = [], dinge = [], typen = [], stoffe = [], wahl = '', schnitt = false;
 
 const de = (x, n) => x.toFixed(n).replace('.', ',');
 const S = () => Stern.STERNE[zustand.stern];
@@ -130,9 +173,11 @@ function zeigeWerte() {
   zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett);
   r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
   FELDER.forEach((k) => { $(k).value = z[k]; });
-  $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %';
+  $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %'; $('hell').value = sicht.hell; $('oHell').textContent = sicht.hell + ' %';
+  document.querySelector('.app').dataset.bereich = sicht.modus; zeigen('modus', sicht.modus); $('bSchnitt').setAttribute('aria-pressed', String(schnitt));
+  ['modell', 'explosion', 'bauen', 'licht'].forEach((m) => { $('m' + m[0].toUpperCase() + m.slice(1)).hidden = sicht.modus !== m; });
+  $('lSchritt').hidden = sicht.modus !== 'bauen'; $('lSpeichern').hidden = sicht.modus !== 'modell'; $('nummern').hidden = sicht.modus !== 'explosion';
   $('grMagnete').hidden = z.stern !== 'zwoelf'; $('z_kabel').hidden = z.stern !== 'rot';
-  $('aBauen').href = MODELL[z.stern];
   Bedienung.zeige(); kurzwerte();
 }
 
@@ -171,7 +216,7 @@ function hinweise() {
   if (z.stern === 'zwoelf') k.push(['Magnete ' + de(z.magnetD, 1).replace(',0', '') + ' × ' + de(z.magnetH, 1).replace(',0', '') + ' mm', 120, ''], ['Schrauben M3, Senkkopf', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
   if (z.stern === 'zwanzig') k.push(['Schrauben M3 × 12', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
   if (z.stern === 'rot') k.push(['Schrauben M3 × 12', 6, ''], ['Einbaustecker SP13, 3-polig', 1, 'Weipu SP1312/P3, mit Stiften'], ['Kabelstecker SP13, 3-polig', 1, 'Weipu SP1310/S3 I, mit Löchern'], ['Kabel 3-adrig, ' + de(z.kabel, 1) + ' mm', '2 m', 'Kleinspannung, für draußen']);
-  k.push(['ESP mit WLED', 1, ''], ['Sicherung 1,1 A, rückstellend', 1, 'in die Plusleitung'], ['Netzteil 5 V, 1 A', 1, 'kein stärkeres nehmen']);
+  k.push(['ESP mit WLED', 1, 'D1 mini, 34 × 26 mm'], ['Sicherung 1,1 A, rückstellend', 1, 'in die Plusleitung'], ['Netzteil 5 V, 1 A', 1, 'kein stärkeres nehmen']);
   $('lKauf').replaceChildren(...k.map((x) => punkt(x[0], typeof x[1] === 'number' ? x[1] + ' ×' : x[1], x[2])));
   const p = platten(), n = auswahl().reduce((s, t) => s + t.anzahl, 0), eng = p.plan.some((x) => !x.passt), td = $('tDatei');
   td.classList.toggle('fehler', eng);
@@ -193,63 +238,225 @@ function baue() {
   $('aGroesse').textContent = 'Ø ' + de(bau.masse.D / 10, 1) + ' cm';
   $('aGewicht').textContent = 'rund ' + de(gewicht(bau.teile), 0) + ' g Druck';
   $('b3mf').disabled = $('bStl').disabled = !speicher;
-  hinweise(); kurzwerte(); meldungen(); szeneBauen();
+  hinweise(); kurzwerte(); meldungen(); typen = neu.teile.concat(neu.kauf); legende(); schrittText(); szeneBauen();
   console.debug('Stern gebaut in', Math.round(performance.now() - t0), 'ms');
 }
 
-// Vorschau: jedes Teil an seinem Platz, Zacken lassen sich nach außen ziehen
+// ---------- 3D ----------
+// Ein „Ding“ ist ein einzelnes Teil an seinem Platz: gedruckt oder gekauft. Alles Weitere (Explosion, Bauanleitung) verschiebt nur diese Dinge.
+const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
+function istOben(id, n) {
+  if (IMMER_OBEN[id]) return true; if (IMMER_UNTEN[id]) return false;
+  if (id === 'usb') return zustand.stern === 'zwanzig';
+  if (id === 'schraube' && zustand.stern !== 'zwoelf') return true;
+  return n[2] > (zustand.stern === 'zwoelf' ? 0.1 : 0.5);
+}
 function szeneBauen() {
   if (!szene || !bau) return;
-  if (gruppe) { szene.remove(gruppe); gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  gruppe = new THREE.Group(); let nr = 0;
-  bau.teile.forEach((t) => {
+  laeuft = null;
+  if (gruppe) { szene.remove(gruppe); gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); stoffe.forEach((m) => m.dispose()); }
+  gruppe = new THREE.Group(); dinge = []; stoffe = []; let nr = 0;
+  const strich = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 }); stoffe.push(strich);
+  typen.forEach((t) => {
     const roh = new THREE.BufferGeometry();
     roh.setAttribute('position', new THREE.BufferAttribute(t.netz.pos, 3)); roh.setIndex(new THREE.BufferAttribute(t.netz.idx, 1));
-    const geo = roh.toNonIndexed(); geo.computeVertexNormals(); roh.dispose();
+    const geo = roh.toNonIndexed(); geo.computeVertexNormals(); geo.computeBoundingSphere(); roh.dispose();
     const kanten = new THREE.EdgesGeometry(geo, 24);
-    t.orte.forEach((o) => {
-      const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
-      const k = new THREE.Mesh(geo, mat), l = new THREE.LineSegments(kanten, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })), g = new THREE.Group();
+    let stoff = null;
+    t.orte.forEach((o, i) => {
+      // Zacken und Pixel leuchten einzeln, alles andere teilt sich einen Stoff je Teil
+      if (!stoff || t.art === 'zacke' || t.id === 'pixel') { stoff = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide }); stoffe.push(stoff); }
+      const k = new THREE.Mesh(geo, stoff), l = new THREE.LineSegments(kanten, strich), g = new THREE.Group(), n = [o[8], o[9], o[10]];
       k.matrixAutoUpdate = false; k.matrix.fromArray(o); l.matrixAutoUpdate = false; l.matrix.fromArray(o);
-      g.add(k, l); g.userData = { art: t.art, id: t.id, nr: t.art === 'zacke' ? nr++ : 0, weg: t.art === 'zacke' ? new THREE.Vector3(o[8], o[9], o[10]) : new THREE.Vector3(0, 0, { oben: 1, deckel: 1, tuelle: 1.75, klemme: 1.4, unten: 0, kern: 0, traeger: 0.5 }[t.id] || 0) };
-      gruppe.add(g);
+      g.add(k, l); gruppe.add(g);
+      const d = { id: t.id, art: t.art, i, n, oben: istOben(t.id, n), nr: t.art === 'zacke' ? nr++ : 0, g, k, stoff, r: geo.boundingSphere.radius, mitte: geo.boundingSphere.center.clone().applyMatrix4(k.matrix) };
+      k.userData = d; dinge.push(d);
     });
   });
-  szene.add(gruppe); faerben(); ziehen();
+  szene.add(gruppe); faerben(); aufbauen(false);
 }
-function ziehen() {
+
+// Kleine Bewegungen: immer nur eine, gezeichnet wird nur solange sie läuft
+let laeuft = null;
+const ruhig = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bewege(dauer, tun, danach) {
+  if (ruhig() || !renderer) { laeuft = null; tun(1); if (danach) danach(); zeichne(); return; }
+  const ich = laeuft = {}, t0 = performance.now();
+  const bild = (t) => { if (laeuft !== ich) return; const q = Math.min(1, Math.max(0, (t - t0) / dauer)); tun(q); zeichne(); if (q < 1) requestAnimationFrame(bild); else { laeuft = null; if (danach) danach(); } };
+  requestAnimationFrame(bild);
+}
+const weich = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+
+// Alles an den Platz bringen, der zum gewählten Bereich gehört
+function aufbauen(mitBewegung, blick) {
   if (!gruppe) return;
-  const w = sicht.weit / 100 * bau.masse.D * 0.42;
-  gruppe.children.forEach((g) => {
-    const u = g.userData, f = w * (u.art === 'zacke' ? 1 : 0.62);
-    g.position.copy(u.weg).multiplyScalar(f);
-  });
-  zeichne();
+  const m = sicht.modus;
+  if (m === 'bauen') { schrittZeigen(mitBewegung); return; }
+  dinge.forEach((d) => { d.g.visible = m !== 'licht' || !['magnetKern', 'magnetZacke'].includes(d.id); });
+  const ziel = m === 'explosion' ? sicht.weit / 100 : 0;
+  faerben();
+  if (mitBewegung && m === 'explosion') { if (blick !== false) einpassen('seite', ziel); bewege(900, (q) => ziehen(ziel * weich(q))); }
+  else { ziehen(ziel); if (mitBewegung && blick !== false) einpassen('seite', ziel); zeichne(); }
+  leuchten();
 }
+function ziehen(anteil) {
+  const w = anteil * bau.masse.D * 0.42;
+  dinge.forEach((d) => { const v = Anleitung.weg(zustand.stern, d.id, d.n, d.oben); d.g.position.set(v[0] * w, v[1] * w, v[2] * w); });
+}
+
+// ---------- Farben und Licht ----------
 function faerben() {
   if (!gruppe) return;
-  const an = sicht.licht !== 'aus', n = S().pixel, c = new THREE.Color(), basis = new THREE.Color(farbeZ());
-  himmel.intensity = an ? 0.3 : 0.62; lampen.forEach((l, i) => { l.intensity = (an ? 0.25 : 1) * [0.9, 0.35][i]; });
-  gruppe.children.forEach((g) => {
-    const m = g.children[0].material, u = g.userData;
-    m.color.copy(u.art === 'zacke' ? basis : c.set(S().farbe === '#b3121d' ? '#8f0f18' : '#d9cba8'));
-    if (an && u.art === 'zacke') { if (sicht.licht === 'bunt') c.setHSL(u.nr / n, 1, 0.5); else c.set(0xffc36b); m.emissive.copy(c).multiply(basis); m.emissiveIntensity = 0.85; } else m.emissive.set(0);
-    g.children[1].material.opacity = an ? 0.18 : 0.28;
+  const m = sicht.modus, hell = m === 'licht', basis = new THREE.Color(farbeZ()), kern = S().farbe === '#b3121d' ? '#8f0f18' : '#d9cba8', art = {};
+  typen.forEach((t) => { art[t.id] = t; });
+  const test = m === 'bauen' && schritt().licht;
+  himmel.intensity = hell ? 0.3 : 0.62; lampen.forEach((l, i) => { l.intensity = (hell ? 0.25 : 1) * [0.9, 0.35][i]; });
+  stoffe[0].opacity = hell ? 0.18 : wahl && m === 'explosion' ? 0.1 : 0.28;
+  dinge.forEach((d) => {
+    const s = d.stoff, blass = m === 'explosion' && wahl && d.id !== wahl;
+    if (d.art === 'zacke') s.color.copy(basis); else s.color.set(d.art === 'kauf' ? art[d.id].farbe : kern);
+    s.emissive.set(0);
+    if (m === 'explosion' && wahl === d.id) { s.emissive.set(0x008537); s.emissiveIntensity = 0.35; }
+    if (test && d.id === 'pixel') { s.emissive.set(S().farbe === '#b3121d' ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
+    if (s.transparent !== !!blass) { s.transparent = !!blass; s.needsUpdate = true; }
+    s.opacity = blass ? 0.16 : 1; s.depthWrite = !blass;
   });
-  zeichne();
+  if (hell) lichtBild(0);
 }
+const farbeL = THREE ? new THREE.Color() : null;
+function lichtBild(t) {
+  const n = S().pixel, basis = new THREE.Color(farbeZ()), art = sicht.licht;
+  dinge.forEach((d) => {
+    if (d.art !== 'zacke') return;
+    let h = 1;
+    if (art === 'bunt') farbeL.setHSL(d.nr / n, 1, 0.5);
+    else if (art === 'regenbogen') farbeL.setHSL((d.mitte.z / bau.masse.D + 0.5 + t / 9000) % 1, 1, 0.5);
+    else farbeL.set(0xffc36b);
+    if (art === 'funkeln') { const x = Math.sin(t / 420 + d.nr * 2.4) * Math.sin(t / 670 + d.nr * 5.1); h = 0.45 + 0.55 * Math.max(0, x); }
+    d.stoff.emissive.copy(farbeL).multiply(basis); d.stoff.emissiveIntensity = 0.95 * h * sicht.hell / 100;
+  });
+}
+// Bewegtes Licht zeichnet nur, solange der Bereich „Licht“ offen und die Seite sichtbar ist
+let lichtLauf = 0;
+function leuchten() {
+  cancelAnimationFrame(lichtLauf); lichtLauf = 0;
+  if (sicht.modus !== 'licht' || !gruppe) return;
+  if (ruhig() || !['regenbogen', 'funkeln'].includes(sicht.licht)) { lichtBild(1500); zeichne(); return; }
+  let zuletzt = 0;
+  const bild = (t) => { lichtLauf = requestAnimationFrame(bild); if (t - zuletzt < 33 || document.hidden || !$('ansicht').clientWidth) return; zuletzt = t; lichtBild(t); zeichne(); };
+  lichtLauf = requestAnimationFrame(bild);
+}
+
+// ---------- Explosionszeichnung: Nummern und Liste ----------
+function legende() {
+  $('legende').replaceChildren(...typen.map((t, i) => {
+    const l = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), x = document.createElement('span'), k = document.createElement('small'), z = document.createElement('b');
+    b.type = 'button'; b.dataset.teil = t.id; b.setAttribute('aria-pressed', String(t.id === wahl));
+    n.className = 'nr'; n.textContent = i + 1; x.className = 't'; x.textContent = t.name;
+    k.textContent = t.art === 'kauf' ? 'Kaufteil' : 'gedruckt, ' + Stern.gedreht(t.netz, t.druck).groesse.map((v) => de(v, 0)).join(' × ') + ' mm'; x.append(k);
+    z.textContent = t.anzahl + ' ×'; b.append(n, x, z); b.addEventListener('click', () => waehle(t.id)); l.append(b); return l;
+  }));
+}
+function waehle(id, rollen) {
+  wahl = wahl === id ? '' : id;
+  document.querySelectorAll('[data-teil]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.teil === wahl)));
+  if (rollen && wahl) { const b = $('legende').querySelector('[data-teil="' + wahl + '"]'); if (b) b.scrollIntoView({ block: 'nearest', behavior: ruhig() ? 'auto' : 'smooth' }); }
+  faerben(); zeichne();
+}
+const gemerktesDing = {}, punktV = THREE ? new THREE.Vector3() : null;
+function nummern() {
+  const feld = $('nummern');
+  if (sicht.modus !== 'explosion' || !dinge.length) return;
+  const B = feld.clientWidth, H = feld.clientHeight; if (!B) return;
+  // je Teil das Stück mit Nummer versehen, das am weitesten außen und vorn liegt; gewechselt wird nur, wenn ein anderes klar besser ist
+  const orte = typen.map((t, i) => {
+    let best = null, alt = null;
+    dinge.forEach((d) => {
+      if (d.id !== t.id) return;
+      punktV.copy(d.mitte).add(d.g.position); const nah = kamera.position.distanceTo(punktV); punktV.project(kamera);
+      const x = (punktV.x + 1) / 2 * B, y = (1 - punktV.y) / 2 * H, wert = Math.abs(x - B / 2) / B - nah / 2500 + (y > 12 && y < H - 12 && x > 44 && x < B - 44 ? 0.3 : 0), p = { d, x, y, wert };
+      if (!best || wert > best.wert) best = p; if (gemerktesDing[t.id] === d) alt = p;
+    });
+    if (alt && alt.wert > best.wert - 0.08) best = alt;
+    gemerktesDing[t.id] = best.d; return { t, i, x: best.x, y: best.y };
+  });
+  // links und rechts gleichmäßig verteilen, dann nach unten auseinanderschieben
+  const halb = Math.ceil(orte.length / 2), nachX = orte.slice().sort((a, b) => a.x - b.x), abstand = Math.min(34, (H - 8) / halb);
+  [nachX.slice(0, halb), nachX.slice(halb)].forEach((l, seite) => {
+    l.sort((a, b) => a.y - b.y); let y = 0;
+    l.forEach((o) => { y = o.py = Math.max(y + abstand, o.y, abstand / 2 + 2); o.px = seite ? B - 22 : 22; });
+    let u = H + abstand / 2 - 2; for (let i = l.length - 1; i >= 0; i--) { u = l[i].py = Math.min(l[i].py, u - abstand); }
+  });
+  let svg = feld.querySelector('svg');
+  if (!svg || feld.childElementCount !== typen.length + 1) {
+    feld.replaceChildren(); svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); feld.append(svg);
+    typen.forEach((t, i) => { const b = document.createElement('button'), n = document.createElement('span'); b.type = 'button'; b.addEventListener('click', () => waehle(b.dataset.teil, true)); n.className = 'nr'; n.textContent = i + 1; b.append(n); feld.append(b); });
+  }
+  svg.innerHTML = orte.map((o) => { const f = o.t.id === wahl || !wahl; return `<g opacity="${f ? 1 : 0.25}"><line x1="${o.px.toFixed(1)}" y1="${o.py.toFixed(1)}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}"/><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="2.5"/></g>`; }).join('');
+  const k = feld.querySelectorAll('button');
+  orte.forEach((o) => { const b = k[o.i]; b.dataset.teil = o.t.id; b.setAttribute('aria-pressed', String(o.t.id === wahl)); b.setAttribute('aria-label', (o.i + 1) + ': ' + o.t.name); b.style.transform = `translate(${o.px}px,${o.py}px)`; });
+}
+// Antippen im Bild
+function antippen(e) {
+  if (sicht.modus !== 'explosion' || !dinge.length) return;
+  const c = $('ansicht').getBoundingClientRect(), s = new THREE.Raycaster();
+  s.setFromCamera(new THREE.Vector2((e.clientX - c.left) / c.width * 2 - 1, 1 - (e.clientY - c.top) / c.height * 2), kamera);
+  const t = s.intersectObjects(dinge.filter((d) => d.g.visible).map((d) => d.k)).find((x) => !schnitt || x.point.y > 0);
+  if (t) waehle(t.object.userData.id, true); else if (wahl) waehle(wahl);
+}
+
+// ---------- Bauanleitung ----------
+const schritte = () => Anleitung.SCHRITTE[zustand.stern];
+const schrittNr = () => Math.min(schritte().length - 1, Math.max(0, sicht.schritt[zustand.stern] | 0));
+const schritt = () => schritte()[schrittNr()];
+function trifft(d, wer) { const m = wer.match(/^(\w+?)(?::([uo])|#(\d+))?$/); return d.id === m[1] && (!m[2] || d.oben === (m[2] === 'o')) && (!m[3] || d.i === +m[3]); }
+const einer = (d, l) => (l || []).some((w) => trifft(d, w));
+function schrittText() {
+  const n = schrittNr(), l = schritte(), s = l[n];
+  $('sNr').textContent = 'Schritt ' + (n + 1) + ' von ' + l.length; $('sBalken').style.width = (n + 1) / l.length * 100 + '%'; $('sTitel').textContent = s.t;
+  $('sText').replaceChildren(...s.x.map((t) => { const p = document.createElement('li'); p.textContent = t; return p; }));
+  $('sBild').innerHTML = s.plan ? Anleitung.plan(s.plan) : ''; $('sBild').hidden = !s.plan;
+  $('bZurueck').disabled = n === 0; $('bWeiter').textContent = n === l.length - 1 ? 'Fertig' : 'Weiter'; $('bNochmal').hidden = !s.neu.length;
+}
+function schrittZeigen(mitBewegung) {
+  const l = schritte(), n = schrittNr(), s = l[n], da = new Set();
+  if (!s.allein) for (let i = 0; i < n; i++) if (!l[i].allein) dinge.forEach((d) => { if (einer(d, l[i].neu)) da.add(d); });
+  const deckelZu = s.sicht === 'alles' && (s.neu.includes('oben') || s.neu.includes('deckel')), neu = [];
+  dinge.forEach((d) => {
+    const jetzt = einer(d, s.neu), alt = da.has(d) && (s.sicht === 'alles' || d.oben === (s.sicht === 'o'));
+    d.g.visible = (jetzt || alt || einer(d, s.zeig)) && !einer(d, s.ohne); d.g.position.set(0, 0, 0);
+    if (jetzt && !einer(d, s.still)) { d.start = deckelZu && d.oben && !/^schraube/.test(d.id) ? [0, 0, 95] : Anleitung.woher(zustand.stern, d.id, d.n, d.oben); d.zug = deckelZu && !/^schraube/.test(d.id) ? 0 : neu.length + 1; neu.push(d); }
+  });
+  const hin = $('hinweis3d'); hin.hidden = !s.leer; hin.classList.toggle('unten', !!s.leer && dinge.some((d) => d.g.visible)); if (s.leer) hin.textContent = s.leer;
+  faerben(); leuchten();
+  const naheDinge = s.nah ? dinge.filter((d) => s.nah.includes(d.id)) : null;
+  einpassen(s.blick || { u: 'oben', o: 'unten', alles: 'seite' }[s.sicht], 0, naheDinge);
+  const viele = Math.max(1, neu.length), dauer = Math.min(2600, 800 + viele * 90), stueck = Math.min(0.75, 800 / dauer);
+  const setze = (q) => neu.forEach((d) => { const ab = (1 - stueck) * (d.zug / (viele + 1)), f = 1 - weich((q - ab) / stueck); d.g.position.set(d.start[0] * f, d.start[1] * f, d.start[2] * f); });
+  if (mitBewegung && neu.length) { setze(0); bewege(dauer, setze); } else zeichne();
+}
+function geheZu(n) { const l = schritte(); if (n < 0 || n >= l.length) return; sicht.schritt[zustand.stern] = n; schrittText(); schrittZeigen(true); document.querySelector('.tafel').scrollTop = 0; merken(); }
 
 let warte = 0, ansichtNeu = false;
 function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 160); merken(); }
-function gleich(mitAnsicht) { clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht; Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } }); }
+function gleich(mitAnsicht) { clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht; Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; aufbauen(true); } }); }
 
-function ansichtSetzen(vonUnten) {
-  if (!kamera) return;
-  const r = zustand['d_' + zustand.stern] / 2 * (1 + sicht.weit / 100 * 0.84), hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
-  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.0;
-  kamera.position.set(0.42 * d, -0.84 * d, (vonUnten === true ? -0.5 : 0.34) * d); steuerung.target.set(0, 0, 0); steuerung.update(); zeichne();
+const BLICK = { seite: [0.42, -0.84, 0.34], oben: [0.3, -0.62, 0.95], unten: [0.3, -0.62, -0.95], schraeg: [0.55, -0.9, 0.42], tief: [0.42, -0.84, -0.4] };
+// Kamera so stellen, dass alle sichtbaren Dinge (oder nur die genannten) gerade hineinpassen
+function einpassen(blick, anteil, nur) {
+  if (!kamera || !dinge.length) return;
+  const w = (anteil || 0) * bau.masse.D * 0.42, kiste = new THREE.Box3(), kugeln = [];
+  (nur || dinge.filter((d) => d.g.visible)).forEach((d) => { const v = Anleitung.weg(zustand.stern, d.id, d.n, d.oben), m = d.mitte.clone().add(new THREE.Vector3(v[0] * w, v[1] * w, v[2] * w)); kugeln.push([m, d.r * (d.art === 'zacke' ? 0.8 : 1.02)]); kiste.expandByPoint(m.clone().addScalar(d.r)); kiste.expandByPoint(m.clone().addScalar(-d.r)); });
+  if (!kugeln.length) return;
+  // Abstand so, dass jede Kugel links/rechts und oben/unten ins Bild passt; in der Explosionszeichnung bleibt am Rand Platz für die Nummern
+  const mitte = kiste.getCenter(new THREE.Vector3()), b = new THREE.Vector3().fromArray(BLICK[blick] || BLICK.seite).normalize();
+  const rechts = new THREE.Vector3(0, 0, 1).cross(b).normalize(), auf = b.clone().cross(rechts), B = $('ansicht').clientWidth || 1;
+  const th = Math.tan(kamera.fov * Math.PI / 360), tq = th * kamera.aspect * (sicht.modus === 'explosion' ? Math.max(0.6, 1 - 84 / B) : 1), v = new THREE.Vector3(); let d = 0;
+  kugeln.forEach(([m, r]) => { v.copy(m).sub(mitte); const vorn = v.dot(b); d = Math.max(d, vorn + (Math.abs(v.dot(rechts)) + r) / tq, vorn + (Math.abs(v.dot(auf)) + r) / th); });
+  kamera.position.copy(mitte).addScaledVector(b, d); steuerung.target.copy(mitte); steuerung.update();
 }
-function zeichne() { if (renderer) renderer.render(szene, kamera); }
+function ansichtSetzen(vonUnten) { if (sicht.modus === 'bauen' && vonUnten !== true) schrittZeigen(false); else { einpassen(vonUnten === true ? 'tief' : 'seite', sicht.modus === 'explosion' ? sicht.weit / 100 : 0); zeichne(); } }
+function zeichne() { if (!renderer) return; renderer.render(szene, kamera); nummern(); }
 function groesse() { const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight; if (!b || !h) return; renderer.setSize(b, h, false); Bedienung.mitziehen(kamera, steuerung.target, b / h); zeichne(); }
 function dreiD() {
   try { renderer = new THREE.WebGLRenderer({ canvas: $('ansicht'), antialias: true, alpha: true }); } catch (e) { renderer = null; }
@@ -259,6 +466,8 @@ function dreiD() {
   himmel = new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.62); szene.add(himmel);
   [[0xffffff, 260, -300, 420], [0xfff0d8, -260, 200, 60]].forEach((l) => { const x = new THREE.DirectionalLight(l[0], 1); x.position.set(l[1], l[2], l[3]); szene.add(x); lampen.push(x); });
   steuerung = new THREE.OrbitControls(kamera, renderer.domElement); steuerung.addEventListener('change', zeichne);
+  let druck = null; renderer.domElement.addEventListener('pointerdown', (e) => { druck = e.isPrimary ? [e.clientX, e.clientY] : null; });
+  renderer.domElement.addEventListener('pointerup', (e) => { if (druck && Math.hypot(e.clientX - druck[0], e.clientY - druck[1]) < 7) antippen(e); druck = null; });
   renderer.domElement.addEventListener('webglcontextrestored', zeichne); window.addEventListener('resize', groesse);
   if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
   return true;
@@ -290,7 +499,7 @@ function start(altDaten) {
   const alt = (altDaten && altDaten.z) ? altDaten : gemerkt();
   if (alt && alt.z) for (const k in alt.z) if (k in zustand && typeof alt.z[k] === typeof zustand[k]) zustand[k] = alt.z[k];
   if (!Stern.STERNE[zustand.stern]) zustand.stern = 'zwoelf';
-  if (alt && alt.v) Object.assign(sicht, alt.v);
+  if (alt && alt.v) { Object.assign(sicht, alt.v); if (sicht.licht === 'aus') sicht.licht = 'bunt'; if (!sicht.schritt) sicht.schritt = {}; if (!alt.v.modus) sicht.weit = 70; }
   zeigeWerte();
   const hat3d = dreiD();
   if (hat3d) { groesse(); ansichtSetzen(); }
@@ -298,15 +507,20 @@ function start(altDaten) {
   $('durchmesser').addEventListener('change', () => ansichtSetzen());
   FELDER.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
   const knopf = (attr, tun) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => { tun(b.dataset[attr]); zeigeWerte(); merken(); }));
-  knopf('stern', (w) => { zustand.stern = w; gleich(true); });
-  knopf('licht', (w) => { sicht.licht = w; faerben(); });
-  knopf('farbe', (w) => { sicht.farben[zustand.stern] = w; faerben(); });
+  knopf('stern', (w) => { if (zustand.stern === w) return; zustand.stern = w; wahl = ''; $('hinweis3d').hidden = true; gleich(true); });
+  knopf('modus', (w) => { Bedienung.erledigen(); sicht.modus = w; wahl = ''; $('hinweis3d').hidden = hat3d; if (!bau) return; legende(); schrittText(); Bedienung.nachMalen(() => { groesse(); aufbauen(true); }); });
+  knopf('licht', (w) => { sicht.licht = w; faerben(); leuchten(); });
+  knopf('farbe', (w) => { sicht.farben[zustand.stern] = w; faerben(); zeichne(); });
   knopf('was', (w) => { sicht.was = w; if (bau) hinweise(); });
   knopf('bett', (w) => { sicht.bett = w; if (bau) hinweise(); });
-  $('weit').addEventListener('input', () => { sicht.weit = parseFloat($('weit').value); $('oWeit').textContent = sicht.weit + ' %'; ziehen(); });
+  $('weit').addEventListener('input', () => { sicht.weit = parseFloat($('weit').value); $('oWeit').textContent = sicht.weit + ' %'; if (bau) { laeuft = null; ziehen(sicht.weit / 100); zeichne(); } });
+  $('hell').addEventListener('input', () => { sicht.hell = parseFloat($('hell').value); $('oHell').textContent = sicht.hell + ' %'; faerben(); leuchten(); merken(); });
+  $('bZurueck').addEventListener('click', () => geheZu(schrittNr() - 1)); $('bNochmal').addEventListener('click', () => schrittZeigen(true));
+  $('bWeiter').addEventListener('click', () => { if (schrittNr() < schritte().length - 1) geheZu(schrittNr() + 1); else { sicht.schritt[zustand.stern] = 0; sicht.modus = 'licht'; zeigeWerte(); aufbauen(true); merken(); } });
+  $('bSchnitt').addEventListener('click', () => { schnitt = !schnitt; if (renderer) renderer.clippingPlanes = schnitt ? [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)] : []; zeigeWerte(); zeichne(); });
   $('weit').addEventListener('change', () => { merken(); ansichtSetzen(); });
   $('b3mf').addEventListener('click', () => sichern('3mf')); $('bStl').addEventListener('click', () => sichern('stl'));
-  $('bAnsicht').addEventListener('click', () => { sicht.weit = 0; zeigeWerte(); ziehen(); ansichtSetzen(); }); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
+  $('bAnsicht').addEventListener('click', () => { schnitt = false; if (renderer) renderer.clippingPlanes = []; zeigeWerte(); ansichtSetzen(); }); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
 
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ z: zustand, v: sicht }));
   if (window.claude && window.claude.use) {
@@ -324,7 +538,7 @@ function start(altDaten) {
     hin.hidden = hat3d;
     if (!hat3d) hin.textContent = 'Die 3D-Vorschau lässt sich auf diesem Gerät nicht starten. Die Maße und die Ausgabe funktionieren trotzdem.';
     baue();
-    if (hat3d) ansichtSetzen();
+    if (hat3d) aufbauen(true);
   }).catch((e) => {
     console.error(e);
     hin.hidden = false; hin.textContent = 'Der Geometriekern konnte nicht geladen werden. Lade die Seite neu. Beim allerersten Aufruf braucht der NUC dafür Internet.';

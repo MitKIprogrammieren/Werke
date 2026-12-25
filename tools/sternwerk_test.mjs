@@ -20,7 +20,7 @@ const koerper = (n) => new M.Manifold(new M.Mesh({ numProp: 3, vertProperties: n
 const bau = (z) => Stern.erzeuge(M, Object.assign({}, Stern.STANDARD, z));
 
 // Maße der Vorlage: Volumen wie im 3D-Modell
-const vorlage = { zwoelf: { unten: 35620, oben: 34194, traeger: 3190, zacke: 8754 }, zwanzig: { kern: 60054, deckel: 19689, zacke: 7834, zackeHals: 7693 }, rot: { kern: 59407, deckel: 25409, tuelle: 10207, klemme: 182, quadrat: 5901, dreieck: 3744 } };
+const vorlage = { zwoelf: { unten: 35620, oben: 34194, traeger: 3190, zacke: 8754, zackeKabel: 8668 }, zwanzig: { kern: 60054, deckel: 19689, zacke: 7834, zackeHals: 7693 }, rot: { kern: 59407, deckel: 25409, tuelle: 10207, klemme: 182, quadrat: 5901, dreieck: 3744 } };
 for (const s in vorlage) {
   const e = bau({ stern: s, ['d_' + s]: Stern.STERNE[s].normal });
   for (const id in vorlage[s]) { const v = e.teile.find((t) => t.id === id).netz.volumen; soll(s + ' ' + id + ' weicht von der Vorlage ab: ' + v.toFixed(0), Math.abs(v / vorlage[s][id] - 1) < 0.006); }
@@ -39,15 +39,26 @@ for (const s in Stern.STERNE) {
       t.orte.forEach((o, i) => { const q = k.transform(o), b = q.boundingBox(); alle.push([t.id + i, q, b]); if (t.art === 'zacke') for (let n = 0; n < t.netz.pos.length; n += 3) { const P = t.netz.pos; r = Math.max(r, Math.hypot(o[0] * P[n] + o[4] * P[n + 1] + o[8] * P[n + 2] + o[12], o[1] * P[n] + o[5] * P[n + 1] + o[9] * P[n + 2] + o[13], o[2] * P[n] + o[6] * P[n + 1] + o[10] * P[n + 2] + o[14])); } });
     }
     soll(name + ' Durchmesser ' + (2 * r).toFixed(1), Math.abs(2 * r - D) < 1.5);
+    // Kaufteile: sitzen an ihrem Platz, ohne in Druckteilen oder ineinander zu stecken (Gewinde und Presssitz ausgenommen)
+    for (const t of e.kauf) { soll(name + ' Kaufteil ' + t.id + ' Netz', geschlossen(t.netz)); const k = koerper(t.netz); t.orte.forEach((o, i) => { const q = k.transform(o); alle.push(['*' + t.id + i, q, q.boundingBox()]); }); }
+    const gewinde = /\*(schraube|schraubeTuelle)\d.*\/?|\*einbau0\/\*mutter0/;
     let worst = 0, wer = '';
     for (let i = 0; i < alle.length; i++) for (let j = i + 1; j < alle.length; j++) {
       const a = alle[i][2], b = alle[j][2]; if ([0, 1, 2].some((x) => a.min[x] > b.max[x] - 0.01 || b.min[x] > a.max[x] - 0.01)) continue;
+      if (gewinde.test(alle[i][0] + '/' + alle[j][0])) continue;
       const d = alle[i][1].intersect(alle[j][1]).volume(); if (d > worst) { worst = d; wer = alle[i][0] + '/' + alle[j][0]; }
     }
     soll(name + ' Teile überschneiden sich: ' + worst.toFixed(1) + ' mm³ ' + wer, worst < 1.5);
     if (laut) console.log(name, 'Kern', e.masse.kern.toFixed(0), 'Zacke', e.masse.L.toFixed(0), 'Überschneidung', worst.toFixed(2), wer);
     alle.forEach((a) => a[1].delete());
   }
+}
+// Bauanleitung: alle genannten Teile gibt es, und am Ende ist jedes Teil eingebaut
+const Anleitung = createRequire(import.meta.url)(path.join(ordner, 'src', 'anleitung.js'));
+for (const s in Stern.STERNE) {
+  const e = bau({ stern: s }), ids = new Set(e.teile.concat(e.kauf).map((t) => t.id)), dran = new Set();
+  for (const l of Anleitung.SCHRITTE[s]) for (const w of [...l.neu, ...(l.zeig || []), ...(l.ohne || []), ...(l.still || []), ...(l.nah || [])]) { const id = w.split(/[:#]/)[0]; soll('Anleitung ' + s + ': unbekanntes Teil ' + w, ids.has(id)); if (l.neu.includes(w) && !l.allein) dran.add(id); }
+  for (const id of ids) soll('Anleitung ' + s + ': ' + id + ' wird nie eingebaut', dran.has(id));
 }
 // Magnetfächer bleiben gleich groß: gleicher Aushub bei jeder Größe
 const loch = (D) => { const a = bau({ d_zwoelf: D }).teile.find((t) => t.id === 'unten').netz, b = bau({ d_zwoelf: D, spielM: 0.3 }).teile.find((t) => t.id === 'unten').netz; return a.volumen - b.volumen; };

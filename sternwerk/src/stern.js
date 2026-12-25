@@ -100,6 +100,19 @@
     return T.plus([T.saeule(T.fl(neck(n, ri)), -wand, 0), T.saeule(ring, -0.3, h), T.saeule(nase, 1.05, 1.75)]);
   }
 
+  // ---------- Kaufteile: nur für die Ansicht, werden nie mit ausgegeben ----------
+  function kaufPixel(T, w, orte) {
+    return { id: 'pixel', name: 'LED-Pixel 12 mm', farbe: '#f4f4f0', k: T.dreh([[0, -w - 19.6], [6.75, -w - 19.6], [6.75, -w - 1.6], [7.5, -w - 1.6], [7.5, -w], [6, -w], [6, 5], [4, 5], [4, 6.4], [3, 7], [0, 7]], 32), orte: orte };
+  }
+  function kaufUsb(T, orte) {
+    var lang = function (b, h) { return T.fplus([T.eck(b - h, h), T.kreis(h / 2, (b - h) / 2, 0, 24), T.kreis(h / 2, -(b - h) / 2, 0, 24)]); };
+    return { id: 'usb', name: 'USB-C-Einbaubuchse', farbe: '#2a2a2c', k: T.minus(T.plus([T.saeule(T.fl(runde([[-6.1, -2.75], [6.1, -2.75], [6.1, 2.75], [-6.1, 2.75]], 1)), -9, 0.1), T.saeule(lang(15.8, 9.3), 0, 2)]), T.saeule(lang(9, 3), -4, 3)), orte: orte };
+  }
+  function kaufEsp(T, orte) {
+    return { id: 'esp', name: 'ESP-Board (D1 mini)', farbe: '#1f4f8a', k: T.plus([T.saeule(T.fl(runde([[-17.1, -12.8], [17.1, -12.8], [17.1, 12.8], [-17.1, 12.8]], 1)), 0, 1.6), T.saeule(T.eck(15, 12, 6, 0), 1.5, 4), T.saeule(T.eck(5.6, 7.6, -14.2, 0), 1.5, 4.2)]), orte: orte };
+  }
+  function kaufSchraube(T, id, name, orte) { return { id: id, name: name, farbe: '#9aa0a8', k: T.minus(T.dreh([[0, -12], [1.5, -12], [1.5, 0], [2.75, 0], [2.75, 3], [0, 3]], 32), T.saeule(T.fl(neck(6, 1.25)), 1.4, 4)), orte: orte }; }
+
   // ---------- Größe ----------
   // Aus dem gewünschten Durchmesser (Spitze bis Spitze) folgen Kantenlänge des Kerns und Länge der Zacken.
   // Kleiner als kanteMin wird der Kern nie: darunter passen LEDs und Kabel nicht mehr hinein. Dann werden nur die Zacken kürzer.
@@ -203,7 +216,19 @@
     var zacke = T.plus([leib, T.minus(T.plus([stege, mring]), T.und(T.plus(taschen), raum))]);
     var orte = [oben, unten], j;
     for (j = 0; j < 5; j++) { orte.push(mal(drehZ(72 * j), mal(auf0, drehZ(180)))); orte.push(mal(drehZ(72 * j), ab0)); }
-    teile.push({ id: 'zacke', name: 'Zacke', k: zacke, anzahl: 12, art: 'zacke', druck: schieb(0, 0, 0), orte: orte, farbe: 'zacke' });
+    // Die zwei Zacken neben der USB-Buchse bekommen eine Kerbe für Stecker und Schnur
+    var hw = 58.2825 * GRAD, kh = (6.5 / 2 + 0.7 - (g - (mm + k) * mh0) * Math.sin(hw)) / (k * Math.sin(hw) + Math.cos(hw));
+    var kerben = T.setze(T.plus([T.saeule(T.eck(13.9, 6, 0, -rb), -0.1, kh), T.saeule(T.fplus([T.eck(2.6, 6, 10.2, -rb), T.eck(2.6, 6, -10.2, -rb)]), -0.1, 2.4)]), drehZ(216));
+    var amKabel = [orte[2], orte[9]], frei = orte.filter(function (o) { return amKabel.indexOf(o) < 0; });
+    teile.push({ id: 'zacke', name: 'Zacke', k: zacke, anzahl: 10, art: 'zacke', druck: schieb(0, 0, 0), orte: frei, farbe: 'zacke' });
+    teile.push({ id: 'zackeKabel', name: 'Zacke mit Kerbe', k: T.minus(zacke, kerben), anzahl: 2, art: 'zacke', druck: schieb(0, 0, 0), orte: amKabel, farbe: 'zacke' });
+    var alle = frei.concat(amKabel), mag = function (z0) { return T.plus(T.rund(T.saeule(T.kreis(md / 2, 0, -mr, 28), z0, z0 + mh), 5)); }, gradL = mal(grat, schieb(0, 0, -tr)), espL = mal(drehZ(-72), schieb(ex, 0, 0));
+    teile.kauf = [
+      kaufPixel(T, web, alle),
+      { id: 'magnetKern', name: 'Magnete im Kern', stueck: 60, farbe: '#b9bec6', k: mag(-haut - mh), orte: alle },
+      { id: 'magnetZacke', name: 'Magnete in den Zacken', stueck: 60, farbe: '#b9bec6', k: mag(haut), orte: alle },
+      kaufUsb(T, [gradL]), kaufEsp(T, [espL]),
+      { id: 'schraube', name: 'Senkschraube M3', farbe: '#9aa0a8', k: T.dreh([[0, -6], [1.5, -6], [1.5, -1.5], [3, 0], [0, 0]], 32), orte: [0, 1, 2, 3, 4].map(function (i) { return mal(drehZ(72 * i), mal(auf0, schieb(0, schraubY, 0))); }) }];
     return teile;
   }
   // Umlaufsinn gegen den Uhrzeiger
@@ -252,6 +277,11 @@
     var fuenf = function (f) { var l = [], i; for (i = 0; i < 5; i++) l.push(mal(drehZ(72 * i), f)); return l; };
     teile.push({ id: 'zackeHals', name: 'Zacke oben', k: hals, anzahl: 5, art: 'zacke', druck: schieb(0, 0, 0), orte: fuenf(kap), farbe: 'zacke' });
     teile.push({ id: 'zacke', name: 'Zacke', k: roh, anzahl: 15, art: 'zacke', druck: schieb(0, 0, 0), orte: fuenf(mal(auf0, drehZ(180))).concat(fuenf(mal(ab0, drehZ(180))), fuenf(bod)), farbe: 'zacke' });
+    // Schale: deckt die Lötseite des ESP-Boards ab, liegt lose in der Mitte
+    var schale = T.minus(T.saeule(T.fl(runde([[-18.1, -13.8], [18.1, -13.8], [18.1, 13.8], [-18.1, 13.8]], 1.5)), 0, 4.4), [T.saeule(T.fl(runde([[-17.3, -13], [17.3, -13], [17.3, 13], [-17.3, 13]], 1)), 1, 5), T.saeule(T.eck(3.4, 30), 2.4, 5)]);
+    teile.push({ id: 'schale', name: 'ESP-Schale', k: schale, anzahl: 1, art: 'kern', druck: schieb(0, 0, 0), orte: [schieb(0, 0, -2.2)], farbe: 'kern' });
+    teile.kauf = [kaufPixel(T, wand, fuenf(kap).concat(fuenf(auf0), fuenf(ab0), fuenf(bod))), kaufUsb(T, [schieb(0, 0, ht)]), kaufEsp(T, [schieb(0, 0, -1.2)]),
+      kaufSchraube(T, 'schraube', 'Schraube M3 × 12', fuenf(schieb(sx, sy, kz)))];
     return teile;
   }
   function leiste(x0, y0, x1, y1, b) { var u = norm([x1 - x0, y1 - y0]), n = [-u[1] * b / 2, u[0] * b / 2]; return [[x0 + n[0], y0 + n[1]], [x0 - n[0], y0 - n[1]], [x1 - n[0], y1 - n[1]], [x1 + n[0], y1 + n[1]]]; }
@@ -323,6 +353,19 @@
     teile.push({ id: 'quadratLoch', name: 'Zacke viereckig mit Ablaufloch', k: vq[1], anzahl: 5, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(tiefL, 4).concat([bod]), farbe: 'zacke' });
     teile.push({ id: 'dreieck', name: 'Zacke dreieckig', k: vd[0], anzahl: 4, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(dO, 4), farbe: 'zacke' });
     teile.push({ id: 'dreieckLoch', name: 'Zacke dreieckig mit Ablaufloch', k: vd[1], anzahl: 4, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(mal(dU, drehZ(180)), 4), farbe: 'zacke' });
+    var drei = T.rund(T.saeule(T.kreis(0.8, 0, 3, 16), 1, 8.4), 3), kelche = T.rund(T.saeule(T.kreis(1, 0, 3, 16), -12.9, -9.2), 3), oben = pz + 1.8;
+    var einbau = T.plus([T.minus(T.plus([T.saeule(T.kreis(9.75), 0, 1.5), T.saeule(T.kreis(8.3), 1.4, 5.9), T.saeule(T.kreis(7.6), 5.8, 9.8), T.saeule(T.fund(T.kreis(6.45), T.eck(20, 12)), -9.4, 0.1)]), T.saeule(T.kreis(6.1), 1.2, 11))].concat(drei, kelche));
+    var stecker = T.minus(T.dreh([[0, 0], [5.9, 0], [5.9, 4.1], [9.35, 4.1], [9.35, 14.7], [7.65, 14.7], [6.9, 33], [6, 33], [6, 36.6], [7.6, 36.6], [7.6, 46.5], [5.4, 49], [0, 49]], 48), [T.saeule(T.fminus(T.kreis(7.7), T.kreis(5.9)), 4, 8.5), T.saeule(T.kreis(cab / 2), 37, 50)].concat(T.rund(T.saeule(T.kreis(1.1, 0, 3, 16), -1, 8), 3)));
+    var band = function (r) { return T.saeule(T.fplus([T.fminus(T.kreis(r + 1.2), T.kreis(r)), T.eck(4, 3.4, r + 1.8, 0)]), -2.5, 0); };
+    var seitlich = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1];
+    teile.kauf = [kaufPixel(T, wand, mehr(ringL, 8).concat(mehr(tiefL, 4), mehr(hochL, 4), mehr(dU, 4), mehr(dO, 4), [bod])),
+      kaufSchraube(T, 'schraube', 'Schraube M3 × 12 im Deckel', mehr(schieb(sx, sy, kz), 4)),
+      kaufSchraube(T, 'schraubeTuelle', 'Schraube M3 × 12 an der Tülle', [0, 180].map(function (g) { return mal(drehZ(g), mal(schieb(0, 0, rin), mal(seitlich, schieb(lx, lh, hy)))); })),
+      { id: 'einbau', name: 'Einbaustecker SP13', farbe: '#2b2d31', k: einbau, orte: [schieb(0, 0, pz)] },
+      { id: 'mutter', name: 'Mutter zum Einbaustecker', farbe: '#3a3d42', k: T.saeule(T.fminus(T.fl(neck(6, 8.5)), T.kreis(6.55)), -2.8, 0), orte: [schieb(0, 0, pz - pt)] },
+      { id: 'stecker', name: 'Kabelstecker SP13', farbe: '#1f5fb8', k: stecker, orte: [schieb(0, 0, oben)] },
+      { id: 'kabel', name: 'Kabel, 3-adrig', farbe: '#26272a', k: T.saeule(T.kreis(cab / 2 - 0.02), oben + 37.1, rin + H + 45), orte: [schieb(0, 0, 0)] },
+      { id: 'binder', name: 'Kabelbinder an der Klemme', farbe: '#e8e8e8', stueck: 2, k: T.plus([T.setze(band(cab / 2 + 1.05), schieb(0, 0, -8.8)), T.setze(band(cab / 2 + 0.05), schieb(0, 0, -11.9))]), orte: [mal(schieb(0, 0, rin + ct), drehZ(45))] }];
     return teile;
   }
 
@@ -331,8 +374,9 @@
     var m = masse(z), T = werkzeug(M);
     try {
       var teile = { zwoelf: zwoelf, zwanzig: zwanzig, rot: rot }[z.stern](T, z, m), vol = 0, tri = 0;
+      var kauf = teile.kauf.map(function (t) { return { id: t.id, name: t.name, anzahl: t.stueck || t.orte.length, art: 'kauf', farbe: t.farbe, orte: t.orte, netz: netz(t.k) }; });
       teile = teile.map(function (t) { var n = netz(t.k), st = t.k.status && t.k.status(); n.ok = !st || st === 'NoError' || st.value === 0; n.stuecke = t.k.decompose().map(function (d) { var v = d.volume(); d.delete(); return v; }); vol += n.volumen * t.anzahl; tri += n.dreiecke * t.anzahl; return { id: t.id, name: t.name, anzahl: t.anzahl, art: t.art, farbe: t.farbe, druck: t.druck, orte: t.orte, netz: n }; });
-      return { teile: teile, masse: m, volumen: vol, dreiecke: tri };
+      return { teile: teile, kauf: kauf, masse: m, volumen: vol, dreiecke: tri };
     } finally { T.frei(); }
   }
   // Teil in Drucklage: steht mit der flachen Seite auf z = 0

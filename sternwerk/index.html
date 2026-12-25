@@ -149,6 +149,21 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
 
 .sterne{margin:0 0 10px;background:var(--karte)}.sterne button{min-height:46px;font-size:15.5px}
 .liste{margin:0;padding:0;list-style:none;font-size:15px}.liste li{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.liste li+li{border-top:1px solid var(--linie)}.liste b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.liste small{display:block;color:var(--leise);font-size:13.5px}
+.sterne+.wahl{margin-top:-2px}
+.nummern{position:absolute;inset:0;pointer-events:none;overflow:hidden}.nummern svg{position:absolute;inset:0;width:100%;height:100%}.nummern line{stroke:var(--leise);stroke-width:1;opacity:.75}.nummern circle{fill:var(--leise)}
+.nummern button{position:absolute;left:0;top:0;width:40px;height:32px;margin:-16px 0 0 -20px;display:grid;place-items:center;pointer-events:auto}
+.nr{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--karte);color:var(--tinte);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1.5px var(--leise)}
+[aria-pressed="true"]>.nr{background:var(--akzent);color:var(--akzent-tinte);box-shadow:none}
+.legende{margin:6px 0 0 -8px;padding:0;list-style:none}.legende button{width:100%;min-height:50px;display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;text-align:left}
+.legende button[aria-pressed="true"]{background:var(--feld)}.legende span.t{flex:1;min-width:0;line-height:1.25}.legende small{display:block;font-size:13.5px;color:var(--leise)}.legende b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.schritt h2{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.015em}.schritt .oben{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--leise);margin-bottom:4px}
+.schritt .oben button{min-height:36px;padding:0 12px;margin:-4px -6px 0 0;border-radius:12px;color:var(--akzent);font-weight:600}
+.schritt ul{margin:10px 0 0;padding:0 0 0 18px;line-height:1.42}.schritt li{margin:0 0 7px}.schritt .bild{margin:12px 0 0}.schritt .bild svg{display:block;width:100%;max-width:380px;height:auto}.schritt .bild text{fill:currentColor;font-size:14px;font-weight:600}.schritt .bild .k{font-size:12.5px;font-weight:500}
+.balken{height:4px;border-radius:2px;background:var(--feld);margin:0 0 12px;overflow:hidden}.balken i{display:block;height:100%;background:var(--akzent);border-radius:2px;transition:width .25s}
+@media (max-width:820px){.app[data-bereich="bauen"]{grid-template-rows:auto 31vh auto minmax(0,1fr) auto}.app[data-bereich="bauen"] .masse{font-size:0;padding:0 0 8px}}
+.app[data-bereich="explosion"],.app[data-bereich="licht"]{grid-template-rows:auto minmax(44vh,1.2fr) auto minmax(0,1fr) auto}
+@media (min-width:821px){.app[data-bereich]{grid-template-rows:auto minmax(0,1fr) auto auto}}
+.hinweis3d.unten{inset:auto 0 8px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -160,13 +175,38 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
 
   <section class="buehne" aria-label="Vorschau">
     <canvas id="ansicht"></canvas>
+    <div class="nummern" id="nummern" hidden></div>
     <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
   </section>
   <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
 
   <section class="tafel" aria-label="Einstellungen">
     <div class="wahl sterne" role="group" aria-label="Stern wählen" style="margin-left:0"><button type="button" data-stern="zwoelf">12 Zacken</button><button type="button" data-stern="zwanzig">20 Zacken</button><button type="button" data-stern="rot">Roter Stern</button></div>
-    <div class="karte nur-werte">
+    <div class="wahl" role="group" aria-label="Bereich wählen"><button type="button" data-modus="modell">Modell</button><button type="button" data-modus="explosion">Explosion</button><button type="button" data-modus="bauen">Bauen</button><button type="button" data-modus="licht">Licht</button></div>
+    <div class="karte nur-werte" id="mExplosion" hidden>
+      <div class="innen lose">
+        <div class="schieber" style="margin-top:0"><label for="weit">Auseinanderziehen</label><output id="oWeit"></output><input type="range" id="weit" min="0" max="100" step="1"></div>
+        <p class="klein">Tippe auf eine Nummer oder ein Teil, dann wird es hervorgehoben.</p>
+        <ul class="legende" id="legende"></ul>
+      </div>
+    </div>
+    <div class="karte nur-werte" id="mBauen" hidden>
+      <div class="innen lose schritt">
+        <div class="oben"><span id="sNr"></span><button type="button" id="bNochmal">Noch mal zeigen</button></div>
+        <div class="balken" aria-hidden="true"><i id="sBalken"></i></div>
+        <h2 id="sTitel"></h2>
+        <div class="bild" id="sBild"></div>
+        <ul id="sText"></ul>
+      </div>
+    </div>
+    <div class="karte nur-werte" id="mLicht" hidden>
+      <div class="innen lose">
+        <div class="knopfreihe" role="group" aria-label="Lichtprogramm"><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Jede Zacke anders</button><button type="button" data-licht="regenbogen">Regenbogen</button><button type="button" data-licht="funkeln">Funkeln</button></div>
+        <div class="schieber" style="margin-top:0"><label for="hell">Helligkeit</label><output id="oHell"></output><input type="range" id="hell" min="10" max="100" step="5"></div>
+        <p class="klein">So ungefähr wirkt es später mit WLED. Farbiges Filament lässt fast nur seine eigene Farbe durch: Für bunte Zacken nimm Weiß.</p>
+      </div>
+    </div>
+    <div class="karte nur-werte" id="mModell">
       <div class="gruppe">
         <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGroesse"><span>Größe</span><em id="kGroesse"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
         <div class="innen" id="gGroesse" hidden>
@@ -205,7 +245,7 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
         <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gKauf"><span>Kaufteile</span><em id="kKauf"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
         <div class="innen" id="gKauf" hidden>
           <ul class="liste" id="lKauf"></ul>
-          <p class="klein">Stell in WLED höchstens 500 mA ein und erhöhe den Wert nie, sonst wird der Kern zu warm. Verkabelung und Aufhängung stehen Schritt für Schritt unter „Bauen“ im <a id="aBauen" target="_blank" rel="noopener" style="color:var(--akzent)">3D-Modell des Sterns</a>.</p>
+          <p class="klein">Stell in WLED höchstens 500 mA ein und erhöhe den Wert nie, sonst wird der Kern zu warm. Verkabelung und Aufhängung stehen Schritt für Schritt unter „Bauen“.</p>
         </div>
       </div>
       <div class="gruppe">
@@ -219,19 +259,21 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     </div>
     <div class="karte nur-ansicht">
       <div class="innen lose">
-        <div class="wahl" role="group" aria-label="Licht"><button type="button" data-licht="aus">Licht aus</button><button type="button" data-licht="warm">Warmweiß</button><button type="button" data-licht="bunt">Bunt</button></div>
-        <div class="schieber"><label for="weit">Auseinanderziehen</label><output id="oWeit"></output><input type="range" id="weit" min="0" max="100" step="1"></div>
-        <p class="klein" style="margin:12px 0 4px">Farbe der Zacken</p>
+        <p class="klein" style="margin:0 0 4px">Farbe der Zacken</p>
         <div class="farben" role="group" aria-label="Farbe der Zacken"><button type="button" data-farbe="#f3ecd9" style="--f:#f3ecd9" aria-label="Naturweiß"></button><button type="button" data-farbe="#b3121d" style="--f:#b3121d" aria-label="Rot"></button><button type="button" data-farbe="#e0a41b" style="--f:#e0a41b" aria-label="Gelb"></button><button type="button" data-farbe="#2f7d4f" style="--f:#2f7d4f" aria-label="Grün"></button><button type="button" data-farbe="#2a5db0" style="--f:#2a5db0" aria-label="Blau"></button></div>
-        <div class="knopfreihe"><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
-        <p class="klein">Das gilt nur für die Vorschau. Farbiges Filament lässt fast nur seine eigene Farbe durch: Für bunte Zacken nimm Weiß.</p>
+        <div class="knopfreihe"><button type="button" id="bSchnitt" aria-pressed="false">Aufschneiden</button><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
+        <p class="klein">Das gilt nur für die Vorschau.</p>
       </div>
     </div>
   </section>
 
   <div class="speichern">
     <p class="meldung" id="meldung" role="status"></p>
-    <div class="leiste">
+    <div class="leiste" id="lSchritt" hidden>
+      <button type="button" id="bZurueck">Zurück</button>
+      <button type="button" class="haupt" id="bWeiter">Weiter</button>
+    </div>
+    <div class="leiste" id="lSpeichern">
       <button type="button" class="haupt" id="b3mf" disabled><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
       <button type="button" id="bStl" aria-label="STL speichern" disabled>STL</button>
     </div>
@@ -343,6 +385,19 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     return T.plus([T.saeule(T.fl(neck(n, ri)), -wand, 0), T.saeule(ring, -0.3, h), T.saeule(nase, 1.05, 1.75)]);
   }
 
+  // ---------- Kaufteile: nur für die Ansicht, werden nie mit ausgegeben ----------
+  function kaufPixel(T, w, orte) {
+    return { id: 'pixel', name: 'LED-Pixel 12 mm', farbe: '#f4f4f0', k: T.dreh([[0, -w - 19.6], [6.75, -w - 19.6], [6.75, -w - 1.6], [7.5, -w - 1.6], [7.5, -w], [6, -w], [6, 5], [4, 5], [4, 6.4], [3, 7], [0, 7]], 32), orte: orte };
+  }
+  function kaufUsb(T, orte) {
+    var lang = function (b, h) { return T.fplus([T.eck(b - h, h), T.kreis(h / 2, (b - h) / 2, 0, 24), T.kreis(h / 2, -(b - h) / 2, 0, 24)]); };
+    return { id: 'usb', name: 'USB-C-Einbaubuchse', farbe: '#2a2a2c', k: T.minus(T.plus([T.saeule(T.fl(runde([[-6.1, -2.75], [6.1, -2.75], [6.1, 2.75], [-6.1, 2.75]], 1)), -9, 0.1), T.saeule(lang(15.8, 9.3), 0, 2)]), T.saeule(lang(9, 3), -4, 3)), orte: orte };
+  }
+  function kaufEsp(T, orte) {
+    return { id: 'esp', name: 'ESP-Board (D1 mini)', farbe: '#1f4f8a', k: T.plus([T.saeule(T.fl(runde([[-17.1, -12.8], [17.1, -12.8], [17.1, 12.8], [-17.1, 12.8]], 1)), 0, 1.6), T.saeule(T.eck(15, 12, 6, 0), 1.5, 4), T.saeule(T.eck(5.6, 7.6, -14.2, 0), 1.5, 4.2)]), orte: orte };
+  }
+  function kaufSchraube(T, id, name, orte) { return { id: id, name: name, farbe: '#9aa0a8', k: T.minus(T.dreh([[0, -12], [1.5, -12], [1.5, 0], [2.75, 0], [2.75, 3], [0, 3]], 32), T.saeule(T.fl(neck(6, 1.25)), 1.4, 4)), orte: orte }; }
+
   // ---------- Größe ----------
   // Aus dem gewünschten Durchmesser (Spitze bis Spitze) folgen Kantenlänge des Kerns und Länge der Zacken.
   // Kleiner als kanteMin wird der Kern nie: darunter passen LEDs und Kabel nicht mehr hinein. Dann werden nur die Zacken kürzer.
@@ -446,7 +501,19 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     var zacke = T.plus([leib, T.minus(T.plus([stege, mring]), T.und(T.plus(taschen), raum))]);
     var orte = [oben, unten], j;
     for (j = 0; j < 5; j++) { orte.push(mal(drehZ(72 * j), mal(auf0, drehZ(180)))); orte.push(mal(drehZ(72 * j), ab0)); }
-    teile.push({ id: 'zacke', name: 'Zacke', k: zacke, anzahl: 12, art: 'zacke', druck: schieb(0, 0, 0), orte: orte, farbe: 'zacke' });
+    // Die zwei Zacken neben der USB-Buchse bekommen eine Kerbe für Stecker und Schnur
+    var hw = 58.2825 * GRAD, kh = (6.5 / 2 + 0.7 - (g - (mm + k) * mh0) * Math.sin(hw)) / (k * Math.sin(hw) + Math.cos(hw));
+    var kerben = T.setze(T.plus([T.saeule(T.eck(13.9, 6, 0, -rb), -0.1, kh), T.saeule(T.fplus([T.eck(2.6, 6, 10.2, -rb), T.eck(2.6, 6, -10.2, -rb)]), -0.1, 2.4)]), drehZ(216));
+    var amKabel = [orte[2], orte[9]], frei = orte.filter(function (o) { return amKabel.indexOf(o) < 0; });
+    teile.push({ id: 'zacke', name: 'Zacke', k: zacke, anzahl: 10, art: 'zacke', druck: schieb(0, 0, 0), orte: frei, farbe: 'zacke' });
+    teile.push({ id: 'zackeKabel', name: 'Zacke mit Kerbe', k: T.minus(zacke, kerben), anzahl: 2, art: 'zacke', druck: schieb(0, 0, 0), orte: amKabel, farbe: 'zacke' });
+    var alle = frei.concat(amKabel), mag = function (z0) { return T.plus(T.rund(T.saeule(T.kreis(md / 2, 0, -mr, 28), z0, z0 + mh), 5)); }, gradL = mal(grat, schieb(0, 0, -tr)), espL = mal(drehZ(-72), schieb(ex, 0, 0));
+    teile.kauf = [
+      kaufPixel(T, web, alle),
+      { id: 'magnetKern', name: 'Magnete im Kern', stueck: 60, farbe: '#b9bec6', k: mag(-haut - mh), orte: alle },
+      { id: 'magnetZacke', name: 'Magnete in den Zacken', stueck: 60, farbe: '#b9bec6', k: mag(haut), orte: alle },
+      kaufUsb(T, [gradL]), kaufEsp(T, [espL]),
+      { id: 'schraube', name: 'Senkschraube M3', farbe: '#9aa0a8', k: T.dreh([[0, -6], [1.5, -6], [1.5, -1.5], [3, 0], [0, 0]], 32), orte: [0, 1, 2, 3, 4].map(function (i) { return mal(drehZ(72 * i), mal(auf0, schieb(0, schraubY, 0))); }) }];
     return teile;
   }
   // Umlaufsinn gegen den Uhrzeiger
@@ -495,6 +562,11 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     var fuenf = function (f) { var l = [], i; for (i = 0; i < 5; i++) l.push(mal(drehZ(72 * i), f)); return l; };
     teile.push({ id: 'zackeHals', name: 'Zacke oben', k: hals, anzahl: 5, art: 'zacke', druck: schieb(0, 0, 0), orte: fuenf(kap), farbe: 'zacke' });
     teile.push({ id: 'zacke', name: 'Zacke', k: roh, anzahl: 15, art: 'zacke', druck: schieb(0, 0, 0), orte: fuenf(mal(auf0, drehZ(180))).concat(fuenf(mal(ab0, drehZ(180))), fuenf(bod)), farbe: 'zacke' });
+    // Schale: deckt die Lötseite des ESP-Boards ab, liegt lose in der Mitte
+    var schale = T.minus(T.saeule(T.fl(runde([[-18.1, -13.8], [18.1, -13.8], [18.1, 13.8], [-18.1, 13.8]], 1.5)), 0, 4.4), [T.saeule(T.fl(runde([[-17.3, -13], [17.3, -13], [17.3, 13], [-17.3, 13]], 1)), 1, 5), T.saeule(T.eck(3.4, 30), 2.4, 5)]);
+    teile.push({ id: 'schale', name: 'ESP-Schale', k: schale, anzahl: 1, art: 'kern', druck: schieb(0, 0, 0), orte: [schieb(0, 0, -2.2)], farbe: 'kern' });
+    teile.kauf = [kaufPixel(T, wand, fuenf(kap).concat(fuenf(auf0), fuenf(ab0), fuenf(bod))), kaufUsb(T, [schieb(0, 0, ht)]), kaufEsp(T, [schieb(0, 0, -1.2)]),
+      kaufSchraube(T, 'schraube', 'Schraube M3 × 12', fuenf(schieb(sx, sy, kz)))];
     return teile;
   }
   function leiste(x0, y0, x1, y1, b) { var u = norm([x1 - x0, y1 - y0]), n = [-u[1] * b / 2, u[0] * b / 2]; return [[x0 + n[0], y0 + n[1]], [x0 - n[0], y0 - n[1]], [x1 - n[0], y1 - n[1]], [x1 + n[0], y1 + n[1]]]; }
@@ -566,6 +638,19 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     teile.push({ id: 'quadratLoch', name: 'Zacke viereckig mit Ablaufloch', k: vq[1], anzahl: 5, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(tiefL, 4).concat([bod]), farbe: 'zacke' });
     teile.push({ id: 'dreieck', name: 'Zacke dreieckig', k: vd[0], anzahl: 4, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(dO, 4), farbe: 'zacke' });
     teile.push({ id: 'dreieckLoch', name: 'Zacke dreieckig mit Ablaufloch', k: vd[1], anzahl: 4, art: 'zacke', druck: schieb(0, 0, 0), orte: mehr(mal(dU, drehZ(180)), 4), farbe: 'zacke' });
+    var drei = T.rund(T.saeule(T.kreis(0.8, 0, 3, 16), 1, 8.4), 3), kelche = T.rund(T.saeule(T.kreis(1, 0, 3, 16), -12.9, -9.2), 3), oben = pz + 1.8;
+    var einbau = T.plus([T.minus(T.plus([T.saeule(T.kreis(9.75), 0, 1.5), T.saeule(T.kreis(8.3), 1.4, 5.9), T.saeule(T.kreis(7.6), 5.8, 9.8), T.saeule(T.fund(T.kreis(6.45), T.eck(20, 12)), -9.4, 0.1)]), T.saeule(T.kreis(6.1), 1.2, 11))].concat(drei, kelche));
+    var stecker = T.minus(T.dreh([[0, 0], [5.9, 0], [5.9, 4.1], [9.35, 4.1], [9.35, 14.7], [7.65, 14.7], [6.9, 33], [6, 33], [6, 36.6], [7.6, 36.6], [7.6, 46.5], [5.4, 49], [0, 49]], 48), [T.saeule(T.fminus(T.kreis(7.7), T.kreis(5.9)), 4, 8.5), T.saeule(T.kreis(cab / 2), 37, 50)].concat(T.rund(T.saeule(T.kreis(1.1, 0, 3, 16), -1, 8), 3)));
+    var band = function (r) { return T.saeule(T.fplus([T.fminus(T.kreis(r + 1.2), T.kreis(r)), T.eck(4, 3.4, r + 1.8, 0)]), -2.5, 0); };
+    var seitlich = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1];
+    teile.kauf = [kaufPixel(T, wand, mehr(ringL, 8).concat(mehr(tiefL, 4), mehr(hochL, 4), mehr(dU, 4), mehr(dO, 4), [bod])),
+      kaufSchraube(T, 'schraube', 'Schraube M3 × 12 im Deckel', mehr(schieb(sx, sy, kz), 4)),
+      kaufSchraube(T, 'schraubeTuelle', 'Schraube M3 × 12 an der Tülle', [0, 180].map(function (g) { return mal(drehZ(g), mal(schieb(0, 0, rin), mal(seitlich, schieb(lx, lh, hy)))); })),
+      { id: 'einbau', name: 'Einbaustecker SP13', farbe: '#2b2d31', k: einbau, orte: [schieb(0, 0, pz)] },
+      { id: 'mutter', name: 'Mutter zum Einbaustecker', farbe: '#3a3d42', k: T.saeule(T.fminus(T.fl(neck(6, 8.5)), T.kreis(6.55)), -2.8, 0), orte: [schieb(0, 0, pz - pt)] },
+      { id: 'stecker', name: 'Kabelstecker SP13', farbe: '#1f5fb8', k: stecker, orte: [schieb(0, 0, oben)] },
+      { id: 'kabel', name: 'Kabel, 3-adrig', farbe: '#26272a', k: T.saeule(T.kreis(cab / 2 - 0.02), oben + 37.1, rin + H + 45), orte: [schieb(0, 0, 0)] },
+      { id: 'binder', name: 'Kabelbinder an der Klemme', farbe: '#e8e8e8', stueck: 2, k: T.plus([T.setze(band(cab / 2 + 1.05), schieb(0, 0, -8.8)), T.setze(band(cab / 2 + 0.05), schieb(0, 0, -11.9))]), orte: [mal(schieb(0, 0, rin + ct), drehZ(45))] }];
     return teile;
   }
 
@@ -574,8 +659,9 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
     var m = masse(z), T = werkzeug(M);
     try {
       var teile = { zwoelf: zwoelf, zwanzig: zwanzig, rot: rot }[z.stern](T, z, m), vol = 0, tri = 0;
+      var kauf = teile.kauf.map(function (t) { return { id: t.id, name: t.name, anzahl: t.stueck || t.orte.length, art: 'kauf', farbe: t.farbe, orte: t.orte, netz: netz(t.k) }; });
       teile = teile.map(function (t) { var n = netz(t.k), st = t.k.status && t.k.status(); n.ok = !st || st === 'NoError' || st.value === 0; n.stuecke = t.k.decompose().map(function (d) { var v = d.volume(); d.delete(); return v; }); vol += n.volumen * t.anzahl; tri += n.dreiecke * t.anzahl; return { id: t.id, name: t.name, anzahl: t.anzahl, art: t.art, farbe: t.farbe, druck: t.druck, orte: t.orte, netz: n }; });
-      return { teile: teile, masse: m, volumen: vol, dreiecke: tri };
+      return { teile: teile, kauf: kauf, masse: m, volumen: vol, dreiecke: tri };
     } finally { T.frei(); }
   }
   // Teil in Drucklage: steht mit der flachen Seite auf z = 0
@@ -668,6 +754,109 @@ input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(-
 
   var api = { STERNE: STERNE, STANDARD: STANDARD, fehler: fehler, neck: neck, runde: runde, norm: norm, lage: lage, mal: mal, drehZ: drehZ, schieb: schieb, KOPF: KOPF, werkzeug: werkzeug, netz: netz, pyramide: pyramide, wulst: wulst, kragenflaeche: kragenflaeche, masse: masse, umlauf: umlauf, leiste: leiste, erzeuge: erzeuge, gedreht: gedreht, platten: platten, stl: stl, zip: zip, dreiMF: dreiMF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Stern = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+// Sternwerk – Bauanleitung und Plätze der Teile in der Explosionszeichnung.
+// Jeder Schritt nennt, was neu dazukommt; gezeigt wird die Baugruppe, an der gerade gearbeitet wird:
+// sicht 'u' = Kern bzw. untere Hälfte, 'o' = Deckel bzw. obere Hälfte, 'alles' = beides zusammen.
+// neu: ['id'] oder ['id:u'] / ['id:o'] nur für die Teile an der unteren bzw. oberen Baugruppe.
+(function (root) {
+  'use strict';
+  var ISO = 'Jede Ader einzeln mit Kleber-Schrumpfschlauch schließen. Blanke Stellen dürfen sich nie berühren.';
+  var FACH = 'Vor dem Dauerbetrieb Verdrahtung und Aufhängung von jemand Fachkundigem ansehen lassen.';
+  var WARM = 'Zwei Stunden auf hellster Stufe laufen lassen und anfassen. Handwarm ist gut, heiß oder weich heißt sofort ausstecken.';
+  function wled(n) { return { t: 'WLED auf den ESP spielen', x: ['Board an den Computer stecken und install.wled.me öffnen.', 'Einstellen: ' + n + ' LEDs, Typ WS281x, Datenpin GPIO2 (D4), Strombegrenzung 500 mA.', 'Die Grenze nie erhöhen und nach jedem Zurücksetzen neu einstellen, sonst wird der Kern zu warm.'], sicht: 'u', neu: ['esp'], allein: true }; }
+  function kette(n) { return { t: 'Lichterkette auf ' + n + ' Pixel kürzen', x: ['Am Eingang beginnen (Pfeil oder „DI“) und ' + n + ' Pixel abzählen. Nur ohne Strom schneiden.', 'Dahinter die drei Adern versetzt abschneiden. Auch am Kettenanfang freie Adern isolieren.', ISO], sicht: 'u', neu: [], zeig: ['pixel:u'], allein: true }; }
+  var LOETEN = ['Rote Ader der Buchse: 2 bis 3 cm hinter der Buchse die Sicherung, dahinter an 5V und an Plus der Kette.', 'Schwarze Ader an G und an Minus der Kette. Datenader der Kette an D4.', 'Von der Sicherung nur die Beine isolieren. Sie wird beim Auslösen heiß: Körper frei lassen, mit Abstand zu Kunststoff und Kabeln.', 'Die Farben der Kette prüfen, sie sind nicht immer gleich.', ISO];
+
+  var SCHRITTE = {
+    zwoelf: [
+      { t: 'Erst zur Probe drucken', x: ['Eine Zacke und die obere Kernhälfte drucken. Kern in PETG, PLA wird in der Wärme weich.', 'Ein Pixel muss stramm im Loch sitzen, ein Magnet stramm in seinem Fach.', 'Passt etwas nicht, unter „Modell“ LED-Loch oder Magnetspiel ändern.'], sicht: 'u', neu: [], zeig: ['oben', 'zacke#0'], blick: 'seite' },
+      { t: 'Magnete in die untere Hälfte drücken', x: ['In jede Fläche von innen 5 Magnete, also 30 je Kernhälfte.', 'Alle Magnete auf einer Seite markieren. Die markierte Seite kommt zuerst ins Fach und zeigt nach außen.', 'Je ein Tropfen Sekundenkleber, damit keiner herausfällt und auf den ESP gelangt.', 'Magnete von Kindern fernhalten, verschluckt sind sie gefährlich.'], sicht: 'u', neu: ['unten', 'magnetKern:u'], still: ['unten'] },
+      wled(12), kette(12),
+      { t: 'Sechs Pixel unten einsetzen', x: ['Pixel 1 von innen in die Bodenfläche drücken, bis der Bund anliegt.', 'Pixel 2 bis 6 reihum in die fünf Flächen daneben.'], sicht: 'u', neu: ['pixel:u'] },
+      { t: 'USB-C-Buchse einstecken', x: ['Die zwei Adern zuerst nach innen führen.', 'Buchse von außen in den halben Ausschnitt setzen. Fest sitzt sie erst, wenn der Kern zu ist.'], sicht: 'u', neu: ['usb'], blick: 'schraeg' },
+      { t: 'ESP auf den Träger legen und verlöten', x: ['Board in den Rahmen legen und mit einem Kabelbinder sichern. Nach dem Löten breiten Schrumpfschlauch oder Isolierband darüber.'].concat(LOETEN, ['Die zwei Arme des Trägers in die Taschen am Rand legen.']), sicht: 'u', neu: ['traeger', 'esp'], plan: 'usb' },
+      { t: 'Obere Hälfte: Magnete und sechs Pixel', x: ['Magnete wie unten: markierte Seite nach außen, je ein Tropfen Kleber.', 'Die Hälfte offen danebenlegen. Pixel 7 bis 11 in die Seitenflächen, Pixel 12 in die Deckfläche.'], sicht: 'o', neu: ['oben', 'magnetKern:o', 'pixel:o'], still: ['oben'] },
+      { t: 'Licht testen', x: ['Netzteil 5 V, 1 A anstecken. Alle 12 Pixel müssen leuchten, bevor der Kern zugeht.', 'Stimmen die Farben nicht, in WLED die Farbreihenfolge ändern.', 'Wird etwas heiß oder riecht es, sofort ausstecken. Danach wieder ausstecken.'], sicht: 'u', neu: [], licht: true },
+      { t: 'Schnur einfädeln', x: ['Neben der Buchse ist auf jeder Seite ein kleines Loch.', 'Je ein Schnurende von außen durchstecken und innen dick verknoten. Kräftig ziehen, der Knoten darf nicht durchrutschen.'], sicht: 'u', neu: [], blick: 'schraeg' },
+      { t: 'Kern schließen und verschrauben', x: ['Kabel nach innen legen, nichts einklemmen. Die fünf Laschen greifen in die obere Hälfte.', 'Fünf Schrauben handfest eindrehen, sie schneiden ihr Gewinde selbst.'], sicht: 'alles', neu: ['oben', 'magnetKern:o', 'pixel:o', 'schraube'] },
+      { t: 'Magnete in die Zacken schieben', x: ['5 Magnete je Zacke von der Seite in den Ring schieben, bis sie hinter den Nasen einrasten.', 'Die markierte Seite zeigt hier zur Spitze, sonst stößt sich die Zacke ab.', 'Zum Herausnehmen mit einer Nadel von der Mitte her durch das kleine Loch drücken.'], sicht: 'u', neu: ['magnetZacke#0'], zeig: ['zacke#0'], allein: true, blick: 'unten' },
+      { t: 'Zwölf Zacken aufsetzen', x: ['Die zwei Zacken mit Kerbe kommen links und rechts neben die Buchse, Kerbe zur Buchse.', 'Jede Zacke gerade aufsetzen, die Magnete ziehen sie an.', 'Stößt sich eine ab, sind ihre Magnete falsch herum.'], sicht: 'alles', neu: ['zackeKabel', 'zacke', 'magnetZacke'] },
+      { t: 'Aufhängen und testen', x: ['Der Stern hängt an der Schnur, nie am Kabel. Haken für mindestens 5 kg, fest verschraubt.', 'Über Kopfhöhe, nicht über einem Bett und außer Reichweite von Kindern. Nur drinnen.', WARM, FACH], sicht: 'alles', neu: [], blick: 'seite' }
+    ],
+    zwanzig: [
+      { t: 'Erst zur Probe drucken', x: ['Deckel und eine Zacke drucken. Kern und Deckel in PETG, PLA wird in der Wärme weich.', 'Die Buchse muss im Hals einschnappen, die Zacke leicht einrasten, ein Pixel stramm im Loch sitzen.', 'Passt etwas nicht, unter „Modell“ das Maß ändern.'], sicht: 'u', neu: [], zeig: ['deckel', 'zackeHals#0'], blick: 'seite' },
+      wled(20), kette(20),
+      { t: 'USB-C-Buchse in den Hals drücken', x: ['Die beiden Adern durch den Ausschnitt nach innen fädeln.', 'Buchse von oben eindrücken, bis sie einschnappt.'], sicht: 'o', neu: ['deckel', 'usb'], still: ['deckel'], blick: 'seite' },
+      { t: 'Schnur in den Hals knoten', x: ['Von oben durch das kleine Loch neben der Buchse fädeln.', 'Innen einen dicken Doppelknoten machen. Kräftig ziehen, er darf nicht durchrutschen.'], sicht: 'o', neu: [], blick: 'seite' },
+      { t: 'ESP in die Schale legen und verlöten', x: ['Board in die Schale legen, Kabelbinder durch die Kerben. Nach dem Löten breiten Schrumpfschlauch oder Isolierband darüber.'].concat(LOETEN), sicht: 'u', neu: ['schale', 'esp'], still: ['schale'], allein: true, plan: 'usb' },
+      { t: 'Kette vor dem Einbau testen', x: ['Netzteil 5 V, 1 A anstecken. Alle 20 Pixel müssen leuchten.', 'Stimmen die Farben nicht, in WLED die Farbreihenfolge ändern. Danach ausstecken.'], sicht: 'u', neu: [], zeig: ['pixel:u'], allein: true, licht: true },
+      { t: '15 Pixel in den Kern drücken', x: ['Mit dem letzten Pixel der Kette unten beginnen, dann im Zickzack rund um den Kern.', 'Von innen drücken, bis der Bund anliegt. Sitzt eines locker, ein Tropfen Heißkleber von innen.', 'Übriges Kabel in Schlaufen an die Wand legen, die Mitte bleibt frei.'], sicht: 'u', neu: ['kern', 'pixel:u'], still: ['kern'] },
+      { t: 'ESP in die Mitte legen', x: ['Die Schale liegt lose zwischen den Pixeln auf den Adern.', 'Sie deckt die Lötseite ab. Vorher prüfen, dass nichts blank ist.'], sicht: 'u', neu: ['schale', 'esp'] },
+      { t: 'Fünf Pixel in den Deckel drücken', x: ['Der Deckel liegt offen neben dem Kern. Die ersten fünf Pixel von innen eindrücken.'], sicht: 'o', neu: ['pixel:o'] },
+      { t: 'Deckel aufsetzen und verschrauben', x: ['Vorher noch einmal testen, dann ausstecken.', 'Adern nach innen legen, nichts einklemmen. Ecken bündig ausrichten.', 'Fünf Schrauben M3 × 12 handfest eindrehen, sie schneiden ihr Gewinde selbst.'], sicht: 'alles', neu: ['deckel', 'usb', 'pixel:o', 'schraube'] },
+      { t: '15 Zacken aufstecken', x: ['Jede gerade über ihren Kragen drücken, bis sie einrastet.', 'Unten beginnen und den Stern dabei weiterdrehen.'], sicht: 'alles', neu: ['zacke'] },
+      { t: 'Die fünf oberen Zacken aufstecken', x: ['Das sind die mit dem großen Ausschnitt. Er zeigt zum Hals mit der Buchse.', 'Sie verdecken die Schrauben. Zum Öffnen zuerst diese fünf abziehen.'], sicht: 'alles', neu: ['zackeHals'] },
+      { t: 'Aufhängen und testen', x: ['Der Stern hängt an der Schnur, nie am Kabel. Haken für mindestens 5 kg, fest verschraubt.', 'Über Kopfhöhe, nicht über einem Bett und außer Reichweite von Kindern. Nur drinnen.', WARM, FACH], sicht: 'alles', neu: [], blick: 'seite' }
+    ],
+    rot: [
+      { t: 'Erst zur Probe drucken', x: ['Deckel, Tülle, beide Klemmenhälften und je eine Zacke drucken. Kern und Deckel in PETG, sie brauchen Stützen.', 'Kabel messen: höchstens 6,5 mm. Den Mantel nie abschneiden, er trägt den Stern.', 'Kein Netzkabel nehmen, sondern ein UV-beständiges Steuerkabel ohne grün-gelbe Ader.'], sicht: 'u', neu: [], zeig: ['deckel', 'tuelle', 'klemme', 'quadrat#8'], blick: 'seite' },
+      { t: 'WLED auf den ESP spielen', x: ['Board an den Computer stecken und install.wled.me öffnen.', 'Einstellen: 25 LEDs, Typ WS281x, Datenpin GPIO2 (D4), Strombegrenzung 500 mA.', 'Die Grenze nie erhöhen und nach jedem Zurücksetzen neu einstellen.', 'Das Board kommt später in die Dose, nicht in den Stern.'], sicht: 'u', neu: [], leer: 'Der ESP sitzt außerhalb in der wasserdichten Dose.' },
+      kette(25),
+      { t: 'Einbaustecker in den Deckel schrauben', x: ['Von oben einstecken, der Dichtring bleibt außen am Flansch.', 'Die flachen Seiten passen nur in zwei Richtungen. Mutter von innen handfest anziehen.'], sicht: 'o', neu: ['deckel', 'einbau', 'mutter'], still: ['deckel'], blick: 'seite' },
+      { t: '17 Pixel in den Kern drücken', x: ['Pixel 1 ganz unten in die Mitte, 2 bis 9 rundherum in die schrägen Flächen, 10 bis 17 in die Seiten.', 'Die in den Seiten schräg einfädeln, der Rand oben steht etwas nach innen.', 'Übriges Kabel flach an die Wand legen, die Mitte bleibt frei.'], sicht: 'u', neu: ['kern', 'pixel:u'], still: ['kern'] },
+      { t: 'Acht Pixel in den Deckel, Pixel 1 anlöten', x: ['Pixel 18 bis 25 rundherum in den umgedrehten Deckel drücken.', 'Pixel 1 an den Einbaustecker: Kontakt 1 Plus 5 V, Kontakt 2 Minus, Kontakt 3 Daten. Die Nummern stehen klein am Stecker.', ISO], sicht: 'o', neu: ['pixel:o'], plan: 'sp13' },
+      { t: 'Tülle aufs Kabel, Stecker anlöten', x: ['Reihenfolge: zuerst die Tülle mit der Spitze voran, dann Endmutter, Dichtung und Gehäuse des Steckers.', 'Gleiche Nummern wie im Stern. Endmutter fest anziehen, sie dichtet am Kabel.', 'Etikett ans Kabelende: „Nur 5 V – niemals an 230 V“.', ISO], sicht: 'o', neu: ['kabel', 'tuelle', 'stecker'], allein: true, blick: 'seite', plan: 'sp13' },
+      { t: 'ESP in die Dose einbauen', x: ['Kabel durch die Verschraubung in die Dose, innen einen Kabelbinder als Stopp fest ums Kabel. Kein Knoten.', 'Sicherung 2 bis 3 cm hinter der USB-Buchse in die rote Ader, dahinter an 5V. Schwarz an G.', 'Kabel zum Stern: Ader 1 an 5V, Ader 2 an G, Ader 3 an D4.', 'Von der Sicherung nur die Beine isolieren, sie wird beim Auslösen heiß.', 'Dose beschriften: „Nur 5 V – niemals an 230 V. Netzteil höchstens 1 A“.'], sicht: 'o', neu: [], plan: 'sp13', blick: 'seite' },
+      { t: 'Vor dem ersten Strom durchmessen', x: ['Nichts ist eingesteckt. Multimeter auf Durchgang.', 'Dose bis Kabelstecker: 5V nur an Kontakt 1, G nur an 2, D4 nur an 3. Im Stern genauso.', 'Piept es zwischen 1 und 2, liegt ein Kurzschluss vor. Erst suchen, nicht einstecken.'], sicht: 'o', neu: [], plan: 'sp13', blick: 'seite' },
+      { t: 'Testen, dann innen abdichten', x: ['Stecker aufschrauben, Netzteil 5 V, 1 A anstecken, alle Pixel auf Rot. Wird etwas heiß, sofort ausstecken.', 'Leuchtet alles: ausstecken und die Lötstellen am Einbaustecker mit neutralem Silikon oder Epoxidharz bedecken. Ganz aushärten lassen.'], sicht: 'o', neu: [], licht: true, blick: 'seite' },
+      { t: 'Deckel aufsetzen und verschrauben', x: ['Kabel nach innen legen, keines einklemmen.', 'Vier Schrauben M3 × 12 handfest anziehen.'], sicht: 'alles', neu: ['deckel', 'einbau', 'mutter', 'pixel:o', 'schraube'], ohne: ['stecker', 'kabel', 'tuelle'] },
+      { t: 'Kabelklemme setzen', x: ['Stecker aufschrauben, Tülle probeweise aufsetzen und das Kabel an der Spitze anzeichnen.', 'Beide Hälften ums Kabel, das dünne Ende nach oben, 2 mm unter der Markierung. So bleibt das Kabel zum Stecker locker.', 'Einen Kabelbinder in die Rille, einen direkt darunter ums Kabel. Beide sehr fest ziehen.'], sicht: 'alles', neu: ['stecker', 'kabel', 'klemme', 'binder'], ohne: ['tuelle'], still: ['kabel'], blick: 'seite', nah: ['stecker', 'klemme', 'einbau'] },
+      { t: 'Tülle aufsetzen und verschrauben', x: ['Tülle herunterschieben, bis der Rand aufsitzt.', 'Zwei Schrauben M3 × 12 von der Seite handfest anziehen, eine vorn, eine hinten.', 'Am Kabel kräftig ziehen: Es darf nicht rutschen.'], sicht: 'alles', neu: ['tuelle', 'schraubeTuelle'], blick: 'seite' },
+      { t: 'Obere und seitliche Zacken aufklipsen', x: ['16 Zacken ohne Loch: 12 viereckige und 4 dreieckige.', 'Am Fuß anfassen und gerade aufdrücken, bis es klickt.'], sicht: 'alles', neu: ['dreieck', 'quadrat'] },
+      { t: 'Untere Zacken aufklipsen', x: ['Die 9 mit Ablaufloch, zuletzt die ganz unten. Das Loch zeigt nach unten, damit Wasser abläuft.', 'Stern dabei am Kabel halten lassen, nicht auf die Spitzen stellen. An jeder Zacke kurz ziehen.'], sicht: 'alles', neu: ['dreieckLoch', 'quadratLoch'], blick: 'tief' },
+      { t: 'Aufhängen und testen', x: ['Abspannklemme mit mindestens 5 kg Traglast ums Kabel, direkt darüber einen Kabelbinder als Stopp.', 'Vorher ohne Stern dicht über dem Boden mit etwa 5 kg am Kabel ziehen. Nichts darf rutschen.', 'Haken für mindestens 5 kg, über Kopfhöhe, nicht über einem Bett. Dose unter ein Dach, Netzteil immer trocken.', WARM, 'Für den Stern gilt keine IP-Klasse. ' + FACH], sicht: 'alles', neu: [], blick: 'seite' }
+    ]
+  };
+
+  // Schaltplan als Bild: usb = alles im Stern, sp13 = ESP in der Dose, Kabel mit Stecker zum Stern
+  function plan(art) {
+    var R = '#d23b2f', S = 'currentColor', G = '#1f9d55', o = '', w = 340, sp = art === 'sp13';
+    var kasten = function (x, y, b, h, t, t2) { return '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="' + h + '" rx="9" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="' + (x + b / 2) + '" y="' + (y + h / 2 + (t2 ? -3 : 5)) + '" text-anchor="middle">' + t + '</text>' + (t2 ? '<text class="k" x="' + (x + b / 2) + '" y="' + (y + h / 2 + 13) + '" text-anchor="middle">' + t2 + '</text>' : ''); };
+    var linie = function (d, f) { return '<path d="' + d + '" fill="none" stroke="' + f + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'; };
+    var punkt = function (x, y, f) { return '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + f + '"/>'; };
+    o += kasten(6, 40, 62, 84, 'USB-C') + kasten(196, 92, 82, 62, 'ESP') + kasten(268, 186, 66, 58, sp ? 'Kabel' : 'Kette', sp ? 'SP13' : 'Pixel 1');
+    o += linie('M68 60H92', R) + '<rect x="92" y="49" width="76" height="22" rx="11" fill="none" stroke="' + R + '" stroke-width="2"/><text class="k" x="130" y="64" text-anchor="middle">1,1 A</text>' + linie('M168 60H310V186', R) + linie('M214 60V92', R) + punkt(214, 60, R);
+    o += linie('M68 108H132V228H268', S) + linie('M132 142H196', S) + punkt(132, 142, S);
+    o += linie('M237 154V207H268', G);
+    o += '<text class="k" x="220" y="86">5V</text><text class="k" x="176" y="136">G</text><text class="k" x="243" y="170">D4</text><text class="k" x="96" y="42">Sicherung</text>';
+    if (sp) o += '<text class="k" x="318" y="180">1</text><text class="k" x="254" y="222" text-anchor="middle">2</text><text class="k" x="254" y="201" text-anchor="middle">3</text>';
+    return '<svg viewBox="0 0 ' + w + ' 252" role="img" aria-label="Schaltplan: USB-C-Plus über die Sicherung an 5V des ESP und Plus der Kette, Minus an G und Minus der Kette, Daten von D4 zur Kette">' + o + '</svg><p class="klein">Rot: Plus 5 V. Grün: Daten. Die dritte Leitung ist Minus.' + (sp ? ' 1, 2 und 3 sind die Kontakte am SP13-Stecker. Alles links davon sitzt in der Dose.' : '') + '</p>';
+  }
+
+  // Wohin ein Teil beim Auseinanderziehen wandert. n = Richtung nach außen, oben = gehört zur oberen Baugruppe
+  function weg(stern, id, n, oben) {
+    var B = oben ? 0.55 : 0, raus = { zacke: 0.85, zackeKabel: 0.85, zackeHals: 0.85, quadrat: 0.85, quadratLoch: 0.85, dreieck: 0.85, dreieckLoch: 0.85, pixel: 0.42, magnetZacke: 0.64, magnetKern: 0.2 }[id];
+    if (raus) return [n[0] * raus, n[1] * raus, n[2] * raus + B];
+    if (id === 'usb' && stern === 'zwoelf') return [n[0] * 0.62, n[1] * 0.62, 0.27];
+    if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 0.3, n[1] * 0.3, n[2] * 0.3 + B];
+    if (id === 'schraubeTuelle') return [n[0] * 0.3, n[1] * 0.3, 1.05];
+    return [0, 0, { oben: B, deckel: B, schale: 0.2, traeger: 0.2, esp: 0.34, usb: B + 0.3, schraube: B + 0.22, mutter: 0.42, einbau: B + 0.13, stecker: B + 0.24, binder: B + 0.33, klemme: B + 0.36, tuelle: 1.05, kabel: 1.2 }[id] || 0];
+  }
+  // Woher ein Teil in der Bauanleitung kommt, in mm
+  function woher(stern, id, n, oben) {
+    if (id === 'pixel' || id === 'magnetKern') return [-n[0] * 34, -n[1] * 34, -n[2] * 34];
+    if (id === 'magnetZacke' || /^(zacke|quadrat|dreieck)/.test(id)) return [n[0] * 70, n[1] * 70, n[2] * 70];
+    if (id === 'usb' && stern === 'zwoelf') return [n[0] * 45, n[1] * 45, 0];
+    if (id === 'schraube' && stern === 'zwoelf') return [n[0] * 60, n[1] * 60, n[2] * 60];
+    if (id === 'schraubeTuelle') return [n[0] * 45, n[1] * 45, 0];
+    return [0, 0, id === 'mutter' ? -40 : id === 'schraube' ? 110 : 70];
+  }
+  var api = { SCHRITTE: SCHRITTE, plan: plan, weg: weg, woher: woher };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Anleitung = api;
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
@@ -902,14 +1091,12 @@ window.Bedienung = (() => {
 <script type="module">
 // Oberfläche: hält die Einstellungen, baut den Stern neu und zeichnet die Vorschau.
 const $ = (id) => document.getElementById(id);
-const Stern = window.Stern, THREE = window.THREE;
+const Stern = window.Stern, Anleitung = window.Anleitung, THREE = window.THREE;
 const FELDER = ['spitz', 'magnetD', 'magnetH', 'spielM', 'led', 'spielZ', 'kabel'];
 const DICHTE = 1.27; // g/cm³, PETG
-const MODELL = { zwoelf: 'https://claude.ai/artifact/33LbEJzs1QoJA7N8fPhK6U', zwanzig: 'https://claude.ai/artifact/9tzbk4CY9BYF95qfMKBoC7', rot: 'https://claude.ai/artifact/16VYvi5cnfAkV1v1sNWRaj' };
-
-let zustand = Object.assign({}, Stern.STANDARD, { kabel: 6.4 }), sicht = { licht: 'aus', weit: 0, farben: {}, was: 'alles', bett: '256' };
+let zustand = Object.assign({}, Stern.STANDARD, { kabel: 6.4 }), sicht = { modus: 'modell', licht: 'bunt', hell: 80, weit: 70, farben: {}, schritt: {}, was: 'alles', bett: '256' };
 let M = null, bau = null, fehlerText = '', status = '', speicher = null;
-let szene, kamera, renderer, steuerung, gruppe = null, himmel, lampen = [];
+let szene, kamera, renderer, steuerung, gruppe = null, himmel, lampen = [], dinge = [], typen = [], stoffe = [], wahl = '', schnitt = false;
 
 const de = (x, n) => x.toFixed(n).replace('.', ',');
 const S = () => Stern.STERNE[zustand.stern];
@@ -921,9 +1108,11 @@ function zeigeWerte() {
   zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett);
   r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
   FELDER.forEach((k) => { $(k).value = z[k]; });
-  $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %';
+  $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %'; $('hell').value = sicht.hell; $('oHell').textContent = sicht.hell + ' %';
+  document.querySelector('.app').dataset.bereich = sicht.modus; zeigen('modus', sicht.modus); $('bSchnitt').setAttribute('aria-pressed', String(schnitt));
+  ['modell', 'explosion', 'bauen', 'licht'].forEach((m) => { $('m' + m[0].toUpperCase() + m.slice(1)).hidden = sicht.modus !== m; });
+  $('lSchritt').hidden = sicht.modus !== 'bauen'; $('lSpeichern').hidden = sicht.modus !== 'modell'; $('nummern').hidden = sicht.modus !== 'explosion';
   $('grMagnete').hidden = z.stern !== 'zwoelf'; $('z_kabel').hidden = z.stern !== 'rot';
-  $('aBauen').href = MODELL[z.stern];
   Bedienung.zeige(); kurzwerte();
 }
 
@@ -962,7 +1151,7 @@ function hinweise() {
   if (z.stern === 'zwoelf') k.push(['Magnete ' + de(z.magnetD, 1).replace(',0', '') + ' × ' + de(z.magnetH, 1).replace(',0', '') + ' mm', 120, ''], ['Schrauben M3, Senkkopf', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
   if (z.stern === 'zwanzig') k.push(['Schrauben M3 × 12', 5, ''], ['USB-C-Einbaubuchse', 1, '']);
   if (z.stern === 'rot') k.push(['Schrauben M3 × 12', 6, ''], ['Einbaustecker SP13, 3-polig', 1, 'Weipu SP1312/P3, mit Stiften'], ['Kabelstecker SP13, 3-polig', 1, 'Weipu SP1310/S3 I, mit Löchern'], ['Kabel 3-adrig, ' + de(z.kabel, 1) + ' mm', '2 m', 'Kleinspannung, für draußen']);
-  k.push(['ESP mit WLED', 1, ''], ['Sicherung 1,1 A, rückstellend', 1, 'in die Plusleitung'], ['Netzteil 5 V, 1 A', 1, 'kein stärkeres nehmen']);
+  k.push(['ESP mit WLED', 1, 'D1 mini, 34 × 26 mm'], ['Sicherung 1,1 A, rückstellend', 1, 'in die Plusleitung'], ['Netzteil 5 V, 1 A', 1, 'kein stärkeres nehmen']);
   $('lKauf').replaceChildren(...k.map((x) => punkt(x[0], typeof x[1] === 'number' ? x[1] + ' ×' : x[1], x[2])));
   const p = platten(), n = auswahl().reduce((s, t) => s + t.anzahl, 0), eng = p.plan.some((x) => !x.passt), td = $('tDatei');
   td.classList.toggle('fehler', eng);
@@ -984,63 +1173,225 @@ function baue() {
   $('aGroesse').textContent = 'Ø ' + de(bau.masse.D / 10, 1) + ' cm';
   $('aGewicht').textContent = 'rund ' + de(gewicht(bau.teile), 0) + ' g Druck';
   $('b3mf').disabled = $('bStl').disabled = !speicher;
-  hinweise(); kurzwerte(); meldungen(); szeneBauen();
+  hinweise(); kurzwerte(); meldungen(); typen = neu.teile.concat(neu.kauf); legende(); schrittText(); szeneBauen();
   console.debug('Stern gebaut in', Math.round(performance.now() - t0), 'ms');
 }
 
-// Vorschau: jedes Teil an seinem Platz, Zacken lassen sich nach außen ziehen
+// ---------- 3D ----------
+// Ein „Ding“ ist ein einzelnes Teil an seinem Platz: gedruckt oder gekauft. Alles Weitere (Explosion, Bauanleitung) verschiebt nur diese Dinge.
+const IMMER_OBEN = { deckel: 1, oben: 1, tuelle: 1, klemme: 1, binder: 1, einbau: 1, mutter: 1, stecker: 1, kabel: 1, schraubeTuelle: 1 }, IMMER_UNTEN = { kern: 1, unten: 1, traeger: 1, schale: 1, esp: 1 };
+function istOben(id, n) {
+  if (IMMER_OBEN[id]) return true; if (IMMER_UNTEN[id]) return false;
+  if (id === 'usb') return zustand.stern === 'zwanzig';
+  if (id === 'schraube' && zustand.stern !== 'zwoelf') return true;
+  return n[2] > (zustand.stern === 'zwoelf' ? 0.1 : 0.5);
+}
 function szeneBauen() {
   if (!szene || !bau) return;
-  if (gruppe) { szene.remove(gruppe); gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  gruppe = new THREE.Group(); let nr = 0;
-  bau.teile.forEach((t) => {
+  laeuft = null;
+  if (gruppe) { szene.remove(gruppe); gruppe.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); stoffe.forEach((m) => m.dispose()); }
+  gruppe = new THREE.Group(); dinge = []; stoffe = []; let nr = 0;
+  const strich = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 }); stoffe.push(strich);
+  typen.forEach((t) => {
     const roh = new THREE.BufferGeometry();
     roh.setAttribute('position', new THREE.BufferAttribute(t.netz.pos, 3)); roh.setIndex(new THREE.BufferAttribute(t.netz.idx, 1));
-    const geo = roh.toNonIndexed(); geo.computeVertexNormals(); roh.dispose();
+    const geo = roh.toNonIndexed(); geo.computeVertexNormals(); geo.computeBoundingSphere(); roh.dispose();
     const kanten = new THREE.EdgesGeometry(geo, 24);
-    t.orte.forEach((o) => {
-      const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
-      const k = new THREE.Mesh(geo, mat), l = new THREE.LineSegments(kanten, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 })), g = new THREE.Group();
+    let stoff = null;
+    t.orte.forEach((o, i) => {
+      // Zacken und Pixel leuchten einzeln, alles andere teilt sich einen Stoff je Teil
+      if (!stoff || t.art === 'zacke' || t.id === 'pixel') { stoff = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: THREE.DoubleSide }); stoffe.push(stoff); }
+      const k = new THREE.Mesh(geo, stoff), l = new THREE.LineSegments(kanten, strich), g = new THREE.Group(), n = [o[8], o[9], o[10]];
       k.matrixAutoUpdate = false; k.matrix.fromArray(o); l.matrixAutoUpdate = false; l.matrix.fromArray(o);
-      g.add(k, l); g.userData = { art: t.art, id: t.id, nr: t.art === 'zacke' ? nr++ : 0, weg: t.art === 'zacke' ? new THREE.Vector3(o[8], o[9], o[10]) : new THREE.Vector3(0, 0, { oben: 1, deckel: 1, tuelle: 1.75, klemme: 1.4, unten: 0, kern: 0, traeger: 0.5 }[t.id] || 0) };
-      gruppe.add(g);
+      g.add(k, l); gruppe.add(g);
+      const d = { id: t.id, art: t.art, i, n, oben: istOben(t.id, n), nr: t.art === 'zacke' ? nr++ : 0, g, k, stoff, r: geo.boundingSphere.radius, mitte: geo.boundingSphere.center.clone().applyMatrix4(k.matrix) };
+      k.userData = d; dinge.push(d);
     });
   });
-  szene.add(gruppe); faerben(); ziehen();
+  szene.add(gruppe); faerben(); aufbauen(false);
 }
-function ziehen() {
+
+// Kleine Bewegungen: immer nur eine, gezeichnet wird nur solange sie läuft
+let laeuft = null;
+const ruhig = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bewege(dauer, tun, danach) {
+  if (ruhig() || !renderer) { laeuft = null; tun(1); if (danach) danach(); zeichne(); return; }
+  const ich = laeuft = {}, t0 = performance.now();
+  const bild = (t) => { if (laeuft !== ich) return; const q = Math.min(1, Math.max(0, (t - t0) / dauer)); tun(q); zeichne(); if (q < 1) requestAnimationFrame(bild); else { laeuft = null; if (danach) danach(); } };
+  requestAnimationFrame(bild);
+}
+const weich = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+
+// Alles an den Platz bringen, der zum gewählten Bereich gehört
+function aufbauen(mitBewegung, blick) {
   if (!gruppe) return;
-  const w = sicht.weit / 100 * bau.masse.D * 0.42;
-  gruppe.children.forEach((g) => {
-    const u = g.userData, f = w * (u.art === 'zacke' ? 1 : 0.62);
-    g.position.copy(u.weg).multiplyScalar(f);
-  });
-  zeichne();
+  const m = sicht.modus;
+  if (m === 'bauen') { schrittZeigen(mitBewegung); return; }
+  dinge.forEach((d) => { d.g.visible = m !== 'licht' || !['magnetKern', 'magnetZacke'].includes(d.id); });
+  const ziel = m === 'explosion' ? sicht.weit / 100 : 0;
+  faerben();
+  if (mitBewegung && m === 'explosion') { if (blick !== false) einpassen('seite', ziel); bewege(900, (q) => ziehen(ziel * weich(q))); }
+  else { ziehen(ziel); if (mitBewegung && blick !== false) einpassen('seite', ziel); zeichne(); }
+  leuchten();
 }
+function ziehen(anteil) {
+  const w = anteil * bau.masse.D * 0.42;
+  dinge.forEach((d) => { const v = Anleitung.weg(zustand.stern, d.id, d.n, d.oben); d.g.position.set(v[0] * w, v[1] * w, v[2] * w); });
+}
+
+// ---------- Farben und Licht ----------
 function faerben() {
   if (!gruppe) return;
-  const an = sicht.licht !== 'aus', n = S().pixel, c = new THREE.Color(), basis = new THREE.Color(farbeZ());
-  himmel.intensity = an ? 0.3 : 0.62; lampen.forEach((l, i) => { l.intensity = (an ? 0.25 : 1) * [0.9, 0.35][i]; });
-  gruppe.children.forEach((g) => {
-    const m = g.children[0].material, u = g.userData;
-    m.color.copy(u.art === 'zacke' ? basis : c.set(S().farbe === '#b3121d' ? '#8f0f18' : '#d9cba8'));
-    if (an && u.art === 'zacke') { if (sicht.licht === 'bunt') c.setHSL(u.nr / n, 1, 0.5); else c.set(0xffc36b); m.emissive.copy(c).multiply(basis); m.emissiveIntensity = 0.85; } else m.emissive.set(0);
-    g.children[1].material.opacity = an ? 0.18 : 0.28;
+  const m = sicht.modus, hell = m === 'licht', basis = new THREE.Color(farbeZ()), kern = S().farbe === '#b3121d' ? '#8f0f18' : '#d9cba8', art = {};
+  typen.forEach((t) => { art[t.id] = t; });
+  const test = m === 'bauen' && schritt().licht;
+  himmel.intensity = hell ? 0.3 : 0.62; lampen.forEach((l, i) => { l.intensity = (hell ? 0.25 : 1) * [0.9, 0.35][i]; });
+  stoffe[0].opacity = hell ? 0.18 : wahl && m === 'explosion' ? 0.1 : 0.28;
+  dinge.forEach((d) => {
+    const s = d.stoff, blass = m === 'explosion' && wahl && d.id !== wahl;
+    if (d.art === 'zacke') s.color.copy(basis); else s.color.set(d.art === 'kauf' ? art[d.id].farbe : kern);
+    s.emissive.set(0);
+    if (m === 'explosion' && wahl === d.id) { s.emissive.set(0x008537); s.emissiveIntensity = 0.35; }
+    if (test && d.id === 'pixel') { s.emissive.set(S().farbe === '#b3121d' ? 0xff2a1a : 0xffc36b); s.emissiveIntensity = 1; }
+    if (s.transparent !== !!blass) { s.transparent = !!blass; s.needsUpdate = true; }
+    s.opacity = blass ? 0.16 : 1; s.depthWrite = !blass;
   });
-  zeichne();
+  if (hell) lichtBild(0);
 }
+const farbeL = THREE ? new THREE.Color() : null;
+function lichtBild(t) {
+  const n = S().pixel, basis = new THREE.Color(farbeZ()), art = sicht.licht;
+  dinge.forEach((d) => {
+    if (d.art !== 'zacke') return;
+    let h = 1;
+    if (art === 'bunt') farbeL.setHSL(d.nr / n, 1, 0.5);
+    else if (art === 'regenbogen') farbeL.setHSL((d.mitte.z / bau.masse.D + 0.5 + t / 9000) % 1, 1, 0.5);
+    else farbeL.set(0xffc36b);
+    if (art === 'funkeln') { const x = Math.sin(t / 420 + d.nr * 2.4) * Math.sin(t / 670 + d.nr * 5.1); h = 0.45 + 0.55 * Math.max(0, x); }
+    d.stoff.emissive.copy(farbeL).multiply(basis); d.stoff.emissiveIntensity = 0.95 * h * sicht.hell / 100;
+  });
+}
+// Bewegtes Licht zeichnet nur, solange der Bereich „Licht“ offen und die Seite sichtbar ist
+let lichtLauf = 0;
+function leuchten() {
+  cancelAnimationFrame(lichtLauf); lichtLauf = 0;
+  if (sicht.modus !== 'licht' || !gruppe) return;
+  if (ruhig() || !['regenbogen', 'funkeln'].includes(sicht.licht)) { lichtBild(1500); zeichne(); return; }
+  let zuletzt = 0;
+  const bild = (t) => { lichtLauf = requestAnimationFrame(bild); if (t - zuletzt < 33 || document.hidden || !$('ansicht').clientWidth) return; zuletzt = t; lichtBild(t); zeichne(); };
+  lichtLauf = requestAnimationFrame(bild);
+}
+
+// ---------- Explosionszeichnung: Nummern und Liste ----------
+function legende() {
+  $('legende').replaceChildren(...typen.map((t, i) => {
+    const l = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), x = document.createElement('span'), k = document.createElement('small'), z = document.createElement('b');
+    b.type = 'button'; b.dataset.teil = t.id; b.setAttribute('aria-pressed', String(t.id === wahl));
+    n.className = 'nr'; n.textContent = i + 1; x.className = 't'; x.textContent = t.name;
+    k.textContent = t.art === 'kauf' ? 'Kaufteil' : 'gedruckt, ' + Stern.gedreht(t.netz, t.druck).groesse.map((v) => de(v, 0)).join(' × ') + ' mm'; x.append(k);
+    z.textContent = t.anzahl + ' ×'; b.append(n, x, z); b.addEventListener('click', () => waehle(t.id)); l.append(b); return l;
+  }));
+}
+function waehle(id, rollen) {
+  wahl = wahl === id ? '' : id;
+  document.querySelectorAll('[data-teil]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.teil === wahl)));
+  if (rollen && wahl) { const b = $('legende').querySelector('[data-teil="' + wahl + '"]'); if (b) b.scrollIntoView({ block: 'nearest', behavior: ruhig() ? 'auto' : 'smooth' }); }
+  faerben(); zeichne();
+}
+const gemerktesDing = {}, punktV = THREE ? new THREE.Vector3() : null;
+function nummern() {
+  const feld = $('nummern');
+  if (sicht.modus !== 'explosion' || !dinge.length) return;
+  const B = feld.clientWidth, H = feld.clientHeight; if (!B) return;
+  // je Teil das Stück mit Nummer versehen, das am weitesten außen und vorn liegt; gewechselt wird nur, wenn ein anderes klar besser ist
+  const orte = typen.map((t, i) => {
+    let best = null, alt = null;
+    dinge.forEach((d) => {
+      if (d.id !== t.id) return;
+      punktV.copy(d.mitte).add(d.g.position); const nah = kamera.position.distanceTo(punktV); punktV.project(kamera);
+      const x = (punktV.x + 1) / 2 * B, y = (1 - punktV.y) / 2 * H, wert = Math.abs(x - B / 2) / B - nah / 2500 + (y > 12 && y < H - 12 && x > 44 && x < B - 44 ? 0.3 : 0), p = { d, x, y, wert };
+      if (!best || wert > best.wert) best = p; if (gemerktesDing[t.id] === d) alt = p;
+    });
+    if (alt && alt.wert > best.wert - 0.08) best = alt;
+    gemerktesDing[t.id] = best.d; return { t, i, x: best.x, y: best.y };
+  });
+  // links und rechts gleichmäßig verteilen, dann nach unten auseinanderschieben
+  const halb = Math.ceil(orte.length / 2), nachX = orte.slice().sort((a, b) => a.x - b.x), abstand = Math.min(34, (H - 8) / halb);
+  [nachX.slice(0, halb), nachX.slice(halb)].forEach((l, seite) => {
+    l.sort((a, b) => a.y - b.y); let y = 0;
+    l.forEach((o) => { y = o.py = Math.max(y + abstand, o.y, abstand / 2 + 2); o.px = seite ? B - 22 : 22; });
+    let u = H + abstand / 2 - 2; for (let i = l.length - 1; i >= 0; i--) { u = l[i].py = Math.min(l[i].py, u - abstand); }
+  });
+  let svg = feld.querySelector('svg');
+  if (!svg || feld.childElementCount !== typen.length + 1) {
+    feld.replaceChildren(); svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); feld.append(svg);
+    typen.forEach((t, i) => { const b = document.createElement('button'), n = document.createElement('span'); b.type = 'button'; b.addEventListener('click', () => waehle(b.dataset.teil, true)); n.className = 'nr'; n.textContent = i + 1; b.append(n); feld.append(b); });
+  }
+  svg.innerHTML = orte.map((o) => { const f = o.t.id === wahl || !wahl; return `<g opacity="${f ? 1 : 0.25}"><line x1="${o.px.toFixed(1)}" y1="${o.py.toFixed(1)}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}"/><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="2.5"/></g>`; }).join('');
+  const k = feld.querySelectorAll('button');
+  orte.forEach((o) => { const b = k[o.i]; b.dataset.teil = o.t.id; b.setAttribute('aria-pressed', String(o.t.id === wahl)); b.setAttribute('aria-label', (o.i + 1) + ': ' + o.t.name); b.style.transform = `translate(${o.px}px,${o.py}px)`; });
+}
+// Antippen im Bild
+function antippen(e) {
+  if (sicht.modus !== 'explosion' || !dinge.length) return;
+  const c = $('ansicht').getBoundingClientRect(), s = new THREE.Raycaster();
+  s.setFromCamera(new THREE.Vector2((e.clientX - c.left) / c.width * 2 - 1, 1 - (e.clientY - c.top) / c.height * 2), kamera);
+  const t = s.intersectObjects(dinge.filter((d) => d.g.visible).map((d) => d.k)).find((x) => !schnitt || x.point.y > 0);
+  if (t) waehle(t.object.userData.id, true); else if (wahl) waehle(wahl);
+}
+
+// ---------- Bauanleitung ----------
+const schritte = () => Anleitung.SCHRITTE[zustand.stern];
+const schrittNr = () => Math.min(schritte().length - 1, Math.max(0, sicht.schritt[zustand.stern] | 0));
+const schritt = () => schritte()[schrittNr()];
+function trifft(d, wer) { const m = wer.match(/^(\w+?)(?::([uo])|#(\d+))?$/); return d.id === m[1] && (!m[2] || d.oben === (m[2] === 'o')) && (!m[3] || d.i === +m[3]); }
+const einer = (d, l) => (l || []).some((w) => trifft(d, w));
+function schrittText() {
+  const n = schrittNr(), l = schritte(), s = l[n];
+  $('sNr').textContent = 'Schritt ' + (n + 1) + ' von ' + l.length; $('sBalken').style.width = (n + 1) / l.length * 100 + '%'; $('sTitel').textContent = s.t;
+  $('sText').replaceChildren(...s.x.map((t) => { const p = document.createElement('li'); p.textContent = t; return p; }));
+  $('sBild').innerHTML = s.plan ? Anleitung.plan(s.plan) : ''; $('sBild').hidden = !s.plan;
+  $('bZurueck').disabled = n === 0; $('bWeiter').textContent = n === l.length - 1 ? 'Fertig' : 'Weiter'; $('bNochmal').hidden = !s.neu.length;
+}
+function schrittZeigen(mitBewegung) {
+  const l = schritte(), n = schrittNr(), s = l[n], da = new Set();
+  if (!s.allein) for (let i = 0; i < n; i++) if (!l[i].allein) dinge.forEach((d) => { if (einer(d, l[i].neu)) da.add(d); });
+  const deckelZu = s.sicht === 'alles' && (s.neu.includes('oben') || s.neu.includes('deckel')), neu = [];
+  dinge.forEach((d) => {
+    const jetzt = einer(d, s.neu), alt = da.has(d) && (s.sicht === 'alles' || d.oben === (s.sicht === 'o'));
+    d.g.visible = (jetzt || alt || einer(d, s.zeig)) && !einer(d, s.ohne); d.g.position.set(0, 0, 0);
+    if (jetzt && !einer(d, s.still)) { d.start = deckelZu && d.oben && !/^schraube/.test(d.id) ? [0, 0, 95] : Anleitung.woher(zustand.stern, d.id, d.n, d.oben); d.zug = deckelZu && !/^schraube/.test(d.id) ? 0 : neu.length + 1; neu.push(d); }
+  });
+  const hin = $('hinweis3d'); hin.hidden = !s.leer; hin.classList.toggle('unten', !!s.leer && dinge.some((d) => d.g.visible)); if (s.leer) hin.textContent = s.leer;
+  faerben(); leuchten();
+  const naheDinge = s.nah ? dinge.filter((d) => s.nah.includes(d.id)) : null;
+  einpassen(s.blick || { u: 'oben', o: 'unten', alles: 'seite' }[s.sicht], 0, naheDinge);
+  const viele = Math.max(1, neu.length), dauer = Math.min(2600, 800 + viele * 90), stueck = Math.min(0.75, 800 / dauer);
+  const setze = (q) => neu.forEach((d) => { const ab = (1 - stueck) * (d.zug / (viele + 1)), f = 1 - weich((q - ab) / stueck); d.g.position.set(d.start[0] * f, d.start[1] * f, d.start[2] * f); });
+  if (mitBewegung && neu.length) { setze(0); bewege(dauer, setze); } else zeichne();
+}
+function geheZu(n) { const l = schritte(); if (n < 0 || n >= l.length) return; sicht.schritt[zustand.stern] = n; schrittText(); schrittZeigen(true); document.querySelector('.tafel').scrollTop = 0; merken(); }
 
 let warte = 0, ansichtNeu = false;
 function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 160); merken(); }
-function gleich(mitAnsicht) { clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht; Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } }); }
+function gleich(mitAnsicht) { clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht; Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; aufbauen(true); } }); }
 
-function ansichtSetzen(vonUnten) {
-  if (!kamera) return;
-  const r = zustand['d_' + zustand.stern] / 2 * (1 + sicht.weit / 100 * 0.84), hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
-  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.0;
-  kamera.position.set(0.42 * d, -0.84 * d, (vonUnten === true ? -0.5 : 0.34) * d); steuerung.target.set(0, 0, 0); steuerung.update(); zeichne();
+const BLICK = { seite: [0.42, -0.84, 0.34], oben: [0.3, -0.62, 0.95], unten: [0.3, -0.62, -0.95], schraeg: [0.55, -0.9, 0.42], tief: [0.42, -0.84, -0.4] };
+// Kamera so stellen, dass alle sichtbaren Dinge (oder nur die genannten) gerade hineinpassen
+function einpassen(blick, anteil, nur) {
+  if (!kamera || !dinge.length) return;
+  const w = (anteil || 0) * bau.masse.D * 0.42, kiste = new THREE.Box3(), kugeln = [];
+  (nur || dinge.filter((d) => d.g.visible)).forEach((d) => { const v = Anleitung.weg(zustand.stern, d.id, d.n, d.oben), m = d.mitte.clone().add(new THREE.Vector3(v[0] * w, v[1] * w, v[2] * w)); kugeln.push([m, d.r * (d.art === 'zacke' ? 0.8 : 1.02)]); kiste.expandByPoint(m.clone().addScalar(d.r)); kiste.expandByPoint(m.clone().addScalar(-d.r)); });
+  if (!kugeln.length) return;
+  // Abstand so, dass jede Kugel links/rechts und oben/unten ins Bild passt; in der Explosionszeichnung bleibt am Rand Platz für die Nummern
+  const mitte = kiste.getCenter(new THREE.Vector3()), b = new THREE.Vector3().fromArray(BLICK[blick] || BLICK.seite).normalize();
+  const rechts = new THREE.Vector3(0, 0, 1).cross(b).normalize(), auf = b.clone().cross(rechts), B = $('ansicht').clientWidth || 1;
+  const th = Math.tan(kamera.fov * Math.PI / 360), tq = th * kamera.aspect * (sicht.modus === 'explosion' ? Math.max(0.6, 1 - 84 / B) : 1), v = new THREE.Vector3(); let d = 0;
+  kugeln.forEach(([m, r]) => { v.copy(m).sub(mitte); const vorn = v.dot(b); d = Math.max(d, vorn + (Math.abs(v.dot(rechts)) + r) / tq, vorn + (Math.abs(v.dot(auf)) + r) / th); });
+  kamera.position.copy(mitte).addScaledVector(b, d); steuerung.target.copy(mitte); steuerung.update();
 }
-function zeichne() { if (renderer) renderer.render(szene, kamera); }
+function ansichtSetzen(vonUnten) { if (sicht.modus === 'bauen' && vonUnten !== true) schrittZeigen(false); else { einpassen(vonUnten === true ? 'tief' : 'seite', sicht.modus === 'explosion' ? sicht.weit / 100 : 0); zeichne(); } }
+function zeichne() { if (!renderer) return; renderer.render(szene, kamera); nummern(); }
 function groesse() { const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight; if (!b || !h) return; renderer.setSize(b, h, false); Bedienung.mitziehen(kamera, steuerung.target, b / h); zeichne(); }
 function dreiD() {
   try { renderer = new THREE.WebGLRenderer({ canvas: $('ansicht'), antialias: true, alpha: true }); } catch (e) { renderer = null; }
@@ -1050,6 +1401,8 @@ function dreiD() {
   himmel = new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.62); szene.add(himmel);
   [[0xffffff, 260, -300, 420], [0xfff0d8, -260, 200, 60]].forEach((l) => { const x = new THREE.DirectionalLight(l[0], 1); x.position.set(l[1], l[2], l[3]); szene.add(x); lampen.push(x); });
   steuerung = new THREE.OrbitControls(kamera, renderer.domElement); steuerung.addEventListener('change', zeichne);
+  let druck = null; renderer.domElement.addEventListener('pointerdown', (e) => { druck = e.isPrimary ? [e.clientX, e.clientY] : null; });
+  renderer.domElement.addEventListener('pointerup', (e) => { if (druck && Math.hypot(e.clientX - druck[0], e.clientY - druck[1]) < 7) antippen(e); druck = null; });
   renderer.domElement.addEventListener('webglcontextrestored', zeichne); window.addEventListener('resize', groesse);
   if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
   return true;
@@ -1081,7 +1434,7 @@ function start(altDaten) {
   const alt = (altDaten && altDaten.z) ? altDaten : gemerkt();
   if (alt && alt.z) for (const k in alt.z) if (k in zustand && typeof alt.z[k] === typeof zustand[k]) zustand[k] = alt.z[k];
   if (!Stern.STERNE[zustand.stern]) zustand.stern = 'zwoelf';
-  if (alt && alt.v) Object.assign(sicht, alt.v);
+  if (alt && alt.v) { Object.assign(sicht, alt.v); if (sicht.licht === 'aus') sicht.licht = 'bunt'; if (!sicht.schritt) sicht.schritt = {}; if (!alt.v.modus) sicht.weit = 70; }
   zeigeWerte();
   const hat3d = dreiD();
   if (hat3d) { groesse(); ansichtSetzen(); }
@@ -1089,15 +1442,20 @@ function start(altDaten) {
   $('durchmesser').addEventListener('change', () => ansichtSetzen());
   FELDER.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
   const knopf = (attr, tun) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => { tun(b.dataset[attr]); zeigeWerte(); merken(); }));
-  knopf('stern', (w) => { zustand.stern = w; gleich(true); });
-  knopf('licht', (w) => { sicht.licht = w; faerben(); });
-  knopf('farbe', (w) => { sicht.farben[zustand.stern] = w; faerben(); });
+  knopf('stern', (w) => { if (zustand.stern === w) return; zustand.stern = w; wahl = ''; $('hinweis3d').hidden = true; gleich(true); });
+  knopf('modus', (w) => { Bedienung.erledigen(); sicht.modus = w; wahl = ''; $('hinweis3d').hidden = hat3d; if (!bau) return; legende(); schrittText(); Bedienung.nachMalen(() => { groesse(); aufbauen(true); }); });
+  knopf('licht', (w) => { sicht.licht = w; faerben(); leuchten(); });
+  knopf('farbe', (w) => { sicht.farben[zustand.stern] = w; faerben(); zeichne(); });
   knopf('was', (w) => { sicht.was = w; if (bau) hinweise(); });
   knopf('bett', (w) => { sicht.bett = w; if (bau) hinweise(); });
-  $('weit').addEventListener('input', () => { sicht.weit = parseFloat($('weit').value); $('oWeit').textContent = sicht.weit + ' %'; ziehen(); });
+  $('weit').addEventListener('input', () => { sicht.weit = parseFloat($('weit').value); $('oWeit').textContent = sicht.weit + ' %'; if (bau) { laeuft = null; ziehen(sicht.weit / 100); zeichne(); } });
+  $('hell').addEventListener('input', () => { sicht.hell = parseFloat($('hell').value); $('oHell').textContent = sicht.hell + ' %'; faerben(); leuchten(); merken(); });
+  $('bZurueck').addEventListener('click', () => geheZu(schrittNr() - 1)); $('bNochmal').addEventListener('click', () => schrittZeigen(true));
+  $('bWeiter').addEventListener('click', () => { if (schrittNr() < schritte().length - 1) geheZu(schrittNr() + 1); else { sicht.schritt[zustand.stern] = 0; sicht.modus = 'licht'; zeigeWerte(); aufbauen(true); merken(); } });
+  $('bSchnitt').addEventListener('click', () => { schnitt = !schnitt; if (renderer) renderer.clippingPlanes = schnitt ? [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)] : []; zeigeWerte(); zeichne(); });
   $('weit').addEventListener('change', () => { merken(); ansichtSetzen(); });
   $('b3mf').addEventListener('click', () => sichern('3mf')); $('bStl').addEventListener('click', () => sichern('stl'));
-  $('bAnsicht').addEventListener('click', () => { sicht.weit = 0; zeigeWerte(); ziehen(); ansichtSetzen(); }); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
+  $('bAnsicht').addEventListener('click', () => { schnitt = false; if (renderer) renderer.clippingPlanes = []; zeigeWerte(); ansichtSetzen(); }); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
 
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ z: zustand, v: sicht }));
   if (window.claude && window.claude.use) {
@@ -1115,7 +1473,7 @@ function start(altDaten) {
     hin.hidden = hat3d;
     if (!hat3d) hin.textContent = 'Die 3D-Vorschau lässt sich auf diesem Gerät nicht starten. Die Maße und die Ausgabe funktionieren trotzdem.';
     baue();
-    if (hat3d) ansichtSetzen();
+    if (hat3d) aufbauen(true);
   }).catch((e) => {
     console.error(e);
     hin.hidden = false; hin.textContent = 'Der Geometriekern konnte nicht geladen werden. Lade die Seite neu. Beim allerersten Aufruf braucht der NUC dafür Internet.';
