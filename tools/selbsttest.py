@@ -882,6 +882,24 @@ ia = s.info_lesen(am); assert ia["titel"] == "Axolotl Magnet" and ia["bonus"]["d
 assert os.listdir(os.path.join(pgm, "MMMini Jackalopes", "Daten")) == ["MMMini_Jackalopes_v01.zip"]
 s.gdr_datei_laden = lambda fid, o: (_ for _ in ()).throw(SystemExit("nicht nochmal laden"))
 s.bonus_aufbauen()
+def _drive(url, m):
+    s.claude_api("drive_datei", {"url": url, "plattform": "Matmire Makes", "modell": m})
+    [t.join(10) for t in s.threading.enumerate() if t.name == "claude-drive"]
+def _gdr2(fid, ordner):
+    if fid == "KAPUTT00001": raise ValueError("gesperrt")
+    n = {"DATEI000001": "MMM_Otter_v01.zip", "DATEI000002": "boese.exe"}[fid]; open(os.path.join(ordner, n), "wb").write(b"z"); return n
+s.gdr_datei_laden = _gdr2
+_pb, _pa = s.patreon_beitraege, s.patreon_anreichern
+s.patreon_beitraege = lambda k: [{"titel": "Early Release: Otter!!", "url": "https://www.patreon.com/o"}]
+s.patreon_anreichern = lambda o, b: s.info_setzen(o, url=b["url"]) or 1
+_drive("https://drive.google.com/uc?export=download&id=DATEI000001", "Otter")
+ot = os.path.join(pgm, "Otter")
+assert os.listdir(os.path.join(ot, "Daten")) == ["MMM_Otter_v01.zip"] and s.info_lesen(ot)["url"] == "https://www.patreon.com/o"
+_drive("https://drive.google.com/file/d/DATEI000002/view", "Boese"); _drive("https://drive.google.com/uc?id=KAPUTT00001", "Kaputt")
+assert not os.path.exists(os.path.join(pgm, "Boese")) and not os.path.exists(os.path.join(pgm, "Kaputt"))
+try: _drive("https://example.com/uc?id=DATEI000001", "Fremd"); raise SystemExit("fremder Link angenommen")
+except ValueError: pass
+s.patreon_beitraege, s.patreon_anreichern = _pb, _pa
 s.AUFTRAEGE["kb1"] = {"id": "kb1", "status": "läuft"}
 s.seite_import_auftrag("kb1", ('<html><head><title>Christmas Star | Printables.com</title><meta property="og:title" content="Christmas Star">'
     '<link rel="canonical" href="https://www.printables.com/model/334569-christmas-star"></head><body>' + "x" * 600 + '</body></html>').encode())

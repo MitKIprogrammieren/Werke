@@ -6116,6 +6116,57 @@ def claude_nas_kopieren(quelle, p, m):
     return {"ok": True, "text": f"{f} nach {p}/{m}/Daten kopiert (Original bleibt auf der NAS)."}
 
 
+GDR_DATEI_LINK = re.compile(r"https://(?:drive|docs|drive\.usercontent)\.google\.com/(?:file/d/|(?:uc|open|download)\?(?:[^#\s]*&)?id=)([\w-]{10,80})(?![\w-])")
+
+
+def claude_drive_datei(url, p, m):
+    """Einzelne, per Link geteilte Google-Drive-Datei in ein Modell laden; fehlt das Modell, wird es angelegt."""
+    t = GDR_DATEI_LINK.match(url.strip())
+    if not t:
+        raise ValueError("kein Link zu einer Google-Drive-Datei")
+    if not str(p).strip() or not str(m).strip():
+        raise ValueError("Plattform und Modell angeben")
+    if not os.path.isdir(pfad(p)):
+        raise ValueError(f"Sammlung {p} gibt es nicht")
+    o = pfad(p, m)
+
+    def lauf():
+        neu = not os.path.isdir(o)
+        d = os.path.join(o, "Daten")
+        try:
+            os.makedirs(d, exist_ok=True)
+            vorher = {x["name"] for x in dateien(d)}
+            n = gdr_datei_laden(t.group(1), d)
+            dazu = [x["name"] for x in dateien(d) if x["name"] not in vorher and not x["name"].startswith(".")]
+            if any(not x.lower().endswith(DBX_ENDUNGEN + ORDNER_BILDER) for x in dazu):
+                for x in dazu:
+                    os.remove(os.path.join(d, x))
+                raise ValueError(f"{n} ist keine Modelldatei")
+            werte = {"platzhalter": None}
+            if neu:
+                werte.update(titel=str(m).strip(), autor=p, quelle="Google Drive")
+            info_setzen(o, **werte)
+            print(f"Drive-Datei: {n} → {p}/{m}" + ("" if dazu else " (lag schon da)"), flush=True)
+        except Exception as e:
+            for x in os.listdir(d) if os.path.isdir(d) else []:
+                if x.startswith(".gdr-"):
+                    os.remove(os.path.join(d, x))
+            if neu and os.path.isdir(d) and not os.listdir(d):
+                shutil.rmtree(o)
+            print(f"Drive-Datei: {p}/{m} – Fehler: {gdr_fehler(e) if isinstance(e, urllib.error.URLError) else e}", flush=True)
+            return
+        if p in PATREON_KAMPAGNE and not any(x["name"].startswith(("0web_", "eigen_")) for x in dateien(os.path.join(o, "Bilder"))):
+            try:
+                b = patreon_treffer(m, patreon_beitraege(PATREON_KAMPAGNE[p]))
+                print(f"Drive-Datei: {p}/{m} – " + (f"{patreon_anreichern(o, b)} Fotos von Patreon ({b['titel']})" if b else "kein Patreon-Beitrag gefunden"), flush=True)
+            except Exception as e:
+                print(f"Drive-Datei: {p}/{m} – Patreon: {e}", flush=True)
+        BAUM_ZWISCHEN["veraltet"] = True
+
+    threading.Thread(target=lauf, daemon=True, name="claude-drive").start()
+    return {"ok": True, "text": "Lädt im Hintergrund – Ergebnis im Protokoll (Suche: Drive-Datei)."}
+
+
 def claude_aktion(a):
     if a == "nas_einlesen":
         with SUCH_SPERRE:
@@ -6168,6 +6219,8 @@ def claude_api(w, a):
         shutil.move(f, os.path.join(pk, os.path.basename(f)))
         BAUM_ZWISCHEN["veraltet"] = True
         return {"ok": True, "papierkorb": os.path.basename(pk)}
+    if w == "drive_datei":  # eine einzelne Google-Drive-Datei in ein (auch neues) Modell laden
+        return claude_drive_datei(str(a.get("url") or ""), a.get("plattform", ""), a.get("modell", ""))
     if w == "zusammenlegen":
         return modell_zusammenlegen(a.get("von_plattform", ""), a.get("von_modell", ""), a.get("ziel_plattform", ""),
                                     a.get("ziel_modell", ""), a.get("neu_plattform") or None, a.get("neu_modell") or None)
