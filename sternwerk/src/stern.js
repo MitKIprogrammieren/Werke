@@ -12,7 +12,7 @@
     zwanzig: { name: '20 Zacken', titel: 'Stern mit 20 Zacken', normal: 250.69, min: 220, max: 400, kante: 60, kanteMin: 58, farbe: '#f3ecd9', pixel: 20 },
     rot: { name: '25 Zacken', titel: 'Stern mit 25 Zacken', normal: 250.57, min: 230, max: 400, kante: 40, kanteMin: 40, farbe: '#f3ecd9', pixel: 25 }
   };
-  var STANDARD = { stern: 'zwoelf', d_zwoelf: 250, d_zwanzig: 250, d_rot: 250, spitz: 100, led: 12.2, magnetD: 4, magnetH: 2, spielM: 0.1, spielZ: 0.15, krone: 0 }; // krone 1: Kabeltülle des 25ers leuchtet mit
+  var STANDARD = { stern: 'zwoelf', d_zwoelf: 250, d_zwanzig: 250, d_rot: 250, spitz: 100, led: 12.2, magnetD: 4, magnetH: 2, spielM: 0.1, spielZ: 0.15, wand_zwoelf: 0.8, wand_zwanzig: 1, wand_rot: 1, krone: 0 }; // krone 1: Kabeltülle des 25ers leuchtet mit
 
   function fehler(t) { var e = new Error(t); e.stern = true; return e; }
 
@@ -136,6 +136,9 @@
     return m;
   }
 
+  // Wandstärke der Zacken, 0,8 bis 1,2 mm. Bis 1 mm bleibt der Kern gleich, darüber rückt der Steckkragen etwas nach innen.
+  function dicke(z) { return Math.min(1.2, Math.max(0.8, +z['wand_' + z.stern] || 1)); }
+
   // ---------- Stern mit 12 Zacken ----------
   function zwoelf(T, z, m) {
     var wand = 3, haut = 0.6, led = z.led, web = 2, rin = m.rin, rf = m.rf, c = 1 / W5, s = 2 / W5, teile = [];
@@ -194,7 +197,7 @@
     teile.push({ id: 'traeger', name: 'ESP-Träger', k: tr2, anzahl: 1, art: 'kern', druck: schieb(0, 0, 1.6), orte: [schieb(0, 0, 0)], farbe: 'kern' });
 
     // Zacke mit Magnetring
-    var L = m.L, g = z.spielZ, mh0 = 1.5, mm = (W5 - 1) / 2, rb0 = rf - g, rb = rf + mm * mh0 - g, rt = 1.6, k = (rb - rt) / (L - mh0), dw = 0.8;
+    var L = m.L, g = z.spielZ, mh0 = 1.5, mm = (W5 - 1) / 2, rb0 = rf - g, rb = rf + mm * mh0 - g, rt = 1.6, k = (rb - rt) / (L - mh0), dw = dicke(z);
     var wn = dw * Math.sqrt(1 + k * k), wm = dw * Math.sqrt(1 + mm * mm), ho2 = L - 6, f = function (r) { return neck(5, r); };
     var a5 = 1 / Math.cos(36 * GRAD), q = a5 * a5 * k * k, sb = a5 * k / Math.sqrt(1 + q), cb = 1 / Math.sqrt(1 + q), trr = rt / k / (1 / sb - 1) + 0.05, zc = L - trr, i, w;
     var huelle = [[0, -2], [trr * cb + (zc + trr * sb + 2) * sb / cb + 5, -2]];
@@ -237,7 +240,7 @@
   // ---------- Stern mit 20 Zacken ----------
   function zwanzig(T, z, m) {
     var wand = 2.4, kh = 3, fang = 0.38, ri = m.ri, rin = m.rin, rout = m.rout, zr = rout / W5, gap = Math.max(0.15, z.spielZ * 2), kz0 = (ri - gap - 1.4) / m.L,
-      cr = ri - Math.max(2.1, gap + Math.sqrt(1 + kz0 * kz0) + kz0 * 3 + 0.19), // bei breiten Zacken rückt der Kragen nach innen
+      cr = ri - Math.max(2.1, gap + Math.max(1, dicke(z)) * Math.sqrt(1 + kz0 * kz0) + kz0 * 3 + 0.19), // bei breiten Zacken rückt der Kragen nach innen
       led = (z.led) / 2, teile = [];
     var c1 = Math.sqrt((5 + 2 * W5) / 15), s1 = Math.sqrt(1 - c1 * c1), c2 = Math.sqrt((5 - 2 * W5) / 15), s2 = Math.sqrt(1 - c2 * c2);
     // Schraube so weit vom LED-Loch, dass M3×12 bei jeder Größe gleich tief greift
@@ -267,7 +270,7 @@
     teile.push({ id: 'deckel', name: 'Deckel', k: deckel, anzahl: 1, art: 'kern', druck: schieb(0, 0, -zr), orte: [schieb(0, 0, 0)], farbe: 'kern' });
 
     // Zacke; bei den fünf oberen ist eine Ecke für den Hals frei
-    var rb = ri - gap, P = pyramide(T, 3, rb, 1.4, m.L, 1), kr = P.k, wn = P.wn;
+    var rb = ri - gap, P = pyramide(T, 3, rb, 1.4, m.L, dicke(z)), kr = P.k, wn = P.wn;
     var inn = [T.kegel(runde(neck(3, rb - wn), 4), -0.01, runde(neck(3, rb - 8 * kr - wn), 0.8), 8), T.kegel(runde(neck(3, rb - 6 * kr - wn - 0.06), 0.8), 6, runde(neck(3, rb - kr * (m.L - 9) - wn), 0.6), m.L - 9), P.hohl[1]];
     var roh = T.plus([T.minus(P.koerper, inn)].concat(wulst(T, 3, rb, kr, wn, cr, 0.75)));
     var kerbe = function (x, y, d) { return T.setze(T.saeule(T.kreis(d / 2, 0, 0, 48), -30, 40), lage([x, y, 0], [x / rout, y / rout, rin / rout], [y || 1, -x, 0])); };
@@ -288,7 +291,7 @@
 
   // ---------- Roter Stern mit 25 Zacken ----------
   function rot(T, z, m) {
-    var wand = 2.4, kh = 3, fang = 0.38, h = m.halb, rin = m.rin, ri = m.ri, rt = m.rtri, s = Math.SQRT1_2, w = 1 / W3, st = 1.6, fuge = 2, pw = 1, led = z.led / 2, teile = [];
+    var wand = 2.4, kh = 3, fang = 0.38, h = m.halb, rin = m.rin, ri = m.ri, rt = m.rtri, s = Math.SQRT1_2, w = 1 / W3, st = 1.6, fuge = 2, pw = Math.max(1, dicke(z)), led = z.led / 2, teile = [];
     var qf = h - fuge, tf = ri - fuge, qk = (qf - 1.4) / m.L, tk = (tf - 1) / m.Lt;
     var qc = qf - pw * Math.sqrt(1 + qk * qk) - qk * kh - 0.2, tc = tf - pw * Math.sqrt(1 + tk * tk) - tk * kh - 0.35;
     // Deckelschraube so, dass M3×12 bei jeder Größe gleich tief greift
@@ -349,7 +352,7 @@
 
     // Zacken; die nach unten zeigen, haben ein Ablaufloch kurz vor der Spitze
     var zacke = function (n, rb, tip, L, sitz, lochD) {
-      var P = pyramide(T, n, rb, tip, L, pw), roh = T.minus(P.koerper, P.hohl), w0 = wulst(T, n, rb, P.k, P.wn, sitz, 0.7);
+      var P = pyramide(T, n, rb, tip, L, dicke(z)), roh = T.minus(P.koerper, P.hohl), w0 = wulst(T, n, rb, P.k, P.wn, sitz, 0.7);
       var bohr = T.setze(T.saeule(T.kreis(lochD / 2, 0, L - 10, 24), n === 4 ? -0.5 : -0.5, 10), n === 4 ? quer : [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]);
       return [T.plus([roh].concat(w0)), T.plus([T.minus(roh, bohr)].concat(w0))];
     };

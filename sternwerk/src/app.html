@@ -81,6 +81,8 @@
         <div class="innen" id="gGroesse" hidden>
           <div class="zeile" id="z_durchmesser"><label for="durchmesser">Durchmesser<small>Spitze bis Spitze</small></label><input type="range" id="durchmesser" min="210" max="400" step="5"></div>
           <div class="zeile" data-einheit="%" id="z_spitz"><label for="spitz">Zackenform<small>mehr = schlanker</small></label><input type="range" id="spitz" min="80" max="130" step="5"></div>
+          <div class="zeile" id="z_wand"><label for="wand">Wandstärke<small>der Zacken</small></label><input type="range" id="wand" min="0.8" max="1.2" step="0.1"></div>
+          <p class="klein" id="tWand"></p>
           <p class="klein" id="tGroesse"></p>
           <p class="klein" id="tGleich"></p>
         </div>
@@ -187,7 +189,8 @@ function zeigeWerte() {
   zeigen('stern', z.stern); zeigen('licht', sicht.licht); zeigen('farbe', farbeZ()); zeigen('was', sicht.was); zeigen('bett', sicht.bett); zeigen('fuer', sicht.fuer); zeigen('krone', String(z.krone));
   $('kroneL').hidden = $('kroneM').hidden = z.stern !== 'rot'; $('bSpitze').hidden = !krone();
   $('tKrone').textContent = krone() ? 'Zwei 8-mm-LEDs im Deckel leuchten von unten in die Spitze. Rund um ihre Löcher musst du mit Silikon abdichten. Drinnen oder unter einem Dach ist das unkritisch, frei im Regen besser auf „Aus“.' : 'Der Deckel bleibt ohne Zusatzlöcher. Das ist im Regen die sicherere Wahl.';
-  r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern];
+  r.min = S().min; r.max = S().max; r.value = z['d_' + z.stern]; $('wand').value = z['wand_' + z.stern];
+  $('tWand').textContent = z['wand_' + z.stern] <= 1 ? 'Dünner lässt mehr Licht durch, dicker ist stabiler. Im Slicer 2 Wände.' : z.stern === 'zwoelf' ? 'Dicker ist stabiler, lässt aber weniger Licht durch. Im Slicer 3 Wände.' : 'Dicker ist stabiler, lässt aber weniger Licht durch. Im Slicer 3 Wände. Über 1 mm ändert sich der Kern mit: Kern und Zacken mit derselben Einstellung drucken.';
   FELDER.forEach((k) => { $(k).value = z[k]; });
   $('weit').value = sicht.weit; $('oWeit').textContent = sicht.weit + ' %'; $('hell').value = sicht.hell; $('oHell').textContent = sicht.hell + ' %';
   document.querySelector('.app').dataset.bereich = sicht.modus; zeigen('modus', sicht.modus); $('bSchnitt').setAttribute('aria-pressed', String(schnitt));
@@ -227,13 +230,13 @@ const suche = (t) => ['Suche Amazon', 'https://www.amazon.de/s?k=' + encodeURICo
 const BEDARF = {
   zwoelf: [['pixel', 12], ['magnet', 120], ['senk', 5], ['usb', 1], ['esp', 1], ['sicherung', 1], ['netzteil', 1], ['usbkabel', 1], ['schrumpf', 1], ['schrumpfbreit', 1], ['kleber', 1], ['binder', 1], ['schnur', 1], ['haken', 1]],
   zwanzig: [['pixel', 20], ['m3x12', 5], ['usb', 1], ['esp', 1], ['sicherung', 1], ['netzteil', 1], ['usbkabel', 1], ['schrumpf', 1], ['schrumpfbreit', 1], ['binder', 1], ['schnur', 1], ['haken', 1]],
-  rot: [['pixel', 25], ['einbau', 1], ['stecker', 1], ['kabel', 2], ['m3x12', 6], ['dose', 1], ['gland', 1], ['usb', 1], ['esp', 1], ['sicherung', 1], ['netzteil', 1], ['usbkabel', 1], ['klemme', 1], ['schrumpf', 1], ['silikon', 1], ['binder', 4], ['etikett', 2], ['haken', 1]]
+  rot: [['pixel', 25], ['einbau', 1], ['stecker', 1], ['kabel', 2], ['m3x12', 6], ['dose', 1], ['einbauDose', 1], ['steckerDose', 1], ['usb', 1], ['esp', 1], ['sicherung', 1], ['netzteil', 1], ['usbkabel', 1], ['klemme', 1], ['schrumpf', 1], ['silikon', 1], ['binder', 4], ['etikett', 2], ['haken', 1]]
 };
 const EINMAL = ['schrumpf', 'schrumpfbreit', 'kleber', 'silikon', 'schnur', 'binder']; // eine Packung reicht für alles
 // Wo gekauft wird, in dieser Reihenfolge
 const LAEDEN = [
-  ['Conrad', ['einbau', 'stecker', 'sicherung', 'gland', 'kondi', 'netzteil']],
-  ['Amazon', ['pixel', 'ledSpitze', 'magnet', 'kabel', 'dose', 'usbkabel', 'schrumpf', 'schrumpfbreit', 'litze']],
+  ['Conrad', ['einbau', 'stecker', 'steckerDose', 'einbauDose', 'ledSpitze', 'sicherung', 'netzteil']],
+  ['Amazon', ['pixel', 'magnet', 'kabel', 'dose', 'usbkabel', 'schrumpf', 'schrumpfbreit', 'litze']],
   ['Baumarkt', ['m3x12', 'senk', 'silikon', 'kleber', 'binder', 'schnur', 'haken', 'klemme', 'etikett']],
   ['Hast du vermutlich schon', ['usb', 'esp']]
 ];
@@ -243,15 +246,14 @@ function ware(id, n) {
   return {
     pixel: { t: 'LED-Pixelkette 12 mm, 5 V, WS2811', m: Math.ceil(n / 50) + ' × 50 Stück', k: 'Gebraucht werden ' + n + ' Pixel. Unbedingt 5 V nehmen, nicht 12 V.', l: [['Amazon', 'https://www.amazon.de/dp/B07DLVWPM9']] },
     magnet: { t: 'Neodym-Scheibenmagnete ' + mm + ' mm', m: n + ' Stück', k: vier ? 'Bei Amazon ' + pack(100) + ', bei supermagnete ' + pack(20) + '.' : 'Größe wie unter „Magnete“ eingestellt.', l: vier ? [['Amazon', 'https://www.amazon.de/dp/B07W13RKJS'], ['supermagnete S-04-02-N', 'https://www.supermagnete.de/scheibenmagnete-neodym/scheibenmagnet-4mm-2mm_S-04-02-N']] : [suche('Neodym Scheibenmagnet ' + mm.replace(' × ', 'x') + ' mm')] },
-    ledSpitze: { t: 'LED PL9823-F8, 8 mm, matt, 5 V', m: n + ' ×', k: 'Für die Spitze, mit eingebautem Steuerchip. Am besten zwei als Reserve dazu.', l: [['Amazon, 10 Stück', 'https://www.amazon.de/dp/B00L9I078W'], ['BerryBase PL9823-F8', 'https://www.berrybase.de/digitale-pl9823-8mm-led-bgl.-ws2812-diffus']] },
-    kondi: { t: 'Keramikkondensator 100 nF', m: n + ' ×', k: 'Je einer an Plus und Minus der 8-mm-LEDs. Mindestmenge 30 Stück, kosten nur Cent.', l: [['Conrad 1589524', 'https://www.conrad.de/de/p/tru-components-tc-k100nf5-keramik-kondensator-tht-100-nf-50-v-20-1-st-1589524.html']] },
+    ledSpitze: { t: 'LED 8 mm mit Steuerchip, 5 V', m: n + ' ×', k: 'Thomsen LED-8-RGB-SK (SK6812) für die Spitze. Am besten zwei als Reserve dazu.', l: [['Conrad 1575768', 'https://www.conrad.de/de/p/thomsen-led-8-rgb-sk-led-rgb-rgb-rund-8-mm-20-ma-6-v-1575768.html']] },
     litze: { t: 'Dünne Litze 0,14 mm²', m: '1 Set', k: 'Von Pixel 25 zu den 8-mm-LEDs, am besten drei Farben', l: [suche('Litze 0,14 mm² Set')] },
     senk: { t: 'Senkschrauben M3 × 6', m: n + ' Stück', k: 'Senkkopf, Stahl', l: [suche('Senkkopfschrauben M3x6')] },
     m3x12: { t: 'Zylinderkopfschrauben M3 × 12', m: n + ' Stück', k: z.stern === 'rot' || sicht.fuer === 'alle' ? 'Für draußen Edelstahl A2 oder A4' : 'Innensechskant', l: [suche('Zylinderkopfschrauben M3x12 Edelstahl')] },
     usb: { t: 'USB-C-Einbaubuchse, 2 Adern', m: n + ' ×', k: 'Zum Einschnappen, Ausschnitt etwa 12,3 × 5,6 mm. Hast du schon da, bitte nachzählen.', l: [suche('USB-C Einbaubuchse 2 Draht 3A Snap-in')] },
     esp: { t: 'ESP8266-Board D1 mini', m: n + ' ×', k: 'Hast du schon da, bitte nachzählen.', l: [suche('D1 mini ESP8266 USB-C')] },
     sicherung: { t: 'Rückstellende Sicherung 1,1 A', m: n + ' ×', k: 'Bourns MF-R110, bedrahtet, mindestens 3 Stück. Kommt in die Plusleitung.', l: [['Conrad 2996431', 'https://www.conrad.de/de/p/bourns-mf-r110-ptc-sicherung-strom-i-h-1-1-a-30-v-1-st-2996431.html']] },
-    netzteil: { t: 'USB-Netzteil 5 V, 1 A', m: n + ' ×', k: 'Mit USB-A-Ausgang, nur für innen. Kein stärkeres nehmen.', l: [['Conrad 3593940', 'https://www.conrad.de/de/p/voltcraft-uc-5w01-usb-ladegeraet-5-w-1x-usb-a-weiss-innenbereich-3593940.html']] },
+    netzteil: { t: 'USB-Netzteil 5 V, 1 A', m: n + ' ×', k: 'Mit USB-A-Ausgang, nur für innen. Ein stärkeres nur mit eingelöteter Sicherung.', l: [['Conrad 3593940', 'https://www.conrad.de/de/p/voltcraft-uc-5w01-usb-ladegeraet-5-w-1x-usb-a-weiss-innenbereich-3593940.html']] },
     usbkabel: { t: 'Kabel USB-A auf USB-C', m: n + ' ×', k: 'Nicht C auf C, das liefert an der Einbaubuchse eventuell keinen Strom.', l: [suche('USB-A auf USB-C Kabel 2m')] },
     schrumpf: { t: 'Schrumpfschlauch mit Kleber, 3 mm', m: '1 Set', k: 'Für jede Lötstelle und jedes Aderende', l: [suche('Schrumpfschlauch mit Kleber 3:1 3mm')] },
     schrumpfbreit: { t: 'Breiter Schrumpfschlauch für den ESP', m: '1 Set', k: 'Muss über das 26 mm breite Board passen. Isolierband geht auch.', l: [suche('Schrumpfschlauch 30mm transparent')] },
@@ -261,17 +263,18 @@ function ware(id, n) {
     schnur: { t: 'Schnur zum Aufhängen, höchstens 2 mm', m: '2 m', k: 'Muss durch das 2,4-mm-Loch passen und mindestens 5 kg tragen.', l: [suche('Polyester Schnur 2mm geflochten')] },
     haken: { t: 'Schraubhaken', m: n + ' ×', k: 'Mindestens 5 kg, passend zu Decke oder Balken', l: [] },
     einbau: { t: 'Einbaustecker SP13, 3 Stifte', m: n + ' ×', k: 'Weipu SP1312/P3, kommt in den Stern', l: [['Conrad 736125', 'https://www.conrad.de/de/p/weipu-sp1312-p-3-rundstecker-stecker-einbau-gesamtpolzahl-3-serie-rundsteckverbinder-sp13-1-st-736125.html'], ['Amazon', 'https://www.amazon.de/dp/B015H5OBWA']] },
-    stecker: { t: 'Kabelstecker SP13, 3 Löcher', m: n + ' ×', k: 'Weipu SP1310/S3 I, kommt ans Kabel. Nicht mit P3 I verwechseln.', l: [['Conrad 734827', 'https://www.conrad.de/de/p/weipu-sp1310-s-3-i-rundstecker-buchse-gerade-gesamtpolzahl-3-serie-rundsteckverbinder-sp13-1-st-734827.html'], ['Amazon', 'https://www.amazon.de/dp/B0114H2N66']] },
+    stecker: { t: 'Kabelstecker SP13, 3 Löcher', m: n + ' ×', k: 'Weipu SP1310/S3 I, Kabelende zum Stern', l: [['Conrad 734827', 'https://www.conrad.de/de/p/weipu-sp1310-s-3-i-rundstecker-buchse-gerade-gesamtpolzahl-3-serie-rundsteckverbinder-sp13-1-st-734827.html'], ['Amazon', 'https://www.amazon.de/dp/B0114H2N66']] },
     kabel: { t: 'Wetterfestes Steuerkabel 3 × 0,5 mm²', m: n + ' m', k: 'Lapp Ölflex Robust 210, Nr. 0021882, 5,2 mm dick, ohne grün-gelbe Ader. Die mit „3G“ ist die falsche.', w: Math.abs(z.kabel - 5.2) > 0.05 ? 'Im Modell sind ' + de(z.kabel, 1) + ' mm eingestellt. Für dieses Kabel unter „LEDs und Passung“ 5,2 mm eintragen, sonst hält die Klemme nicht.' : '', l: [['Amazon, 10 m', 'https://www.amazon.de/dp/B09JSHYLJ4']] },
     dose: { t: 'Dose IP67, etwa 95 × 65 × 55 mm', m: n + ' ×', k: 'Für ESP, USB-Buchse und Sicherung', l: [['Amazon', 'https://www.amazon.de/dp/B085NPNDS5']] },
-    gland: { t: 'Kabelverschraubung M12 mit Gegenmutter', m: n + ' ×', k: 'Klemmbereich 3 bis 6,5 mm, Gegenmutter ist dabei. Mindestens 3 Stück.', l: [['Conrad 1593299', 'https://www.conrad.de/de/p/tru-components-1593299-kabelverschraubung-m12-polyamid-schwarz-ral-9005-1-st-1593299.html']] },
+    einbauDose: { t: 'Einbaubuchse SP13, 3 Löcher', m: n + ' ×', k: 'Weipu SP1312/S3, kommt in die Dose', l: [['Conrad 736300', 'https://www.conrad.de/de/search.html?search=736300']] },
+    steckerDose: { t: 'Kabelstecker SP13, 3 Stifte', m: n + ' ×', k: 'Weipu SP1310/P3 I, Kabelende zur Dose', l: [['Conrad 734468', 'https://www.conrad.de/de/p/weipu-sp1310-p-3-i-rundstecker-stecker-gerade-gesamtpolzahl-3-serie-rundsteckverbinder-sp13-1-st-734468.html']] },
     klemme: { t: 'Abspannklemme fürs Rundkabel', m: n + ' ×', k: 'Muss 5,2-mm-Kabel greifen und mindestens 5 kg tragen. Nur mit angegebener Traglast kaufen.', l: [suche('Abspannklemme Rundkabel 5mm Traglast')] },
     etikett: { t: 'Wetterfeste Etiketten', m: n + ' ×', k: '„Nur 5 V – niemals an 230 V“ für Kabel und Dose', l: [] }
   }[id];
 }
 function bedarf() {
   const m = new Map();
-  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['ledSpitze', 2], ['kondi', 2], ['litze', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
+  (sicht.fuer === 'alle' ? Object.keys(BEDARF) : [zustand.stern]).forEach((s) => BEDARF[s].concat(s === 'rot' && zustand.krone ? [['ledSpitze', 2], ['litze', 1]] : []).forEach(([id, n]) => m.set(id, (m.get(id) || 0) + n)));
   const l = [];
   LAEDEN.forEach(([laden, ids]) => ids.forEach((id) => { if (m.has(id)) l.push(Object.assign({ id, laden }, ware(id, EINMAL.includes(id) ? 1 : m.get(id)))); }));
   return l;
@@ -304,10 +307,10 @@ function platten() { const b = +sicht.bett - 6; return Stern.platten(auswahl(), 
 function hinweise() {
   const z = zustand, m = bau.masse;
   $('tGroesse').textContent = 'Der Kern misst ' + de(m.kern / 10, 1) + ' cm, die Zacken sind ' + de(m.L / 10, 1) + ' cm lang.' + (m.kernFest ? ' Kleiner wird der Kern nicht, damit LEDs und Kabel hineinpassen. Kürzer werden nur die Zacken.' : '');
-  $('tGleich').textContent = 'Bei jeder Größe gleich bleiben ' + { zwoelf: 'Magnetfächer, LED-Löcher, Schrauben, USB-C-Ausschnitt und Wandstärken.', zwanzig: 'LED-Löcher, Steckkragen, Schrauben, USB-C-Ausschnitt und Wandstärken.', rot: 'LED-Löcher, Steckkragen, Schrauben, Stecker, Kabeltülle in der Höhe und Wandstärken.' }[z.stern] + (z['d_' + z.stern] > 300 ? ' Über 30 cm ist mit einer LED je Zacke mit weniger Licht zu rechnen. Halt und Aufhängung sind für 25 cm ausgelegt, größer ist nicht erprobt.' : '');
+  $('tGleich').textContent = 'Bei jeder Größe gleich bleiben ' + { zwoelf: 'Magnetfächer, LED-Löcher, Schrauben, USB-C-Ausschnitt und die eingestellte Wandstärke.', zwanzig: 'LED-Löcher, Steckkragen, Schrauben, USB-C-Ausschnitt und die eingestellte Wandstärke.', rot: 'LED-Löcher, Steckkragen, Schrauben, Stecker, Kabeltülle in der Höhe und die eingestellte Wandstärke.' }[z.stern] + (z['d_' + z.stern] > 300 ? ' Über 30 cm ist mit einer LED je Zacke mit weniger Licht zu rechnen. Halt und Aufhängung sind für 25 cm ausgelegt, größer ist nicht erprobt.' : '');
   $('tMagnete').textContent = 'Gebraucht werden 120 Magnete: 5 je Zacke und 5 je Kernfläche. Sie sitzen immer gleich, Zacken passen aber nur auf einen Kern derselben Größe. Halte kleine Magnete von Kindern fern, verschluckt sind sie gefährlich.';
   $('lTeile').replaceChildren(...bau.teile.map((t) => { const g = Stern.gedreht(t.netz, t.druck).groesse; return punkt(t.name, t.anzahl + ' ×', g.map((x) => de(x, 0)).join(' × ') + ' mm, je ' + de(t.netz.volumen / 1000 * DICHTE, 0) + ' g'); }));
-  $('tTeile').textContent = 'Kern in PETG drucken, PLA wird in der Wärme der LEDs weich. Zacken mit 2 Wänden.' + (krone() ? ' Die Kabeltülle einzeln aus durchscheinendem PETG drucken, sie trägt den Stern: unter „Speichern“ auf „Nur Spitze“.' : '') + (z.stern === 'zwoelf' ? ' Alle Teile sind so gedacht, dass sie ohne Stützen drucken.' : z.stern === 'rot' ? ' Kern und Deckel brauchen Stützen, Zacken und Tülle nicht.' : ' Der Kern braucht innen wenig, der Deckel etwas Stütze.');
+  $('tTeile').textContent = 'Kern in PETG drucken, PLA wird in der Wärme der LEDs weich. Zacken mit ' + (zustand['wand_' + zustand.stern] > 1 ? 3 : 2) + ' Wänden.' + (krone() ? ' Die Kabeltülle einzeln aus durchscheinendem PETG drucken, sie trägt den Stern: unter „Speichern“ auf „Nur Spitze“.' : '') + (z.stern === 'zwoelf' ? ' Alle Teile sind so gedacht, dass sie ohne Stützen drucken.' : z.stern === 'rot' ? ' Kern und Deckel brauchen Stützen, Zacken und Tülle nicht.' : ' Der Kern braucht innen wenig, der Deckel etwas Stütze.');
   kaufliste();
   const p = platten(), n = auswahl().reduce((s, t) => s + t.anzahl, 0), eng = p.plan.some((x) => !x.passt), td = $('tDatei');
   td.classList.toggle('fehler', eng);
@@ -597,6 +600,7 @@ function start(altDaten) {
   const hat3d = dreiD();
   if (hat3d) { groesse(); ansichtSetzen(); }
   $('durchmesser').addEventListener('input', () => { zustand['d_' + zustand.stern] = parseFloat($('durchmesser').value); zeigeWerte(); spaeter(); });
+  $('wand').addEventListener('input', () => { zustand['wand_' + zustand.stern] = Math.round(parseFloat($('wand').value) * 10) / 10; zeigeWerte(); spaeter(); });
   $('durchmesser').addEventListener('change', () => ansichtSetzen());
   FELDER.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
   const knopf = (attr, tun) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => { tun(b.dataset[attr]); zeigeWerte(); merken(); }));

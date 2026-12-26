@@ -80,6 +80,16 @@ for (const D of [230, 250, 300, 400]) {
   const p = l.filter((x) => x[0] === 'ledSpitze')[0][1]; if (laut) for (const n of ['tuelle', 'einbau', 'stecker']) console.log('Luft LED', D, n, p.minGap(l.find((x) => x[0] === n)[1], 5).toFixed(2));
   soll('Spitze ' + D + ': zu wenig Luft', ['tuelle', 'einbau', 'stecker'].every((n) => p.minGap(l.find((x) => x[0] === n)[1], 5) > 0.15));
 }
+// Wandstärke der Zacken: Teile bleiben ganz, sitzen ohne Überschneidung auf dem Kern, und bis 1 mm bleibt der Kern gleich
+for (const s in Stern.STERNE) { const kern = {}; for (const D of [Stern.STERNE[s].min, 250, Stern.STERNE[s].max]) for (const w of [0.8, 0.9, 1, 1.1, 1.2]) {
+  const n = s + ' ' + D + ' Wand ' + w, e = bau({ stern: s, ['d_' + s]: D, ['wand_' + s]: w }), z = e.teile.filter((t) => t.art === 'zacke'), k = e.teile.filter((t) => t.art === 'kern' && !/schale|traeger|klemme/.test(t.id));
+  z.forEach((t) => soll(n + ' ' + t.id, geschlossen(t.netz) && t.netz.stuecke.length === 1));
+  const K = k.flatMap((t) => t.orte.map((o) => koerper(t.netz).transform(o)));
+  let stoss = 0; z.forEach((t) => { const q = koerper(t.netz).transform(t.orte[0]); K.forEach((x) => { stoss = Math.max(stoss, q.intersect(x).volume()); }); });
+  if (laut) console.log(n, 'Stoß', stoss.toFixed(2), 'Gramm', (z.reduce((a, t) => a + t.netz.volumen * t.anzahl, 0) * 1.27 / 1000).toFixed(0));
+  soll(n + ' stößt an den Kern: ' + stoss.toFixed(2), stoss < 0.5);
+  const v = k.reduce((a, t) => a + t.netz.volumen, 0); if (w <= 1) { kern[D] = kern[D] || v; soll(n + ' Kern ändert sich', Math.abs(v - kern[D]) < 0.5); }
+} }
 // Magnetfächer bleiben gleich groß: gleicher Aushub bei jeder Größe
 const loch = (D) => { const a = bau({ d_zwoelf: D }).teile.find((t) => t.id === 'unten').netz, b = bau({ d_zwoelf: D, spielM: 0.3 }).teile.find((t) => t.id === 'unten').netz; return a.volumen - b.volumen; };
 soll('Magnetfächer ändern sich mit der Größe', Math.abs(loch(250) - loch(380)) < 0.5);
