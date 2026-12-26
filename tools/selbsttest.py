@@ -179,6 +179,50 @@ def sternwerk_pruefen():
     pruefe("Sternwerk baut alle Sterne in vielen Größen passend und geschlossen", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
 
 
+def schnitzwerk_pruefen():
+    """Schnitzwerk: index.html passt zu src/, Seite ist gültig, jede Datei aus modelle.json ist da und unverändert, Modelle sind in sich stimmig."""
+    print("Schnitzwerk")
+    import base64, gzip, hashlib, re as _re
+    ordner = os.path.join(REPO, "schnitzwerk")
+    vorher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    subprocess.run([sys.executable, os.path.join(ordner, "build.py")], capture_output=True)
+    nachher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    pruefe("Schnitzwerk: index.html ist aus src/ gebaut", vorher == nachher, "python3 schnitzwerk/build.py ausführen und index.html mitcommitten")
+    skript = _re.findall(r'<script type="module">(.*?)</script>', nachher, _re.S)
+    tmp = os.path.join(tempfile.gettempdir(), "schnitzwerk_check.mjs")
+    open(tmp, "w", encoding="utf-8").write(skript[0] if skript else "")
+    r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+    pruefe("Schnitzwerk: Seite ist gültiges JavaScript", bool(skript) and r.returncode == 0, r.stderr[-600:])
+    r = subprocess.run([sys.executable, "-c", "import sys;compile(open(sys.argv[1],encoding='utf-8').read(),'server.py','exec')", os.path.join(ordner, "server.py")], capture_output=True, text=True)
+    stack = open(os.path.join(REPO, "nuc", "stacks", "schnitzwerk", "compose.yaml"), encoding="utf-8").read()
+    pruefe("Schnitzwerk: Stack lädt server.py, Port 8145", r.returncode == 0 and '"8145:8145"' in stack and "schnitzwerk/server.py" in stack, r.stderr[-400:])
+    modelle = os.path.join(ordner, "modelle")
+    buch = json.load(open(os.path.join(modelle, "modelle.json"), encoding="utf-8"))
+    falsch, da = [], {"modelle.json"}
+    for m in buch:
+        for name, h in [(m["id"] + ".json.gz", m["h"])] + [(d["d"], d["h"]) for d in m["druck"]]:
+            da.add(name)
+            p = os.path.join(modelle, name)
+            if not os.path.exists(p) or hashlib.sha256(open(p, "rb").read()).hexdigest()[:16] != h:
+                falsch.append(name)
+    pruefe("Schnitzwerk: alle Modelldateien da, Prüfsummen passen, keine übrig", bool(buch) and not falsch and set(os.listdir(modelle)) == da, str(falsch) + str(set(os.listdir(modelle)) ^ da))
+    fehler = []
+    for m in buch if not falsch else []:
+        d = json.loads(gzip.open(os.path.join(modelle, m["id"] + ".json.gz")).read())
+        orte = {(i, j) for i, t in enumerate(d["teile"]) for j in range(len(t["o"]))}
+        for n in d["netze"]:
+            punkte = len(base64.b64decode(n["p"])) // 6
+            idx = base64.b64decode(n["i"])
+            if not punkte or len(idx) % ((4 if n["b"] else 2) * 3):
+                fehler.append(m["id"] + ": Netz")
+        for s in d["schritte"]:
+            if "{" in s["t"] + " ".join(s["x"]) or any((x[0], x[1]) not in orte for x in s["neu"] + s["auf"]) or len(s["auf"]) < len(s["neu"]):
+                fehler.append(m["id"] + ": " + s["t"])
+        if not m.get("bild"):
+            fehler.append(m["id"] + ": Vorschaubild fehlt")
+    pruefe("Schnitzwerk: Netze, Bauschritte und Vorschaubilder stimmen", not fehler, str(fehler[:6]))
+
+
 def piwerk_befehle_pruefen():
     """Piwerk: System-Befehle stehen oben, Repetier-Befehle nur bei erkanntem Repetier, Skripte sind gültiges bash."""
     print("Piwerk Befehle")
@@ -990,6 +1034,7 @@ def main():
     backwerk_pruefen()
     kistenwerk_pruefen()
     sternwerk_pruefen()
+    schnitzwerk_pruefen()
     piwerk_befehle_pruefen()
     pulswerk_strom_pruefen()
     pulswerk_wache_pruefen()
