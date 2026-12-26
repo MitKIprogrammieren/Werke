@@ -103,8 +103,10 @@ def main(angaben):
         fassungen.append({"id": kenn, "n": f["name"], "t": [ort[i] for i in ort if i.split("[")[0] in f["teile"]]})
     os.makedirs(ZIEL, exist_ok=True)
     druck = []
-    for quelle, text in a.get("druck", []):
-        datei = f"{a['id']}-{len(druck) + 1}.3mf"
+    nr = 0
+    for quelle, text, *zusatz in a.get("druck", []):  # optional ein eigener Namenszusatz statt der Plattennummer
+        nr += not zusatz
+        datei = f"{a['id']}-{zusatz[0] if zusatz else nr}.3mf"
         shutil.copy(quelle, os.path.join(ZIEL, datei))
         druck.append({"d": datei, "n": text})
     modell = {"id": a["id"], "netze": netze, "teile": liste, "schritte": schritte, "kauf": kauf, "werkzeug": werkzeug, "fassungen": fassungen}
