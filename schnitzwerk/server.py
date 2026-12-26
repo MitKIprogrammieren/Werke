@@ -1,6 +1,6 @@
 """Schnitzwerk – Schaukasten für eigene Modelle als Web-App (Proxmox-NUC).
 
-Holt die Oberfläche aus dem Werke-Repo (schnitzwerk/index.html, über jsDelivr, fest auf den
+Holt die Oberfläche aus dem Werke-Repo (schnitzwerk/index.html, direkt von GitHub, fest auf den
 neuesten Commit), dazu die Modelle und Druckdateien aus schnitzwerk/modelle/, und liefert alles
 aus dem Heimnetz aus. Modelle werden einmal geladen und danach nur bei neuer Prüfsumme erneuert.
 """
@@ -37,7 +37,7 @@ def aktualisieren():
     if sha != "main" and sha == STAND["sha"] and STAND["html"]:
         return
     try:
-        html = holen(f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{DATEI}", 30)
+        html = holen(f"https://raw.githubusercontent.com/{REPO}/{sha}/{DATEI}", 30)
         if b"Schnitzwerk" not in html:
             raise ValueError("unerwarteter Inhalt")
         modelle_laden(sha)
