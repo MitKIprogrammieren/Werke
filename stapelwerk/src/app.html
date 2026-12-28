@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stapelwerk</title>
+<meta name="claude:search" content="Stapelwerk ist ein Generator für stapelbare Flechtboxen mit Deckel und Griffloch zum 3D-Drucken, ein- oder zweifarbig, Ausgabe als 3MF oder STL.">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+/*STIL*/
+.knopfreihe.drei button{flex:1 1 28%;padding:0 4px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="kopf">
+    <h1>Stapelwerk</h1>
+    <button type="button" class="rund" id="augeKnopf" aria-pressed="false" aria-label="Ansicht einstellen"><svg class="i" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+
+  <section class="buehne" aria-label="Vorschau">
+    <canvas id="ansicht"></canvas>
+    <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
+  </section>
+  <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
+
+  <section class="tafel" aria-label="Einstellungen">
+    <div class="karte nur-werte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGroesse"><span>Größe</span><em id="kGroesse"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gGroesse" hidden>
+          <p class="klein" style="margin:0 0 6px">Fertige Größen in cm (Länge × Breite × Höhe)</p>
+          <div class="knopfreihe drei" role="group" aria-label="Größe wählen"><button type="button" data-groesse="0">10 × 10 × 10</button><button type="button" data-groesse="1">10 × 10 × 19</button><button type="button" data-groesse="2">20 × 10 × 10</button><button type="button" data-groesse="3">20 × 10 × 19</button><button type="button" data-groesse="4">20 × 20 × 10</button><button type="button" data-groesse="5">20 × 20 × 19</button></div>
+          <div class="zeile"><label for="laenge"><span>Länge</span><small>außen</small></label><input type="range" id="laenge" min="60" max="320" step="1"></div>
+          <div class="zeile"><label for="breite"><span>Breite</span><small>außen</small></label><input type="range" id="breite" min="60" max="320" step="1"></div>
+          <div class="zeile"><label for="hoehe"><span>Höhe</span><small>mit Stapelfuß</small></label><input type="range" id="hoehe" min="40" max="300" step="1"></div>
+          <div class="zeile"><label for="ecke"><span>Eckenradius</span></label><input type="range" id="ecke" min="6" max="60" step="1"></div>
+          <p class="klein" id="tGroesse"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGeflecht"><span>Geflecht</span><em id="kGeflecht"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gGeflecht" hidden>
+          <div class="wahl" role="group" aria-label="Muster wählen"><button type="button" data-muster="korb">Klassisch</button><button type="button" data-muster="koeper">Fischgrät</button></div>
+          <div class="zeile"><label for="bandbreite"><span>Bandbreite</span><small>Höhe einer Reihe</small></label><input type="range" id="bandbreite" min="5" max="20" step="0.5"></div>
+          <div class="zeile"><label for="stakenabstand"><span>Stakenabstand</span></label><input type="range" id="stakenabstand" min="8" max="30" step="0.5"></div>
+          <div class="zeile"><label for="relief"><span>Tiefe</span><small>wie weit es vorsteht</small></label><input type="range" id="relief" min="1" max="3.5" step="0.1"></div>
+          <p class="klein" id="tGeflecht"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDeckel"><span>Deckel und Griff</span><em id="kDeckel"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gDeckel" hidden>
+          <div class="wahl" role="group" aria-label="Deckel wählen"><button type="button" data-deckel="an">Mit Deckel</button><button type="button" data-deckel="aus">Ohne Deckel</button></div>
+          <div class="wahl" role="group" aria-label="Griff wählen" style="margin-top:12px"><button type="button" data-griff="an">Mit Griffloch</button><button type="button" data-griff="aus">Ohne Griff</button></div>
+          <div class="zeile" id="zGriff"><label for="griffbreite"><span>Griffbreite</span></label><input type="range" id="griffbreite" min="40" max="120" step="1"></div>
+          <p class="klein" id="tGriff"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gFein"><span>Feinheiten</span><em id="kFein"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gFein" hidden>
+          <div class="zeile"><label for="spiel"><span>Spiel je Seite</span><small>Fuß zu Rand</small></label><input type="range" id="spiel" min="0.1" max="0.6" step="0.05"></div>
+          <div class="zeile"><label for="wand"><span>Innenwand</span></label><input type="range" id="wand" min="0.8" max="4" step="0.1"></div>
+          <div class="zeile"><label for="boden"><span>Boden</span></label><input type="range" id="boden" min="0.8" max="5" step="0.2"></div>
+          <p class="klein">Mehr Spiel lässt die Boxen leichter ineinandergleiten. Ob es zu deinem Drucker passt, zeigt der Probedruck. Beim Stapeln muss das Spiel bei allen Boxen gleich sein.</p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDatei"><span>Datei</span><em id="kDatei"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gDatei" hidden>
+          <div class="wahl" role="group" aria-label="Farben wählen"><button type="button" data-farbig="an">Zweifarbig</button><button type="button" data-farbig="aus">Einfarbig</button></div>
+          <p class="klein" id="tFarben"></p>
+          <div id="wasWahl"><p class="klein" style="margin:12px 0 6px">Was gespeichert wird</p><div class="wahl" role="group" aria-label="Was gespeichert wird"><button type="button" data-was="box">Box</button><button type="button" data-was="deckel">Deckel</button><button type="button" data-was="alles">Beides</button></div></div>
+          <p class="klein">Die Datei ist in Millimetern. Box und Deckel liegen so, wie sie gedruckt werden, ohne Stützen.</p>
+          <div class="knopfreihe" style="margin-top:10px"><button type="button" id="bStandard">Alle Werte zurücksetzen</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="karte nur-ansicht">
+      <div class="innen lose">
+        <div class="wahl" role="group" aria-label="Gestapelte Boxen"><button type="button" data-etagen="1">1 Box</button><button type="button" data-etagen="2">2 gestapelt</button><button type="button" data-etagen="3">3 gestapelt</button></div>
+        <div id="zLage"><div class="wahl" role="group" aria-label="Deckel zeigen"><button type="button" data-lage="zu">Deckel zu</button><button type="button" data-lage="auf">Abgehoben</button><button type="button" data-lage="weg">Deckel weg</button></div></div>
+        <p class="klein" style="margin:0 0 4px">Farbe Geflecht</p><div class="farben" role="group" aria-label="Farbe Geflecht"><button type="button" data-fg="#c79a55" style="--f:#c79a55" aria-label="Natur"></button><button type="button" data-fg="#7a4f2b" style="--f:#7a4f2b" aria-label="Braun"></button><button type="button" data-fg="#3a3d40" style="--f:#3a3d40" aria-label="Anthrazit"></button><button type="button" data-fg="#e8e6df" style="--f:#e8e6df" aria-label="Weiß"></button><button type="button" data-fg="#6f8f72" style="--f:#6f8f72" aria-label="Salbei"></button><button type="button" data-fg="#b3261e" style="--f:#b3261e" aria-label="Rot"></button></div>
+        <p class="klein" style="margin:0 0 4px">Farbe Rahmen</p><div class="farben" role="group" aria-label="Farbe Rahmen"><button type="button" data-fr="#c79a55" style="--f:#c79a55" aria-label="Natur"></button><button type="button" data-fr="#7a4f2b" style="--f:#7a4f2b" aria-label="Braun"></button><button type="button" data-fr="#3a3d40" style="--f:#3a3d40" aria-label="Anthrazit"></button><button type="button" data-fr="#e8e6df" style="--f:#e8e6df" aria-label="Weiß"></button><button type="button" data-fr="#6f8f72" style="--f:#6f8f72" aria-label="Salbei"></button><button type="button" data-fr="#b3261e" style="--f:#b3261e" aria-label="Rot"></button></div>
+        <div class="wahl" role="group" aria-label="Schnitt wählen"><button type="button" data-schnitt="aus">Kein Schnitt</button><button type="button" data-schnitt="waagerecht">Waagerecht</button><button type="button" data-schnitt="senkrecht">Senkrecht</button></div>
+        <div class="schieber" id="zSchnitt"><label for="schnittlage" id="lSchnitt">Lage des Schnitts</label><output id="oSchnitt"></output><input type="range" id="schnittlage" min="2" max="98" step="1"></div>
+        <div class="schieber" id="zWinkel"><label for="schnittwinkel">Schnitt um die Mitte drehen</label><output id="oWinkel"></output><input type="range" id="schnittwinkel" min="0" max="355" step="5"></div>
+        <div class="knopfreihe" style="margin-top:10px"><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
+        <p class="klein">Das alles gilt nur für die Vorschau. Gespeichert werden immer eine ganze Box und ein ganzer Deckel.</p>
+        <dl class="daten"><div><dt>Innenmaß</dt><dd id="aInnen">–</dd></div><div><dt>Höhe je Box im Stapel</dt><dd id="aStapel">–</dd></div><div><dt>Reihen und Staken</dt><dd id="aReihen">–</dd></div><div><dt>Dreiecke</dt><dd id="aDreiecke">–</dd></div></dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="speichern">
+    <p class="meldung" id="meldung" role="status"></p>
+    <div class="leiste">
+      <button type="button" class="haupt" id="b3mf" disabled><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+      <button type="button" id="bStl" aria-label="STL speichern" disabled>STL</button>
+    </div>
+  </div>
+</main>
+
+<script src="./cdn/npm/three@0.128.0/build/three.min.js"></script>
+<script src="./cdn/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*STAPEL*/
+</script>
+<script>
+/*BEDIENUNG*/
+</script>
+<script type="module">
+// Oberfläche: hält die Einstellungen, baut Box und Deckel neu und zeichnet die Vorschau.
+const $ = (id) => document.getElementById(id), alle = (a) => document.querySelectorAll('[data-' + a + ']');
+const Stapel = window.Stapel, THREE = window.THREE;
+const ZAHLEN = ['laenge', 'breite', 'hoehe', 'ecke', 'bandbreite', 'stakenabstand', 'relief', 'griffbreite', 'spiel', 'wand', 'boden'];
+let zustand = {}, sicht = { fg: '#c79a55', fr: '#7a4f2b', etagen: 2, lage: 'auf', was: 'alles' };
+let schnitt = { art: 'aus', lage: 50, versatz: 0, winkel: 0 };
+let M = null, netz = null, fehlerText = '', status = '', speicher = null;
+let szene, kamera, renderer, steuerung, gruppe = null, ebene = null, deckel = null, zaehler = null, matG, matR, matZ = [];
+let groesse3 = [200, 100, 200];
+const de = (x, stellen) => x.toFixed(stellen).replace('.', ',');
+const druck = (a, wert) => alle(a).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[a] === String(wert))));
+
+function zeigeWerte() {
+  const z = zustand;
+  ZAHLEN.forEach((k) => { $(k).value = z[k]; });
+  druck('groesse', Stapel.GROESSEN.findIndex((g) => g[0] === z.laenge && g[1] === z.breite && g[2] === z.hoehe));
+  druck('muster', z.muster); druck('deckel', z.deckel ? 'an' : 'aus'); druck('griff', z.griff ? 'an' : 'aus'); druck('farbig', z.zweifarbig ? 'an' : 'aus');
+  if (!z.deckel) sicht.was = 'box';
+  $('wasWahl').hidden = !z.deckel; $('zLage').hidden = !z.deckel; $('zGriff').hidden = !z.griff;
+  druck('was', sicht.was); druck('etagen', sicht.etagen); druck('lage', sicht.lage); druck('fg', sicht.fg); druck('fr', sicht.fr); druck('schnitt', schnitt.art);
+  $('tFarben').textContent = z.zweifarbig
+    ? 'Geflecht und Rahmen sind im 3MF getrennte Teile. Gib ihnen im Slicer je ein Filament. Bei der Box liegen die Farben übereinander: Es reichen zwei Filamentwechsel. Beim Deckel wechseln sie sich in wenigen Schichten ab. Im STL ist alles ein Stück.'
+    : 'Box und Deckel sind je ein Teil in einer Farbe.';
+  Bedienung.zeige(); kurzwerte();
+  const senk = schnitt.art === 'senkrecht';
+  $('zSchnitt').hidden = schnitt.art === 'aus'; $('zWinkel').hidden = !senk;
+  $('lSchnitt').textContent = senk ? 'Abstand zur Mittellinie' : 'Höhe des Schnitts';
+  $('schnittlage').min = senk ? -95 : 2; $('schnittlage').max = senk ? 95 : 98;
+  $('schnittlage').value = senk ? schnitt.versatz : schnitt.lage;
+  $('schnittwinkel').value = schnitt.winkel; $('oWinkel').textContent = schnitt.winkel + '°';
+}
+function kurzwerte() {
+  const z = zustand, W = Bedienung.wert, warn = !!(netz && netz.masse.hinweis.length);
+  W('kGroesse', z.laenge + ' × ' + z.breite + ' × ' + z.hoehe + ' mm');
+  W('kGeflecht', (z.muster === 'korb' ? 'Klassisch' : 'Fischgrät') + ', ' + $('w_bandbreite').value + ' mm');
+  W('kDeckel', warn ? 'Hinweis ansehen' : z.deckel && z.griff ? 'beides' : z.deckel ? 'Deckel' : z.griff ? 'Griff' : 'ohne', warn);
+  W('kFein', $('w_spiel').value + ' mm Spiel');
+  W('kDatei', (z.zweifarbig ? 'zweifarbig' : 'einfarbig') + ', ' + { box: 'Box', deckel: 'Deckel', alles: 'beides' }[sicht.was]);
+}
+function meldungen() { const m = $('meldung'); m.classList.toggle('fehler', !!fehlerText); m.textContent = fehlerText || status; }
+
+function baue() {
+  if (!M) return;
+  let neu;
+  try { neu = Stapel.erzeuge(M, zustand); }
+  catch (e) {
+    if (!e || !e.stapel) { fehlerText = 'Diese Einstellung lässt sich nicht bauen. Nimm die letzte Änderung zurück.'; console.error(e); } else fehlerText = e.message;
+    if (netz) fehlerText += ' Die Vorschau zeigt noch die letzte gültige Box.';
+    meldungen(); return;
+  }
+  fehlerText = ''; status = ''; netz = neu;
+  const m = netz.masse;
+  $('aGroesse').textContent = de(m.laenge, 0) + ' × ' + de(m.breite, 0) + ' × ' + de(m.hoehe, 0) + ' mm';
+  $('aGewicht').textContent = 'innen ' + m.innenmass.map((x) => de(x, 0)).join(' × ');
+  $('aInnen').textContent = m.innenmass.map((x) => de(x, 1)).join(' × ') + ' mm';
+  $('aStapel').textContent = de(m.stapelSchritt, 0) + ' mm';
+  $('aReihen').textContent = m.reihen + ' und ' + netz.staken;
+  $('aDreiecke').textContent = netz.dreiecke.toLocaleString('de-DE');
+  $('tGroesse').textContent = 'Innen bleiben ' + m.innenmass.map((x) => de(x, 0)).join(' × ') + ' mm frei. Aufeinander passen Boxen mit gleicher Länge, Breite und gleichem Eckenradius, die Höhe darf verschieden sein.';
+  $('tGeflecht').textContent = m.reihen + ' Reihen, ' + netz.staken + ' Staken. Reihen und Staken werden so verteilt, dass sie genau aufgehen.' + (m.relief < zustand.relief - 0.01 ? ' Die Tiefe ist auf ' + de(m.relief, 1) + ' mm begrenzt, weil die Reihen sonst zu schmal für die 45°-Schrägen wären.' : '');
+  const tg = $('tGriff'); tg.classList.toggle('fehler', m.hinweis.length > 0);
+  tg.textContent = m.hinweis.length ? m.hinweis.join(' ') : m.griffAn
+    ? 'In beiden Schmalseiten sitzt ein ' + de(m.loch.b, 0) + ' mm breites Griffloch. Es läuft oben schräg zu, deshalb braucht es keine Stützen.' : 'Auch der Deckel hat oben die Stapelstufe. Die nächste Box passt mit und ohne Deckel darauf.';
+  $('b3mf').disabled = !speicher; $('bStl').disabled = !speicher;
+  kurzwerte(); meldungen(); aufbauen();
+}
+
+// Vorschau: Box so oft wie gewählt übereinander, darauf der Deckel
+function aufbauen() {
+  if (!szene || !netz) return;
+  if (gruppe) { szene.remove(gruppe); szene.remove(zaehler); gruppe.userData.geos.forEach((g) => g.dispose()); }
+  gruppe = new THREE.Group(); zaehler = new THREE.Group();
+  const m = netz.masse, n = sicht.etagen, mitD = m.deckel && sicht.lage !== 'weg', zD = n * m.stapelSchritt + (sicht.lage === 'auf' ? Math.max(35, 0.35 * m.hoehe) : 0);
+  gruppe.userData.geos = [];
+  netz.teile.forEach((t) => {
+    if (t.gruppe === 'Deckel' && !mitD) return;
+    const roh = new THREE.BufferGeometry();
+    roh.setAttribute('position', new THREE.BufferAttribute(t.pos, 3)); roh.setIndex(new THREE.BufferAttribute(t.idx, 1));
+    gruppe.userData.geos.push(roh);
+    const lagen = t.gruppe === 'Deckel' ? [zD] : Array.from({ length: n }, (_, i) => i * m.stapelSchritt);
+    lagen.forEach((z) => {
+      const o = new THREE.Mesh(roh, t.art === 'rahmen' ? matR : matG); o.position.z = z; gruppe.add(o);
+      matZ.forEach((mat) => { const s = new THREE.Mesh(roh, mat); s.position.z = z; s.renderOrder = 1; zaehler.add(s); });
+    });
+  });
+  szene.add(gruppe); szene.add(zaehler);
+  groesse3 = [m.laenge, m.breite, mitD ? zD + m.deckelHoehe : (n - 1) * m.stapelSchritt + m.hoehe];
+  schneide();
+}
+
+// Schnitt: Ebene schneidet die Vorschau ab, die Schnittfläche wird über einen Zähler je Bildpunkt gefüllt
+function schneide() {
+  if (!szene || !netz || !gruppe) return;
+  const an = schnitt.art !== 'aus', g = groesse3;
+  let text = '';
+  if (schnitt.art === 'waagerecht') {
+    const zh = g[2] * schnitt.lage / 100;
+    ebene.normal.set(0, 0, -1); ebene.constant = zh; text = de(zh, 1) + ' mm hoch';
+  } else if (schnitt.art === 'senkrecht') {
+    const w = schnitt.winkel * Math.PI / 180, halb = Math.max(g[0], g[1]) / 2, ab = halb * schnitt.versatz / 100;
+    ebene.normal.set(-Math.sin(w), Math.cos(w), 0); ebene.constant = -ab;
+    text = Math.abs(ab) < 0.05 ? 'Mittellinie' : (ab < 0 ? '−' : '+') + de(Math.abs(ab), 1) + ' mm';
+  }
+  $('oSchnitt').textContent = text;
+  [matG, matR].forEach((x) => { x.clippingPlanes = an ? [ebene] : []; x.needsUpdate = true; });
+  zaehler.visible = an; deckel.visible = an;
+  deckel.material.color.set(sicht.fg).multiplyScalar(0.5);
+  if (an) {
+    ebene.coplanarPoint(deckel.position);
+    deckel.lookAt(deckel.position.x - ebene.normal.x, deckel.position.y - ebene.normal.y, deckel.position.z - ebene.normal.z);
+  }
+  zeichne();
+}
+
+let warte = 0, ansichtNeu = false;
+function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 160); merken(); }
+function gleich(mitAnsicht) {
+  clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht;
+  Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } });
+}
+function ansichtSetzen(vonUnten) {
+  if (!kamera) return;
+  const r = 0.5 * Math.hypot(groesse3[0], groesse3[1], groesse3[2]);
+  const hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
+  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.04, mitte = groesse3[2] * 0.5;
+  kamera.position.set(0.58 * d, -0.68 * d, mitte + (vonUnten === true ? -0.6 : 0.42) * d);
+  steuerung.target.set(0, 0, mitte); steuerung.update(); zeichne();
+}
+function zeichne() { if (renderer) renderer.render(szene, kamera); }
+function groesse() {
+  const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight;
+  if (!b || !h) return;
+  renderer.setSize(b, h, false); Bedienung.mitziehen(kamera, steuerung.target, b / h); zeichne();
+}
+function dreiD() {
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('ansicht'), antialias: true, alpha: true, stencil: true }); } catch (e) { renderer = null; }
+  if (!renderer) return false;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  szene = new THREE.Scene();
+  kamera = new THREE.PerspectiveCamera(34, 1, 5, 8000); kamera.up.set(0, 0, 1);
+  szene.add(new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.55));
+  const l1 = new THREE.DirectionalLight(0xffffff, 0.85); l1.position.set(-160, -300, 380); szene.add(l1);
+  const l2 = new THREE.DirectionalLight(0xfff0d8, 0.4); l2.position.set(320, 60, 160); szene.add(l2);
+  const stoff = (f) => new THREE.MeshStandardMaterial({ color: f, roughness: 0.65, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+  matG = stoff(sicht.fg); matR = stoff(sicht.fr);
+  renderer.localClippingEnabled = true;
+  ebene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 40);
+  matZ = [[THREE.BackSide, THREE.IncrementWrapStencilOp], [THREE.FrontSide, THREE.DecrementWrapStencilOp]].map((e) => new THREE.MeshBasicMaterial({ depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true,
+    stencilFunc: THREE.AlwaysStencilFunc, side: e[0], clippingPlanes: [ebene], stencilFail: e[1], stencilZFail: e[1], stencilZPass: e[1] }));
+  deckel = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshBasicMaterial({ color: 0x6b4a1e, stencilWrite: true, stencilRef: 0,
+    stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
+  deckel.renderOrder = 1.1; deckel.visible = false; deckel.onAfterRender = (r) => { r.clearStencil(); }; szene.add(deckel);
+  steuerung = new THREE.OrbitControls(kamera, renderer.domElement);
+  steuerung.addEventListener('change', zeichne);
+  renderer.domElement.addEventListener('webglcontextrestored', zeichne);
+  window.addEventListener('resize', groesse);
+  if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
+  return true;
+}
+
+function name() {
+  const z = zustand;
+  return { box: 'Flechtbox_', deckel: 'Flechtbox_Deckel_', alles: 'Flechtbox_mit_Deckel_' }[sicht.was] + z.laenge + 'x' + z.breite + (sicht.was === 'deckel' ? '' : 'x' + z.hoehe);
+}
+function sagen(text) { status = text; meldungen(); }
+function sichern(art) {
+  if (!speicher) { sagen('Speichern ist in dieser Ansicht nicht möglich.'); return; }
+  Bedienung.erledigen(); clearTimeout(warte); baue();
+  if (fehlerText || !netz) return;
+  sagen('Die Datei wird erstellt …');
+  setTimeout(() => {
+    // Im STL gibt es keine Teile: dafür Box und Deckel je als ein Stück bauen
+    const quelle = art === 'stl' && zustand.zweifarbig ? Stapel.erzeuge(M, Object.assign({}, zustand, { zweifarbig: false })) : netz;
+    const teile = Stapel.auswahl(quelle, sicht.was);
+    const daten = art === '3mf' ? Stapel.dreiMF(teile, name()) : Stapel.stl(Stapel.verbinden(teile));
+    Promise.resolve(speicher.save({ filename: name() + '.' + art, data: new Blob([daten], { type: art === '3mf' ? 'model/3mf' : 'model/stl' }) }))
+      .then(() => { sagen('Gespeichert: ' + name() + '.' + art); const s = status; setTimeout(() => { if (status === s) sagen(''); }, 6000); })
+      .catch(() => sagen('Das Speichern wurde abgebrochen oder abgelehnt. Tippe noch einmal auf den Knopf.'));
+  }, 30);
+}
+function merken() { Bedienung.rueckWeg(); try { localStorage.setItem('stapelwerk.zustand', JSON.stringify({ z: zustand, v: sicht })); } catch (e) { /* ohne Speicher geht es auch */ } }
+function gemerkt() { try { return JSON.parse(localStorage.getItem('stapelwerk.zustand') || 'null'); } catch (e) { return null; } }
+function klick(a, tun) { alle(a).forEach((b) => b.addEventListener('click', () => tun(b.dataset[a]))); }
+
+function start(altDaten) {
+  Object.assign(zustand, Stapel.STANDARD);
+  const alt = (altDaten && altDaten.z) ? altDaten : gemerkt();
+  if (alt && alt.z) for (const k in alt.z) if (k in zustand) zustand[k] = alt.z[k];
+  if (alt && alt.v) Object.assign(sicht, alt.v);
+  zeigeWerte();
+  const hat3d = dreiD();
+  if (hat3d) { groesse(); ansichtSetzen(); }
+  ZAHLEN.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
+  klick('groesse', (v) => { const g = Stapel.GROESSEN[+v]; zustand.laenge = g[0]; zustand.breite = g[1]; zustand.hoehe = g[2]; zeigeWerte(); gleich(true); });
+  klick('muster', (v) => { zustand.muster = v; zeigeWerte(); gleich(); });
+  klick('deckel', (v) => { zustand.deckel = v === 'an'; if (zustand.deckel) sicht.was = 'alles'; zeigeWerte(); gleich(true); });
+  klick('griff', (v) => { zustand.griff = v === 'an'; zeigeWerte(); gleich(); });
+  klick('farbig', (v) => { zustand.zweifarbig = v === 'an'; zeigeWerte(); gleich(); });
+  klick('was', (v) => { sicht.was = v; zeigeWerte(); merken(); });
+  klick('etagen', (v) => { sicht.etagen = +v; zeigeWerte(); merken(); aufbauen(); ansichtSetzen(); });
+  klick('lage', (v) => { sicht.lage = v; zeigeWerte(); merken(); aufbauen(); ansichtSetzen(); });
+  klick('fg', (v) => { sicht.fg = v; zeigeWerte(); merken(); if (matG) { matG.color.set(v); schneide(); } });
+  klick('fr', (v) => { sicht.fr = v; zeigeWerte(); merken(); if (matR) { matR.color.set(v); schneide(); } });
+  klick('schnitt', (v) => { schnitt.art = v; zeigeWerte(); schneide(); });
+  $('schnittlage').addEventListener('input', () => { schnitt[schnitt.art === 'senkrecht' ? 'versatz' : 'lage'] = parseFloat($('schnittlage').value); schneide(); });
+  $('schnittwinkel').addEventListener('input', () => { schnitt.winkel = parseFloat($('schnittwinkel').value); $('oWinkel').textContent = schnitt.winkel + '°'; schneide(); });
+  $('bStandard').addEventListener('click', () => {
+    const vorher = { ...zustand }, wasVorher = sicht.was;
+    Object.assign(zustand, Stapel.STANDARD); sicht.was = 'alles'; zeigeWerte(); gleich(true);
+    Bedienung.rueckgaengig('Auf Standard gesetzt', () => { Object.assign(zustand, vorher); sicht.was = wasVorher; zeigeWerte(); gleich(true); });
+  });
+  $('b3mf').addEventListener('click', () => sichern('3mf')); $('bStl').addEventListener('click', () => sichern('stl'));
+  $('bAnsicht').addEventListener('click', () => ansichtSetzen()); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
+  speicher = { save: (o) => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(o.data); a.download = o.filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return Promise.resolve();
+  } };
+  // Geometriekern laden: kommt einmal aus dem Netz und danach vom NUC (Zwischenspeicher unter ./cdn/)
+  const hin = $('hinweis3d');
+  import('./cdn/npm/manifold-3d@4.0.0/manifold.js').then(async (kern) => {
+    const modul = await kern.default(); modul.setup(); M = modul;
+    hin.hidden = hat3d;
+    if (!hat3d) hin.textContent = 'Die 3D-Vorschau lässt sich auf diesem Gerät nicht starten. Die Maße und die Ausgabe funktionieren trotzdem.';
+    baue(); if (hat3d) ansichtSetzen();
+  }).catch((e) => { console.error(e); hin.hidden = false; hin.textContent = 'Der Geometriekern konnte nicht geladen werden. Lade die Seite neu. Beim allerersten Aufruf braucht der NUC dafür Internet.'; });
+}
+start();
+</script>
+</body>
+</html>

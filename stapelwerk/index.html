@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stapelwerk</title>
+<meta name="claude:search" content="Stapelwerk ist ein Generator für stapelbare Flechtboxen mit Deckel und Griffloch zum 3D-Drucken, ein- oder zweifarbig, Ausgabe als 3MF oder STL.">
+<meta name="theme-color" content="#f2f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+/* Gemeinsamer Stil der Generatoren (SchichtLohn-Stil „Klar“): heller Grund, weiße Karten, ein Grün, hell/dunkel nach Gerät. */
+:root{color-scheme:light;--grund:#f2f2f5;--karte:#fff;--feld:#f0f0f3;--linie:#ececf0;--tinte:#111114;--leise:#62626a;--akzent:#008537;--akzent-tinte:#fff;--warn:#b3261e;--schatten:0 8px 28px rgba(0,0,0,.12);
+--schrift:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}}
+:root[data-theme="dark"]{color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--schatten:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--grund);color:var(--tinte);font:16px/1.35 var(--schrift);letter-spacing:-.011em;-webkit-text-size-adjust:100%;overflow:hidden;accent-color:var(--akzent)}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--akzent) 30%,transparent)}
+
+/* Aufteilung Handy: Kopf, Modell, Einstellungen, Speichern – die Seite selbst scrollt nie, nur die Karte */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(clamp(170px,28vh,250px),1fr) auto minmax(0,auto) auto;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.kopf{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px 0 18px;position:relative;z-index:5}
+.kopf h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.022em}
+.kopf h1 button{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:inherit;letter-spacing:inherit}
+.rund{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--akzent)}
+.rund[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte)}
+.werke{position:absolute;top:50px;left:12px;width:min(280px,calc(100vw - 24px));max-height:calc(100dvh - 70px);overflow:auto;background:var(--karte);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:6px}
+.werke a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
+.werke a[aria-current]{color:var(--akzent);font-weight:600}
+.buehne{position:relative;min-height:0}
+.buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hinweis3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;font-size:15px;color:var(--leise)}
+.masse{display:flex;justify-content:space-between;gap:12px;margin:0;padding:6px 18px 8px;font-size:15px;color:var(--leise);font-variant-numeric:tabular-nums}
+.tafel{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;scrollbar-width:none;border-radius:22px}
+.tafel::-webkit-scrollbar{display:none}
+
+/* Karten mit aufklappbaren Gruppen */
+.karte{background:var(--karte);border-radius:22px;overflow:hidden}
+.gruppe+.gruppe{border-top:1px solid var(--linie)}
+.gruppe h2{margin:0;font-size:16px;font-weight:600}
+.zu{width:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 14px 0 16px;text-align:left;font-weight:600}
+.zu:focus-visible{outline-offset:-3px;border-radius:14px}
+.zu em{margin-left:auto;font-style:normal;font-weight:400;font-size:15px;color:var(--leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.zu em.warn{color:var(--warn);font-weight:500}
+.zu svg{color:var(--leise);transition:transform .18s}
+.zu[aria-expanded="true"]{color:var(--akzent)}
+.zu[aria-expanded="true"] em{visibility:hidden}
+.zu[aria-expanded="true"] svg{color:var(--akzent);transform:rotate(180deg)}
+.innen{padding:0 12px 12px 16px}
+.innen.lose{padding-top:14px}
+
+/* Zahl mit Minus und Plus, Zahl direkt eintippbar */
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.zeile label{line-height:1.2}
+.zeile label small{display:block;font-size:13.5px;color:var(--leise);margin-top:2px}
+.zahl{display:flex;align-items:center;flex:none;width:178px;height:44px;background:var(--feld);border-radius:13px}
+.zahl:focus-within{outline:2px solid var(--akzent)}
+.zahl button{width:46px;height:44px;flex:none;display:grid;place-items:center;color:var(--akzent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zahl button:disabled{opacity:.35}
+.zahl input{flex:1 1 0;min-width:0;width:0;height:44px;border:0;background:none;outline:none;padding:0;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.zahl.ohne input{text-align:center}
+.zahl i{font-style:normal;font-size:14px;color:var(--leise);padding:2px 5px 0 4px}
+.grenze{margin:0 0 6px;font-size:14px;color:var(--warn);text-align:right}
+.schieber{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:12px;font-size:15px}
+.schieber output{color:var(--leise);font-variant-numeric:tabular-nums}
+.schieber input{grid-column:1/3;width:100%;height:32px;margin:0}
+
+/* Auswahl nebeneinander */
+.wahl{display:flex;background:var(--feld);border-radius:13px;padding:3px;margin:0 0 8px -4px}
+.wahl button{flex:1 1 auto;min-height:38px;padding:0 4px;border-radius:10px;font-size:14.5px;font-weight:500}
+.wahl button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px -4px}
+.knopfreihe button{flex:1 1 40%;min-height:42px;padding:0 10px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.knopfreihe button[aria-pressed="true"]{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.textfeld{display:block;margin:0 0 10px}
+.textfeld span{display:block;font-size:14px;color:var(--leise);margin-bottom:4px}
+.textfeld input{width:100%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 14px;font-size:17px;font-weight:600}
+.farben{display:flex;justify-content:space-between;margin:0 0 12px -6px}
+.farben button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.farben button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--f);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.farben button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--akzent)}
+.klein{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--leise)}
+.klein.fehler{color:var(--warn);font-weight:500}
+.daten{margin:10px 0 0;font-size:15px}
+.daten div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.daten dt{color:var(--leise)}.daten dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* Speichern: schwebende Leiste, immer sichtbar */
+.speichern{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.speichern .leiste{display:flex;gap:6px;padding:6px;background:var(--karte);border-radius:32px;box-shadow:var(--schatten)}
+.speichern button{min-height:52px;border-radius:26px;font-size:17px;font-weight:600;color:var(--akzent);min-width:92px;padding:0 14px}
+.speichern .haupt{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--akzent);color:var(--akzent-tinte)}
+.speichern button:disabled{opacity:.45;cursor:default}
+.meldung{margin:0;font-size:14.5px;text-align:center;color:var(--leise);padding:0 8px}
+.meldung:not(:empty){padding-bottom:9px}
+.meldung.fehler{color:var(--warn);font-weight:500}
+
+/* Streifen mit Rückgängig */
+.rueck{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin:0 0 10px;padding:2px 4px 2px 18px;border-radius:16px;background:var(--tinte);color:var(--karte);font-size:15.5px}
+.rueck span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.speichern .rueck button{flex:none;min-height:44px;min-width:0;border-radius:13px;font-size:15.5px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* Mac und Tablet quer: Modell links, Einstellungen rechts */
+@media (min-width:821px){
+  .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
+  .kopf{grid-area:kopf;height:64px;padding-left:24px}.buehne{grid-area:buehne}
+  .masse{grid-area:masse;align-self:end;justify-content:flex-start;gap:24px;padding:0 24px 24px}
+  .tafel{grid-area:tafel;padding:14px 14px 0 0;border-radius:0}.speichern{grid-area:speichern;padding-left:0;padding-right:14px}
+  #augeKnopf{display:none}
+  .karte+.karte{margin-top:14px}
+}
+@media (max-width:820px){.app:not(.ansicht) .nur-ansicht,.app.ansicht .nur-werte{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Werke mit Liste (Gridwerk, Lichtwerk, Backwerk): Einträge, Auswahlfelder, Schalter, Farben */
+.laden{position:fixed;inset:0;display:grid;place-items:center;background:var(--grund);z-index:20;font-weight:600;color:var(--leise)}
+.zeile .name small,.textfeld .name small{display:block;font-size:13.5px;font-weight:400;color:var(--leise);margin-top:2px}
+label.zeile{cursor:pointer}
+label.zeile select{max-width:62%;height:44px;border:0;border-radius:13px;background:var(--feld);padding:0 34px 0 14px;font-size:16px;font-weight:500;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;
+background-image:linear-gradient(45deg,transparent 50%,var(--akzent) 50%),linear-gradient(-45deg,transparent 50%,var(--akzent) 50%);background-size:6px 6px;background-position:right 19px center,right 13px center;background-repeat:no-repeat}
+.schalter input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;background:color-mix(in srgb,var(--leise) 45%,var(--karte));position:relative;cursor:pointer;transition:background .18s}
+.schalter input::before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+.schalter input:checked{background:var(--akzent)}.schalter input:checked::before{transform:translateX(20px)}
+label.zeile input[type=color]{width:64px;height:40px;padding:0;border:0;border-radius:13px;background:none;overflow:hidden;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(--tinte) 25%,transparent);border-radius:13px}
+.stapel{display:block;margin:0 0 10px}
+.innen>.hinweis,.innen>.klein{display:block;margin:6px 0 8px;font-size:14px;line-height:1.4;color:var(--leise);font-weight:400}
+.warnung{font-size:14.5px;line-height:1.4;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--karte));border-radius:13px;padding:10px 14px;margin:0 0 8px}
+.innen>.warnung{margin:6px 4px 10px -4px}
+.aktionen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px -4px}
+.aktionen button,.mini{flex:1 1 auto;min-height:42px;padding:0 14px;border-radius:13px;background:var(--feld);font-size:15px;font-weight:500}
+.aktionen .primaer{background:var(--akzent);color:var(--akzent-tinte);font-weight:600}
+.aktionen .gefahr{color:var(--warn)}
+.karte>*+*>.gruppe:first-child,.karte>*+.gruppe{border-top:1px solid var(--linie)}
+.aktionen button.klein{margin:0;color:inherit;line-height:1.2}.aktionen button.gefahr{color:var(--warn)}
+#eintraege{display:flex;flex-direction:column;gap:2px;margin:0 0 8px -8px}
+.eintrag{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-radius:14px;cursor:pointer}
+.eintrag.aktiv{background:var(--feld)}
+.eintrag.aktiv .info b{color:var(--akzent)}
+.eintrag>svg{flex:none}
+.eintrag .info{min-width:0;flex:1;font-size:14px;color:var(--leise);overflow:hidden;text-overflow:ellipsis}
+.eintrag .info b{display:block;color:var(--tinte);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eintrag .anz{font-size:14px;color:var(--leise)}
+.tafel>.wahl{margin:0 0 10px;background:var(--karte)}
+#warnungen:empty{display:none}
+@media (min-width:821px){.tafel>.wahl{margin-bottom:14px}}
+
+.knopfreihe.drei button{flex:1 1 28%;padding:0 4px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="kopf">
+    <h1>Stapelwerk</h1>
+    <button type="button" class="rund" id="augeKnopf" aria-pressed="false" aria-label="Ansicht einstellen"><svg class="i" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+
+  <section class="buehne" aria-label="Vorschau">
+    <canvas id="ansicht"></canvas>
+    <div class="hinweis3d" id="hinweis3d">Der Geometriekern wird geladen …</div>
+  </section>
+  <p class="masse"><span id="aGroesse">–</span><span id="aGewicht">–</span></p>
+
+  <section class="tafel" aria-label="Einstellungen">
+    <div class="karte nur-werte">
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGroesse"><span>Größe</span><em id="kGroesse"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gGroesse" hidden>
+          <p class="klein" style="margin:0 0 6px">Fertige Größen in cm (Länge × Breite × Höhe)</p>
+          <div class="knopfreihe drei" role="group" aria-label="Größe wählen"><button type="button" data-groesse="0">10 × 10 × 10</button><button type="button" data-groesse="1">10 × 10 × 19</button><button type="button" data-groesse="2">20 × 10 × 10</button><button type="button" data-groesse="3">20 × 10 × 19</button><button type="button" data-groesse="4">20 × 20 × 10</button><button type="button" data-groesse="5">20 × 20 × 19</button></div>
+          <div class="zeile"><label for="laenge"><span>Länge</span><small>außen</small></label><input type="range" id="laenge" min="60" max="320" step="1"></div>
+          <div class="zeile"><label for="breite"><span>Breite</span><small>außen</small></label><input type="range" id="breite" min="60" max="320" step="1"></div>
+          <div class="zeile"><label for="hoehe"><span>Höhe</span><small>mit Stapelfuß</small></label><input type="range" id="hoehe" min="40" max="300" step="1"></div>
+          <div class="zeile"><label for="ecke"><span>Eckenradius</span></label><input type="range" id="ecke" min="6" max="60" step="1"></div>
+          <p class="klein" id="tGroesse"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gGeflecht"><span>Geflecht</span><em id="kGeflecht"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gGeflecht" hidden>
+          <div class="wahl" role="group" aria-label="Muster wählen"><button type="button" data-muster="korb">Klassisch</button><button type="button" data-muster="koeper">Fischgrät</button></div>
+          <div class="zeile"><label for="bandbreite"><span>Bandbreite</span><small>Höhe einer Reihe</small></label><input type="range" id="bandbreite" min="5" max="20" step="0.5"></div>
+          <div class="zeile"><label for="stakenabstand"><span>Stakenabstand</span></label><input type="range" id="stakenabstand" min="8" max="30" step="0.5"></div>
+          <div class="zeile"><label for="relief"><span>Tiefe</span><small>wie weit es vorsteht</small></label><input type="range" id="relief" min="1" max="3.5" step="0.1"></div>
+          <p class="klein" id="tGeflecht"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDeckel"><span>Deckel und Griff</span><em id="kDeckel"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gDeckel" hidden>
+          <div class="wahl" role="group" aria-label="Deckel wählen"><button type="button" data-deckel="an">Mit Deckel</button><button type="button" data-deckel="aus">Ohne Deckel</button></div>
+          <div class="wahl" role="group" aria-label="Griff wählen" style="margin-top:12px"><button type="button" data-griff="an">Mit Griffloch</button><button type="button" data-griff="aus">Ohne Griff</button></div>
+          <div class="zeile" id="zGriff"><label for="griffbreite"><span>Griffbreite</span></label><input type="range" id="griffbreite" min="40" max="120" step="1"></div>
+          <p class="klein" id="tGriff"></p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gFein"><span>Feinheiten</span><em id="kFein"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gFein" hidden>
+          <div class="zeile"><label for="spiel"><span>Spiel je Seite</span><small>Fuß zu Rand</small></label><input type="range" id="spiel" min="0.1" max="0.6" step="0.05"></div>
+          <div class="zeile"><label for="wand"><span>Innenwand</span></label><input type="range" id="wand" min="0.8" max="4" step="0.1"></div>
+          <div class="zeile"><label for="boden"><span>Boden</span></label><input type="range" id="boden" min="0.8" max="5" step="0.2"></div>
+          <p class="klein">Mehr Spiel lässt die Boxen leichter ineinandergleiten. Ob es zu deinem Drucker passt, zeigt der Probedruck. Beim Stapeln muss das Spiel bei allen Boxen gleich sein.</p>
+        </div>
+      </div>
+      <div class="gruppe">
+        <h2><button type="button" class="zu" aria-expanded="false" aria-controls="gDatei"><span>Datei</span><em id="kDatei"></em><svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+        <div class="innen" id="gDatei" hidden>
+          <div class="wahl" role="group" aria-label="Farben wählen"><button type="button" data-farbig="an">Zweifarbig</button><button type="button" data-farbig="aus">Einfarbig</button></div>
+          <p class="klein" id="tFarben"></p>
+          <div id="wasWahl"><p class="klein" style="margin:12px 0 6px">Was gespeichert wird</p><div class="wahl" role="group" aria-label="Was gespeichert wird"><button type="button" data-was="box">Box</button><button type="button" data-was="deckel">Deckel</button><button type="button" data-was="alles">Beides</button></div></div>
+          <p class="klein">Die Datei ist in Millimetern. Box und Deckel liegen so, wie sie gedruckt werden, ohne Stützen.</p>
+          <div class="knopfreihe" style="margin-top:10px"><button type="button" id="bStandard">Alle Werte zurücksetzen</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="karte nur-ansicht">
+      <div class="innen lose">
+        <div class="wahl" role="group" aria-label="Gestapelte Boxen"><button type="button" data-etagen="1">1 Box</button><button type="button" data-etagen="2">2 gestapelt</button><button type="button" data-etagen="3">3 gestapelt</button></div>
+        <div id="zLage"><div class="wahl" role="group" aria-label="Deckel zeigen"><button type="button" data-lage="zu">Deckel zu</button><button type="button" data-lage="auf">Abgehoben</button><button type="button" data-lage="weg">Deckel weg</button></div></div>
+        <p class="klein" style="margin:0 0 4px">Farbe Geflecht</p><div class="farben" role="group" aria-label="Farbe Geflecht"><button type="button" data-fg="#c79a55" style="--f:#c79a55" aria-label="Natur"></button><button type="button" data-fg="#7a4f2b" style="--f:#7a4f2b" aria-label="Braun"></button><button type="button" data-fg="#3a3d40" style="--f:#3a3d40" aria-label="Anthrazit"></button><button type="button" data-fg="#e8e6df" style="--f:#e8e6df" aria-label="Weiß"></button><button type="button" data-fg="#6f8f72" style="--f:#6f8f72" aria-label="Salbei"></button><button type="button" data-fg="#b3261e" style="--f:#b3261e" aria-label="Rot"></button></div>
+        <p class="klein" style="margin:0 0 4px">Farbe Rahmen</p><div class="farben" role="group" aria-label="Farbe Rahmen"><button type="button" data-fr="#c79a55" style="--f:#c79a55" aria-label="Natur"></button><button type="button" data-fr="#7a4f2b" style="--f:#7a4f2b" aria-label="Braun"></button><button type="button" data-fr="#3a3d40" style="--f:#3a3d40" aria-label="Anthrazit"></button><button type="button" data-fr="#e8e6df" style="--f:#e8e6df" aria-label="Weiß"></button><button type="button" data-fr="#6f8f72" style="--f:#6f8f72" aria-label="Salbei"></button><button type="button" data-fr="#b3261e" style="--f:#b3261e" aria-label="Rot"></button></div>
+        <div class="wahl" role="group" aria-label="Schnitt wählen"><button type="button" data-schnitt="aus">Kein Schnitt</button><button type="button" data-schnitt="waagerecht">Waagerecht</button><button type="button" data-schnitt="senkrecht">Senkrecht</button></div>
+        <div class="schieber" id="zSchnitt"><label for="schnittlage" id="lSchnitt">Lage des Schnitts</label><output id="oSchnitt"></output><input type="range" id="schnittlage" min="2" max="98" step="1"></div>
+        <div class="schieber" id="zWinkel"><label for="schnittwinkel">Schnitt um die Mitte drehen</label><output id="oWinkel"></output><input type="range" id="schnittwinkel" min="0" max="355" step="5"></div>
+        <div class="knopfreihe" style="margin-top:10px"><button type="button" id="bAnsicht">Zurücksetzen</button><button type="button" id="bUnten">Von unten ansehen</button></div>
+        <p class="klein">Das alles gilt nur für die Vorschau. Gespeichert werden immer eine ganze Box und ein ganzer Deckel.</p>
+        <dl class="daten"><div><dt>Innenmaß</dt><dd id="aInnen">–</dd></div><div><dt>Höhe je Box im Stapel</dt><dd id="aStapel">–</dd></div><div><dt>Reihen und Staken</dt><dd id="aReihen">–</dd></div><div><dt>Dreiecke</dt><dd id="aDreiecke">–</dd></div></dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="speichern">
+    <p class="meldung" id="meldung" role="status"></p>
+    <div class="leiste">
+      <button type="button" class="haupt" id="b3mf" disabled><svg class="i" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>3MF speichern</button>
+      <button type="button" id="bStl" aria-label="STL speichern" disabled>STL</button>
+    </div>
+  </div>
+</main>
+
+<script src="./cdn/npm/three@0.128.0/build/three.min.js"></script>
+<script src="./cdn/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Stapelwerk – erzeugt stapelbare Flechtboxen mit Deckel als Dreiecksnetz (mm, Z nach oben).
+// Eigene Konstruktion: Das Geflecht ist ein Höhenprofil auf einer geschlossenen Wand, alle Unterseiten haben höchstens 45°.
+// Läuft im Browser (window.Stapel) und in Node (module.exports), braucht den Geometriekern manifold-3d 4.0.0.
+(function (root) {
+  'use strict';
+
+  var STANDARD = {
+    laenge: 200, breite: 100, hoehe: 100,   // Außenmaß
+    ecke: 14,           // Eckenradius außen
+    muster: 'korb',     // korb (eins über, eins unter) | koeper (zwei über, zwei unter, läuft schräg)
+    bandbreite: 9,      // Höhe einer Flechtreihe
+    stakenabstand: 13,
+    relief: 2.2,        // wie weit das Geflecht vorsteht
+    wand: 1.6,          // geschlossene Innenwand hinter dem Geflecht
+    boden: 2.4,
+    griff: true, griffbreite: 60,
+    deckel: true,
+    spiel: 0.3,         // Luft je Seite zwischen Fuß und Rand
+    zweifarbig: true    // Rahmen und Geflecht als getrennte Teile ausgeben
+  };
+  var GROESSEN = [[100, 100, 100], [100, 100, 190], [200, 100, 100], [200, 100, 190], [200, 200, 100], [200, 200, 190]];
+  // Stapelform: Der Fuß (3,2 mm hoch, zurückgesetzt) steht in einer 3 mm tiefen Stufe im Rand der unteren Box.
+  var LIPPE = 1.8, STUFE = 3, FUSS = 3.2, ZURUECK = 0.8, SOCKEL = 3, RAND = 5;
+
+  function fehler(text) { var e = new Error(text); e.stapel = true; return e; }
+
+  // Außenumriss (Rechteck mit runden Ecken) nach Bogenlänge, Start vorn in der Mitte, gegen den Uhrzeigersinn
+  function umriss(L, B, r) {
+    var a = L / 2, b = B / 2, q = Math.PI * r / 2, H = Math.PI / 2;
+    var st = [
+      [a - r, 0, -b, 1, 0], [q, a - r, -b + r, -H], [B - 2 * r, a, -b + r, 0, 1], [q, a - r, b - r, 0], [L - 2 * r, a - r, b, -1, 0],
+      [q, -a + r, b - r, H], [B - 2 * r, -a, b - r, 0, -1], [q, -a + r, -b + r, Math.PI], [a - r, -a + r, -b, 1, 0]
+    ], lang = st.reduce(function (s, e) { return s + e[0]; }, 0);
+    return { lang: lang, bei: function (s) {
+      s = ((s % lang) + lang) % lang;
+      var k = 0; while (k < st.length - 1 && s > st[k][0]) { s -= st[k][0]; k++; }
+      var e = st[k];
+      if (e.length === 5) return { x: e[1] + e[3] * s, y: e[2] + e[4] * s, nx: e[4], ny: -e[3] };
+      var w = e[3] + s / r, c = Math.cos(w), d = Math.sin(w);
+      return { x: e[1] + r * c, y: e[2] + r * d, nx: c, ny: d };
+    } };
+  }
+
+  function weich(f) { f = Math.max(0, Math.min(1, (f - 0.5) * 1.6 + 0.5)); return 0.5 - 0.5 * Math.cos(Math.PI * f); }
+
+  function masse(p) {
+    var m = {}, k;
+    for (k in STANDARD) m[k] = p && p[k] !== undefined ? p[k] : STANDARD[k];
+    m.relief = Math.min(m.relief, 0.4 * m.bandbreite);
+    m.grund = -ZURUECK - m.relief;                    // Wandaußenseite hinter dem Geflecht, gemessen vom Außenmaß
+    m.innen = m.grund - m.wand;                       // Innenwand
+    m.r = Math.max(m.ecke, -m.innen + 1);
+    if (Math.min(m.laenge, m.breite) < 2 * m.r + 12) throw fehler('Die Ecken sind für diese Größe zu rund. Nimm einen kleineren Eckenradius oder eine größere Box.');
+    m.fussOff = -LIPPE - m.spiel;
+    m.zSockel = FUSS - m.fussOff;                     // hier ist der Sockel auf vollem Außenmaß
+    m.z0 = m.zSockel + SOCKEL;                        // Geflecht von z0 ...
+    m.z1 = m.hoehe - RAND + m.grund;                  // ... bis z1, darüber die 45°-Schräge des Rands
+    m.reihen = Math.round((m.z1 - m.z0) / m.bandbreite);
+    if (m.reihen < 2) throw fehler('Die Box ist zu niedrig für mindestens zwei Flechtreihen. Mach sie höher oder die Flechtreihen schmaler.');
+    m.reihe = (m.z1 - m.z0) / m.reihen;
+    m.stapelSchritt = m.hoehe - STUFE;
+    m.innenmass = [m.laenge + 2 * m.innen, m.breite + 2 * m.innen, m.hoehe - m.boden - STUFE];
+    // Griffloch mit Rahmen in den beiden Schmalseiten (quer zur Länge)
+    m.hinweis = [];
+    m.griffAn = false;
+    if (m.griff) {
+      var gb = Math.min(m.griffbreite, m.breite - 2 * m.r - 14), flach = Math.min(22, gb * 0.5), oben = m.z1 - 6.2;
+      var hoch = 12 + (gb - flach) / 2;
+      if (gb < 40) m.hinweis.push('Für einen Griff ist die Schmalseite zu kurz. Die Box wird ohne Griff gebaut.');
+      else if (oben - hoch < m.z0 + 12) m.hinweis.push('Für einen Griff ist die Box zu niedrig. Sie wird ohne Griff gebaut.');
+      else { m.griffAn = true; m.loch = { b: gb, flach: flach, unten: oben - hoch, knick: oben - (gb - flach) / 2, oben: oben }; }
+    }
+    m.deckelHoehe = m.zSockel + 0.5 + STUFE;
+    return m;
+  }
+
+  function erzeuge(M, eingabe) {
+    var p = masse(eingabe), muell = [], U = umriss(p.laenge, p.breite, p.r);
+    function h(o) { muell.push(o); return o; }
+    try {
+      var N = Math.max(8, 4 * Math.round(U.lang / p.stakenabstand / 4)), sp = U.lang / N, i, j, k;
+      var ueber = p.muster === 'koeper' ? function (a, b) { return (((a - b) % 4) + 4) % 4 < 2; } : function (a, b) { return (((a + b) % 2) + 2) % 2 === 0; };
+      // Spalten rund um die Box: je Stake dieselben Stützstellen, an den Stakenkanten doppelt (scharfe Kante)
+      var F = [-0.5, -0.4, -0.3, -0.215, -0.205, -0.1, 0, 0.1, 0.205, 0.215, 0.3, 0.4], spalten = [];
+      for (i = 0; i < N; i++) for (k = 0; k < F.length; k++) {
+        var q = U.bei((i + F[k]) * sp); q.i = i; q.f = F[k]; spalten.push(q);
+      }
+      var tief = p.relief, hStake = 0.55 * tief, hUnten = 0.22 * tief;
+      function hoeheBei(c, reihe, ab) {   // ab: Abstand zur nächsten Reihengrenze
+        var n = c.f < 0 ? c.i - 1 : c.i + 1, a = ueber(c.i, reihe) ? tief : hUnten, b = ueber((n + N) % N, reihe) ? tief : hUnten;
+        var band = Math.min(a + (b - a) * weich(Math.abs(c.f)), ab), x = Math.abs(c.f);
+        return Math.max(band, x < 0.21 ? hStake * (1 - 0.25 * (x / 0.21) * (x / 0.21)) : 0);
+      }
+      // Geschlossener Körper aus Ebenen {off, z}: entweder rundum geschlossen (Ring) oder mit Boden und Deckfläche
+      function koerper(ebenen, ring) {
+        var C = spalten.length, K = ebenen.length, pos = new Float32Array(3 * (C * K + (ring ? 0 : 2))), t = [], c, l, o = 0;
+        for (l = 0; l < K; l++) for (c = 0; c < C; c++) {
+          var s = spalten[c], e = ebenen[l], off = typeof e.off === 'number' ? e.off : p.grund + hoeheBei(s, e.off.reihe, e.off.ab);
+          pos[o++] = s.x + off * s.nx; pos[o++] = s.y + off * s.ny; pos[o++] = e.z;
+        }
+        for (l = 0; l < (ring ? K : K - 1); l++) for (c = 0; c < C; c++) {
+          var c1 = (c + 1) % C, l1 = (l + 1) % K, A = l * C + c, B = l * C + c1, D = l1 * C + c1, E = l1 * C + c;
+          if ((c + l) & 1) t.push(A, B, D, A, D, E); else t.push(A, B, E, B, D, E);
+        }
+        if (!ring) {
+          var u = C * K; pos[3 * u + 2] = ebenen[0].z; pos[3 * u + 5] = ebenen[K - 1].z;
+          for (c = 0; c < C; c++) { var d = (c + 1) % C; t.push(u, d, c, u + 1, (K - 1) * C + c, (K - 1) * C + d); }
+        }
+        return h(new M.Manifold(new M.Mesh({ numProp: 3, vertProperties: pos, triVerts: new Uint32Array(t) })));
+      }
+      var H = p.hoehe, fase = 0.4;
+      var fuss = [{ off: p.fussOff - fase, z: 0 }, { off: p.fussOff, z: fase }, { off: p.fussOff, z: FUSS }, { off: 0, z: p.zSockel }, { off: 0, z: p.z0 }];
+      var geflecht = [], T = [0.25, 0.55, 1];
+      for (j = 0; j < p.reihen; j++) {
+        var zr = p.z0 + j * p.reihe;
+        geflecht.push({ off: { reihe: j, ab: 0 }, z: zr });
+        T.forEach(function (x) { geflecht.push({ off: { reihe: j, ab: x * tief }, z: zr + x * tief }); });
+        T.slice().reverse().forEach(function (x) { geflecht.push({ off: { reihe: j, ab: x * tief }, z: zr + p.reihe - x * tief }); });
+      }
+      geflecht.push({ off: p.grund, z: p.z1 });
+      var rand = [{ off: 0, z: H - RAND }, { off: 0, z: H - 0.5 }, { off: -0.5, z: H }, { off: -LIPPE, z: H }, { off: -LIPPE, z: H - STUFE }, { off: p.innen, z: H - STUFE }];
+
+      // Griffloch: Rahmen mit 45° ringsum angeschrägt, die Öffnung läuft oben mit 45° zu und hat dort nur eine kurze Brücke
+      function mitGriff(m3) {
+        if (!p.griffAn) return m3;
+        var g = p.loch, b = g.b / 2, f = g.flach / 2;
+        var P = [[-b + 4, g.unten], [b - 4, g.unten], [b, g.unten + 4], [b, g.knick], [f, g.oben], [-f, g.oben], [-b, g.knick], [-b, g.unten + 4]];
+        var cs = h(new M.CrossSection([P])), tiefe = -p.grund;
+        function punkte(d, x) { return h(cs.offset(d, 'Miter')).toPolygons()[0].map(function (v) { return [x, v[0], v[1]]; }); }
+        var X = p.laenge / 2, gross = 3 + tiefe, liste = [];
+        gross = Math.min(gross, 6);
+        var rahmen = h(M.Manifold.hull([].concat(punkte(gross, X + p.innen), punkte(gross, X + p.grund), punkte(gross - tiefe, X))));
+        var loch = h(M.Manifold.hull([].concat(punkte(0, X + p.innen - 2), punkte(0, X + 2))));
+        [0, 180].forEach(function (w) { liste.push([h(rahmen.rotate([0, 0, w])), h(loch.rotate([0, 0, w]))]); });
+        var plus = h(M.Manifold.union([m3, liste[0][0], liste[1][0]]));
+        return h(plus.subtract(h(liste[0][1].add(liste[1][1]))));
+      }
+
+      var teile = [];
+      function dazu(gruppe, name, art, m3) {
+        if (m3.status && m3.status() !== 'NoError') throw new Error('Netz: ' + m3.status());
+        var g = m3.getMesh(), n = g.numProp, v = g.vertProperties, z = v.length / n, pos = new Float32Array(z * 3), a;
+        for (a = 0; a < z; a++) { pos[3 * a] = v[n * a]; pos[3 * a + 1] = v[n * a + 1]; pos[3 * a + 2] = v[n * a + 2]; }
+        teile.push({ gruppe: gruppe, name: name, art: art, pos: pos, idx: new Uint32Array(g.triVerts), volumen: m3.volume() });
+      }
+      var iU = { off: p.innen, z: p.z0 }, iO = { off: p.innen, z: p.z1 }, gO = { off: p.grund, z: p.z1 }, iB = { off: p.innen, z: p.boden };
+      if (p.zweifarbig) {
+        dazu('Box', 'Fuß', 'rahmen', koerper(fuss.concat([iU, iB]), false));
+        dazu('Box', 'Geflecht', 'geflecht', mitGriff(koerper(geflecht.concat([iO, iU]), true)));
+        dazu('Box', 'Rand', 'rahmen', koerper([gO].concat(rand, [iO]), true));
+      } else dazu('Box', 'Box', 'geflecht', mitGriff(koerper(fuss.concat(geflecht, rand, [iB]), false)));
+
+      if (p.deckel) {
+        // Deckel: gleicher Fuß wie die Box, oben die gleiche Stufe; in der Mitte liegt ein flaches Geflecht
+        var Z = p.deckelHoehe, zB = 2.4;
+        var schale = koerper([{ off: p.fussOff - fase, z: 0 }, { off: p.fussOff, z: fase }, { off: p.fussOff, z: FUSS }, { off: 0, z: p.zSockel }, { off: 0, z: Z - 0.5 }, { off: -0.5, z: Z },
+          { off: -LIPPE, z: Z }, { off: -LIPPE, z: Z - STUFE }, { off: p.innen, z: Z - STUFE }, { off: p.innen, z: zB }], false);
+        var matte = deckelMatte(zB);
+        if (p.zweifarbig) { dazu('Deckel', 'Rahmen', 'rahmen', schale); dazu('Deckel', 'Geflecht', 'geflecht', matte); }
+        else dazu('Deckel', 'Deckel', 'geflecht', h(schale.add(matte)));
+      }
+      function deckelMatte(zB) {
+        var Lx = p.laenge + 2 * p.innen, Ly = p.breite + 2 * p.innen, hoch = Math.min(2.2, p.relief), grund = 0.4;
+        var nx = Math.max(3, Math.round(Lx / p.stakenabstand)), ny = Math.max(3, Math.round(Ly / p.stakenabstand)), G = [-0.5, -0.46, -0.37, -0.18, 0, 0.18, 0.37, 0.46];
+        function achse(n, lang) {
+          var a = [], s = lang / n, x, y;
+          for (x = 0; x < n; x++) for (y = 0; y < G.length; y++) a.push({ w: -lang / 2 + (x + 0.5 + G[y]) * s, i: x, f: G[y] });
+          a[0].w -= 1; a.push({ w: lang / 2 + 1, i: n - 1, f: 0.5 });
+          return a;
+        }
+        function quer(f) { f = Math.abs(f); return f <= 0.37 ? 1 - 0.12 * (f / 0.37) * (f / 0.37) : f >= 0.46 ? 0 : 0.88 * (0.46 - f) / 0.09; }
+        function laengs(an, f, i, j2, dreh) {
+          var n = f < 0 ? -1 : 1, o = function (a, b) { return dreh ? !ueber(b, a) : ueber(a, b); };
+          var a = o(i, j2) ? 1 : 0.4, b = o(i + n, j2) ? 1 : 0.4;
+          return a + (b - a) * weich(Math.abs(f));
+        }
+        var ax = achse(nx, Lx), ay = achse(ny, Ly), a = ax.length, b = ay.length, pos = new Float32Array(6 * a * b), t = [], x, y, o = a * b;
+        for (y = 0; y < b; y++) for (x = 0; x < a; x++) {
+          var X = ax[x], Y = ay[y], n = y * a + x;
+          var z = Math.max(quer(Y.f) * laengs(1, X.f, X.i, Y.i, false), quer(X.f) * laengs(1, Y.f, Y.i, X.i, true));
+          pos.set([X.w, Y.w, zB + grund + hoch * z], 3 * n); pos.set([X.w, Y.w, zB], 3 * (o + n));
+        }
+        for (y = 0; y < b - 1; y++) for (x = 0; x < a - 1; x++) {
+          var A = y * a + x, B = A + 1, D = A + a, E = D + 1;
+          t.push(A, B, E, A, E, D, o + A, o + E, o + B, o + A, o + D, o + E);
+        }
+        function wand(A, B) { t.push(o + A, o + B, B, o + A, B, A); }
+        for (x = 0; x < a - 1; x++) { wand(x, x + 1); wand((b - 1) * a + x + 1, (b - 1) * a + x); }
+        for (y = 0; y < b - 1; y++) { wand(y * a + a - 1, (y + 1) * a + a - 1); wand((y + 1) * a, y * a); }
+        var block = h(new M.Manifold(new M.Mesh({ numProp: 3, vertProperties: pos, triVerts: new Uint32Array(t) })));
+        var form = koerper([{ off: p.innen, z: zB - 1 }, { off: p.innen, z: zB + 10 }], false);
+        return h(block.intersect(form));
+      }
+      var vol = {}; teile.forEach(function (x) { vol[x.gruppe] = (vol[x.gruppe] || 0) + x.volumen; });
+      return { teile: teile, masse: p, staken: N, volumen: vol, dreiecke: teile.reduce(function (s, x) { return s + x.idx.length / 3; }, 0) };
+    } finally { muell.forEach(function (o) { if (o && o.delete) o.delete(); }); }
+  }
+
+  // Auswahl für die Datei: 'box', 'deckel' oder 'alles' (nebeneinander auf dem Druckbett)
+  function auswahl(n, was) {
+    var m = n.masse, schub = was === 'alles' && m.deckel ? (m.breite + 8) / 2 : 0;
+    return n.teile.filter(function (t) { return was === 'alles' || t.gruppe === (was === 'deckel' ? 'Deckel' : 'Box'); }).map(function (t) {
+      if (!schub) return t;
+      var pos = t.pos.slice(), i, d = t.gruppe === 'Deckel' ? -schub : schub;
+      for (i = 1; i < pos.length; i += 3) pos[i] += d;
+      return { gruppe: t.gruppe, name: t.name, art: t.art, pos: pos, idx: t.idx };
+    });
+  }
+  function verbinden(teile) {
+    var np = 0, ni = 0, i, k;
+    for (i = 0; i < teile.length; i++) { np += teile[i].pos.length; ni += teile[i].idx.length; }
+    var pos = new Float32Array(np), idx = new Uint32Array(ni), op = 0, oi = 0;
+    for (i = 0; i < teile.length; i++) {
+      pos.set(teile[i].pos, op);
+      for (k = 0; k < teile[i].idx.length; k++) idx[oi + k] = teile[i].idx[k] + op / 3;
+      op += teile[i].pos.length; oi += teile[i].idx.length;
+    }
+    return { pos: pos, idx: idx };
+  }
+
+  // ---------- Ausgabe ----------
+  function stl(n) {
+    var t = n.idx.length / 3, buf = new ArrayBuffer(84 + 50 * t), dv = new DataView(buf), o = 84, i, k;
+    dv.setUint32(80, t, true);
+    for (i = 0; i < t; i++) {
+      var a = n.idx[i * 3] * 3, b = n.idx[i * 3 + 1] * 3, c = n.idx[i * 3 + 2] * 3, P = n.pos;
+      var ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+      var vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+      dv.setFloat32(o, nx / l, true); dv.setFloat32(o + 4, ny / l, true); dv.setFloat32(o + 8, nz / l, true); o += 12;
+      var e = [a, b, c];
+      for (k = 0; k < 3; k++) {
+        dv.setFloat32(o, P[e[k]], true); dv.setFloat32(o + 4, P[e[k] + 1], true); dv.setFloat32(o + 8, P[e[k] + 2], true); o += 12;
+      }
+      o += 2;
+    }
+    return new Uint8Array(buf);
+  }
+
+  var crcTab = null;
+  function crc32(d) {
+    var i, j, c;
+    if (!crcTab) { crcTab = []; for (i = 0; i < 256; i++) { c = i; for (j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTab[i] = c >>> 0; } }
+    c = 0xFFFFFFFF;
+    for (i = 0; i < d.length; i++) c = crcTab[(c ^ d[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s);
+    return new Uint8Array(Buffer.from(s, 'utf8'));
+  }
+  // ZIP ohne Kompression
+  function zip(dateien) {
+    var teile = [], zentral = [], off = 0, i;
+    for (i = 0; i < dateien.length; i++) {
+      var name = utf8(dateien[i].name), d = dateien[i].daten, c = crc32(d);
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true);
+      h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, name.length, true);
+      teile.push(new Uint8Array(h.buffer), name, d);
+      var z = new DataView(new ArrayBuffer(46));
+      z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true);
+      z.setUint32(16, c, true); z.setUint32(20, d.length, true); z.setUint32(24, d.length, true);
+      z.setUint16(28, name.length, true); z.setUint32(42, off, true);
+      zentral.push(new Uint8Array(z.buffer), name);
+      off += 30 + name.length + d.length;
+    }
+    var zl = 0; for (i = 0; i < zentral.length; i++) zl += zentral[i].length;
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true);
+    e.setUint32(12, zl, true); e.setUint32(16, off, true);
+    var alle = teile.concat(zentral, [new Uint8Array(e.buffer)]), gesamt = 0;
+    for (i = 0; i < alle.length; i++) gesamt += alle[i].length;
+    var out = new Uint8Array(gesamt), pos = 0;
+    for (i = 0; i < alle.length; i++) { out.set(alle[i], pos); pos += alle[i].length; }
+    return out;
+  }
+  // 3MF: je Gruppe (Box, Deckel) ein Objekt, darin die Teile, damit der Slicer jedem Teil ein Filament geben kann
+  function dreiMF(teile, titel) {
+    var res = [], bau = [], gruppen = {}, id = 0;
+    teile.forEach(function (t) {
+      var v = [], d = [], P = t.pos, I = t.idx, i;
+      for (i = 0; i < P.length; i += 3) v.push('<vertex x="' + P[i].toFixed(4) + '" y="' + P[i + 1].toFixed(4) + '" z="' + P[i + 2].toFixed(4) + '"/>');
+      for (i = 0; i < I.length; i += 3) d.push('<triangle v1="' + I[i] + '" v2="' + I[i + 1] + '" v3="' + I[i + 2] + '"/>');
+      id++;
+      res.push('<object id="' + id + '" type="model" name="' + t.name + '">\n<mesh>\n<vertices>\n' + v.join('\n') + '\n</vertices>\n<triangles>\n' + d.join('\n') + '\n</triangles>\n</mesh>\n</object>');
+      (gruppen[t.gruppe] = gruppen[t.gruppe] || []).push(id);
+    });
+    Object.keys(gruppen).forEach(function (g) {
+      var ids = gruppen[g], ziel = ids[0];
+      if (ids.length > 1) {
+        ziel = ++id;
+        res.push('<object id="' + id + '" type="model" name="' + g + '">\n<components>\n' + ids.map(function (x) { return '<component objectid="' + x + '"/>'; }).join('\n') + '\n</components>\n</object>');
+      }
+      bau.push('<item objectid="' + ziel + '"/>');
+    });
+    var model = '<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
+      '<metadata name="Title">' + titel + '</metadata>\n<metadata name="Application">Stapelwerk</metadata>\n<resources>\n' + res.join('\n') + '\n</resources>\n<build>\n' + bau.join('\n') + '\n</build>\n</model>\n';
+    var typen = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+    var rels = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+    return zip([{ name: '[Content_Types].xml', daten: utf8(typen) }, { name: '_rels/.rels', daten: utf8(rels) }, { name: '3D/3dmodel.model', daten: utf8(model) }]);
+  }
+
+  var api = { STANDARD: STANDARD, GROESSEN: GROESSEN, masse: masse, erzeuge: erzeuge, auswahl: auswahl, verbinden: verbinden, stl: stl, dreiMF: dreiMF };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Stapel = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+// Gemeinsame Bedienung der Generatoren: Gruppen auf- und zuklappen, Zahlen eintippen, Werke wechseln.
+// Zahlen: das ursprüngliche Feld (Regler oder Zahl) bleibt versteckt und hält Wert und Grenzen, davor steht das Feld mit Minus und Plus.
+window.Bedienung = (() => {
+  const zeichen = (d, g) => `<svg class="i" width="${g}" height="${g}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const PFEIL = 'm6 9 6 6 6-6';
+  let felder = [], nr = 0, offen = null;
+  const stellen = (s) => (String(s).split('.')[1] || '').length;
+  const rund = (x) => Math.round(x * 100) / 100;
+  const grenzen = (f) => { const lo = parseFloat(f.regler.min), hi = parseFloat(f.regler.max); return [Number.isNaN(lo) ? -Infinity : lo, Number.isNaN(hi) ? Infinity : hi]; };
+  const komma = (x) => String(x).replace('.', ',').replace('-', '−');
+
+  const plus = (f) => +f.regler.dataset.plus || 0;
+  function text(f) {
+    const v = parseFloat(f.regler.value);
+    if (Number.isNaN(v)) return '';
+    if (f.null && v === 0) return f.null;
+    const w = v * f.mal + plus(f);
+    return w.toFixed(Math.max(f.min, stellen(rund(w)))).replace('.', ',');
+  }
+  function zeige() {
+    felder = felder.filter((f) => f.feld.isConnected);
+    felder.forEach((f) => {
+      if (document.activeElement !== f.feld || !f.tippt) f.feld.value = text(f);
+      const v = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+      const zu = f.regler.disabled;
+      f.feld.disabled = zu; f.weg.disabled = zu || v <= lo; f.dazu.disabled = zu || v >= hi;
+      if (f.einheit) f.einheit.hidden = !!(f.null && v === 0) || Number.isNaN(v);
+    });
+  }
+  function setze(f, v) {
+    f.regler.value = v === '' ? '' : rund(v);
+    f.regler.dispatchEvent(new Event('input', { bubbles: true }));
+    f.regler.dispatchEvent(new Event('change', { bubbles: true }));
+    zeige();
+  }
+  function schritt(f, richtung) {
+    f.grenze.hidden = true; f.tippt = false;
+    const s = f.schritt, alt = parseFloat(f.regler.value), [lo, hi] = grenzen(f);
+    if (Number.isNaN(alt)) { setze(f, f.start); return; }
+    // auf den nächsten vollen Schritt, damit aus 52,3 mit Plus 52,5 wird
+    const v = alt / s, neu = (richtung > 0 ? Math.floor(v + 1e-6) + 1 : Math.ceil(v - 1e-6) - 1) * s;
+    setze(f, Math.min(hi, Math.max(lo, neu)));
+  }
+  function uebernehmen(f) {
+    if (!f.tippt) return;
+    f.tippt = false;
+    const roh = f.feld.value.trim().replace(/\s|mm|%|°/g, '').replace(',', '.').replace('−', '-');
+    if (roh === '' && f.leer) { f.grenze.hidden = true; setze(f, ''); return; }
+    const v = f.null && /^(auto|ohne)/i.test(roh) ? 0 : (Number(roh) - plus(f)) / f.mal;
+    const [lo, hi] = grenzen(f), falsch = roh === '' || !Number.isFinite(v);
+    f.grenze.hidden = !(falsch || v < lo - 1e-9 || v > hi + 1e-9);
+    if (!f.grenze.hidden) {
+      const e = f.einheit ? ' ' + f.einheit.textContent : '';
+      f.grenze.textContent = lo > -Infinity && hi < Infinity ? 'Möglich sind ' + komma(rund(lo * f.mal + plus(f))) + ' bis ' + komma(rund(hi * f.mal + plus(f))) + e + '.' : lo > -Infinity ? 'Möglich ist ab ' + komma(lo) + e + '.' : 'Bitte eine Zahl eintippen.';
+    }
+    if (falsch) { zeige(); return; }
+    const merken = f.grenze.hidden ? '' : f.grenze.textContent;
+    setze(f, Math.min(hi, Math.max(lo, v)));
+    // Baut die Seite das Formular dabei neu auf, gehört der Hinweis ins neue Feld
+    if (merken && !f.feld.isConnected) { const n = felder.find((x) => x.name === f.name); if (n) { n.grenze.textContent = merken; n.grenze.hidden = false; } }
+  }
+  // Knopf gedrückt halten zählt weiter
+  let lauf = 0;
+  const aus = () => { clearTimeout(lauf); lauf = 0; };
+  ['pointerup', 'pointercancel', 'blur'].forEach((n) => window.addEventListener(n, aus, true));
+  function halten(f, knopf, richtung) {
+    let lief = false;
+    knopf.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      lief = false; let pause = 130;
+      const tick = () => { const [lo, hi] = grenzen(f), v = parseFloat(f.regler.value); if (richtung > 0 ? v >= hi : v <= lo) return aus(); lief = true; pause = Math.max(45, pause * 0.94); schritt(f, richtung); lauf = setTimeout(tick, pause); };
+      aus(); lauf = setTimeout(tick, 420);
+    });
+    knopf.addEventListener('pointerleave', () => { if (knopf.isConnected) aus(); });
+    knopf.addEventListener('contextmenu', (e) => e.preventDefault());
+    knopf.addEventListener('click', () => { if (lief) { lief = false; return; } schritt(f, richtung); });
+  }
+  // Zeile mit Zahl: o = { name, einheit, null, leer, start, mal }
+  function zahl(z, regler, label, o) {
+    const s = parseFloat(regler.step) || 1, id = 'w_' + (regler.id || 'z' + (++nr)), mal = o.mal || 1;
+    const f = { regler, name: o.name, schritt: s, mal, min: Math.min(2, stellen(rund(s * mal))) || (o.einheit === 'mm' && s % 1 ? 1 : 0), null: o.null || '', leer: !!o.leer, start: o.start || 0, tippt: false };
+    if (o.einheit === 'mm') regler.step = '0.01'; else if (regler.type === 'number') regler.step = 'any';
+    regler.hidden = true;
+    const k = document.createElement('div');
+    k.className = 'zahl' + (o.einheit ? '' : ' ohne');
+    k.innerHTML = `<button type="button">${zeichen('M5 12h14', 20)}</button><input type="text" id="${id}" inputmode="decimal" enterkeyhint="done" autocomplete="off">${o.einheit ? `<i>${o.einheit}</i>` : ''}<button type="button">${zeichen('M5 12h14M12 5v14', 20)}</button>`;
+    z.append(k); label.htmlFor = id;
+    [f.weg, f.dazu] = k.querySelectorAll('button'); f.feld = k.querySelector('input'); f.einheit = k.querySelector('i');
+    f.weg.setAttribute('aria-label', o.name + ': weniger'); f.dazu.setAttribute('aria-label', o.name + ': mehr');
+    if (o.leer) f.feld.placeholder = o.leer;
+    f.grenze = document.createElement('p'); f.grenze.className = 'grenze'; f.grenze.hidden = true; f.grenze.setAttribute('role', 'alert'); z.after(f.grenze);
+    halten(f, f.weg, -1); halten(f, f.dazu, 1);
+    f.feld.addEventListener('focus', () => f.feld.select());
+    f.feld.addEventListener('input', () => { f.tippt = true; });
+    f.feld.addEventListener('blur', () => uebernehmen(f));
+    f.feld.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); uebernehmen(f); f.feld.blur(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); uebernehmen(f); schritt(f, e.key === 'ArrowUp' ? 1 : -1); }
+    });
+    felder.push(f);
+  }
+  function zahlenfelder() {
+    document.querySelectorAll('.zeile').forEach((z) => {
+      const regler = z.querySelector('input[type=range],input[type=number]'), label = z.querySelector('label');
+      if (!regler) return;
+      zahl(z, regler, label, { name: label.firstChild.textContent.trim(), leer: regler.placeholder, einheit: z.dataset.einheit === undefined ? 'mm' : z.dataset.einheit, null: z.dataset.null, mal: +z.dataset.mal || 1 });
+    });
+  }
+
+  // ---------- Formulare, die das Werk selbst aufbaut (Gridwerk, Lichtwerk, Backwerk) ----------
+  // Überschriften (h3) werden zu Gruppen, Beschriftungen mit Feld zu Zeilen. data-kurz am h3 ist der Kurzwert rechts.
+  function beschriften(label, roh) {
+    let name = roh.trim(), klein = '', einheit = '';
+    const e = name.match(/\s*(?:\((mm|%|°)\)|\s(mm|%|°))$/);
+    if (e) { einheit = e[1] || e[2]; name = name.slice(0, e.index).trim(); }
+    const k = name.match(/^(.*?)\s*\((.+)\)$/);
+    if (k) { name = k[1]; klein = k[2]; }
+    const t = document.createElement('span'); t.className = 'name'; t.textContent = name;
+    if (klein) { const s = document.createElement('small'); s.textContent = klein; t.append(s); }
+    return { t, name, einheit };
+  }
+  function feld(label) {
+    const ein = label.querySelector('input,select,textarea');
+    if (!ein || label.classList.contains('fertig')) { label.classList.add('stapel'); return; }
+    label.classList.add('fertig');
+    if (ein.type === 'checkbox') { label.classList.add('zeile', 'schalter'); const t = beschriften(label, label.textContent).t; label.replaceChildren(t, ein); return; }
+    const b = beschriften(label, [...label.childNodes].filter((n) => n !== ein).map((n) => n.textContent).join(''));
+    if (ein.type === 'number' || ein.type === 'range') {
+      const z = document.createElement('div'); z.className = 'zeile';
+      const l = document.createElement('label'); l.append(b.t);
+      label.replaceWith(z); z.append(l, ein);
+      zahl(z, ein, l, { name: b.name, einheit: ein.dataset.einheit === undefined ? b.einheit : ein.dataset.einheit, null: ein.dataset.null, leer: ein.placeholder, start: +ein.dataset.start || 0, mal: +ein.dataset.mal || 1 });
+    } else {
+      label.classList.add(ein.type === 'color' || ein.tagName === 'SELECT' ? 'zeile' : 'textfeld');
+      label.replaceChildren(b.t, ein);
+    }
+  }
+  function gruppeBauen(titel, kurz, warn) {
+    const g = document.createElement('div'), an = titel === offen, id = 'd' + (++nr);
+    g.className = 'gruppe';
+    g.innerHTML = `<h2><button type="button" class="zu" aria-expanded="${an}" aria-controls="${id}"><span></span><em></em>${zeichen(PFEIL, 19)}</button></h2><div class="innen" id="${id}"></div>`;
+    const b = g.querySelector('.zu'); b.dataset.gruppe = titel; b.children[0].textContent = titel; b.children[1].textContent = kurz || ''; b.children[1].classList.toggle('warn', !!warn);
+    const i = g.lastChild; i.hidden = !an;
+    return [g, i];
+  }
+  function aufruesten(kasten) {
+    const kinder = [...kasten.children];
+    if (!kinder.length || kinder[0].classList.contains('gruppe')) return;
+    const raus = []; let innen = null;
+    kinder.forEach((k) => {
+      if (k.tagName === 'H3' || !innen) {
+        const h3 = k.tagName === 'H3', [g, i] = gruppeBauen(h3 ? k.firstChild.textContent : kasten.dataset.titel || 'Einstellungen', h3 ? k.dataset.kurz : kasten.dataset.kurz, h3 && k.dataset.warn);
+        raus.push(g); innen = i;
+        if (h3) { [...k.children].forEach((c) => { c.classList.add('klein'); i.append(c); }); return; }
+      }
+      innen.append(k);
+    });
+    kasten.replaceChildren(...raus);
+    kasten.querySelectorAll('label').forEach(feld);
+    zeige();
+  }
+
+  // Erst den gedrückten Knopf zeigen, dann rechnen: nachMalen startet die Arbeit nach dem nächsten Bild, erledigen holt sie sofort nach
+  let arbeit = null;
+  function erledigen() { const f = arbeit; arbeit = null; if (f) f(); }
+  function nachMalen(f) {
+    arbeit = f;
+    const los = () => { if (arbeit === f) erledigen(); };
+    requestAnimationFrame(() => setTimeout(los, 0)); setTimeout(los, 250);
+  }
+
+  let neuZeichnen = null;
+  function klappen(b) {
+    const auf = b.getAttribute('aria-expanded') !== 'true', titel = b.dataset.gruppe || b.getAttribute('aria-controls'), oben = b.getBoundingClientRect().top;
+    offen = auf ? titel : null;
+    if (neuZeichnen) neuZeichnen();
+    let ziel = null;
+    document.querySelectorAll('.zu').forEach((x) => {
+      const an = (x.dataset.gruppe || x.getAttribute('aria-controls')) === offen;
+      x.setAttribute('aria-expanded', String(an)); document.getElementById(x.getAttribute('aria-controls')).hidden = !an;
+      if ((x.dataset.gruppe || x.getAttribute('aria-controls')) === titel) ziel = x;
+    });
+    if (!ziel) return;
+    if (auf) ziel.closest('.gruppe').scrollIntoView({ block: 'nearest' });
+    if (!ziel.contains(document.activeElement)) ziel.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.zu'); if (b) klappen(b); });
+
+  // Kamera beim Ändern der Bühne mitziehen: Modell bleibt ganz im Bild, die Drehung bleibt
+  function mitziehen(kamera, ziel, aspekt) {
+    const v = kamera.fov * Math.PI / 180, eng = (a) => Math.sin(Math.min(v, 2 * Math.atan(Math.tan(v / 2) * a)) / 2);
+    kamera.position.sub(ziel).multiplyScalar(eng(kamera.aspect) / eng(aspekt)).add(ziel);
+    kamera.aspect = aspekt; kamera.updateProjectionMatrix();
+  }
+
+  // Andere Werke: Auswahl am Namen. Auf der Werke-Startseite wechselt sie den Reiter, sonst direkt die Seite.
+  const WERKE = [['Gridwerk', 8099], ['Etikettwerk', 8096], ['Lichtwerk', 8100], ['Backwerk', 8106], ['Flechtwerk', 8142], ['Kistenwerk', 8143], ['Stapelwerk', 8147], ['Sternwerk', 8144], ['Schnitzwerk', 8145], ['Lithowerk', 8137], ['Konturwerk', 8089], ['Tracefinity', 8087]];
+  function wechsler() {
+    const h = document.querySelector('.kopf h1'), name = h.textContent.trim();
+    if (window.claude) return;
+    const wirt = 'http://' + location.hostname + ':', imRahmen = window.self !== window.top;
+    const ziel = (w) => imRahmen ? wirt + '8090/#g=Generatorwerk&w=' + w[0] : wirt + w[1] + '/';
+    h.innerHTML = `<button type="button" aria-expanded="false" aria-controls="werkeListe">${name}${zeichen(PFEIL, 20)}</button>`;
+    const n = document.createElement('nav'); n.className = 'werke'; n.id = 'werkeListe'; n.hidden = true; n.setAttribute('aria-label', 'Andere Werke');
+    n.innerHTML = WERKE.map((w) => `<a target="_top" href="${ziel(w)}"${w[0] === name ? ' aria-current="page"' : ''}>${w[0]}</a>`).join('') + `<a target="_top" href="${wirt}8090/#">Alle Werke</a>`;
+    h.after(n);
+    const b = h.firstChild, stelle = (an) => { n.hidden = !an; b.setAttribute('aria-expanded', String(an)); };
+    b.addEventListener('click', (e) => { e.stopPropagation(); stelle(n.hidden); });
+    n.addEventListener('click', () => stelle(false));
+    document.addEventListener('pointerdown', (e) => { if (!n.contains(e.target) && !b.contains(e.target)) stelle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !n.hidden) { stelle(false); b.focus(); } });
+  }
+  function auge() {
+    const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
+    if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
+  }
+  // Rückgängig: Streifen über „Speichern“ nach Löschen oder Vorlage, verschwindet von selbst
+  let streifen = null, streifenZeit = 0;
+  function rueckWeg() { clearTimeout(streifenZeit); if (streifen) streifen.hidden = true; }
+  function rueckgaengig(meldung, zurueck) {
+    if (!streifen) {
+      streifen = document.createElement('div'); streifen.className = 'rueck';
+      streifen.innerHTML = '<span role="status"></span><button type="button">Rückgängig</button>';
+      document.querySelector('.speichern').prepend(streifen);
+    }
+    clearTimeout(streifenZeit); streifen.hidden = false;
+    streifen.firstChild.textContent = meldung;
+    streifen.lastChild.onclick = () => { rueckWeg(); zurueck(); };
+    streifenZeit = setTimeout(rueckWeg, 10000);
+  }
+  zahlenfelder(); wechsler(); auge();
+  return {
+    zeige, aufruesten, rueckgaengig, rueckWeg, mitziehen, nachMalen, erledigen,
+    felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
+    beimKlappen: (f) => { neuZeichnen = f; },
+    oeffne: (titel) => { offen = titel; },
+    wert: (id, inhalt, warnung) => { const e = document.getElementById(id); e.textContent = inhalt; e.classList.toggle('warn', !!warnung); },
+  };
+})();
+
+</script>
+<script type="module">
+// Oberfläche: hält die Einstellungen, baut Box und Deckel neu und zeichnet die Vorschau.
+const $ = (id) => document.getElementById(id), alle = (a) => document.querySelectorAll('[data-' + a + ']');
+const Stapel = window.Stapel, THREE = window.THREE;
+const ZAHLEN = ['laenge', 'breite', 'hoehe', 'ecke', 'bandbreite', 'stakenabstand', 'relief', 'griffbreite', 'spiel', 'wand', 'boden'];
+let zustand = {}, sicht = { fg: '#c79a55', fr: '#7a4f2b', etagen: 2, lage: 'auf', was: 'alles' };
+let schnitt = { art: 'aus', lage: 50, versatz: 0, winkel: 0 };
+let M = null, netz = null, fehlerText = '', status = '', speicher = null;
+let szene, kamera, renderer, steuerung, gruppe = null, ebene = null, deckel = null, zaehler = null, matG, matR, matZ = [];
+let groesse3 = [200, 100, 200];
+const de = (x, stellen) => x.toFixed(stellen).replace('.', ',');
+const druck = (a, wert) => alle(a).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[a] === String(wert))));
+
+function zeigeWerte() {
+  const z = zustand;
+  ZAHLEN.forEach((k) => { $(k).value = z[k]; });
+  druck('groesse', Stapel.GROESSEN.findIndex((g) => g[0] === z.laenge && g[1] === z.breite && g[2] === z.hoehe));
+  druck('muster', z.muster); druck('deckel', z.deckel ? 'an' : 'aus'); druck('griff', z.griff ? 'an' : 'aus'); druck('farbig', z.zweifarbig ? 'an' : 'aus');
+  if (!z.deckel) sicht.was = 'box';
+  $('wasWahl').hidden = !z.deckel; $('zLage').hidden = !z.deckel; $('zGriff').hidden = !z.griff;
+  druck('was', sicht.was); druck('etagen', sicht.etagen); druck('lage', sicht.lage); druck('fg', sicht.fg); druck('fr', sicht.fr); druck('schnitt', schnitt.art);
+  $('tFarben').textContent = z.zweifarbig
+    ? 'Geflecht und Rahmen sind im 3MF getrennte Teile. Gib ihnen im Slicer je ein Filament. Bei der Box liegen die Farben übereinander: Es reichen zwei Filamentwechsel. Beim Deckel wechseln sie sich in wenigen Schichten ab. Im STL ist alles ein Stück.'
+    : 'Box und Deckel sind je ein Teil in einer Farbe.';
+  Bedienung.zeige(); kurzwerte();
+  const senk = schnitt.art === 'senkrecht';
+  $('zSchnitt').hidden = schnitt.art === 'aus'; $('zWinkel').hidden = !senk;
+  $('lSchnitt').textContent = senk ? 'Abstand zur Mittellinie' : 'Höhe des Schnitts';
+  $('schnittlage').min = senk ? -95 : 2; $('schnittlage').max = senk ? 95 : 98;
+  $('schnittlage').value = senk ? schnitt.versatz : schnitt.lage;
+  $('schnittwinkel').value = schnitt.winkel; $('oWinkel').textContent = schnitt.winkel + '°';
+}
+function kurzwerte() {
+  const z = zustand, W = Bedienung.wert, warn = !!(netz && netz.masse.hinweis.length);
+  W('kGroesse', z.laenge + ' × ' + z.breite + ' × ' + z.hoehe + ' mm');
+  W('kGeflecht', (z.muster === 'korb' ? 'Klassisch' : 'Fischgrät') + ', ' + $('w_bandbreite').value + ' mm');
+  W('kDeckel', warn ? 'Hinweis ansehen' : z.deckel && z.griff ? 'beides' : z.deckel ? 'Deckel' : z.griff ? 'Griff' : 'ohne', warn);
+  W('kFein', $('w_spiel').value + ' mm Spiel');
+  W('kDatei', (z.zweifarbig ? 'zweifarbig' : 'einfarbig') + ', ' + { box: 'Box', deckel: 'Deckel', alles: 'beides' }[sicht.was]);
+}
+function meldungen() { const m = $('meldung'); m.classList.toggle('fehler', !!fehlerText); m.textContent = fehlerText || status; }
+
+function baue() {
+  if (!M) return;
+  let neu;
+  try { neu = Stapel.erzeuge(M, zustand); }
+  catch (e) {
+    if (!e || !e.stapel) { fehlerText = 'Diese Einstellung lässt sich nicht bauen. Nimm die letzte Änderung zurück.'; console.error(e); } else fehlerText = e.message;
+    if (netz) fehlerText += ' Die Vorschau zeigt noch die letzte gültige Box.';
+    meldungen(); return;
+  }
+  fehlerText = ''; status = ''; netz = neu;
+  const m = netz.masse;
+  $('aGroesse').textContent = de(m.laenge, 0) + ' × ' + de(m.breite, 0) + ' × ' + de(m.hoehe, 0) + ' mm';
+  $('aGewicht').textContent = 'innen ' + m.innenmass.map((x) => de(x, 0)).join(' × ');
+  $('aInnen').textContent = m.innenmass.map((x) => de(x, 1)).join(' × ') + ' mm';
+  $('aStapel').textContent = de(m.stapelSchritt, 0) + ' mm';
+  $('aReihen').textContent = m.reihen + ' und ' + netz.staken;
+  $('aDreiecke').textContent = netz.dreiecke.toLocaleString('de-DE');
+  $('tGroesse').textContent = 'Innen bleiben ' + m.innenmass.map((x) => de(x, 0)).join(' × ') + ' mm frei. Aufeinander passen Boxen mit gleicher Länge, Breite und gleichem Eckenradius, die Höhe darf verschieden sein.';
+  $('tGeflecht').textContent = m.reihen + ' Reihen, ' + netz.staken + ' Staken. Reihen und Staken werden so verteilt, dass sie genau aufgehen.' + (m.relief < zustand.relief - 0.01 ? ' Die Tiefe ist auf ' + de(m.relief, 1) + ' mm begrenzt, weil die Reihen sonst zu schmal für die 45°-Schrägen wären.' : '');
+  const tg = $('tGriff'); tg.classList.toggle('fehler', m.hinweis.length > 0);
+  tg.textContent = m.hinweis.length ? m.hinweis.join(' ') : m.griffAn
+    ? 'In beiden Schmalseiten sitzt ein ' + de(m.loch.b, 0) + ' mm breites Griffloch. Es läuft oben schräg zu, deshalb braucht es keine Stützen.' : 'Auch der Deckel hat oben die Stapelstufe. Die nächste Box passt mit und ohne Deckel darauf.';
+  $('b3mf').disabled = !speicher; $('bStl').disabled = !speicher;
+  kurzwerte(); meldungen(); aufbauen();
+}
+
+// Vorschau: Box so oft wie gewählt übereinander, darauf der Deckel
+function aufbauen() {
+  if (!szene || !netz) return;
+  if (gruppe) { szene.remove(gruppe); szene.remove(zaehler); gruppe.userData.geos.forEach((g) => g.dispose()); }
+  gruppe = new THREE.Group(); zaehler = new THREE.Group();
+  const m = netz.masse, n = sicht.etagen, mitD = m.deckel && sicht.lage !== 'weg', zD = n * m.stapelSchritt + (sicht.lage === 'auf' ? Math.max(35, 0.35 * m.hoehe) : 0);
+  gruppe.userData.geos = [];
+  netz.teile.forEach((t) => {
+    if (t.gruppe === 'Deckel' && !mitD) return;
+    const roh = new THREE.BufferGeometry();
+    roh.setAttribute('position', new THREE.BufferAttribute(t.pos, 3)); roh.setIndex(new THREE.BufferAttribute(t.idx, 1));
+    gruppe.userData.geos.push(roh);
+    const lagen = t.gruppe === 'Deckel' ? [zD] : Array.from({ length: n }, (_, i) => i * m.stapelSchritt);
+    lagen.forEach((z) => {
+      const o = new THREE.Mesh(roh, t.art === 'rahmen' ? matR : matG); o.position.z = z; gruppe.add(o);
+      matZ.forEach((mat) => { const s = new THREE.Mesh(roh, mat); s.position.z = z; s.renderOrder = 1; zaehler.add(s); });
+    });
+  });
+  szene.add(gruppe); szene.add(zaehler);
+  groesse3 = [m.laenge, m.breite, mitD ? zD + m.deckelHoehe : (n - 1) * m.stapelSchritt + m.hoehe];
+  schneide();
+}
+
+// Schnitt: Ebene schneidet die Vorschau ab, die Schnittfläche wird über einen Zähler je Bildpunkt gefüllt
+function schneide() {
+  if (!szene || !netz || !gruppe) return;
+  const an = schnitt.art !== 'aus', g = groesse3;
+  let text = '';
+  if (schnitt.art === 'waagerecht') {
+    const zh = g[2] * schnitt.lage / 100;
+    ebene.normal.set(0, 0, -1); ebene.constant = zh; text = de(zh, 1) + ' mm hoch';
+  } else if (schnitt.art === 'senkrecht') {
+    const w = schnitt.winkel * Math.PI / 180, halb = Math.max(g[0], g[1]) / 2, ab = halb * schnitt.versatz / 100;
+    ebene.normal.set(-Math.sin(w), Math.cos(w), 0); ebene.constant = -ab;
+    text = Math.abs(ab) < 0.05 ? 'Mittellinie' : (ab < 0 ? '−' : '+') + de(Math.abs(ab), 1) + ' mm';
+  }
+  $('oSchnitt').textContent = text;
+  [matG, matR].forEach((x) => { x.clippingPlanes = an ? [ebene] : []; x.needsUpdate = true; });
+  zaehler.visible = an; deckel.visible = an;
+  deckel.material.color.set(sicht.fg).multiplyScalar(0.5);
+  if (an) {
+    ebene.coplanarPoint(deckel.position);
+    deckel.lookAt(deckel.position.x - ebene.normal.x, deckel.position.y - ebene.normal.y, deckel.position.z - ebene.normal.z);
+  }
+  zeichne();
+}
+
+let warte = 0, ansichtNeu = false;
+function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 160); merken(); }
+function gleich(mitAnsicht) {
+  clearTimeout(warte); merken(); ansichtNeu = ansichtNeu || !!mitAnsicht;
+  Bedienung.nachMalen(() => { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } });
+}
+function ansichtSetzen(vonUnten) {
+  if (!kamera) return;
+  const r = 0.5 * Math.hypot(groesse3[0], groesse3[1], groesse3[2]);
+  const hoch = kamera.fov * Math.PI / 180, quer = 2 * Math.atan(Math.tan(hoch / 2) * kamera.aspect);
+  const d = r / Math.sin(Math.min(hoch, quer) / 2) * 1.04, mitte = groesse3[2] * 0.5;
+  kamera.position.set(0.58 * d, -0.68 * d, mitte + (vonUnten === true ? -0.6 : 0.42) * d);
+  steuerung.target.set(0, 0, mitte); steuerung.update(); zeichne();
+}
+function zeichne() { if (renderer) renderer.render(szene, kamera); }
+function groesse() {
+  const c = $('ansicht'), b = c.clientWidth, h = c.clientHeight;
+  if (!b || !h) return;
+  renderer.setSize(b, h, false); Bedienung.mitziehen(kamera, steuerung.target, b / h); zeichne();
+}
+function dreiD() {
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('ansicht'), antialias: true, alpha: true, stencil: true }); } catch (e) { renderer = null; }
+  if (!renderer) return false;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  szene = new THREE.Scene();
+  kamera = new THREE.PerspectiveCamera(34, 1, 5, 8000); kamera.up.set(0, 0, 1);
+  szene.add(new THREE.HemisphereLight(0xffffff, 0x4d565a, 0.55));
+  const l1 = new THREE.DirectionalLight(0xffffff, 0.85); l1.position.set(-160, -300, 380); szene.add(l1);
+  const l2 = new THREE.DirectionalLight(0xfff0d8, 0.4); l2.position.set(320, 60, 160); szene.add(l2);
+  const stoff = (f) => new THREE.MeshStandardMaterial({ color: f, roughness: 0.65, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+  matG = stoff(sicht.fg); matR = stoff(sicht.fr);
+  renderer.localClippingEnabled = true;
+  ebene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 40);
+  matZ = [[THREE.BackSide, THREE.IncrementWrapStencilOp], [THREE.FrontSide, THREE.DecrementWrapStencilOp]].map((e) => new THREE.MeshBasicMaterial({ depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true,
+    stencilFunc: THREE.AlwaysStencilFunc, side: e[0], clippingPlanes: [ebene], stencilFail: e[1], stencilZFail: e[1], stencilZPass: e[1] }));
+  deckel = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshBasicMaterial({ color: 0x6b4a1e, stencilWrite: true, stencilRef: 0,
+    stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
+  deckel.renderOrder = 1.1; deckel.visible = false; deckel.onAfterRender = (r) => { r.clearStencil(); }; szene.add(deckel);
+  steuerung = new THREE.OrbitControls(kamera, renderer.domElement);
+  steuerung.addEventListener('change', zeichne);
+  renderer.domElement.addEventListener('webglcontextrestored', zeichne);
+  window.addEventListener('resize', groesse);
+  if (window.ResizeObserver) new ResizeObserver(groesse).observe($('ansicht'));
+  return true;
+}
+
+function name() {
+  const z = zustand;
+  return { box: 'Flechtbox_', deckel: 'Flechtbox_Deckel_', alles: 'Flechtbox_mit_Deckel_' }[sicht.was] + z.laenge + 'x' + z.breite + (sicht.was === 'deckel' ? '' : 'x' + z.hoehe);
+}
+function sagen(text) { status = text; meldungen(); }
+function sichern(art) {
+  if (!speicher) { sagen('Speichern ist in dieser Ansicht nicht möglich.'); return; }
+  Bedienung.erledigen(); clearTimeout(warte); baue();
+  if (fehlerText || !netz) return;
+  sagen('Die Datei wird erstellt …');
+  setTimeout(() => {
+    // Im STL gibt es keine Teile: dafür Box und Deckel je als ein Stück bauen
+    const quelle = art === 'stl' && zustand.zweifarbig ? Stapel.erzeuge(M, Object.assign({}, zustand, { zweifarbig: false })) : netz;
+    const teile = Stapel.auswahl(quelle, sicht.was);
+    const daten = art === '3mf' ? Stapel.dreiMF(teile, name()) : Stapel.stl(Stapel.verbinden(teile));
+    Promise.resolve(speicher.save({ filename: name() + '.' + art, data: new Blob([daten], { type: art === '3mf' ? 'model/3mf' : 'model/stl' }) }))
+      .then(() => { sagen('Gespeichert: ' + name() + '.' + art); const s = status; setTimeout(() => { if (status === s) sagen(''); }, 6000); })
+      .catch(() => sagen('Das Speichern wurde abgebrochen oder abgelehnt. Tippe noch einmal auf den Knopf.'));
+  }, 30);
+}
+function merken() { Bedienung.rueckWeg(); try { localStorage.setItem('stapelwerk.zustand', JSON.stringify({ z: zustand, v: sicht })); } catch (e) { /* ohne Speicher geht es auch */ } }
+function gemerkt() { try { return JSON.parse(localStorage.getItem('stapelwerk.zustand') || 'null'); } catch (e) { return null; } }
+function klick(a, tun) { alle(a).forEach((b) => b.addEventListener('click', () => tun(b.dataset[a]))); }
+
+function start(altDaten) {
+  Object.assign(zustand, Stapel.STANDARD);
+  const alt = (altDaten && altDaten.z) ? altDaten : gemerkt();
+  if (alt && alt.z) for (const k in alt.z) if (k in zustand) zustand[k] = alt.z[k];
+  if (alt && alt.v) Object.assign(sicht, alt.v);
+  zeigeWerte();
+  const hat3d = dreiD();
+  if (hat3d) { groesse(); ansichtSetzen(); }
+  ZAHLEN.forEach((f) => $(f).addEventListener('input', () => { zustand[f] = parseFloat($(f).value); zeigeWerte(); spaeter(); }));
+  klick('groesse', (v) => { const g = Stapel.GROESSEN[+v]; zustand.laenge = g[0]; zustand.breite = g[1]; zustand.hoehe = g[2]; zeigeWerte(); gleich(true); });
+  klick('muster', (v) => { zustand.muster = v; zeigeWerte(); gleich(); });
+  klick('deckel', (v) => { zustand.deckel = v === 'an'; if (zustand.deckel) sicht.was = 'alles'; zeigeWerte(); gleich(true); });
+  klick('griff', (v) => { zustand.griff = v === 'an'; zeigeWerte(); gleich(); });
+  klick('farbig', (v) => { zustand.zweifarbig = v === 'an'; zeigeWerte(); gleich(); });
+  klick('was', (v) => { sicht.was = v; zeigeWerte(); merken(); });
+  klick('etagen', (v) => { sicht.etagen = +v; zeigeWerte(); merken(); aufbauen(); ansichtSetzen(); });
+  klick('lage', (v) => { sicht.lage = v; zeigeWerte(); merken(); aufbauen(); ansichtSetzen(); });
+  klick('fg', (v) => { sicht.fg = v; zeigeWerte(); merken(); if (matG) { matG.color.set(v); schneide(); } });
+  klick('fr', (v) => { sicht.fr = v; zeigeWerte(); merken(); if (matR) { matR.color.set(v); schneide(); } });
+  klick('schnitt', (v) => { schnitt.art = v; zeigeWerte(); schneide(); });
+  $('schnittlage').addEventListener('input', () => { schnitt[schnitt.art === 'senkrecht' ? 'versatz' : 'lage'] = parseFloat($('schnittlage').value); schneide(); });
+  $('schnittwinkel').addEventListener('input', () => { schnitt.winkel = parseFloat($('schnittwinkel').value); $('oWinkel').textContent = schnitt.winkel + '°'; schneide(); });
+  $('bStandard').addEventListener('click', () => {
+    const vorher = { ...zustand }, wasVorher = sicht.was;
+    Object.assign(zustand, Stapel.STANDARD); sicht.was = 'alles'; zeigeWerte(); gleich(true);
+    Bedienung.rueckgaengig('Auf Standard gesetzt', () => { Object.assign(zustand, vorher); sicht.was = wasVorher; zeigeWerte(); gleich(true); });
+  });
+  $('b3mf').addEventListener('click', () => sichern('3mf')); $('bStl').addEventListener('click', () => sichern('stl'));
+  $('bAnsicht').addEventListener('click', () => ansichtSetzen()); $('bUnten').addEventListener('click', () => ansichtSetzen(true));
+  speicher = { save: (o) => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(o.data); a.download = o.filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return Promise.resolve();
+  } };
+  // Geometriekern laden: kommt einmal aus dem Netz und danach vom NUC (Zwischenspeicher unter ./cdn/)
+  const hin = $('hinweis3d');
+  import('./cdn/npm/manifold-3d@4.0.0/manifold.js').then(async (kern) => {
+    const modul = await kern.default(); modul.setup(); M = modul;
+    hin.hidden = hat3d;
+    if (!hat3d) hin.textContent = 'Die 3D-Vorschau lässt sich auf diesem Gerät nicht starten. Die Maße und die Ausgabe funktionieren trotzdem.';
+    baue(); if (hat3d) ansichtSetzen();
+  }).catch((e) => { console.error(e); hin.hidden = false; hin.textContent = 'Der Geometriekern konnte nicht geladen werden. Lade die Seite neu. Beim allerersten Aufruf braucht der NUC dafür Internet.'; });
+}
+start();
+</script>
+</body>
+</html>

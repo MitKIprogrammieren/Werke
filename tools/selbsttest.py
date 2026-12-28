@@ -179,6 +179,36 @@ def sternwerk_pruefen():
     pruefe("Sternwerk baut alle Sterne in vielen Größen passend und geschlossen", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
 
 
+def stapelwerk_pruefen():
+    """Stapelwerk: index.html passt zu src/, die Seite ist gültiges JavaScript, der Stack liefert server.py aus, Boxen werden sauber gebaut und passen ineinander."""
+    print("Stapelwerk")
+    ordner = os.path.join(REPO, "stapelwerk")
+    vorher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    subprocess.run([sys.executable, os.path.join(ordner, "build.py")], capture_output=True)
+    nachher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    pruefe("Stapelwerk: index.html ist aus src/ gebaut", vorher == nachher, "python3 stapelwerk/build.py ausführen und index.html mitcommitten")
+    import re as _re
+    skript = _re.findall(r'<script type="module">(.*?)</script>', nachher, _re.S)
+    tmp = os.path.join(tempfile.gettempdir(), "stapelwerk_check.mjs")
+    open(tmp, "w", encoding="utf-8").write(skript[0] if skript else "")
+    r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+    pruefe("Stapelwerk: Seite ist gültiges JavaScript", bool(skript) and r.returncode == 0, r.stderr[-600:])
+    r = subprocess.run([sys.executable, "-m", "py_compile", os.path.join(ordner, "server.py")], capture_output=True, text=True)
+    stack = open(os.path.join(REPO, "nuc", "stacks", "stapelwerk", "compose.yaml"), encoding="utf-8").read()
+    pruefe("Stapelwerk: Stack lädt server.py, Port 8147", r.returncode == 0 and '"8147:8147"' in stack and "stapelwerk/server.py" in stack, r.stderr[-400:])
+    nm = None
+    for wurzel in (os.path.join(REPO, "tools", "node_modules"), os.environ.get("NODE_PATH", "")):
+        k = os.path.join(wurzel, "manifold-3d", "package.json") if wurzel else ""
+        if k and os.path.exists(k) and json.load(open(k)).get("version", "").startswith("4."):
+            nm = wurzel
+            break
+    if not nm:
+        print("  (Geometrie-Test übersprungen – er braucht manifold-3d 4.x: NODE_PATH auf einen Ordner mit  npm i manifold-3d@4.0.0  setzen)")
+        return
+    r = subprocess.run(["node", os.path.join(REPO, "tools", "stapelwerk_test.mjs"), ordner, nm], capture_output=True, text=True, cwd=os.path.join(REPO, "tools"))
+    pruefe("Stapelwerk baut Boxen in allen Größen geschlossen, stapelbar und ohne Stützen", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
+
+
 def schnitzwerk_pruefen():
     """Schnitzwerk: index.html passt zu src/, Seite ist gültig, jede Datei aus modelle.json ist da und unverändert, Modelle sind in sich stimmig."""
     print("Schnitzwerk")
@@ -1040,6 +1070,7 @@ def main():
     lichtwerk_pruefen()
     backwerk_pruefen()
     kistenwerk_pruefen()
+    stapelwerk_pruefen()
     sternwerk_pruefen()
     schnitzwerk_pruefen()
     piwerk_befehle_pruefen()

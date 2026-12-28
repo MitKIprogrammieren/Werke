@@ -12,7 +12,7 @@ Benny, Aufzugsmonteur und 3D-Druck-Bastler, einziger Nutzer. Er öffnet die Gene
 
 ## Product Purpose
 
-Das Generatorwerk ist eine Gruppe kleiner Web-Apps („Werke“) auf dem Proxmox-NUC, die parametrische 3D-Druck-Teile erzeugen: Gridfinity-Behälter und Etiketten (Gridwerk), Projektionslampen (Lichtwerk), Lebkuchen-Anhänger (Backwerk), geflochtene Körbe (Flechtwerk), Batteriekisten im Bierkasten-Look (Kistenwerk), Werkzeug-Einsätze aus Fotos (Konturwerk) und Etiketten für Etikettendrucker (Etikettwerk). Erfolg heißt: Maße einstellen, Modell sehen, 3MF oder STL speichern, ohne Umweg über ein CAD-Programm.
+Das Generatorwerk ist eine Gruppe kleiner Web-Apps („Werke“) auf dem Proxmox-NUC, die parametrische 3D-Druck-Teile erzeugen: Gridfinity-Behälter und Etiketten (Gridwerk), Projektionslampen (Lichtwerk), Lebkuchen-Anhänger (Backwerk), geflochtene Körbe (Flechtwerk), Batteriekisten im Bierkasten-Look (Kistenwerk), stapelbare Flechtboxen (Stapelwerk), Werkzeug-Einsätze aus Fotos (Konturwerk) und Etiketten für Etikettendrucker (Etikettwerk). Erfolg heißt: Maße einstellen, Modell sehen, 3MF oder STL speichern, ohne Umweg über ein CAD-Programm.
 
 ## Positioning
 

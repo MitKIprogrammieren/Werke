@@ -12,7 +12,7 @@ Alle kleinen Web-Apps („Werke“), die auf dem Proxmox-NUC laufen – ausgelag
 | `modelbrowser/` | Archiv für 3D-Modelle |
 | `fundwerk/` | Modelle entdecken (Printables, MakerWorld, …) |
 | `krankwerk/` | Krankheitstagebuch: Krankheitstage, Abstände, Wachstum, Arztbericht, Kalender-Abo |
-| `backwerk/`, `flechtwerk/`, `kistenwerk/`, `sternwerk/`, `schnitzwerk/`, `gridwerk/`, `lichtwerk/`, `konturwerk/` | Generatoren: Lebkuchen-Anhänger, geflochtene Körbe, Batteriekisten, Leuchtsterne, eigene Kirchen- und Weihnachtsmodelle, Gridfinity, Projektionslampen, Werkzeug-Einsätze |
+| `backwerk/`, `flechtwerk/`, `kistenwerk/`, `stapelwerk/`, `sternwerk/`, `schnitzwerk/`, `gridwerk/`, `lichtwerk/`, `konturwerk/` | Generatoren: Lebkuchen-Anhänger, geflochtene Körbe, Batteriekisten, stapelbare Flechtboxen, Leuchtsterne, eigene Kirchen- und Weihnachtsmodelle, Gridfinity, Projektionslampen, Werkzeug-Einsätze |
 | `formwerk/`, `werkstatt/`, `duesenwerk/` | Modelle teilen und bearbeiten, vom Handy slicen (mit Farbwerk) |
 | `bauwerk/`, `kraftwerk/` | CAD, Träger und Schrauben nachrechnen |
 | `spoolmanager/` | Spoolmanager mit RFID-Chips |
