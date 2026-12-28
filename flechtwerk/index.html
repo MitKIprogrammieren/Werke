@@ -101,6 +101,11 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 .meldung:not(:empty){padding-bottom:9px}
 .meldung.fehler{color:var(--warn);font-weight:500}
 
+/* Streifen mit Rückgängig */
+.rueck{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin:0 0 10px;padding:2px 4px 2px 18px;border-radius:16px;background:var(--tinte);color:var(--karte);font-size:15.5px}
+.rueck span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.speichern .rueck button{flex:none;min-height:44px;min-width:0;border-radius:13px;font-size:15.5px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
 /* Mac und Tablet quer: Modell links, Einstellungen rechts */
 @media (min-width:821px){
   .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
@@ -1333,9 +1338,23 @@ window.Bedienung = (() => {
     const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
     if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
   }
+  // Rückgängig: Streifen über „Speichern“ nach Löschen oder Vorlage, verschwindet von selbst
+  let streifen = null, streifenZeit = 0;
+  function rueckWeg() { clearTimeout(streifenZeit); if (streifen) streifen.hidden = true; }
+  function rueckgaengig(meldung, zurueck) {
+    if (!streifen) {
+      streifen = document.createElement('div'); streifen.className = 'rueck';
+      streifen.innerHTML = '<span role="status"></span><button type="button">Rückgängig</button>';
+      document.querySelector('.speichern').prepend(streifen);
+    }
+    clearTimeout(streifenZeit); streifen.hidden = false;
+    streifen.firstChild.textContent = meldung;
+    streifen.lastChild.onclick = () => { rueckWeg(); zurueck(); };
+    streifenZeit = setTimeout(rueckWeg, 10000);
+  }
   zahlenfelder(); wechsler(); auge();
   return {
-    zeige, aufruesten, mitziehen, nachMalen, erledigen,
+    zeige, aufruesten, rueckgaengig, rueckWeg, mitziehen, nachMalen, erledigen,
     felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
     beimKlappen: (f) => { neuZeichnen = f; },
     oeffne: (titel) => { offen = titel; },
@@ -1421,11 +1440,15 @@ window.Bedienung = (() => {
     blattHilfe();
   }
 
+  // Einstellungen im Browser merken, damit der Korb beim nächsten Öffnen wieder da ist
+  function merken() { try { localStorage.setItem('flechtwerk.zustand', JSON.stringify({ z: zustand, w: was })); } catch (e) { /* ohne Speicher geht es auch */ } }
+  function gemerkt() { try { return JSON.parse(localStorage.getItem('flechtwerk.zustand') || 'null'); } catch (e) { return null; } }
+
   function baue() {
     var neu;
     try { neu = Flecht.erzeuge(zustand); }
     catch (e) { if (!e || !e.flecht) throw e; fehlerText = e.message + (netz ? ' Die Vorschau zeigt noch die letzte gültige Form.' : ''); meldungen(); return; }
-    fehlerText = ''; status = ''; netz = neu;
+    fehlerText = ''; status = ''; netz = neu; merken();
     var u = netz.untersetzer, h = netz.henkel;
     $('aGroesse').textContent = de(netz.groesse[0], 0) + ' × ' + de(netz.groesse[1], 0) + ' × ' + de(netz.groesse[2], 0) + ' mm';
     $('aStaken').textContent = String(netz.staken);
@@ -1490,10 +1513,10 @@ window.Bedienung = (() => {
   }
 
   var warte = 0;
-  function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 60); }
+  function spaeter() { Bedienung.rueckWeg(); clearTimeout(warte); warte = setTimeout(baue, 60); }
   var ansichtNeu = false;
   function gleich(mitAnsicht) {
-    clearTimeout(warte); ansichtNeu = ansichtNeu || !!mitAnsicht;
+    Bedienung.rueckWeg(); clearTimeout(warte); ansichtNeu = ansichtNeu || !!mitAnsicht;
     Bedienung.nachMalen(function () { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } });
   }
 
@@ -1734,6 +1757,7 @@ window.Bedienung = (() => {
 
   function start(alt) {
     var k;
+    if (!alt || !alt.z) alt = gemerkt();
     for (k in Flecht.STANDARD) zustand[k] = Flecht.STANDARD[k];
     if (alt && alt.z) for (k in alt.z) if (k in zustand) zustand[k] = alt.z[k];
     if (alt && alt.s && alt.s.art) schnitt = { art: alt.s.art, lage: alt.s.lage || 50, versatz: alt.s.versatz || 0, winkel: alt.s.winkel || 0 };
@@ -1767,7 +1791,7 @@ window.Bedienung = (() => {
       });
     });
     document.querySelectorAll('[data-was]').forEach(function (b) {
-      b.addEventListener('click', function () { was = b.dataset.was; zeigeWerte(); });
+      b.addEventListener('click', function () { was = b.dataset.was; zeigeWerte(); merken(); });
     });
     document.querySelectorAll('[data-schnitt]').forEach(function (b) {
       b.addEventListener('click', function () { schnitt.art = b.dataset.schnitt; zeigeWerte(); schneide(); });
@@ -1782,9 +1806,12 @@ window.Bedienung = (() => {
     $('bAnsicht').addEventListener('click', ansichtSetzen);
     $('bLage').addEventListener('click', function () { lage = lage === 'bett' ? 'zusammen' : 'bett'; gleich(true); });
     $('bStandard').addEventListener('click', function () {
-      for (var s in Flecht.STANDARD) zustand[s] = Flecht.STANDARD[s];
+      var vorher = {}, wasVorher = was, s;
+      for (s in zustand) vorher[s] = zustand[s];
+      for (s in Flecht.STANDARD) zustand[s] = Flecht.STANDARD[s];
       zustand.punkte = kopie(zustand.punkte); was = 'korb'; lage = 'zusammen';
       zeigeWerte(); blattLaden(); gleich(true);
+      Bedienung.rueckgaengig('Auf Standard gesetzt', function () { for (var v in vorher) zustand[v] = vorher[v]; was = wasVorher; zeigeWerte(); blattLaden(); gleich(true); });
     });
 
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return { z: zustand, s: schnitt, w: was }; });

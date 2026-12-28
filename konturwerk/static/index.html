@@ -101,6 +101,11 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 .meldung:not(:empty){padding-bottom:9px}
 .meldung.fehler{color:var(--warn);font-weight:500}
 
+/* Streifen mit Rückgängig */
+.rueck{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin:0 0 10px;padding:2px 4px 2px 18px;border-radius:16px;background:var(--tinte);color:var(--karte);font-size:15.5px}
+.rueck span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.speichern .rueck button{flex:none;min-height:44px;min-width:0;border-radius:13px;font-size:15.5px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
 /* Mac und Tablet quer: Modell links, Einstellungen rechts */
 @media (min-width:821px){
   .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
@@ -484,9 +489,23 @@ window.Bedienung = (() => {
     const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
     if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
   }
+  // Rückgängig: Streifen über „Speichern“ nach Löschen oder Vorlage, verschwindet von selbst
+  let streifen = null, streifenZeit = 0;
+  function rueckWeg() { clearTimeout(streifenZeit); if (streifen) streifen.hidden = true; }
+  function rueckgaengig(meldung, zurueck) {
+    if (!streifen) {
+      streifen = document.createElement('div'); streifen.className = 'rueck';
+      streifen.innerHTML = '<span role="status"></span><button type="button">Rückgängig</button>';
+      document.querySelector('.speichern').prepend(streifen);
+    }
+    clearTimeout(streifenZeit); streifen.hidden = false;
+    streifen.firstChild.textContent = meldung;
+    streifen.lastChild.onclick = () => { rueckWeg(); zurueck(); };
+    streifenZeit = setTimeout(rueckWeg, 10000);
+  }
   zahlenfelder(); wechsler(); auge();
   return {
-    zeige, aufruesten, mitziehen, nachMalen, erledigen,
+    zeige, aufruesten, rueckgaengig, rueckWeg, mitziehen, nachMalen, erledigen,
     felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
     beimKlappen: (f) => { neuZeichnen = f; },
     oeffne: (titel) => { offen = titel; },

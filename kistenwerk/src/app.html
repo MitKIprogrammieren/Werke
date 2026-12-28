@@ -373,7 +373,7 @@ function sichern(art) {
 }
 
 // Einstellungen im Browser merken, damit die Kiste beim nächsten Öffnen wieder da ist
-function merken() { try { localStorage.setItem('kistenwerk.zustand', JSON.stringify({ z: zustand, v: sicht })); } catch (e) { /* ohne Speicher geht es auch */ } }
+function merken() { Bedienung.rueckWeg(); try { localStorage.setItem('kistenwerk.zustand', JSON.stringify({ z: zustand, v: sicht })); } catch (e) { /* ohne Speicher geht es auch */ } }
 function gemerkt() { try { return JSON.parse(localStorage.getItem('kistenwerk.zustand') || 'null'); } catch (e) { return null; } }
 
 // Batterie wählen: Höhe und Unterteil passend zur Länge setzen, die Text-Vorgabe mitziehen
@@ -426,8 +426,10 @@ function start(altDaten) {
   });
   $('schnittwinkel').addEventListener('input', () => { schnitt.winkel = parseFloat($('schnittwinkel').value); $('oWinkel').textContent = schnitt.winkel + '°'; schneide(); });
   document.querySelectorAll('[data-vorlage]').forEach((b) => b.addEventListener('click', () => {
+    const vorher = { ...zustand };
     Object.assign(zustand, Kiste.STANDARD, b.dataset.vorlage === 'standard' ? {} : Kiste.ORIGINAL[b.dataset.vorlage]);
     zeigeWerte(); gleich(true);
+    Bedienung.rueckgaengig('Vorlage eingesetzt', () => { Object.assign(zustand, vorher); zeigeWerte(); gleich(true); });
   }));
   $('b3mf').addEventListener('click', () => sichern('3mf'));
   $('bStl').addEventListener('click', () => sichern('stl'));

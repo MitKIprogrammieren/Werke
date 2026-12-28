@@ -214,9 +214,23 @@ window.Bedienung = (() => {
     const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
     if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
   }
+  // Rückgängig: Streifen über „Speichern“ nach Löschen oder Vorlage, verschwindet von selbst
+  let streifen = null, streifenZeit = 0;
+  function rueckWeg() { clearTimeout(streifenZeit); if (streifen) streifen.hidden = true; }
+  function rueckgaengig(meldung, zurueck) {
+    if (!streifen) {
+      streifen = document.createElement('div'); streifen.className = 'rueck';
+      streifen.innerHTML = '<span role="status"></span><button type="button">Rückgängig</button>';
+      document.querySelector('.speichern').prepend(streifen);
+    }
+    clearTimeout(streifenZeit); streifen.hidden = false;
+    streifen.firstChild.textContent = meldung;
+    streifen.lastChild.onclick = () => { rueckWeg(); zurueck(); };
+    streifenZeit = setTimeout(rueckWeg, 10000);
+  }
   zahlenfelder(); wechsler(); auge();
   return {
-    zeige, aufruesten, mitziehen, nachMalen, erledigen,
+    zeige, aufruesten, rueckgaengig, rueckWeg, mitziehen, nachMalen, erledigen,
     felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
     beimKlappen: (f) => { neuZeichnen = f; },
     oeffne: (titel) => { offen = titel; },

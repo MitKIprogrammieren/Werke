@@ -91,6 +91,11 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 .meldung:not(:empty){padding-bottom:9px}
 .meldung.fehler{color:var(--warn);font-weight:500}
 
+/* Streifen mit Rückgängig */
+.rueck{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin:0 0 10px;padding:2px 4px 2px 18px;border-radius:16px;background:var(--tinte);color:var(--karte);font-size:15.5px}
+.rueck span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.speichern .rueck button{flex:none;min-height:44px;min-width:0;border-radius:13px;font-size:15.5px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
 /* Mac und Tablet quer: Modell links, Einstellungen rechts */
 @media (min-width:821px){
   .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}

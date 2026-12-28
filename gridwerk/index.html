@@ -104,6 +104,10 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 .meldung{margin:0;font-size:14.5px;text-align:center;color:var(--leise);padding:0 8px}
 .meldung:not(:empty){padding-bottom:9px}
 .meldung.fehler{color:var(--warn);font-weight:500}
+/* Streifen mit Rückgängig */
+.rueck{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin:0 0 10px;padding:2px 4px 2px 18px;border-radius:16px;background:var(--tinte);color:var(--karte);font-size:15.5px}
+.rueck span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.speichern .rueck button{flex:none;min-height:44px;min-width:0;border-radius:13px;font-size:15.5px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* Mac und Tablet quer: Modell links, Einstellungen rechts */
 @media (min-width:821px){
 .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"kopf tafel" "buehne tafel" "masse tafel" "masse speichern"}
@@ -409,9 +413,22 @@ function auge() {
 const k = document.getElementById('augeKnopf'), app = document.querySelector('.app');
 if (k) k.addEventListener('click', () => { const an = app.classList.toggle('ansicht'); k.setAttribute('aria-pressed', String(an)); document.querySelector('.tafel').scrollTop = 0; });
 }
+let streifen = null, streifenZeit = 0;
+function rueckWeg() { clearTimeout(streifenZeit); if (streifen) streifen.hidden = true; }
+function rueckgaengig(meldung, zurueck) {
+if (!streifen) {
+streifen = document.createElement('div'); streifen.className = 'rueck';
+streifen.innerHTML = '<span role="status"></span><button type="button">Rückgängig</button>';
+document.querySelector('.speichern').prepend(streifen);
+}
+clearTimeout(streifenZeit); streifen.hidden = false;
+streifen.firstChild.textContent = meldung;
+streifen.lastChild.onclick = () => { rueckWeg(); zurueck(); };
+streifenZeit = setTimeout(rueckWeg, 10000);
+}
 zahlenfelder(); wechsler(); auge();
 return {
-zeige, aufruesten, mitziehen, nachMalen, erledigen,
+zeige, aufruesten, rueckgaengig, rueckWeg, mitziehen, nachMalen, erledigen,
 felder: (kasten) => { kasten.querySelectorAll('label').forEach(feld); zeige(); },
 beimKlappen: (f) => { neuZeichnen = f; },
 oeffne: (titel) => { offen = titel; },
@@ -1360,7 +1377,12 @@ ed.append(el('div', { class: 'aktionen' },
 el('button', { class: 'klein', onclick: () => { const k = { ...e, id: neueId() }; S.liste.splice(S.liste.indexOf(e) + 1, 0, k); S.sel = k.id; aenderung(true); } }, 'Duplizieren'),
 el('button', { class: 'klein', onclick: () => verschiebe(e, -1) }, '↑'),
 el('button', { class: 'klein', onclick: () => verschiebe(e, 1) }, '↓'),
-el('button', { class: 'klein gefahr', onclick: () => { const i = S.liste.indexOf(e); S.liste.splice(i, 1); S.sel = (S.liste[i] || S.liste[i - 1] || {}).id; aenderung(true); } }, 'Löschen')));
+el('button', { class: 'klein gefahr', onclick: () => { loeschen('liste', 'sel', e, 'Etikett'); } }, 'Löschen')));
+}
+function loeschen(liste, wahl, e, art) {
+const i = S[liste].indexOf(e); if (i < 0) return;
+S[liste].splice(i, 1); S[wahl] = (S[liste][i] || S[liste][i - 1] || {}).id; aenderung(true);
+Bedienung.rueckgaengig(art + ' gelöscht', () => { S[liste].splice(Math.min(i, S[liste].length), 0, e); S[wahl] = e.id; aenderung(true); });
 }
 function verschiebe(e, d) { const i = S.liste.indexOf(e), j = i + d; if (j < 0 || j >= S.liste.length) return; [S.liste[i], S.liste[j]] = [S.liste[j], S.liste[i]]; aenderung(); }
 Bedienung.beimKlappen(() => { zeichneEditor(); zeichneEinst(); });
@@ -1403,7 +1425,7 @@ b.append(feld('Tiefe bündig (mm)', el('input', { type: 'number', step: '0.1', m
 b.append(feld('Icon-Länge', sel(['Fixed', 'Real length'], E.Icon_length, v => v === 'Fixed' ? 'fest (passt immer)' : 'echte Länge'), ev => neu('Icon_length', ev.target.value)));
 b.append(feld('Farbe Etikett', el('input', { type: 'color', value: E.farbeEtikett }), ev => neu('farbeEtikett', ev.target.value)));
 b.append(feld('Farbe Inhalt', el('input', { type: 'color', value: E.farbeInhalt }), ev => neu('farbeInhalt', ev.target.value)));
-b.append(el('h3', { 'data-kurz': `${E.width} × ${E.height} mm`.replace(/\./g, ',') }, 'Settings for nerds'));
+b.append(el('h3', { 'data-kurz': `${E.width} × ${E.height} mm`.replace(/\./g, ',') }, 'Maße und Fertigung'));
 b.append(feld('Breite (mm)', el('input', { type: 'number', step: '0.1', min: 8, max: 20, value: E.width }), ev => neu('width', +ev.target.value || 11.5)));
 b.append(feld('Dicke (mm)', el('input', { type: 'number', step: '0.1', min: 0.4, max: 3, value: E.height }), ev => neu('height', +ev.target.value || 0.8)));
 b.append(feld('Eckenradius (mm)', el('input', { type: 'number', step: '0.1', min: 0.1, max: 4, value: E.radius }), ev => neu('radius', +ev.target.value || 0.9)));
@@ -1500,7 +1522,7 @@ ed.append(el('div', { class: 'aktionen' },
 el('button', { class: 'klein', onclick: () => { const k = { ...b, id: neueId() }; S.bins.splice(S.bins.indexOf(b) + 1, 0, k); S.binSel = k.id; aenderung(true); } }, 'Duplizieren'),
 el('button', { class: 'klein', onclick: () => { const i = S.bins.indexOf(b), j = i - 1; if (j >= 0) { [S.bins[i], S.bins[j]] = [S.bins[j], S.bins[i]]; aenderung(); } } }, '↑'),
 el('button', { class: 'klein', onclick: () => { const i = S.bins.indexOf(b), j = i + 1; if (j < S.bins.length) { [S.bins[i], S.bins[j]] = [S.bins[j], S.bins[i]]; aenderung(); } } }, '↓'),
-el('button', { class: 'klein gefahr', onclick: () => { const i = S.bins.indexOf(b); S.bins.splice(i, 1); S.binSel = (S.bins[i] || S.bins[i - 1] || {}).id; aenderung(true); } }, 'Löschen')));
+el('button', { class: 'klein gefahr', onclick: () => { loeschen('bins', 'binSel', b, 'Behälter'); } }, 'Löschen')));
 }
 async function zeigeBin3D() {
 const b = S.bins.find(x => x.id === S.binSel), sz = neueSzene();
@@ -1815,7 +1837,7 @@ if (probleme.size) ed.append(el('div', { class: 'warnung' }, `${probleme.size} B
 ed.append(el('h3', { 'data-kurz': 'kopieren, löschen' }, 'Eintrag'));
 ed.append(el('div', { class: 'aktionen' },
 el('button', { class: 'klein', onclick: () => { const k = { ...p, id: neueId(), name: (p.name || 'Schublade') + ' Kopie', belegung: (p.belegung || []).map(b => ({ ...b })) }; S.platten.push(k); S.platteSel = k.id; aenderung(true); } }, 'Duplizieren'),
-el('button', { class: 'klein gefahr', onclick: () => { const i = S.platten.indexOf(p); S.platten.splice(i, 1); S.platteSel = (S.platten[i] || S.platten[i - 1] || {}).id; aenderung(true); } }, 'Löschen')));
+el('button', { class: 'klein gefahr', onclick: () => { loeschen('platten', 'platteSel', p, 'Schublade'); } }, 'Löschen')));
 }
 const binGeoCache = new GeoCache(40);
 function binGeometrie(b) {

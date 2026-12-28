@@ -112,6 +112,25 @@
   .grahmen{position:relative}
   .grahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
   .grahmen iframe.weg{visibility:hidden;pointer-events:none}
+  /* Generatorwerk: am Handy füllt das Werk den ganzen Bildschirm (Wechsel und Rückweg stecken im Namen oben im Werk),
+     fremde Werke ohne diese Auswahl behalten eine schmale Leiste. Am Mac richtet sich der Rahmen nach hell und dunkel. */
+  @media (max-width:820px){
+    body.gen{overflow:hidden}
+    body.gen .kopf,body.gen .gkopf .ic,body.gen .gkopf .t,body.gen .gkopf .grow,body.gen .gkopf a[target="_blank"]{display:none}
+    body.gen #gansicht{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+    body.gen .gkopf{margin:8px 12px 0;flex-wrap:nowrap}
+    body.gen .gkopf .knopf{min-height:44px}
+    body.gen .greiter{margin:8px 0;padding:0 12px;flex:none}
+    body.gen .greiter button{min-height:44px}
+    body.gen .grahmen{flex:1;height:auto;min-height:0;border:0;border-radius:0}
+    body.gen.voll .gkopf,body.gen.voll .greiter{display:none}
+  }
+  @media (prefers-color-scheme:light){
+    body.gen{--bg:#f2f2f5;--panel:#fff;--panel2:#fff;--line:#dcdce2;--text:#111114;--mute:#55555c;--mute2:#62626a;--acc:#008537;background:var(--bg)}
+    body.gen .kopf{background:#fff}
+    body.gen .knopf:hover{border-color:#b9b9c1}
+  }
+  @media (prefers-color-scheme:dark){body.gen.voll{--bg:#000}}
   .gleer{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);text-align:center;padding:20px}
 </style>
 </head>
@@ -305,7 +324,7 @@ const piHeimat = document.getElementById("pibereich");
 function gruppeAusHash(){
   const h = new URLSearchParams(location.hash.slice(1));
   const gr = GRUPPEN.find(x=>x.n===h.get("g"));
-  if(!gr){ document.body.classList.remove("gruppe"); piZurueck(); gansicht.innerHTML=""; delete gansicht.dataset.gruppe; return; }
+  if(!gr){ document.body.classList.remove("gruppe","gen","voll"); piZurueck(); gansicht.innerHTML=""; delete gansicht.dataset.gruppe; return; }
   const ws = gruppenWerke(gr).filter(w=>w[netz]);
   const w = ws.find(x=>x.n===h.get("w")) || ws.find(x=>x.n===lade("werke_reiter_"+gr.n,"")) || ws[0];
   if(!w){ location.hash=""; return; }
@@ -315,6 +334,8 @@ function gruppeAusHash(){
   const gesperrt = location.protocol==="https:" && url.startsWith("http:");
   // Generatorwerk: die letzten drei Werke bleiben geladen, damit der Wechsel zurück sofort geht
   const halten = gr.n==="Generatorwerk";
+  document.body.classList.toggle("gen", halten);
+  vollbild(halten && !gesperrt && !OHNE_AUSWAHL.includes(w.n), url);
   const alteRahmen = halten ? [...gansicht.querySelectorAll("#grahmen iframe")] : [];
   if(halten && !gesperrt && alteRahmen.length && gansicht.dataset.gruppe===gr.n+netz){ rahmenWechseln(w, url, alteRahmen); return; }
   gansicht.dataset.gruppe = gr.n+netz;
@@ -326,6 +347,14 @@ function gruppeAusHash(){
       : `<iframe src="${esc(url)}" title="${esc(w.n)}" allow="clipboard-read; clipboard-write; fullscreen; camera"></iframe>`}</div>`;
   if(w.intern==="pi"){ document.getElementById("grahmen").appendChild(piHeimat); piZeichnen(); } else piZurueck();
   window.scrollTo(0,0);
+}
+// Ganzer Bildschirm am Handy. Antwortet das Werk nicht, kommt die Leiste mit dem Rückweg zurück.
+const OHNE_AUSWAHL = ["Lithowerk","Tracefinity"];
+let vollNr = 0;
+function vollbild(an, url){
+  const nr = ++vollNr;
+  document.body.classList.toggle("voll", an);
+  if(an) fetch(url,{mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(5000)}).catch(()=>{ if(nr===vollNr) document.body.classList.remove("voll"); });
 }
 function rahmenWechseln(w, url, rahmen){
   const kasten = document.getElementById("grahmen");

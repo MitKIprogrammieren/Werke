@@ -199,11 +199,15 @@
     blattHilfe();
   }
 
+  // Einstellungen im Browser merken, damit der Korb beim nächsten Öffnen wieder da ist
+  function merken() { try { localStorage.setItem('flechtwerk.zustand', JSON.stringify({ z: zustand, w: was })); } catch (e) { /* ohne Speicher geht es auch */ } }
+  function gemerkt() { try { return JSON.parse(localStorage.getItem('flechtwerk.zustand') || 'null'); } catch (e) { return null; } }
+
   function baue() {
     var neu;
     try { neu = Flecht.erzeuge(zustand); }
     catch (e) { if (!e || !e.flecht) throw e; fehlerText = e.message + (netz ? ' Die Vorschau zeigt noch die letzte gültige Form.' : ''); meldungen(); return; }
-    fehlerText = ''; status = ''; netz = neu;
+    fehlerText = ''; status = ''; netz = neu; merken();
     var u = netz.untersetzer, h = netz.henkel;
     $('aGroesse').textContent = de(netz.groesse[0], 0) + ' × ' + de(netz.groesse[1], 0) + ' × ' + de(netz.groesse[2], 0) + ' mm';
     $('aStaken').textContent = String(netz.staken);
@@ -268,10 +272,10 @@
   }
 
   var warte = 0;
-  function spaeter() { clearTimeout(warte); warte = setTimeout(baue, 60); }
+  function spaeter() { Bedienung.rueckWeg(); clearTimeout(warte); warte = setTimeout(baue, 60); }
   var ansichtNeu = false;
   function gleich(mitAnsicht) {
-    clearTimeout(warte); ansichtNeu = ansichtNeu || !!mitAnsicht;
+    Bedienung.rueckWeg(); clearTimeout(warte); ansichtNeu = ansichtNeu || !!mitAnsicht;
     Bedienung.nachMalen(function () { baue(); if (ansichtNeu) { ansichtNeu = false; ansichtSetzen(); } });
   }
 
@@ -512,6 +516,7 @@
 
   function start(alt) {
     var k;
+    if (!alt || !alt.z) alt = gemerkt();
     for (k in Flecht.STANDARD) zustand[k] = Flecht.STANDARD[k];
     if (alt && alt.z) for (k in alt.z) if (k in zustand) zustand[k] = alt.z[k];
     if (alt && alt.s && alt.s.art) schnitt = { art: alt.s.art, lage: alt.s.lage || 50, versatz: alt.s.versatz || 0, winkel: alt.s.winkel || 0 };
@@ -545,7 +550,7 @@
       });
     });
     document.querySelectorAll('[data-was]').forEach(function (b) {
-      b.addEventListener('click', function () { was = b.dataset.was; zeigeWerte(); });
+      b.addEventListener('click', function () { was = b.dataset.was; zeigeWerte(); merken(); });
     });
     document.querySelectorAll('[data-schnitt]').forEach(function (b) {
       b.addEventListener('click', function () { schnitt.art = b.dataset.schnitt; zeigeWerte(); schneide(); });
@@ -560,9 +565,12 @@
     $('bAnsicht').addEventListener('click', ansichtSetzen);
     $('bLage').addEventListener('click', function () { lage = lage === 'bett' ? 'zusammen' : 'bett'; gleich(true); });
     $('bStandard').addEventListener('click', function () {
-      for (var s in Flecht.STANDARD) zustand[s] = Flecht.STANDARD[s];
+      var vorher = {}, wasVorher = was, s;
+      for (s in zustand) vorher[s] = zustand[s];
+      for (s in Flecht.STANDARD) zustand[s] = Flecht.STANDARD[s];
       zustand.punkte = kopie(zustand.punkte); was = 'korb'; lage = 'zusammen';
       zeigeWerte(); blattLaden(); gleich(true);
+      Bedienung.rueckgaengig('Auf Standard gesetzt', function () { for (var v in vorher) zustand[v] = vorher[v]; was = wasVorher; zeigeWerte(); blattLaden(); gleich(true); });
     });
 
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return { z: zustand, s: schnitt, w: was }; });

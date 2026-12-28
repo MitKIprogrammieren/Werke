@@ -281,7 +281,7 @@ function zeichnePlattenEditor_() {
   ed.append(el('h3', { 'data-kurz': 'kopieren, löschen' }, 'Eintrag'));
   ed.append(el('div', { class: 'aktionen' },
     el('button', { class: 'klein', onclick: () => { const k = { ...p, id: neueId(), name: (p.name || 'Schublade') + ' Kopie', belegung: (p.belegung || []).map(b => ({ ...b })) }; S.platten.push(k); S.platteSel = k.id; aenderung(true); } }, 'Duplizieren'),
-    el('button', { class: 'klein gefahr', onclick: () => { const i = S.platten.indexOf(p); S.platten.splice(i, 1); S.platteSel = (S.platten[i] || S.platten[i - 1] || {}).id; aenderung(true); } }, 'Löschen')));
+    el('button', { class: 'klein gefahr', onclick: () => { loeschen('platten', 'platteSel', p, 'Schublade'); } }, 'Löschen')));
 }
 const binGeoCache = new GeoCache(40);
 function binGeometrie(b) {
