@@ -1,35 +1,55 @@
 // Reiter fürs Handy: je Gruppe ein Reiter, genau eine Gruppe ist offen. Am Mac bleibt die Klappliste.
+// Gruppen dürfen jederzeit neu gezeichnet werden (Gridwerk, Lichtwerk, Backwerk), die Reiter ziehen nach.
 (() => {
-  const tafel = document.querySelector('.tafel'), karte = tafel.querySelector('.karte'), klein = matchMedia('(max-width:820px)');
-  const gruppen = [...karte.querySelectorAll('.zu')], band = document.createElement('div');
+  const app = document.querySelector('.app'), klein = matchMedia('(max-width:820px)');
+  const karte = [...app.querySelectorAll('.tafel>.karte')].find((k) => k.querySelector('.zu'));
+  if (!karte) return;
+  const band = document.createElement('div');
+  let gewaehlt = null, bild = '', versuch = null;
+  app.classList.add('modern'); karte.classList.add('mitreitern');
   band.className = 'reiterband'; band.setAttribute('role', 'tablist'); band.setAttribute('aria-label', 'Einstellungen');
-  const reiter = gruppen.map((b) => {
-    const k = document.createElement('button'), inhalt = document.getElementById(b.getAttribute('aria-controls'));
-    k.type = 'button'; k.textContent = b.firstElementChild.textContent; k.id = 'r_' + inhalt.id;
-    k.setAttribute('role', 'tab'); k.setAttribute('aria-controls', inhalt.id);
-    inhalt.setAttribute('role', 'group'); inhalt.setAttribute('aria-labelledby', k.id);
-    k.addEventListener('click', () => waehle(k)); band.append(k); return k;
-  });
+  karte.before(band);
+  const schluessel = (b) => b.dataset.gruppe || b.getAttribute('aria-controls');
+  const offen = (b) => b.getAttribute('aria-expanded') === 'true';
+  const sichtbar = (b) => { for (let e = b.closest('.gruppe'); e && e !== karte; e = e.parentElement) if (e.hidden || getComputedStyle(e).display === 'none') return false; return true; };
+  const gruppen = () => [...karte.querySelectorAll('.zu')].filter(sichtbar);
   function zeigen() {
-    gruppen.forEach((b, i) => {
-      const an = b.getAttribute('aria-expanded') === 'true', warn = b.querySelector('em').classList.contains('warn');
-      reiter[i].setAttribute('aria-selected', String(an)); reiter[i].tabIndex = an ? 0 : -1;
-      reiter[i].classList.toggle('warn', warn); reiter[i].title = warn ? b.querySelector('em').textContent : '';
+    const g = gruppen(), neu = g.map((b) => schluessel(b) + '|' + b.querySelector('span').textContent).join('\n');
+    band.hidden = karte.hidden || !g.length;
+    if (neu !== bild) {
+      const fokus = band.contains(document.activeElement); bild = neu;
+      band.replaceChildren(...g.map((b) => {
+        const k = document.createElement('button'); k.type = 'button'; k.setAttribute('role', 'tab');
+        k.textContent = b.querySelector('span').textContent; k.dataset.k = schluessel(b);
+        k.addEventListener('click', () => waehle(k.dataset.k)); return k;
+      }));
+      if (fokus) { const k = [...band.children].find((x) => x.dataset.k === gewaehlt); if (k) k.focus(); }
+    }
+    g.forEach((b, i) => {
+      const k = band.children[i], an = offen(b), em = b.querySelector('em'), warn = !!em && em.classList.contains('warn');
+      k.setAttribute('aria-selected', String(an)); k.tabIndex = an ? 0 : -1; k.setAttribute('aria-controls', b.getAttribute('aria-controls'));
+      k.classList.toggle('warn', warn); k.title = warn ? em.textContent : '';
+      if (an) { gewaehlt = schluessel(b); versuch = null; }
     });
+    // Am Handy ist immer eine Gruppe offen, auch nach dem Neuzeichnen oder Wechsel des Bereichs
+    if (klein.matches && g.length && !g.some(offen)) {
+      const ziel = g.find((b) => schluessel(b) === gewaehlt) || g[0];
+      if (versuch !== schluessel(ziel)) { versuch = schluessel(ziel); ziel.click(); }
+    }
   }
   function waehle(k) {
-    const b = gruppen[reiter.indexOf(k)];
-    if (b.getAttribute('aria-expanded') !== 'true') b.click();
+    const b = gruppen().find((x) => schluessel(x) === k);
+    if (b && !offen(b)) b.click();
     zeigen(); karte.scrollTop = 0;
-    band.scrollTo({ left: k.offsetLeft - band.offsetLeft - (band.clientWidth - k.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    const r = [...band.children].find((x) => x.dataset.k === k);
+    if (r) band.scrollTo({ left: r.offsetLeft - band.offsetLeft - (band.clientWidth - r.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   }
   band.addEventListener('keydown', (e) => {
-    const i = reiter.indexOf(document.activeElement), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: reiter.length - 1 }[e.key];
+    const l = [...band.children], i = l.indexOf(document.activeElement), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: l.length - 1 }[e.key];
     if (i < 0 || n === undefined) return;
-    e.preventDefault(); const k = reiter[(n + reiter.length) % reiter.length]; waehle(k); k.focus();
+    e.preventDefault(); const k = l[(n + l.length) % l.length].dataset.k; waehle(k);
+    const r = [...band.children].find((x) => x.dataset.k === k); if (r) r.focus();
   });
-  tafel.prepend(band);
-  new MutationObserver(zeigen).observe(karte, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-expanded'] });
-  const pruefen = () => { if (klein.matches && !gruppen.some((b) => b.getAttribute('aria-expanded') === 'true')) waehle(reiter[0]); else zeigen(); };
-  klein.addEventListener('change', pruefen); pruefen();
+  new MutationObserver(zeigen).observe(karte, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-expanded'] });
+  klein.addEventListener('change', zeigen); zeigen();
 })();
