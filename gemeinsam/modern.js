@@ -11,7 +11,8 @@
   karte.before(band);
   const schluessel = (b) => b.dataset.gruppe || b.getAttribute('aria-controls');
   const offen = (b) => b.getAttribute('aria-expanded') === 'true';
-  const sichtbar = (b) => { for (let e = b.closest('.gruppe'); e && e !== karte; e = e.parentElement) if (e.hidden || getComputedStyle(e).display === 'none') return false; return true; };
+  // Gruppen mit data-reiter gehören zu einem Bereich (Konturwerk: Foto, Layout) und zeigen sich nur dort
+  const sichtbar = (b) => { if (klein.matches && b.dataset.reiter && app.dataset.bereich && b.dataset.reiter !== app.dataset.bereich) return false; for (let e = b.closest('.gruppe'); e && e !== karte; e = e.parentElement) if (e.hidden || getComputedStyle(e).display === 'none') return false; return true; };
   const gruppen = () => [...karte.querySelectorAll('.zu')].filter(sichtbar);
   function zeigen() {
     const g = gruppen(), neu = g.map((b) => schluessel(b) + '|' + b.querySelector('span').textContent).join('\n');
@@ -51,5 +52,9 @@
     const r = [...band.children].find((x) => x.dataset.k === k); if (r) r.focus();
   });
   new MutationObserver(zeigen).observe(karte, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-expanded'] });
-  klein.addEventListener('change', zeigen); zeigen();
+  new MutationObserver(zeigen).observe(app, { attributes: true, attributeFilter: ['data-bereich'] });
+  // data-handy="id": am Handy sitzt das Element dort, am Mac an seinem alten Platz
+  const umzug = [...app.querySelectorAll('[data-handy]')].map((e) => { const m = document.createComment(''); e.before(m); return [e, m, document.getElementById(e.dataset.handy)]; });
+  const umziehen = () => umzug.forEach(([e, m, ziel]) => { if (klein.matches) ziel.append(e); else m.after(e); });
+  klein.addEventListener('change', () => { umziehen(); zeigen(); }); umziehen(); zeigen();
 })();
