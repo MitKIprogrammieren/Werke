@@ -1,0 +1,36 @@
+# Stack „krankwerk“ – Krankheitstagebuch. Öffentlich nur über den Werke-nginx (/krank/), immer mit Passwort.
+# Die Programmdateien kommen beim Start aus dem Werke-Repo; ohne Internet läuft die zuletzt geladene Fassung weiter.
+name: krankwerk
+services:
+  krankwerk:
+    image: python:3.12-alpine
+    command:
+      - sh
+      - -c
+      - |
+        python - <<'PY' || echo "GitHub nicht erreichbar, nehme die letzte Fassung"
+        import os, urllib.request as u
+        neu = {f: u.urlopen('https://raw.githubusercontent.com/MitKIprogrammieren/Werke/main/krankwerk/' + f, timeout=20).read() for f in ('server.py', 'index.html', 'icon.png')}
+        compile(neu['server.py'], 'server.py', 'exec')
+        os.makedirs('/daten/app', exist_ok=True)
+        for f, d in neu.items():
+            open('/daten/app/' + f, 'wb').write(d)
+        PY
+        exec python -u /daten/app/server.py
+    ports:
+      - "8146:8146"
+    volumes:
+      - /opt/stacks/krankwerk/daten:/daten
+    environment:
+      - TZ=Europe/Berlin
+      - PORT=8146
+      - DATEN=/daten
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8146/gesund',timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+    init: true
+    stop_grace_period: 5s
+    mem_limit: 128m
+    restart: unless-stopped

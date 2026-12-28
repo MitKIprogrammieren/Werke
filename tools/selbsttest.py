@@ -1028,7 +1028,14 @@ def modelbrowser_claude_pruefen():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def krankwerk_pruefen():
+    """Krankheitstagebuch: Anmeldung, Schutz von außen, Auswertung, Kalender, PDF."""
+    r = subprocess.run([sys.executable, "-B", os.path.join(REPO, "tools", "krankwerk_test.py")], capture_output=True, text=True, timeout=120)
+    pruefe("Krankheitstagebuch: Anmeldung, Auswertung, Kalender, Bericht", "KRANKWERK OK" in r.stdout, r.stdout[-300:] + r.stderr[-800:])
+
+
 def main():
+    krankwerk_pruefen()
     kraftwerk_pruefen()
     lichtwerk_pruefen()
     backwerk_pruefen()

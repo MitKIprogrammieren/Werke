@@ -100,6 +100,14 @@ configs:
           proxy_read_timeout 900s;
           proxy_send_timeout 900s;
         }
+        # Krankheitstagebuch (Stack krankwerk): öffentlich, eigenes Passwort. X-Oeffentlich sperrt das Einrichten von außen.
+        location = /krank { return 302 /krank/; }
+        location /krank/ {
+          proxy_pass http://192.168.1.43:8146/;
+          proxy_set_header Host $$host;
+          proxy_set_header X-Oeffentlich 1;
+          proxy_read_timeout 60s;
+        }
         # Raspberry Pis: Piwerk läuft im Host-Netz des Docker-LXC
         location /pi/ {
           proxy_pass http://192.168.1.30:8085/;

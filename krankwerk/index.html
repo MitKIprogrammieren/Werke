@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tagebuch">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<title>Krankheitstagebuch</title>
+<style>
+:root{color-scheme:light;--grund:#f2f2f5;--karte:#fff;--feld:#f0f0f3;--linie:#ececf0;--tinte:#111114;--leise:#62626a;--akzent:#008537;--akzent-tinte:#fff;--warn:#b3261e;--krank:#c9431c;--schaetz:#eaa98f}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--grund:#000;--karte:#1c1c1e;--feld:#2c2c2e;--linie:#2c2c2e;--tinte:#f5f5f7;--leise:#a1a1a8;--akzent:#30d158;--akzent-tinte:#04140a;--warn:#ff8a80;--krank:#ff7a4d;--schaetz:#8a4a34}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--grund);color:var(--tinte);font:16px/1.4 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;accent-color:var(--akzent)}
+main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 32px)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:var(--feld);border-radius:13px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button.haupt{background:var(--akzent);color:var(--akzent-tinte);font-weight:600;width:100%;min-height:50px}
+button.leer{background:none;color:var(--akzent);padding:0 8px}button.weg{color:var(--warn)}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 6px 8px}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}h2{font-size:17px;margin:0 0 12px}
+.karte{background:var(--karte);border-radius:22px;padding:16px;margin-bottom:12px}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wert{background:var(--feld);border-radius:14px;padding:11px 13px}.wert span{display:block;font-size:14px;color:var(--leise)}.wert b{font-size:21px;font-variant-numeric:tabular-nums}
+.leise{color:var(--leise);font-size:14px;margin:10px 0 0}
+label{display:block;font-size:14px;color:var(--leise)}label.haken{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--tinte);font-size:16px}
+input:not([type=checkbox]),textarea{display:block;width:100%;min-width:0;min-height:46px;border:0;border-radius:13px;background:var(--feld);padding:10px 12px;margin-top:4px;color:var(--tinte);font-size:16px;-webkit-appearance:none}
+input[type=checkbox]{width:22px;height:22px}
+.feld{margin-bottom:12px}.reihe{display:flex;flex-wrap:wrap;gap:8px}
+.reihe button[aria-pressed=true]{background:var(--akzent);color:var(--akzent-tinte)}
+.fehler{color:var(--warn);font-size:15px;min-height:21px;margin:8px 0}
+.mon{display:grid;grid-template-columns:30px repeat(31,minmax(0,1fr));gap:1.5px;align-items:center;margin-bottom:3px;font-size:12px;color:var(--leise)}
+.mon i{height:15px;border-radius:2.5px;background:var(--feld)}.mon i.k{background:var(--krank)}.mon i.g{background:var(--schaetz)}.mon i.n{background:none}
+.leg{display:flex;gap:16px;font-size:14px;color:var(--leise);margin-top:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.ein{border-top:1px solid var(--linie);padding:10px 0;display:flex;gap:8px;justify-content:space-between;align-items:center}.ein:first-child{border:0}
+.ein p{margin:0;overflow-wrap:anywhere}.ein .leise{margin:2px 0 0}
+svg.kurve{width:100%;height:auto;display:block}svg.kurve text{font-size:12px;fill:var(--leise)}
+a.knopf{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:13px;background:var(--feld);color:var(--akzent);font-weight:600;text-decoration:none;margin-top:10px}
+</style>
+</head>
+<body><main>
+<section id="tor" hidden><div class="kopf"><h1>Krankheitstagebuch</h1></div><form class="karte" id="torform">
+  <h2 id="tortitel"></h2><p class="leise" id="tortext" style="margin:0 0 12px"></p>
+  <div id="torfelder"><div class="feld" id="torname"><label>Name des Kindes<input id="t_name" autocomplete="off" maxlength="40"></label></div>
+  <input id="t_nutzer" autocomplete="username" value="krankheitstagebuch" hidden>
+  <div class="feld"><label>Passwort<input id="t_pw" type="password" autocomplete="current-password" maxlength="200"></label></div>
+  <div class="feld" id="torpw2"><label>Passwort wiederholen<input id="t_pw2" type="password" autocomplete="new-password" maxlength="200"></label></div>
+  <p class="fehler" id="torfehler" aria-live="polite"></p><button class="haupt" id="torknopf"></button></div></form></section>
+
+<section id="app" hidden>
+  <div class="kopf"><h1>Krankheitstagebuch</h1><button class="leer" id="ab">Abmelden</button></div>
+  <div class="reihe" id="kinder" style="margin:0 4px 12px"></div>
+  <div class="karte" id="akut"></div>
+  <div class="karte"><h2>Übersicht</h2><div class="zwei" id="werte"></div><p class="leise" id="hinweis"></p>
+    <label class="haken" id="schaetzzeile"><input type="checkbox" id="mit">Geschätzte Einträge mitrechnen</label></div>
+  <div class="karte"><div class="kopf" style="padding:0 0 8px"><button id="jz" aria-label="Vorheriges Jahr">‹</button><h2 id="jahr" style="margin:0"></h2><button id="jv" aria-label="Nächstes Jahr">›</button></div>
+    <div id="kal" role="img"></div><div class="leg"><span><i style="background:var(--krank)"></i>krank</span><span><i style="background:var(--schaetz)"></i>geschätzt</span></div></div>
+  <form class="karte" id="ein"><h2 id="eintitel">Neuer Eintrag</h2>
+    <div class="zwei"><div class="feld"><label>Erster Tag<input type="date" id="von"></label></div><div class="feld"><label>Letzter Tag<input type="date" id="bis"></label></div></div>
+    <label class="haken"><input type="checkbox" id="noch">Ist noch krank</label>
+    <label class="haken" style="margin-bottom:8px"><input type="checkbox" id="gesch">Datum nur geschätzt</label>
+    <div class="feld"><label>Höchste Temperatur (°C)<input id="temp" inputmode="decimal" placeholder="zum Beispiel 38,5" autocomplete="off"></label></div>
+    <div class="feld"><label style="margin-bottom:6px">Beschwerden</label><div class="reihe" id="sy"></div></div>
+    <div class="feld"><label>Andere Beschwerde<input id="synew" maxlength="40" autocomplete="off"></label></div>
+    <div class="feld"><label>Medikamente<input id="medi" maxlength="500" autocomplete="off"></label></div>
+    <div class="feld"><label>Notiz<textarea id="notiz" rows="2" maxlength="2000"></textarea></label></div>
+    <p class="fehler" id="einfehler" aria-live="polite"></p><button class="haupt">Speichern</button>
+    <button type="button" class="leer" id="einab" hidden style="width:100%">Bearbeiten abbrechen</button></form>
+  <div class="karte"><h2>Alle Einträge</h2><div id="liste"></div></div>
+  <form class="karte" id="wachs"><h2>Größe und Gewicht</h2><div id="kurven"></div>
+    <div class="feld"><label>Gemessen am<input type="date" id="mdat"></label></div>
+    <div class="zwei"><div class="feld"><label>Größe (cm)<input id="gr" inputmode="decimal" autocomplete="off"></label></div><div class="feld"><label>Gewicht (kg)<input id="gw" inputmode="decimal" autocomplete="off"></label></div></div>
+    <p class="fehler" id="mfehler" aria-live="polite"></p><button class="haupt">Messung speichern</button><div id="mliste" style="margin-top:10px"></div></form>
+  <div class="karte"><h2>Arztbericht und Kalender</h2><a class="knopf" id="pdf" target="_blank" rel="noopener">Arztbericht als PDF öffnen</a>
+    <a class="knopf" id="abo">Kalender am iPhone abonnieren</a>
+    <button type="button" id="kopie" class="leer" style="width:100%">Kalender-Adresse kopieren</button>
+    <p class="leise">Im Kalender steht nur „krank, Tag 1“. Wer die Adresse kennt, sieht diese Tage. Gib sie deshalb nicht weiter.</p>
+    <button type="button" id="kneu" class="leer weg" style="width:100%">Neue Kalender-Adresse erzeugen</button><p class="fehler" id="kmeld" aria-live="polite" style="color:var(--leise)"></p></div>
+  <form class="karte" id="nkind"><h2>Weiteres Kind</h2><div class="feld"><label>Name<input id="kname" maxlength="40" autocomplete="off"></label></div><p class="fehler" id="kfehler" aria-live="polite"></p><button style="width:100%">Hinzufügen</button></form>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i), SY=['Fieber','Halsschmerzen','Bauchschmerzen','Erbrechen','Durchfall','Husten','Schnupfen','Ohrenschmerzen','Kopfschmerzen','Beinschmerzen','Mundgeschwüre','Dicke Lymphknoten','Ausschlag','Schlapp'];
+let D=null, kid=null, jahr=null, wahl=new Set(), edit=null, neuesKonto=false;
+const el=(t,txt,kl)=>{const e=document.createElement(t); if(txt!=null)e.textContent=txt; if(kl)e.className=kl; return e;};
+const T=864e5, utc=s=>Date.parse(s+'T00:00:00Z'), de=s=>s.split('-').reverse().join('.'), ko=z=>String(z).replace('.',','), tage=n=>n===1?'1 Tag':ko(n)+' Tage';
+async function api(p,d){
+  let r; try{ r=await fetch('api/'+p,d?{method:'POST',headers:{'Content-Type':'application/json','X-Krank':'1'},body:JSON.stringify(d)}:{}); }catch(e){ throw Error('Keine Verbindung zum Server. Es wurde nichts gespeichert.'); }
+  const j=await r.json().catch(()=>({fehler:'Der Server antwortet gerade nicht richtig.'}));
+  if(r.status===401&&p!=='anmelden'){ start(); }
+  if(!r.ok) throw Error(j.fehler||'Das hat nicht geklappt.'); return j;
+}
+async function start(){
+  let s; try{ s=await api('stand'); }catch(e){ s=null; }
+  if(s&&s.angemeldet){ D=await api('daten'); $('tor').hidden=true; $('app').hidden=false; if(!kind())kid=D.kinder[0].id; jahr=jahr||+D.heute.slice(0,4); leeren(); $('mdat').value=D.heute; return malen(); }
+  $('app').hidden=true; $('tor').hidden=false; neuesKonto=!!(s&&!s.eingerichtet);
+  $('torname').hidden=$('torpw2').hidden=!neuesKonto; $('t_pw').autocomplete=neuesKonto?'new-password':'current-password';
+  $('torknopf').textContent=neuesKonto?'Festlegen und starten':'Anmelden'; $('tortitel').textContent=neuesKonto?'Einrichten':'Anmelden';
+  $('torfelder').hidden=!s||(neuesKonto&&!s.darf_einrichten);
+  $('tortext').textContent=!s?'Keine Verbindung zum Server. Bitte später neu laden.':!neuesKonto?'':s.darf_einrichten?'Lege ein eigenes Passwort mit mindestens 10 Zeichen fest. Du brauchst es auch unterwegs.':'Das Passwort lässt sich nur im Heimnetz festlegen.';
+}
+$('torform').onsubmit=async e=>{ e.preventDefault(); $('torfehler').textContent='';
+  if(neuesKonto&&$('t_pw').value!==$('t_pw2').value) return $('torfehler').textContent='Die Passwörter sind nicht gleich.';
+  try{ await api(neuesKonto?'einrichten':'anmelden',{passwort:$('t_pw').value,name:$('t_name').value}); $('t_pw').value=$('t_pw2').value=''; await start(); }catch(x){ $('torfehler').textContent=x.message; } };
+const kind=()=>D.kinder.find(k=>k.id===kid);
+async function tun(p,d,f){ if(f)f.textContent=''; try{ D=await api(p,d); malen(); return true; }catch(x){ if(f)f.textContent=x.message; else alert(x.message); return false; } }
+function leeren(){ edit=null; wahl.clear(); $('von').value=$('bis').value=D.heute; $('noch').checked=$('gesch').checked=false; $('bis').disabled=false; for(const i of ['temp','synew','medi','notiz'])$(i).value=''; $('eintitel').textContent='Neuer Eintrag'; $('einab').hidden=true; $('einfehler').textContent=''; }
+function symptome(){ const h=new Map(kind().alle.symptome), l=[...new Set([...h.keys(),...SY,...wahl])].sort((a,b)=>(h.get(b)||0)-(h.get(a)||0));
+  $('sy').replaceChildren(...l.map(s=>{ const b=el('button',s); b.type='button'; b.setAttribute('aria-pressed',wahl.has(s)); b.onclick=()=>{ wahl.has(s)?wahl.delete(s):wahl.add(s); b.setAttribute('aria-pressed',wahl.has(s)); }; return b; })); }
+function kurve(feld,einheit){ const m=kind().masse.filter(x=>x[feld]!=null); if(m.length<2) return null;
+  const x0=utc(m[0].datum),x1=utc(m[m.length-1].datum); if(x0===x1) return null; const w=m.map(x=>x[feld]); let a=Math.min(...w),b=Math.max(...w); if(a===b){a--;b++;}
+  const X=x=>44+(utc(x.datum)-x0)/(x1-x0)*280, Y=x=>100-(x[feld]-a)/(b-a)*80, ns='http://www.w3.org/2000/svg', s=document.createElementNS(ns,'svg');
+  s.setAttribute('viewBox','0 0 340 128'); s.setAttribute('class','kurve'); s.setAttribute('role','img'); s.setAttribute('aria-label',`${feld==='groesse'?'Größe':'Gewicht'} von ${ko(w[0])} auf ${ko(w[w.length-1])} ${einheit}`);
+  const n=(t,o,tx)=>{ const e=document.createElementNS(ns,t); for(const k in o)e.setAttribute(k,o[k]); if(tx)e.textContent=tx; s.append(e); };
+  n('polyline',{points:m.map(x=>X(x)+','+Y(x)).join(' '),fill:'none',stroke:'var(--akzent)','stroke-width':2.5,'stroke-linejoin':'round'}); m.forEach(x=>n('circle',{cx:X(x),cy:Y(x),r:3.5,fill:'var(--akzent)'}));
+  n('text',{x:0,y:24},ko(+b.toFixed(1))); n('text',{x:0,y:104},ko(+a.toFixed(1))); n('text',{x:44,y:124},de(m[0].datum)); n('text',{x:324,y:124,'text-anchor':'end'},de(m[m.length-1].datum)); return s; }
+function malen(){
+  const k=kind(), eps=k.episoden, a=$('mit').checked?k.alle:k.genau, off=eps.find(e=>e.laeuft);
+  $('kinder').hidden=D.kinder.length<2; $('kinder').replaceChildren(...D.kinder.map(x=>{ const b=el('button',x.name); b.setAttribute('aria-pressed',x.id===kid); b.onclick=()=>{ kid=x.id; leeren(); malen(); }; return b; }));
+  const ak=[el('h2',off?`${k.name} ist krank, Tag ${off.tage}`:`Ist ${k.name} heute krank geworden?`)], kn=el('button',off?'Heute war der letzte Tag':'Ja, heute eintragen','haupt');
+  kn.onclick=async()=>{ kn.disabled=true; await tun('episode',off?{...off,kind:kid,bis:D.heute}:{kind:kid,von:D.heute,bis:null}); kn.disabled=false; if(!off){ const n=kind().episoden.find(e=>e.laeuft); if(n)bearbeiten(n); } };
+  $('akut').replaceChildren(...ak,kn);
+  $('werte').replaceChildren(...[['Einträge',eps.length],['Dauer im Schnitt',a.dauer==null?'–':tage(a.dauer)],['Mittlerer Abstand',a.abstand==null?'–':tage(a.abstand)],['Kürzester / längster',a.abstand==null?'–':`${a.abstand_von} / ${a.abstand_bis}`]].map(([n,w])=>{ const d=el('div',null,'wert'); d.append(el('span',n),el('b',w)); return d; }));
+  $('hinweis').textContent=a.abstaende.length<4?'Abstände zählen von Beginn zu Beginn. Für ein erkennbares Muster sind mindestens fünf Einträge nötig.':a.abstand_bis-a.abstand_von<=7?'Die Abstände sind bisher recht ähnlich. Zeig den Bericht am besten dem Kinderarzt.':'Die Abstände schwanken deutlich. Bei Sorgen hilft der Bericht trotzdem beim Kinderarzt.';
+  $('schaetzzeile').hidden=!eps.some(e=>e.geschaetzt);
+  $('jahr').textContent=jahr; const m=new Map(); let anz=0; eps.forEach(e=>{ for(let i=0;i<e.tage;i++)m.set(utc(e.von)+i*T,e.geschaetzt?'g':'k'); }); for(const t of m.keys())if(new Date(t).getUTCFullYear()===jahr)anz++;
+  $('kal').setAttribute('aria-label',`${jahr}: ${tage(anz)} krank`);
+  $('kal').replaceChildren(...['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'].map((n,i)=>{ const r=el('div',null,'mon'); r.append(el('span',n)); const l=new Date(Date.UTC(jahr,i+1,0)).getUTCDate(); for(let d=1;d<=31;d++)r.append(el('i',null,d>l?'n':m.get(Date.UTC(jahr,i,d))||'')); return r; }));
+  symptome();
+  $('liste').replaceChildren(...(eps.length?[...eps].reverse().map(e=>{ const z=el('div',null,'ein'), t=el('div'), b=el('div',null,'reihe'); b.style.flex='none'; b.style.flexWrap='nowrap';
+    t.append(el('p',e.laeuft?`Seit ${de(e.von)}`:e.tage===1?de(e.von):`${de(e.von)} bis ${de(e.bis)}`),el('p',[tage(e.tage)+(e.geschaetzt?', geschätzt':''),e.temp?ko(e.temp)+' °C':'',e.symptome.join(', '),e.medikamente,e.notiz].filter(Boolean).join(' · '),'leise'));
+    const x=el('button','Ändern','leer'), w=el('button','Löschen','leer weg'); x.onclick=()=>bearbeiten(e); w.onclick=()=>{ if(confirm(`Eintrag vom ${de(e.von)} endgültig löschen?`)){ if(edit===e.id)leeren(); tun('loeschen',{art:'episode',id:e.id}); } }; b.append(x,w); z.append(t,b); return z; }):[el('p','Noch keine Einträge. Frühere Krankheitstage kannst du oben nachtragen.','leise')]));
+  $('kurven').replaceChildren(...[['groesse','cm','Größe in cm'],['gewicht','kg','Gewicht in kg']].flatMap(([f,e,n])=>{ const s=kurve(f,e); return s?[el('p',n,'leise'),s]:[]; }));
+  $('mliste').replaceChildren(...[...k.masse].reverse().map(x=>{ const z=el('div',null,'ein'), w=el('button','Löschen','leer weg'); w.type='button'; w.onclick=()=>{ if(confirm(`Messung vom ${de(x.datum)} löschen?`))tun('loeschen',{art:'mass',id:x.id}); }; z.append(el('p',[de(x.datum),x.groesse?ko(x.groesse)+' cm':'',x.gewicht?ko(x.gewicht)+' kg':''].filter(Boolean).join(' · ')),w); return z; }));
+  $('pdf').href='api/bericht.pdf?kind='+kid; $('abo').href=adresse().replace(/^https?:/,'webcal:');
+}
+const adresse=()=>new URL('kalender/'+kind().kalender+'.ics',location.href).href;
+function bearbeiten(e){ leeren(); edit=e.id; $('von').value=e.von; $('bis').value=e.bis||D.heute; $('noch').checked=e.laeuft; $('bis').disabled=e.laeuft; $('gesch').checked=e.geschaetzt; $('temp').value=e.temp?ko(e.temp):''; $('medi').value=e.medikamente; $('notiz').value=e.notiz; wahl=new Set(e.symptome); $('eintitel').textContent='Eintrag bearbeiten'; $('einab').hidden=false; symptome(); $('ein').scrollIntoView({block:'start'}); }
+$('noch').onchange=()=>$('bis').disabled=$('noch').checked;
+$('einab').onclick=()=>{ leeren(); symptome(); };
+$('ein').onsubmit=async e=>{ e.preventDefault(); const n=$('synew').value.trim(); if(!$('noch').checked&&!$('bis').value) return $('einfehler').textContent='Bitte den letzten Tag eintragen oder „Ist noch krank“ ankreuzen.';
+  if(await tun('episode',{id:edit,kind:kid,von:$('von').value,bis:$('noch').checked?null:$('bis').value,geschaetzt:$('gesch').checked,temp:$('temp').value,symptome:[...wahl,...(n?[n]:[])],medikamente:$('medi').value,notiz:$('notiz').value},$('einfehler'))){ leeren(); symptome(); $('einfehler').textContent=''; $('liste').parentNode.scrollIntoView({block:'nearest'}); } };
+$('wachs').onsubmit=async e=>{ e.preventDefault(); if(await tun('mass',{kind:kid,datum:$('mdat').value,groesse:$('gr').value,gewicht:$('gw').value},$('mfehler')))$('gr').value=$('gw').value=''; };
+$('nkind').onsubmit=async e=>{ e.preventDefault(); if(await tun('kind',{name:$('kname').value},$('kfehler')))$('kname').value=''; };
+$('mit').onchange=malen; $('jz').onclick=()=>{ jahr--; malen(); }; $('jv').onclick=()=>{ jahr++; malen(); };
+$('kopie').onclick=async()=>{ try{ await navigator.clipboard.writeText(adresse()); $('kmeld').textContent='Kopiert.'; }catch(e){ $('kmeld').textContent=adresse(); } };
+$('kneu').onclick=async()=>{ if(confirm('Neue Adresse erzeugen? Das bisherige Kalender-Abo funktioniert dann nicht mehr.')&&await tun('kalender_neu',{kind:kid},$('kmeld')))$('kmeld').textContent='Neue Adresse erzeugt. Bitte neu abonnieren.'; };
+$('ab').onclick=async()=>{ try{ await api('abmelden',{}); }catch(e){} location.reload(); };
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&D&&!$('app').hidden&&!edit&&!$('notiz').value&&!wahl.size)api('daten').then(d=>{ const tagNeu=d.heute!==D.heute; D=d; if(tagNeu)leeren(); malen(); }).catch(()=>{}); });
+start();
+</script></body></html>
