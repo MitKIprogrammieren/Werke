@@ -8774,7 +8774,9 @@ def platzhalter_anlegen(g, pg, liste):
 # NUC selbst sieht bei Printables nur die Bot-Sperre. Aus der Liste darin entsteht je Modell ein Eintrag „Datei fehlt“.
 PR_DESIGNER_RE = re.compile(r"https?://(?:www\.)?printables\.com/@([^/?#\"'\s]+)(?:/models)?/?(?:[?#].*)?$", re.I)
 PR_MODELL_RE = re.compile(r"printables\.com/(?:[a-z]{2}/)?model/(\d+)", re.I)
-PR_RC_RE = re.compile(r"\b3d[\s_-]?sets\b|\brc\b", re.I)
+# Der Kurzbefehl schickt nur die sichtbaren Karten ohne Kategorie – dann zählen auch die Namen der RC-Modelle
+PR_RC_RE = re.compile(r"\b(3d[\s_-]?sets|rc|casadio|landy|rancher|mogster|unimog|sakura|doppler|reaper|bugg?y|buggster|bamboo|triton|torq|"
+                      r"max[\s-]?team|beadlock|winch|crawler|3ronco)\b", re.I)
 PR_SPERRE = threading.Lock()
 
 
@@ -8847,10 +8849,10 @@ def printables_designer_anlegen(name, modelle, a=None):
         for k, x in enumerate(modelle, 1):
             if a is not None:
                 a["schritt"] = f"{g}: Modell {k} von {len(modelle)} …"
-            if not x.get("rc"):
-                z["kein_rc"] += 1
-            elif x["id"] in da:
+            if x["id"] in da:
                 z["schon_da"] += 1
+            elif not x.get("rc"):
+                z["kein_rc"] += 1
             elif x.get("preis"):
                 z["kostet"] += 1
             else:

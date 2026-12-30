@@ -1057,6 +1057,7 @@ assert n == "Jan Kolář" and [x["id"] for x in l if x["rc"]] == ["11", "13", "1
 karten = kopf + '<article class="card"><a href="/model/21-rad"><img src="https://media.printables.com/media/prints/r.webp"></a><h3><a href="/model/21-rad">Rad 3D Sets</a></h3></article></body></html>'
 n2, l2 = s.printables_designer_lesen(karten)
 assert n2 == "Jan Kolář" and l2 == [{"id": "21", "slug": "rad", "name": "Rad 3D Sets", "preis": None, "bild": "https://media.printables.com/media/prints/r.webp", "rc": True}], l2
+assert all(s.PR_RC_RE.search(x) for x in ("Two-Part Rim for Casadio's Delta", "Rancher light reflector lens", "Mogster 4x4 Overland Bed")) and not s.PR_RC_RE.search("Lampenschirm")
 modellseite = '<html><head><title>Bus | Printables.com</title><meta property="og:title" content="Bus Upgrade for 3D SETS Model 7 (Buggy) - v1"><link rel="canonical" href="https://www.printables.com/model/11-bus"></head><body>' + "x" * 600 + "</body></html>"
 assert s.printables_designer_lesen(modellseite) is None
 alt = s.pfad("Printables", "Mein Grill"); os.makedirs(alt); s.info_setzen(alt, titel="Mein Grill", url="https://www.printables.com/model/14-grill")
