@@ -1,0 +1,604 @@
+[
+ {
+  "designer": "Martin Kolář",
+  "modelle": [
+   {
+    "id": "1965905",
+    "slug": "sakura-240-classic-1971-240z-look-for-the-3d-sets",
+    "name": "Sakura 240 Classic - 1971 240Z Look for the 3D Sets Sakura 240",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/345ab900-6bb4-42ec-8fb6-cd911501b205/images/15028133_25fd092e-aee3-4599-8f11-790de44bd99d_c82dbabd-b001-4255-bf92-b74d5769b07f/modified_rear.jpg",
+    "rc": true
+   },
+   {
+    "id": "1969316",
+    "slug": "two-part-montecarlo-rim-for-casadios-delta",
+    "name": "Two-Part Montecarlo Rim for Casadio's Delta",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/0c84e24c-1bfd-4a2b-958a-9f51648ffa89/images/15066786_e9fbb156-2b9a-47a6-9fbd-3f92cd5fa5d8_995546b2-abec-4ff6-ba31-e67532051f17/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1967189",
+    "slug": "twin-h-power-logo-for-3d-sets-doppler-air-filters",
+    "name": "Twin H-Power Logo for 3D Sets Doppler Air Filters - Slicer Modifier",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/f5b843a2-4fd8-4b61-99c2-dc20d9497657/images/14957801_9179286a-408a-4433-a8b2-4595f727c5d9_d34227b7-04f2-4434-abdc-da55d780d9c5/step_1.jpg",
+    "rc": true
+   },
+   {
+    "id": "1963456",
+    "slug": "3d-sets-mogster-6x6-back-frame-upgrade",
+    "name": "3D Sets Mogster 6x6 back frame upgrade",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/1563874b-7a5b-478c-b0e0-40b8816a8939/images/14938102_59b68f53-fa25-4e58-8f2e-5c5586342449_a27a8d2f-78b5-4414-b9ec-8c6427f7c564/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1961882",
+    "slug": "3d-sets-doppler-front-shock-spacers",
+    "name": "3D Sets Doppler Front Shock Spacers",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/07a4480a-b61b-4898-ac9a-609a53ed9403/images/14937853_a2b7a9a1-4cd4-4b10-a0c7-13981a98d7e3_9db947c8-29df-4c8c-8be8-b52d09ff3321/overview.jpg",
+    "rc": true
+   },
+   {
+    "id": "1956205",
+    "slug": "3d-sets-advent-calendar-2026-skippy",
+    "name": "3D Sets Advent calendar 2026 Skippy",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/f0bd943b-d910-435c-a6eb-a0b78e7b489c/images/14857226_991bf123-25c6-42dc-b4d9-0b725befd932_2328191c-add1-4fa3-baa5-d0fb68596e6f/screenshot-2026-12-13-at-195038.png",
+    "rc": true
+   },
+   {
+    "id": "1954053",
+    "slug": "3d-sets-sakura-1970s-japanese-license-plates",
+    "name": "3D Sets Sakura 1970s Japanese License Plates",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/609c13b8-1e0e-4752-bda3-8288de99ca1f/images/14838003_258d97c2-12e7-4471-b1ad-c6d7a5566e90_d088beea-94e4-4220-9e1d-567acf60d9ac/sakura-240-sticker-bomb-printables-4x3.jpg",
+    "rc": true
+   },
+   {
+    "id": "1910267",
+    "slug": "one-belt-gearbox-for-3d-sets-sakura-354x-engine",
+    "name": "One belt gearbox for 3D Sets Sakura 354X engine",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/80c34e69-759c-4027-b259-f02d6e065f8d/images/14644705_d21b0517-0f45-493e-967c-cb064c9ac04c_2735da72-2738-4189-a1d8-1042481b365f/gearbox_3542_predni_cerna.png",
+    "rc": true
+   },
+   {
+    "id": "1903176",
+    "slug": "3d-sets-doppler-1950s-licence-plates",
+    "name": "3D Sets Doppler 1950s licence plates",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/91c167c3-b441-43b1-bd48-c58420c209f6/images/14385677_88a4a507-015c-4a9d-9421-195b1334db44_ef828a9a-af88-4e8a-bffc-e3c7aa4fd469/sticker-bomb-printables-4x3.jpg",
+    "rc": true
+   },
+   {
+    "id": "1900022",
+    "slug": "3d-sets-doc-doppler-eyes",
+    "name": "3D Sets Doc Doppler eyes",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/8f42861d-5bcb-4953-82ce-4a17b7b57d81/images/14328617_2e6b3352-5cdc-428e-b020-e4701ff54333_d54d6916-155c-4200-99a5-10fc18c186cd/doc-doppler_teaser.png",
+    "rc": true
+   },
+   {
+    "id": "1900579",
+    "slug": "3d-sets-doppler-light-reflector-lens-1w-led-front",
+    "name": "3D Sets Doppler Light Reflector Lens - 1W LED Front Lights",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/295c061a-c02f-4c76-8bb5-e86a3ed970c1/images/14942144_7a6d65c6-001b-467f-9034-5ccc555a90ea_c31b1686-bad7-4c45-a804-1dfa89d21b43/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1885744",
+    "slug": "sakura-240-classic-nose-v2-240z-style-valance-with",
+    "name": "Sakura 240 Classic Nose v2 - 240Z-Style Valance with Turn Signals",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/c95029ff-a61d-44bc-89c0-712e1c8788ff/images/14940913_8ddea2c0-ab21-409c-af78-134a113ed616_062a3fce-2133-4eb6-ab7e-450c6258918c/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1748455",
+    "slug": "servo-cable-plug-for-3d-sets-triton",
+    "name": "Servo Cable Plug for 3D Sets Triton",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/7ea60e6a-2447-4f5b-ae4d-35ab6559cf54/images/14944366_0be5edac-dba2-466b-a8a0-d82c5fadb9a0_d0e91c7b-a370-4f02-9ca2-4e0149c53af1/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1658444",
+    "slug": "fixed-beadlock-rim-for-3dsets",
+    "name": "Fixed beadlock rim for 3Dsets",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/024cbc98-b414-45a7-81b0-dbd64d5a1dff/images/12462767_b3fb387c-5a27-4ea3-81b0-e518ad2ba717_a643e59b-eeef-43d1-b7c0-573efc250595/screenshot-2026-03-31-at-225056.png",
+    "rc": true
+   },
+   {
+    "id": "1647946",
+    "slug": "3d-sets-flatbed-battery-box",
+    "name": "3D Sets Flatbed battery box",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/8da13d5c-a75a-49b4-9645-973ac12237c0/images/12386807_a17680d7-396b-4018-975c-f2b9c16c98a0_d751e4ba-b8e6-45b3-ba41-aff87e8c8146/battery_box_2.jpg",
+    "rc": true
+   },
+   {
+    "id": "1644491",
+    "slug": "6x6-flatbed-for-3d-sets-mogster",
+    "name": "6X6 Flatbed for 3D Sets Mogster",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/c0defbec-9f23-4f68-9003-247400226f89/images/12358971_85760816-81af-4740-aec9-9bdce5aed26c_16fb860f-5590-49ed-aa08-d9edb74be0e7/flatbed_unimog_01.jpg",
+    "rc": true
+   },
+   {
+    "id": "1636478",
+    "slug": "3d-sets-hitch-lock-with",
+    "name": "3D sets hitch lock with",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/89329950-e693-4005-a091-e662c31a2e8a/images/14944259_59a9fa27-252e-439f-b026-bd13d35f1ed8_7c88a5eb-15e3-492b-aa39-848907439b04/lock_plate_receiver_4x3.png",
+    "rc": true
+   },
+   {
+    "id": "1618456",
+    "slug": "height-adjustable-hitch-compatible-with-3d-sets-ca",
+    "name": "Height adjustable hitch compatible with 3D Sets cars",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/95841b75-b1aa-463d-a5d8-688c6938eda0/images/14937814_7f658ea3-ea61-4403-ac62-ee7c5722757d_d440e18b-5d3c-4dac-b63b-1e17912b7423/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1564565",
+    "slug": "3d-sets-mogster-flatbed-consoles",
+    "name": "3D Sets Mogster Flatbed Consoles",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/1610cf16-9358-430f-b747-0c2675ca2a89/images/14937639_71c3794c-69f1-4d7f-9b3d-7311ec92f5ed_c771ac09-5aee-4b26-956d-f230402c8ec8/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1562948",
+    "slug": "drop-side-wood-floor-for-3d-sets-mogster",
+    "name": "Drop side wood floor for 3D Sets Mogster",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/97391bcb-324d-4672-93b1-36fc7ebbea51/images/11776857_431aa61c-9cad-4ce7-acc1-884d485068f5_891c288a-844c-49d8-bb73-2702367bb2f9/img_09051.jpg",
+    "rc": true
+   },
+   {
+    "id": "1562686",
+    "slug": "mogster-4x4-overland-bed-frame-upgrade-front-and-r",
+    "name": "Mogster 4x4 Overland Bed Frame Upgrade - Front and Rear Bar",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/8aa63f95-ceaf-4b00-9349-42bac5901d32/images/14941093_8687ecfb-c97a-4476-b4e0-0a8207edd7bb_b7d17595-469f-48b6-a232-7505f219f459/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1490573",
+    "slug": "front-frame-brace-for-3d-sets-reaper",
+    "name": "Front Frame Brace for 3D Sets Reaper",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/62ae878d-60e9-4a26-b199-67f792e1258a/images/14942647_5d349385-fea1-4009-a65d-0af3bf3f732d_fe3ac230-8c07-48b9-a46a-8346d6ae7434/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1487400",
+    "slug": "front-shock-mount-1-3-mm-lower-for-3d-sets-sakura",
+    "name": "Front Shock Mount +1 / +3 mm Lower for 3D Sets Sakura 240 (1:8)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/95fa55e4-62e7-423e-bcee-eead2bac3b56/images/14938772_7bd36a26-ba78-495d-87cc-1d46a1520df2_2c4a98de-4966-4dca-bb4b-4821957ccbea/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1486416",
+    "slug": "beadlock-ring-for-3d-sets-landy-wheels",
+    "name": "Beadlock Ring for 3D Sets Landy Wheels",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/0dec95a2-4222-4f39-9be8-90f839c7b039/images/14944141_f8e812a2-476c-41ae-8982-ccd92a38c365_08e336c3-4a8a-403e-8127-7ec4121ca05c/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1476749",
+    "slug": "m4-threaded-rod-connector-for-3d-sets-ball-joint",
+    "name": "M4 Threaded Rod Connector for 3D Sets Ball Joint",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/e2413491-7eb3-4e26-913b-7e90a11d945d/images/14940844_b2ca6bca-48e9-4777-8cdd-00362ffb5617_71559c23-6dbe-4617-924a-5fda035f8930/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1476646",
+    "slug": "10-mm-shock-riser-for-3d-sets-landyrancher-4x4",
+    "name": "10 mm Shock Riser for 3D Sets Landy/Rancher 4x4",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/bacae5fb-48d9-406b-9e1c-2ad5aae11d76/images/14944296_f4969ab3-8fea-49e5-bfe0-53fae9abe54c_43260ab1-7d06-42d7-ba34-b50b4c96ea44/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1472236",
+    "slug": "rancher-light-reflector-lens",
+    "name": "Rancher light reflector lens",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/e2a6f104-b923-4025-b3ab-07b4cf4cd53e/images/11096910_2b75dd39-e885-4572-90ae-89f21cd939ab_118d91a6-ddfc-46af-ae22-930590c93ea2/2412b7eb-b73f-467a-9d5b-b63a21ff0af3.jpg",
+    "rc": true
+   },
+   {
+    "id": "1439924",
+    "slug": "3d-sets-mogster-light-reflector-lens",
+    "name": "3D Sets Mogster light reflector lens",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/5ddd6ebf-d266-45b7-bd56-aade1f4e3eb6/images/11777050_78c57861-fa11-4db6-9172-36ec2e564d30_53dab2fe-cbfa-4c08-91c6-25b397e503db/img_09071.jpg",
+    "rc": true
+   },
+   {
+    "id": "1420196",
+    "slug": "mercedes-star-grille-and-wheel-ring-for-3d-sets-mo",
+    "name": "Mercedes Star Grille and Wheel Ring for 3D Sets Mogster",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/4bc2f2d4-0598-43d0-aca6-09e43e7020b8/images/14945356_8159b0bb-3c58-4d2b-80a5-4af3fee110e9_10b938e0-23cc-421c-b8e1-423649ee05da/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1416934",
+    "slug": "grc-reflectors-light-bar-for-model-5-offroad-kit",
+    "name": "GRC reflectors light bar for Model 5 offroad kit",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/9b6b7418-d9d7-44d4-9426-19a19ce59e19/images/10692450_2308c7db-5107-4e6e-8d5e-8e36a565b25f_4e9fcc2f-a19a-4b60-8b3e-c5818aa37d2a/img_9781.jpg",
+    "rc": true
+   },
+   {
+    "id": "1397569",
+    "slug": "light-lens-reflector-for-bamboo-from-3d-sets",
+    "name": "Light lens reflector for Bamboo from 3D Sets",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/93d3d525-e672-4735-9dff-f863ff306374/images/10554163_961a692f-a5e8-43e0-9361-9971abe09901_1cd7f578-7f92-4ccc-9850-755a40d88c8e/img_9571.jpg",
+    "rc": true
+   },
+   {
+    "id": "1315978",
+    "slug": "rotopax-gas-cans-for-3d-sets-rancher-2-3-or-4-cans",
+    "name": "Rotopax Gas Cans for 3D Sets Rancher - 2, 3 or 4 Cans",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/e064f98a-a631-4050-93f6-842945cb2f93/images/14942986_aebb1f50-4e6c-41f7-b1ec-98e7b42e1f02_defc84a8-93fc-465a-bcb4-1f9c75b61ff8/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1313871",
+    "slug": "reinforced-winch-drum-for-3d-sets-cars",
+    "name": "Reinforced Winch Drum for 3D Sets Cars",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/7681901c-12cd-4bf0-9899-5e930963ab0b/images/14945324_0312a1fe-db38-44cc-96d5-19f3842c4c58_02b41fe0-a462-4fdc-b5da-d25ebec5fdeb/hero.jpg",
+    "rc": true
+   },
+   {
+    "id": "1313236",
+    "slug": "rancher-110mm-spare-tire-mount",
+    "name": "Rancher 110+mm spare tire mount",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/ff72be47-b6a6-4b60-b8ec-74ef55466b56/images/9908043_489afdd2-0b60-42db-990c-4792b2d6ad30_c9471939-4f8a-4712-b2ac-443d883eb939/img_8530.jpeg",
+    "rc": true
+   },
+   {
+    "id": "1310001",
+    "slug": "landy-mirror-inserts-for-landy-3d-sets",
+    "name": "Landy mirror inserts for Landy 3D Sets",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/114a5490-a3e2-46ff-9283-1bcb0e1a8195/images/9884359_efa21e9a-4453-47ad-b2cb-6630994e26ff_c1d29907-ae00-4a20-ad3e-ee739db32ac3/screenshot-2025-05-27-212338.png",
+    "rc": true
+   }
+  ]
+ },
+ {
+  "designer": "mbe075",
+  "modelle": [
+   {
+    "id": "1982469",
+    "slug": "vw-t1c-combi-upgrade-for-the-3d-sets-model-7-buggy",
+    "name": "VW T1c-Combi upgrade for the 3D SETS Model 7 (Buggy) - v1",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/9f6ed67d-f811-4df6-9d40-5036b229c8bf/images/15121296_b8e161be-d00c-4f05-8803-bb92ea0059a5_8251d9d4-67de-4763-82ce-a1b89aa9a16f/t1c-combi-flu.png",
+    "rc": true
+   },
+   {
+    "id": "1965290",
+    "slug": "vw-t1b-combi-upgrade-for-the-3d-sets-model-7-buggy",
+    "name": "VW T1b-Combi upgrade for the 3D SETS Model 7 (Buggy) - v1",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/669fde42-06b4-4fbb-bdea-aa36113f444b/images/15120911_4f7c2e34-ba9d-4a3a-bece-a7843067f618_faae87e7-09d2-4199-9051-906a9cc78567/t1b-combi-flu.png",
+    "rc": true
+   },
+   {
+    "id": "1620348",
+    "slug": "max-team-licence-plates-pennsylvania-upgrade-for-3",
+    "name": "max Team Licence Plates (Pennsylvania) Upgrade for 3D SETS Model 14 (Max Team)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/a3ad9b25-a0db-4efa-90ed-7a0255a4cf43/images/12189223_6b3f8466-c665-4d5d-8cd3-ceca228e91fd_c26176a6-8747-46e0-a85a-5cd49ee51535/model_14_a-team_all-v7_front-license-plate.webp",
+    "rc": true
+   },
+   {
+    "id": "1456180",
+    "slug": "herbie-love-bug-mmu-upgrade-for-the-3d-sets-models",
+    "name": "Herbie Love Bug MMU upgrade for the 3D SETS Models 7 (Buggy) and 8 (Buggster) both required- v1",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/8e1b83ed-45da-47a2-8a5b-a03b0905071a/images/11029884_1f123e4f-b847-41e2-98fb-ff820649b190_bbc40f54-833a-42d4-b0d9-d8aa358c8e19/m75-herbie-tc-front.png",
+    "rc": true
+   },
+   {
+    "id": "1456174",
+    "slug": "sunroof-mmu-upgrade-for-the-3d-sets-models-7-buggy",
+    "name": "Sunroof MMU upgrade for the 3D SETS Models 7 (Buggy) - v1.a",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/029833d9-be91-4cad-b290-df1bfe4d6ef5/images/10979015_546c6b89-58f6-474a-9c53-51e44c29285f_d4a39b66-85d9-4705-b07f-73658ede9bee/m75-sunroof-front.png",
+    "rc": true
+   },
+   {
+    "id": "1456154",
+    "slug": "side-and-hood-chrome-trims-and-vw-wheel-hub-cap-mm",
+    "name": "Side and hood chrome trims and VW wheel hub cap MMU upgrade for the 3D SETS Models 7 (Buggy except hood) and 8 (Buggster) - v1",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/d34fa3ef-4e43-4b69-9861-199fc47eb778/images/10978854_420b11da-6697-483b-afb0-1e467a5d156a_25d8d6d3-1f61-4d33-a5d3-4ece5a9d3de0/m75-chrome-front.png",
+    "rc": true
+   },
+   {
+    "id": "1451644",
+    "slug": "old-beetle-style-upgrade-for-the-3d-sets-model-7-b",
+    "name": "Old beetle style upgrade for the 3D SETS Model 7 (Buggy) and 8 (Buggster) - both required - v3",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/b6043373-3b20-485f-9afc-4d8182aee3d1/images/10941796_795e99d5-1110-4b10-a711-5de793d6f176_e9db416d-5cb5-4820-a636-4629309d4344/m75-option-111-front-us-no.png",
+    "rc": true
+   },
+   {
+    "id": "1435058",
+    "slug": "battery-for-3d-sets-model-14-max-team-more-detaile",
+    "name": "Battery for 3D SETS Model 14 (Max Team) : more detailed, more realistic and multi-colored",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/91b44599-842e-469f-b68b-de110438c251/images/10821932_57420cff-5531-42a8-9348-1096a08fe2b5_24197fdd-67d8-45be-abf9-424f777c97c4/battery-varta.png",
+    "rc": true
+   },
+   {
+    "id": "1400938",
+    "slug": "ac-unit-for-3d-sets-model-14-max-team-more-detaile",
+    "name": "AC Unit for 3D SETS Model 14 (Max Team) : more detailed, more realistic and multi-colored",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/e1d7aec1-5881-45b0-ba2b-b2a946e6cdee/images/10575414_063829f7-7535-4cc0-85bc-a87c821764db_52d0c831-464a-4f12-a621-d6ec0a1071a5/ac-unit.png",
+    "rc": true
+   },
+   {
+    "id": "1400929",
+    "slug": "brake-booster-for-3d-sets-model-14-max-team-more-d",
+    "name": "Brake Booster for 3D SETS Model 14 (Max Team) : more detailed, more realistic and multi-colored",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/624ff623-f9d2-4cfc-84b9-33f3e591ed26/images/10575296_ba0aacff-4973-409d-bd1f-6e130966548e_640084cf-1d32-4a40-a315-aa72a4b134e6/brake-boosters.png",
+    "rc": true
+   },
+   {
+    "id": "1400421",
+    "slug": "a-b-tanks-for-3d-sets-model-14-max-team-more-detai",
+    "name": "A & B tanks for 3D SETS Model 14 (Max Team) : more detailed, more realistic and multi-colored",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/b9051089-d327-4bda-b0c4-45e3d15a932f/images/10571883_75ab088a-2f38-4018-b0e5-87999bb92d6e_50b3dd5f-1292-4a18-915f-15f99a480fd9/20250829_203710.jpg",
+    "rc": true
+   },
+   {
+    "id": "1400402",
+    "slug": "radiator-for-3d-sets-model-14-max-team-more-detail",
+    "name": "Radiator for 3D SETS Model 14 (Max Team) : more detailed, more realistic and multi-colored",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/9ad5b5f6-6de0-4915-bf30-0cbf7dbe7516/images/10571884_963f38c4-2e1b-414b-b133-3c0ca0bafba9_dfa4d6e6-64fe-44e8-bf9d-8be36341e5c0/20250829_201818.jpg",
+    "rc": true
+   },
+   {
+    "id": "1368809",
+    "slug": "rc-tyres-od85mm33-id56mm22-w20mm08",
+    "name": "RC tyres OD85mm=3.3\" ID56mm=2.2\" W20mm=0.8\"",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/1c5ce936-5a7c-47b0-aacf-0353889af595/images/10335527_b443ba32-47a1-41e0-90da-c13e5062674d_90394477-fcd1-465b-b377-e76ca1ef3621/capture-decran-2025-07-27-104604.png",
+    "rc": true
+   },
+   {
+    "id": "1368837",
+    "slug": "rc-tyres-od85mm33-id56mm22-w-28mm11",
+    "name": "RC tyres OD85mm=3.3\" ID56mm=2.2\" W 28mm=1.1\"",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/74d29424-c529-405c-9248-dfedbe793307/images/10335823_5efb3be6-9b29-4e35-a29d-0bf22ec1d937_29480d9f-9356-48a4-a2b3-18016b3b6d8c/capture-decran-2025-07-27-105235.png",
+    "rc": true
+   },
+   {
+    "id": "1369076",
+    "slug": "rc-tyres-od85mm33-id48mm19-w-20mm08",
+    "name": "RC tyres OD85mm=3.3\" ID48mm=1.9\" W 20mm=0.8\"",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/a236584a-88e1-45d6-bd58-40a99c486d96/images/10338006_b9bf3622-94c6-4147-953d-06d38c2ac6bd_5725edbf-461e-4a93-a06b-200f41acf9c0/capture-decran-2025-07-27-104319.png",
+    "rc": true
+   },
+   {
+    "id": "1369072",
+    "slug": "rc-tyres-od85mm33-id56mm22-w38mm15",
+    "name": "RC tyres OD85mm=3.3\" ID56mm=2.2\" W38mm=1.5\"",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/fe7d2e70-36b0-4c96-b353-84378122433b/images/10338008_eece1e7b-ed18-41d5-8b1d-5a54d6fbca5c_bd04f86d-befd-48f0-89c7-57650f8c76ea/capture-decran-2025-07-27-105259.png",
+    "rc": true
+   },
+   {
+    "id": "1369078",
+    "slug": "rc-tyres-od85mm33-id48mm19-w28mm11",
+    "name": "RC tyres OD85mm=3.3\" ID48mm=1.9\" W28mm=1.1\"",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/92316aa0-0cbf-4abf-b628-d231220e0452/images/10338095_479b4a6f-5247-4cae-a981-1ce2f5af6071_55d5cb90-d7e6-4cf8-90dc-9b9fd595676b/capture-decran-2025-07-27-104412.png",
+    "rc": true
+   },
+   {
+    "id": "1369081",
+    "slug": "rc-tyres-od85mm33-id48mm19-w38mm15",
+    "name": "RC tyres OD85mm=3.3\" ID48mm=1.9\" W38mm=1.5\"",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/3f471409-8b5d-4117-a5ec-e0053b425f93/images/10338164_1fb4f716-f1e6-4697-8dcf-3ac59b77d7f5_16aa3484-c667-48de-a0ad-1d70b3cf6752/capture-decran-2025-07-27-104512.png",
+    "rc": true
+   },
+   {
+    "id": "968761",
+    "slug": "bruce-bart-simpson-upgrade-for-3d-sets-family-ann",
+    "name": "Bruce Bart Simpson Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968761/images/7392582_6be48ee4-880f-45a1-bafc-214549f24998_c58c263e-2e8a-49e3-9dfa-27a5bb2d609e/bruce-bart-simpsons-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968758",
+    "slug": "bruce-banner-an-hulk-upgrade-for-3d-sets-family-an",
+    "name": "Bruce Banner an Hulk Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968758/images/7392548_c37da49c-029b-42d3-ad55-65e0420ad8b2_9c3ba4db-1ce6-4a09-8be0-e9c2821d1d58/bruce-banner-hulk-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968751",
+    "slug": "bruce-pinkther-upgrade-for-3d-sets-family-ann-bruc",
+    "name": "Bruce Pinkther Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968751/images/7392494_053978e3-ffbb-4130-a4ca-ac0ccacf0b9f_096d6431-2129-499d-83a6-5ab227d632cf/pink-panther-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968748",
+    "slug": "bruce-mbappe-upgrade-for-3d-sets-family-ann-bruce",
+    "name": "Bruce Mbappé Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968748/images/7392475_ee1f9e55-1b40-46ca-b413-91b36bb14a2f_f89ee2fe-1b49-45c3-88cc-8d55da5f1525/bruce-mbappe-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968746",
+    "slug": "bruce-tintin-upgrade-for-3d-sets-family-ann-bruce",
+    "name": "Bruce Tintin Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968746/images/7392431_2485d586-cf25-4cfa-954e-8679c2f30001_be2b9fe7-d4cc-4d15-872a-b1da487ef712/bruce-tintin-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968743",
+    "slug": "bruce-hellboy-upgrade-for-3d-sets-family-ann-bruce",
+    "name": "Bruce Hellboy Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968743/images/7392401_4ed13cf2-63c4-4310-9a69-e6e4f6d07be0_c4c3ac3b-5452-440d-822e-ecd2b4d926a0/bruce-hellboy-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968740",
+    "slug": "bruce-frankenstein-upgrade-for-3d-sets-family-ann",
+    "name": "Bruce Frankenstein Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968740/images/7392366_da976c28-e681-4120-996a-11e41164d3ab_32cfbeaa-3881-4ec9-b437-ef18aa4cdc0e/bruce-frankenstein-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968734",
+    "slug": "captain-bruce-upgrade-for-3d-sets-family-ann-bruce",
+    "name": "Captain Bruce Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968734/images/7392307_879adacb-0af9-433a-ae87-9d4c37d4600a_32b40bbd-6294-41ba-a0af-6bdd81e2baf5/bruce-haddock-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968729",
+    "slug": "bruce-bald-upgrade-for-3d-sets-family-ann-bruce",
+    "name": "Bruce Bald Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968729/images/7392275_6fa0d658-f66d-4362-b404-896ad4c872fc_f789666f-ecf4-4882-b350-cea15d5a6738/bruce-bald-v1-sample.png",
+    "rc": true
+   },
+   {
+    "id": "968721",
+    "slug": "bruce-articulegs-upgrade-for-3d-sets-family-ann-br",
+    "name": "Bruce articulegs Upgrade for 3D SETS Family - Ann & Bruce",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/968721/images/7392242_6191e86a-d9b1-478a-9a7c-08772573becc_c12d61e5-4984-4d4e-ada1-f804fb6c6596/bruce-articuleg-sample-v1.png",
+    "rc": true
+   },
+   {
+    "id": "948775",
+    "slug": "school-bus-upgrade-for-twin-wheel-upgrade-of-3d-se",
+    "name": "School bus Upgrade for Twin wheel Upgrade of 3D SETS Model 14 (Max Team)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/948775/images/7242436_ebf6dea8-0d31-4dd0-9a0b-4d2d8eca52e5_f84cef6e-aa71-4628-a439-ba6d0a113d0c/sb130.png",
+    "rc": true
+   },
+   {
+    "id": "934329",
+    "slug": "max-team-3mm-led-light-ramp-antennas-and-sunroof-u",
+    "name": "mAx Team 3mm LED Light Ramp, Antennas and Sunroof Upgrade for 3D SETS Model 14 (Max Team)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/934329/images/7138514_10e5adb6-2ea3-4f2b-9e84-fe08c4f79118_fca00e93-5512-4b0d-a3a0-4839fd0fd701/model_14_a-team_ramp-lights-and-sunroof.png",
+    "rc": true
+   },
+   {
+    "id": "870927",
+    "slug": "stand-for-3d-sets-max-team-model-14",
+    "name": "Stand for 3D SETS Max Team - Model 14",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/870927/images/6685204_a88331e5-9ed0-44f0-93cf-364e5c11a55d_ea83e851-44d8-4ba5-b584-78ccf3de9581/stand-for-3dsets-max-team-model14.png",
+    "rc": true
+   },
+   {
+    "id": "868827",
+    "slug": "stand-for-3d-sets-sakura-240-model-17",
+    "name": "Stand for 3D SETS Sakura 240 - Model 17",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/868827/images/6668703_36777a8c-92ed-43f3-b187-3ae4c9d6ac05_20af2b70-8c1d-4095-b1e9-d07435fae0b4/stand-for-3dsets-sakura-240-model-17.png",
+    "rc": true
+   },
+   {
+    "id": "268385",
+    "slug": "6x6-upgrade-for-3d-sets-model-5-landy-4x4-wagon",
+    "name": "6x6 Upgrade for 3D SETS Model 5 (Landy 4x4 Wagon)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/268385/images/2387382_b97b5763-9607-49ee-9230-96cde0690725/6x6-upgrade-for-3dsets-model-5-landy-4x4-wagon.png",
+    "rc": true
+   },
+   {
+    "id": "353525",
+    "slug": "max-team-bodywork-rear-upgrade-for-3d-sets-model-1",
+    "name": "mAx Team Bodywork Rear Upgrade for 3D SETS Model 14 (Max Team)-v3",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/353525/images/3017804_fc9a24b4-1978-422c-b00a-174b9a681510/model_14_a-team_all-v7_bodywork-rear-3.png",
+    "rc": true
+   },
+   {
+    "id": "357029",
+    "slug": "max-team-bull-bar-bumper-upgrade-for-3d-sets-model",
+    "name": "mAx Team Bull Bar Bumper Upgrade for 3D SETS Model 14 (Max Team)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/357029/images/3025982_0c4b6232-c4f8-4b14-8909-fd9a5fb1f789/model_14_a-team_all-v7_bumper-1.png",
+    "rc": true
+   },
+   {
+    "id": "367623",
+    "slug": "gmc-chevy-middle-grille-upgrade-for-3d-sets-model-",
+    "name": "GMC & Chevy middle grille Upgrade for 3D SETS Model 14 (Max Team)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/367623/images/3101796_872a9f4a-625a-4beb-aea4-164431a13773/model_14_a-team_all-v11_grille-chevy.png",
+    "rc": true
+   },
+   {
+    "id": "266354",
+    "slug": "5mm-led-front-light-upgrade-for-3d-sets-model-3-4-",
+    "name": "5mm LED Front light Upgrade for 3D SETS Model 3, 4 & 5",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/266354/images/2372736_ddac5681-c6bb-461a-b224-f85d098f0236/5mm-led-headlight_upgrade_for_the_model_345.png",
+    "rc": true
+   },
+   {
+    "id": "413951",
+    "slug": "max-team-front-spoiler-with-fog-lights-upgrade-for",
+    "name": "mAx Team front spoiler with fog lights Upgrade for 3D SETS Model 14 (Max Team)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/413951/images/3434836_74910611-5422-4803-baa0-ff89e3b348fd/model_14_a-team_spoiler-front-with-fog-lights.png",
+    "rc": true
+   },
+   {
+    "id": "368330",
+    "slug": "max-team-seat-with-armrest-upgrade-for-3d-sets-mod",
+    "name": "mAx Team seat with armrest Upgrade for 3D SETS Model 14 (Max Team)",
+    "preis": null,
+    "bild": "https://media.printables.com/media/prints/368330/images/3106255_fb617419-9ea6-4155-bc8d-7409e3bcaa43/model_14_a-team_all-v13_arm-seat-1.png",
+    "rc": true
+   }
+  ]
+ }
+]

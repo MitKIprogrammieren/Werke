@@ -825,7 +825,7 @@ async function warteAuf(id){
  while(true){
   await new Promise(r=>setTimeout(r,2000));
   const j=(await api('/api/auftraege')).find(x=>x.id===id);if(!j)throw new Error('Auftrag verschwunden');
-  if(j.status==='fertig'){status(j.schritt,'ok');await ladeBaum();setTimeout(()=>{dlgZu();$('iUrl').value='';BILD=0;oeffne(j.plattform,j.modell,'uebersicht')},1500);return}
+  if(j.status==='fertig'){status(j.schritt,'ok');await ladeBaum();setTimeout(()=>{dlgZu();$('iUrl').value='';BILD=0;if(j.modell)oeffne(j.plattform,j.modell,'uebersicht');else toast(j.schritt)},1500);return}
   if(j.status==='fehler'){status(j.schritt,'fehler');return}
   status(j.schritt+' ('+Math.round((Date.now()-t0)/1000)+' s)');
  }
@@ -1129,7 +1129,7 @@ function seiteFuer(){const i=$('iDatei');i.dataset.ziel='1';i.click()}
 async function seiteHochladen(f){
  if(!f)return;const i=$('iDatei');const ziel=i.dataset.ziel&&AKT;i.dataset.ziel='';
  status('Seite wird hochgeladen …');
- try{const d=await sendeDatei('/api/hochladen?art=seite'+(ziel?`&p=${enc(AKT.p)}&m=${enc(AKT.m)}`:''),f);dlgZu();toast(`Gespeichert mit ${d.bilder} Bildern`);await ladeBaum();oeffne(d.plattform,d.modell,'uebersicht')}
+ try{const d=await sendeDatei('/api/hochladen?art=seite'+(ziel?`&p=${enc(AKT.p)}&m=${enc(AKT.m)}`:''),f);if(d.id){i.value='';await warteAuf(d.id);return}dlgZu();toast(`Gespeichert mit ${d.bilder} Bildern`);await ladeBaum();oeffne(d.plattform,d.modell,'uebersicht')}
  catch(e){status(e.message,'fehler');toast(e.message)}
  i.value='';
 }

@@ -3,7 +3,7 @@
 Ablage: /daten/<Plattform>/<Modell>/ mit seite.html (SingleFile), Bilder/, Daten/, info.json.
 Link-Import: single-file-cli mit Chromium speichert die Seite, Bilder werden aus der Seite gezogen.
 """
-import base64, hashlib, hmac, json, os, re, secrets, shutil, subprocess, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile
+import base64, hashlib, hmac, json, os, re, secrets, shutil, subprocess, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request, uuid, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("PORT", "8091"))
@@ -1861,6 +1861,10 @@ def seite_ablegen(html_bytes, p=None, m=None, url=""):
         dreidsets_daten(html, d, url)
     elif "youmagine.com" in (url or ""):
         youmagine_daten(html, d)
+    if not (p and m) and printables_nr(url):  # Eintrag „Datei fehlt“ aus einer Designer-Liste: dort weiterfüllen
+        v = printables_vorhanden().get(printables_nr(url))
+        if v and v[2].get("platzhalter"):
+            p, m = v[0], v[1]
     p = p or plattform_aus_url(url)
     m = m or d["titel"] or "Neues Modell"
     o = pfad(p, m)
@@ -4355,6 +4359,14 @@ def seite_import_auftrag(aid, roh):
     a = AUFTRAEGE[aid]
     try:
         a["schritt"] = "Seite wird eingelesen …"
+        designer = printables_designer_lesen(roh.decode("utf-8", "replace"))
+        if designer:
+            if not designer[1]:
+                raise ValueError("Auf der Designer-Seite wurden keine Modelle gefunden.")
+            z = printables_designer_anlegen(*designer, a)
+            a.update(status="fertig", schritt=z["text"], plattform=z["sammlung"])
+            melden("Designer eingelesen", z["text"], "import_ok")
+            return
         p, m, anz = seite_ablegen(roh)
         json_schreiben(LETZTER_IMPORT, {"p": p, "m": m, "zeit": int(time.time())})
         a.update(status="fertig", plattform=p, modell=m, schritt=f"{anz} Bilder")
@@ -6235,7 +6247,7 @@ def claude_aktion(a):
         threading.Thread(target=such_index_bauen, daemon=True).start()
         return {"ok": True, "text": "NAS wird neu eingelesen (dauert einige Minuten, danach läuft die Download-Zuordnung)."}
     ziele = {"downloads_zuordnen": downloads_zuordnen, "designer_abgleich": designer_abgleich, "cults_dateien": cults_dateien_abgleich,
-             "telegram_fehlende": tg_fehlende_holen}
+             "telegram_fehlende": tg_fehlende_holen, "printables_liste": printables_liste_laden}
     if a not in ziele:
         raise ValueError("unbekannte Aktion: " + a)
     threading.Thread(target=ziele[a], daemon=True, name="claude-" + a).start()
@@ -6664,6 +6676,11 @@ class H(BaseHTTPRequestHandler):
         try:
             if art == "seite":
                 roh = self.rfile.read(n)
+                if not q.get("m") and printables_designer_lesen(roh.decode("utf-8", "replace")):
+                    aid = uuid.uuid4().hex[:10]
+                    AUFTRAEGE[aid] = {"id": aid, "url": "Printables-Designer", "status": "läuft", "schritt": "Startet …", "zeit": int(time.time())}
+                    threading.Thread(target=seite_import_auftrag, args=(aid, roh), daemon=True).start()
+                    return self.senden(200, {"ok": True, "id": aid, "text": "Designer-Seite angekommen, Modelle werden angelegt"})
                 p, m, anz = seite_ablegen(roh, q.get("p") or None, q.get("m") or None)
                 return self.senden(200, {"ok": True, "plattform": p, "modell": m, "bilder": anz})
             o = pfad(q.get("p"), q.get("m"))
@@ -7828,6 +7845,10 @@ def downloads_zuordnen():
         jd_aufgeteilt_zusammenlegen()
     except Exception as e:
         print("Zusammenlegen:", e, flush=True)
+    try:
+        printables_dateien_zuordnen()
+    except Exception as e:
+        print("Printables-Dateien:", e, flush=True)
     for g in DESIGNER_CULTS:
         pg = os.path.join(DATEN, g)
         if not os.path.isdir(pg):
@@ -8746,6 +8767,158 @@ def platzhalter_anlegen(g, pg, liste):
         n += 1
         print(f"{g}: Platzhalter {t} angelegt (Datei fehlt)", flush=True)
     return n
+
+
+# ------------------------------------------------------------------ Printables-Designer
+# Die Designer-Seite kommt vom eigenen Browser (Kurzbefehl „An ModelBrowser senden“ oder „SingleFile hochladen“), denn der
+# NUC selbst sieht bei Printables nur die Bot-Sperre. Aus der Liste darin entsteht je Modell ein Eintrag „Datei fehlt“.
+PR_DESIGNER_RE = re.compile(r"https?://(?:www\.)?printables\.com/@([^/?#\"'\s]+)(?:/models)?/?(?:[?#].*)?$", re.I)
+PR_MODELL_RE = re.compile(r"printables\.com/(?:[a-z]{2}/)?model/(\d+)", re.I)
+PR_RC_RE = re.compile(r"\b3d[\s_-]?sets\b|\brc\b", re.I)
+PR_SPERRE = threading.Lock()
+
+
+def printables_nr(url):
+    t = PR_MODELL_RE.search(url or "")
+    return t.group(1) if t else ""
+
+
+def printables_designer_lesen(html):
+    """(Designername, Modelle) aus einer gespeicherten Designer-Seite, sonst None.
+    Modelle: {id, slug, name, bild, rc, preis}. Erst die mitgelieferten Daten der Seite, dann die sichtbaren Karten."""
+    import html as h
+    if not PR_DESIGNER_RE.match(url_aus_html(html)):
+        return None
+    name, modelle = "", {}
+    for block in re.findall(r"<script[^>]*application/json[^>]*>(.*?)</script>", html, re.S | re.I):
+        try:
+            daten = json.loads(json.loads(block)["body"]).get("data") or {}
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        for feld in ("userModels", "userHighlightedModels"):
+            for x in (daten.get(feld) or {}).get("items") or []:
+                if not x.get("id") or not x.get("name"):
+                    continue
+                name = name or (x.get("user") or {}).get("publicUsername") or ""
+                weg = " ".join(str(k.get("nameEn") or k.get("name") or "") for k in (x.get("category") or {}).get("path") or [])
+                bild = (x.get("image") or {}).get("filePath") or ""
+                modelle[str(x["id"])] = {"id": str(x["id"]), "slug": x.get("slug") or "", "name": x["name"].strip(), "preis": x.get("price"),
+                                         "bild": "https://media.printables.com/" + bild.lstrip("/") if bild else "",
+                                         "rc": "RC & Robotics" in weg or bool(PR_RC_RE.search(x["name"]))}
+    for karte in re.split(r"<article\b", html)[1:]:
+        karte = karte.split("</article>")[0]
+        titel, nr, slug = "", "", ""
+        for t in re.finditer(r'<a\b[^>]*href=["\']?[^"\'\s>]*/model/(\d+)-?([^"\'/?#\s>]*)[^>]*>(.*?)</a>', karte, re.S):
+            nr, slug = t.group(1), t.group(2)
+            titel = max(titel, nur_text(t.group(3)), key=len)
+        if not nr or nr in modelle or not titel:
+            continue
+        bild = re.search(r"https://media\.printables\.com/[^\"'\s,)]+", karte)
+        modelle[nr] = {"id": nr, "slug": slug, "name": titel, "preis": None, "bild": h.unescape(bild.group(0)) if bild else "",
+                       "rc": bool(PR_RC_RE.search(titel))}
+    if not name:
+        name = re.sub(r"\s*\|\s*Printables(\.com)?\s*$", "", h.unescape(titel_aus_html(html) or "")).strip()
+    return name or PR_DESIGNER_RE.match(url_aus_html(html)).group(1), list(modelle.values())
+
+
+def printables_vorhanden():
+    """{Printables-Nummer: (Sammlung, Ordner, Angaben)} über alle Sammlungen – auch umbenannte Modelle zählen."""
+    erg = {}
+    for p in os.listdir(DATEN):
+        pp = os.path.join(DATEN, p)
+        if p.startswith((".", "@", "#")) or not os.path.isdir(pp):
+            continue
+        for m in os.listdir(pp):
+            if m.startswith((".", "@", "#")):
+                continue
+            i = info_lesen(os.path.join(pp, m))
+            nr = printables_nr(i.get("url"))
+            if nr:
+                erg[nr] = (p, m, i)
+    return erg
+
+
+def printables_designer_anlegen(name, modelle, a=None):
+    """Sammlung des Designers mit allen fehlenden RC-/3D-Sets-Modellen anlegen. Gibt eine Zusammenfassung zurück."""
+    with PR_SPERRE:
+        g = sammlung_echt(name)
+        da = printables_vorhanden()
+        z = {"sammlung": g, "neu": 0, "schon_da": 0, "kein_rc": 0, "kostet": 0, "ohne_bild": 0}
+        for k, x in enumerate(modelle, 1):
+            if a is not None:
+                a["schritt"] = f"{g}: Modell {k} von {len(modelle)} …"
+            if not x.get("rc"):
+                z["kein_rc"] += 1
+            elif x["id"] in da:
+                z["schon_da"] += 1
+            elif x.get("preis"):
+                z["kostet"] += 1
+            else:
+                m = sauber(x["name"])
+                if os.path.exists(pfad(g, m)):
+                    m = sauber(x["name"][:100] + " " + x["id"])
+                o = pfad(g, m)
+                os.makedirs(os.path.join(o, "Daten"), exist_ok=True)
+                info_setzen(o, titel=x["name"], autor=name, quelle="Printables", platzhalter=True,
+                            url=f"https://www.printables.com/model/{x['id']}" + (f"-{x['slug']}" if x.get("slug") else ""),
+                            gespeichert=time.strftime("%Y-%m-%d %H:%M"))
+                if not (x.get("bild") or "").startswith("https://media.printables.com/") or \
+                        not bilder_laden([x["bild"]], os.path.join(o, "Bilder")):
+                    z["ohne_bild"] += 1
+                da[x["id"]] = (g, m, {})
+                z["neu"] += 1
+        BAUM_ZWISCHEN["veraltet"] = True
+    z["dateien"] = printables_dateien_zuordnen()
+    z["text"] = f"{g}: {z['neu']} Modelle angelegt, {z['schon_da']} schon da" + \
+        (f", {z['kein_rc']} ohne RC-Bezug ausgelassen" if z["kein_rc"] else "") + \
+        (f", {z['kostet']} kostenpflichtige ausgelassen" if z["kostet"] else "") + \
+        (f", {z['dateien']} Dateien von der NAS zugeordnet" if z["dateien"] else "")
+    print("Printables-Designer:", z["text"], flush=True)
+    return z
+
+
+def printables_kern(t):
+    """Name so, wie Printables ihn in Links und ZIP-Namen schreibt: „Star - Ø 44 cm“ → „star-o-44-cm“."""
+    t = unicodedata.normalize("NFKD", (t or "").replace("ø", "o").replace("Ø", "O")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[\s-]+", "-", re.sub(r"[^\w\s-]", "", t)).strip("-")
+
+
+def printables_dateien_zuordnen():
+    """Heruntergeladene Printables-Archive („<name>-model_files.zip“) von der NAS in die passenden leeren Modelle kopieren."""
+    leer = [(o, printables_kern(i.get("titel")), t.group(1).strip("-") if t else "")
+            for p, m, i in printables_vorhanden().values() if i.get("platzhalter")
+            for o in [os.path.join(DATEN, p, m)] for t in [re.search(r"/model/\d+-([^/?#]+)", i.get("url") or "")]]
+    n = 0
+    for voll, f, *rest in list(SUCH_INDEX["liste"]) if leer else []:
+        t = re.match(r"(.+?)-(?:model|other|print|all)_files(?: ?\(\d+\)| \d+)?\.(?:zip|rar|7z)$", f, re.I)
+        if not t or rest[-1]:
+            continue
+        kern = t.group(1).lower()
+        # Link-Namen kürzt Printables auf 50 Zeichen – dann zählt der Anfang, aber nur, wenn er eindeutig ist
+        ziele = [o for o, k, _ in leer if k == kern] or [o for o, _, s in leer if s and (s == kern or len(s) >= 45 and kern.startswith(s))]
+        if len(ziele) != 1:
+            continue
+        o, d = ziele[0], os.path.join(ziele[0], "Daten")
+        try:
+            os.makedirs(d, exist_ok=True)
+            z = freier_platz_name(d, f, os.path.getsize(voll))
+            if z:
+                shutil.copy2(voll, z + ".teil")
+                os.replace(z + ".teil", z)
+                n += 1
+                print(f"NAS-Download: {f} → {os.path.relpath(o, DATEN)}", flush=True)
+            info_setzen(o, platzhalter=None)
+        except OSError as e:
+            print("NAS-Download:", f, e, flush=True)
+    return n
+
+
+def printables_liste_laden():
+    """Designer-Listen aus dem Repo (printables_liste.json) anlegen – einmaliger Grundstock, mehrfach aufrufbar."""
+    sha = open(os.path.join(DATEN, ".code", "STAND")).read().strip() or "main"
+    liste = json.loads(text_holen(f"https://cdn.jsdelivr.net/gh/MitKIprogrammieren/Werke@{sha}/modelbrowser/printables_liste.json"))
+    for d in liste:
+        printables_designer_anlegen(d["designer"], d["modelle"])
 
 
 if __name__ == "__main__":

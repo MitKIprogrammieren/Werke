@@ -1042,6 +1042,61 @@ print("CLAUDE OK")
 """
 
 
+PRINTABLES_TEST = r"""
+import json, os
+import server as s
+def m(nr, name, kat="RC & Robotics", preis=None):
+    return {"id": nr, "name": name, "slug": s.printables_kern(name)[:50], "price": preis, "user": {"publicUsername": "Jan Kolář"},
+            "category": {"path": [{"nameEn": "Hobby & Makers"}, {"nameEn": kat}]}, "image": {"filePath": "media/prints/x/a.png"}}
+liste = [m("11", "Bus Upgrade for 3D SETS Model 7 (Buggy) - v1"), m("12", "Lampenschirm", "Home"), m("13", "Teurer Anhänger", preis="5.00"),
+         m("14", "Max Team Grill"), m("15", "3D Sets Kalender", "Other Ideas"), m("16", "Sehr langer Name fuer ein Teil mit mehr als fuenfzig Zeichen im Link")]
+kopf = '<html><head><title>Jan Kolář | Printables.com</title><link rel="canonical" href="https://www.printables.com/@jan_1/models"/></head><body>'
+seite = kopf + '<script type="application/json" data-sveltekit-fetched>' + json.dumps({"status": 200, "body": json.dumps({"data": {"userModels": {"items": liste}, "x": None}})}) + "</script></body></html>"
+n, l = s.printables_designer_lesen(seite)
+assert n == "Jan Kolář" and [x["id"] for x in l if x["rc"]] == ["11", "13", "14", "15", "16"], (n, l)
+karten = kopf + '<article class="card"><a href="/model/21-rad"><img src="https://media.printables.com/media/prints/r.webp"></a><h3><a href="/model/21-rad">Rad 3D Sets</a></h3></article></body></html>'
+n2, l2 = s.printables_designer_lesen(karten)
+assert n2 == "Jan Kolář" and l2 == [{"id": "21", "slug": "rad", "name": "Rad 3D Sets", "preis": None, "bild": "https://media.printables.com/media/prints/r.webp", "rc": True}], l2
+modellseite = '<html><head><title>Bus | Printables.com</title><meta property="og:title" content="Bus Upgrade for 3D SETS Model 7 (Buggy) - v1"><link rel="canonical" href="https://www.printables.com/model/11-bus"></head><body>' + "x" * 600 + "</body></html>"
+assert s.printables_designer_lesen(modellseite) is None
+alt = s.pfad("Printables", "Mein Grill"); os.makedirs(alt); s.info_setzen(alt, titel="Mein Grill", url="https://www.printables.com/model/14-grill")
+geladen = []
+s.bilder_laden = lambda urls, ziel: geladen.extend(urls) or len(urls)
+s.AUFTRAEGE["d"] = {"id": "d", "status": "läuft"}
+s.seite_import_auftrag("d", seite.encode())
+a = s.AUFTRAEGE["d"]
+assert a["status"] == "fertig" and a["plattform"] == "Jan Kolář" and "3 Modelle angelegt, 1 schon da" in a["schritt"], a
+g = s.pfad("Jan Kolář")
+assert len(os.listdir(g)) == 3 and len(geladen) == 3 and not os.path.exists(s.LETZTER_IMPORT), os.listdir(g)
+assert all(s.info_lesen(os.path.join(g, x))["platzhalter"] for x in os.listdir(g))
+s.seite_import_auftrag("d", seite.encode())
+assert "0 Modelle angelegt, 4 schon da" in s.AUFTRAEGE["d"]["schritt"], s.AUFTRAEGE["d"]  # nichts doppelt
+s.seite_import_auftrag("d", modellseite.encode())
+assert s.AUFTRAEGE["d"]["plattform"] == "Jan Kolář" and len(os.listdir(g)) == 3, s.AUFTRAEGE["d"]  # füllt den Eintrag, kein zweites Modell
+q = os.path.join(os.environ["SUCHE_LOKAL"], "Downloads"); os.makedirs(q)
+namen = ["bus-upgrade-for-3d-sets-model-7-buggy-v1-model_files.zip", s.printables_kern(liste[5]["name"]) + "-model_files (1).zip", "fremd-model_files.zip", "papierkorb-bus-model_files.zip"]
+for x in namen:
+    open(os.path.join(q, x), "wb").write(b"PK")
+s.SUCH_INDEX["liste"] = [(os.path.join(q, x), x, 2, x.startswith("papierkorb")) for x in namen]
+assert s.printables_dateien_zuordnen() == 2
+da = {x: os.listdir(os.path.join(g, x, "Daten")) for x in os.listdir(g)}
+assert sorted(len(v) for v in da.values()) == [0, 1, 1], da
+assert s.printables_dateien_zuordnen() == 0
+print("PRINTABLES OK")
+"""
+
+
+def modelbrowser_printables_pruefen():
+    """ModelBrowser: Designer-Seite von Printables → Sammlung mit fehlenden Modellen, Dateien von der NAS dazu."""
+    tmp = tempfile.mkdtemp()
+    try:
+        e = subprocess.run([sys.executable, "-B", "-c", PRINTABLES_TEST], cwd=os.path.join(REPO, "modelbrowser"), capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, DATEN=os.path.join(tmp, "daten"), SUCHE_LOKAL=os.path.join(tmp, "suche"), SAMMLUNG_LOKAL=os.path.join(tmp, "samml")))
+        pruefe("ModelBrowser: Printables-Designer einlesen", "PRINTABLES OK" in e.stdout, e.stdout[-300:] + e.stderr[-800:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def modelbrowser_claude_pruefen():
     """ModelBrowser: Schnittstelle für Claude (Modelle, NAS-Suche, Kopieren, Protokoll, nur freigegebene Adressen)."""
     tmp = tempfile.mkdtemp()
@@ -1085,6 +1140,7 @@ def main():
     modelbrowser_gdrive_pruefen()
     modelbrowser_entpacken_pruefen()
     modelbrowser_claude_pruefen()
+    modelbrowser_printables_pruefen()
     print()
     if FEHLER:
         print(f"{len(FEHLER)} Prüfung(en) fehlgeschlagen: " + ", ".join(FEHLER))
