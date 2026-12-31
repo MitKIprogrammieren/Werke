@@ -3,7 +3,7 @@
 Ablage: /daten/<Plattform>/<Modell>/ mit seite.html (SingleFile), Bilder/, Daten/, info.json.
 Link-Import: single-file-cli mit Chromium speichert die Seite, Bilder werden aus der Seite gezogen.
 """
-import base64, hashlib, hmac, json, os, re, secrets, shutil, subprocess, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request, uuid, zipfile
+import base64, gzip, hashlib, hmac, json, os, re, secrets, shutil, subprocess, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request, uuid, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("PORT", "8091"))
@@ -127,6 +127,7 @@ def baum():
 
 
 KLEIN_ORDNER = os.path.join(DATEN, ".klein")
+KLEIN_SPERRE = threading.Semaphore(2)  # nicht den ganzen NUC mit Vorschaubildern beschäftigen
 
 
 def klein_bild(f, breite=480):
@@ -140,7 +141,8 @@ def klein_bild(f, breite=480):
             return k
         from PIL import Image
         os.makedirs(KLEIN_ORDNER, exist_ok=True)
-        with Image.open(f) as b:
+        with KLEIN_SPERRE, Image.open(f) as b:
+            b.draft("RGB", (breite * 2, breite * 2))  # große JPEGs gleich verkleinert öffnen
             b.thumbnail((breite, breite))
             b.convert("RGB").save(k + ".tmp", "JPEG", quality=80, optimize=True)
         os.replace(k + ".tmp", k)
@@ -160,7 +162,39 @@ def baum_frisch_halten():
         time.sleep(45)
 
 
+BAUM_ANTWORT = {"von": None, "tag": "", "roh": b"", "gz": b""}
+
+
+def baum_antwort():
+    """Übersicht fertig verpackt: gepackt sind es wenige hundert KB statt mehrerer MB, die Kennung spart unnötiges Neuladen."""
+    global BAUM_ANTWORT
+    d, a = baum(), BAUM_ANTWORT
+    if a["von"] is not d:
+        roh = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        tag = '"' + hashlib.sha1(roh).hexdigest()[:20] + '"'
+        a = dict(a, von=d) if tag == a["tag"] else {"von": d, "tag": tag, "roh": roh, "gz": gzip.compress(roh, 5)}
+        BAUM_ANTWORT = a
+    return a
+
+
+MODELL_ZWISCHEN = {}
+
+
+def modell_kennung(mp):
+    """Änderungszeiten eines Modellordners – gleich geblieben heißt: nicht noch einmal alles einlesen."""
+    k = []
+    for t in ("", "Bilder", "Daten", "info.json"):
+        try:
+            st = os.stat(os.path.join(mp, t) if t else mp)
+            k.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            k.append(None)
+    return tuple(k)
+
+
 def baum_lesen():
+    global MODELL_ZWISCHEN
+    neu = {}
     erg = []
     os.makedirs(DATEN, exist_ok=True)
     for p in sorted(os.listdir(DATEN), key=str.lower):
@@ -171,6 +205,12 @@ def baum_lesen():
         for m in sorted(os.listdir(pp), key=str.lower):
             mp = os.path.join(pp, m)
             if not os.path.isdir(mp) or m.startswith((".", "@", "#")):
+                continue
+            kennung = modell_kennung(mp)
+            alt = MODELL_ZWISCHEN.get(mp)
+            if alt and alt[0] == kennung:
+                neu[mp] = alt
+                modelle.append(alt[1])
                 continue
             bilder = dateien(os.path.join(mp, "Bilder"))
             daten_liste = dateien(os.path.join(mp, "Daten"))
@@ -186,7 +226,9 @@ def baum_lesen():
                                                                                          for k in ("soll", "ist")} if i.get("cults_abgleich") else None,
                             "abf": len((i.get("cults_abgleich") or {}).get("fehlt") or []),
                             "such": suchtext(i) + " " + " ".join(d["name"] for d in daten_liste).lower()})
+            neu[mp] = (kennung, modelle[-1])
         erg.append({"name": p, "modelle": modelle})
+    MODELL_ZWISCHEN = neu
     return erg
 
 
@@ -6354,7 +6396,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def datei_senden(self, f, herunterladen=False):
+    def datei_senden(self, f, herunterladen=False, alter=300):
         typ = TYPEN.get(os.path.splitext(f)[1].lower(), "application/octet-stream")
         name = urllib.parse.quote(os.path.basename(f))
         if f.endswith("seite.html") and not herunterladen:
@@ -6369,7 +6411,7 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", typ)
         self.send_header("Content-Length", str(groesse))
-        self.send_header("Cache-Control", "private, max-age=300")
+        self.send_header("Cache-Control", f"private, max-age={alter}")
         self.send_header("Content-Disposition", f"{'attachment' if herunterladen else 'inline'}; filename*=UTF-8''{name}")
         self.end_headers()
         with open(f, "rb") as d:
@@ -6593,7 +6635,12 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/gesund":
                 return self.senden(200, {"ok": True})
             if u.path == "/api/baum":
-                return self.senden(200, baum())
+                a = baum_antwort()
+                if self.headers.get("If-None-Match") == a["tag"]:
+                    return self.senden(304, b"", kopf={"ETag": a["tag"]})
+                gz = "gzip" in (self.headers.get("Accept-Encoding") or "")
+                return self.senden(200, a["gz"] if gz else a["roh"],
+                                   kopf={"ETag": a["tag"], "Vary": "Accept-Encoding", **({"Content-Encoding": "gzip"} if gz else {})})
             if u.path == "/api/modell":
                 d = modell(q.get("p"), q.get("m"))
                 return self.senden(200 if d else 404, d or {"ok": False})
@@ -6650,8 +6697,7 @@ class H(BaseHTTPRequestHandler):
                     return self.senden(404, {"ok": False})
                 if "klein" in q and f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
                     k = klein_bild(f)
-                    if k:
-                        return self.datei_senden(k, False)
+                    return self.datei_senden(k or f, False, 86400)
                 return self.datei_senden(f, "dl" in q)
         except ValueError as e:
             return self.senden(400, {"ok": False, "text": str(e)})

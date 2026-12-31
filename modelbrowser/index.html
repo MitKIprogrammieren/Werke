@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#121417">
+<meta name="theme-color" content="#1d1e20">
 <title>ModelBrowser</title>
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="ModelBrowser">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
-:root{color-scheme:dark;scrollbar-color:#3a4049 transparent;--bg:#121417;--fl:#1b1e23;--fl2:#23272e;--rand:#2e333b;--txt:#e8eaed;--txt2:#9aa1ab;--gruen:#22c55e;--gruen2:#16a34a;--gruen-bg:#16351f;--rot:#ef4444;--r:10px}
+:root{color-scheme:dark;scrollbar-color:#3a4049 transparent;--bg:#1d1e20;--fl:#26272a;--fl2:#313236;--rand:#3b3d41;--txt:#f0f0f1;--txt2:#a9abb0;--gruen:#22c55e;--gruen2:#16a34a;--gruen-bg:#16351f;--rot:#ef4444;--r:10px}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#3a4049;border-radius:99px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:#4b525d;background-clip:padding-box;border:2px solid transparent}::-webkit-scrollbar-corner{background:transparent}
 *{scrollbar-width:thin;scrollbar-color:#3a4049 transparent}
 *{box-sizing:border-box}
@@ -32,22 +32,6 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:
 header .suche{flex:1;max-width:420px}
 .app{display:grid;grid-template-columns:290px 1fr;height:calc(100% - 57px)}
 nav{border-right:1px solid var(--rand);overflow-y:auto;overflow-x:hidden;padding:8px;background:var(--fl)}
-.pl{margin-bottom:4px}
-.pl>div:first-child{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--txt2);font-weight:600;font-size:13px;text-transform:none}
-.pl>div:first-child:hover{background:var(--fl2)}
-.pl svg.ord{width:22px;height:22px;flex:none}
-.pl>div.gewaehlt{background:var(--gruen-bg);color:var(--txt)}
-.pl .pfeil{padding:2px 4px;margin:-2px -2px -2px -4px;border-radius:4px}.pl .pfeil:hover{background:var(--rand)}
-.pl .pfeil{transition:transform .15s;display:inline-block;width:12px}
-.pl.zu .pfeil{transform:rotate(-90deg)}
-.pl.zu .mods{display:none}
-.mod{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 8px 6px 18px;border-radius:8px;cursor:pointer}
-.mod:hover{background:var(--fl2)}
-.mod.akt{background:var(--gruen-bg)}
-.mod img,.mod .leer{width:38px;height:38px;border-radius:6px;object-fit:cover;background:var(--fl2);flex:none}
-.mod .t{min-width:0;flex:1}
-.mod .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mod .z{color:var(--txt2);font-size:12px}
 main{overflow-y:auto;overflow-x:hidden;min-width:0;display:flex;flex-direction:column}
 .kopf{padding:14px 18px 0;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .kopf h1{font-size:20px;margin:0 0 2px}
@@ -331,6 +315,29 @@ a.knopf{text-decoration:none;display:inline-flex;align-items:center;background:v
 @media (min-width:821px){#owLauf.auf{position:fixed;right:18px;bottom:18px;width:360px;border-radius:12px;z-index:9;overflow:hidden}}
 .anas{font-style:normal;font-size:12px;font-weight:600;color:#86efac;background:var(--gruen-bg);border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none}
 .gruppe{margin:20px 18px 0;font-size:19px}.gruppe small{color:var(--txt2);font-weight:500;font-size:15px;margin-left:4px}
+/* Seitenleiste */
+nav{padding:14px 10px 24px;background:var(--bg)}nav h2{font-size:13px;font-weight:500;color:var(--txt2);margin:22px 10px 6px}
+.nz2{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;border-radius:7px;padding:7px 10px;text-align:left;color:var(--txt)}.nz2 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nz2 i{font-style:normal;color:var(--txt2);font-size:13px;font-variant-numeric:tabular-nums}.nz2:hover{background:var(--fl)}.nz2.an{background:var(--fl2);font-weight:600}.nleer{color:var(--txt2);padding:8px 10px}
+button:focus-visible,select:focus-visible,summary:focus-visible,[role=button]:focus-visible,a:focus-visible{outline:2px solid var(--gruen);outline-offset:2px}
+.sortier{margin-left:auto;background:var(--fl);color:var(--txt);border:0;border-radius:8px;padding:8px 10px}
+button.leise{background:none;border-color:transparent;color:var(--txt2)}button.leise:hover{color:var(--txt)}
+/* Kacheln: das Bild trägt, der Rahmen ist weg */
+.karte{background:none;border:0;border-radius:0;overflow:visible}.karte .b{aspect-ratio:1;border-radius:10px;background:var(--fl)}.karte .b img{position:absolute;inset:0}
+.karte .t{padding:9px 1px 0}.karte .t>div:first-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;overflow-wrap:anywhere}.karte .t>div:last-child{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:2px;font-size:13px}.karte .sterne{margin:0}
+.karte em{left:8px;top:auto;bottom:8px;border-radius:6px;background:#17181ae0;color:#f0f0f1}.karte em.fe{color:#f0f0f1}.karte em.dr{color:#7ee2a3}.karte em.wi{color:#a8cdfb}.karte em.alt{color:#fcd34d}.karte.fehlt img{filter:grayscale(1);opacity:.45}.karte.fehlt .t>div:first-child{color:var(--txt2)}
+.rei>div{min-width:0}.rei small{display:block;color:var(--txt2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo{gap:2px;border-radius:10px;grid-template:1fr 1fr/2fr 1fr}.mo :first-child{grid-row:1/3}.mo.m2{grid-template:1fr/1fr 1fr}.mo.m2 :first-child{grid-row:auto}.mo.m1,.mo.m0{grid-template:1fr/1fr}.mo.m1 :first-child,.mo.m0 :first-child{grid-row:auto}
+@media (min-width:821px){
+ header{border-bottom:0;background:var(--bg);padding:12px 20px}header .logo{width:230px}header .suche{max-width:560px;background:var(--fl);border-color:transparent;padding:9px 13px}header button:not(.haupt){background:none;border-color:transparent}header button:not(.haupt):hover{background:var(--fl)}header button.haupt{margin-left:auto}
+ .app{grid-template-columns:250px 1fr;height:calc(100% - 62px)}nav{border-right:0}main{border-top-left-radius:14px;background:#222326}
+ .kopf{padding:24px 28px 0;align-items:center}.kopf h1{font-size:26px;font-weight:650;letter-spacing:-.01em}.kopf .leise{margin-left:auto}
+ .plf{padding:16px 28px 0;align-items:center;gap:4px}.plf button{background:none;border-radius:8px;padding:8px 12px;color:var(--txt2)}.plf button:hover{color:var(--txt)}.plf .an{background:var(--fl2);color:var(--txt)}
+ .raster{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 18px;padding:20px 28px 12px}.gruppe,#liste .gruppe:first-child{margin:26px 28px 0;font-size:18px}
+ .startseite{padding:24px 28px 40px}.startseite h2{font-size:20px;margin:36px 0 14px}.rei{gap:18px;margin:0 -28px;padding:0 28px 6px}.rei>div,.rei img,.rei i{width:168px}.rei img,.rei i{height:168px;border-radius:10px}.ordr{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 18px}.nask button{border:0;border-radius:10px}
+ .held{padding:20px 28px 0;gap:28px;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);align-items:start}.held .gross{border-radius:10px}.held .gross img{object-fit:contain}.seitlich .aktionen{margin-bottom:18px}.seitlich .haupt{padding:10px 18px}.seitlich a.knopf{padding:9px 16px;font-size:14px}
+ .karte2{border:0;border-radius:10px;padding:16px 18px}.reiter{padding:18px 28px 0}.inhalt{padding:20px 28px 40px}.inhalt.seite{padding:0}.hinweisbox{margin:14px 28px 0}
+}
+@media (max-width:820px){.gruppe{margin:20px 16px 0}.sortier{display:none}.karte .b{border-radius:12px}.karte .t{padding:7px 0 0}.mo{border-radius:12px}.kopf .leise{order:3}#liste .raster{padding-bottom:8px}#liste{padding-bottom:26px}}
 </style>
 </head>
 <body>
@@ -417,14 +424,24 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 async function api(pfad,opt){const r=await fetch(pfad,opt);let d={};try{d=await r.json()}catch(e){}if(r.status===401&&d.anmelden){zeigeLogin();throw new Error('Bitte anmelden')}if(!r.ok)throw new Error(d.text||('Fehler '+r.status));return d}
 const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 
-async function ladeBaum(){BAUM=await api('/api/baum');BAUM_JSON=JSON.stringify(BAUM);zeichneBaum();$('plListe').innerHTML=BAUM.map(p=>`<option value="${esc(p.name)}">`).join('')}
+// Übersicht holen. Der Server antwortet mit 304, wenn sich nichts geändert hat – dann wird auch nichts neu gezeichnet.
+let BAUM_TAG='';
+async function baumHolen(){
+ const r=await fetch('/api/baum',{headers:BAUM_TAG?{'If-None-Match':BAUM_TAG}:{}});
+ if(r.status===304)return false;
+ let d={};try{d=await r.json()}catch(e){}
+ if(r.status===401&&d.anmelden){zeigeLogin();throw new Error('Bitte anmelden')}
+ if(!r.ok)throw new Error(d.text||('Fehler '+r.status));
+ for(const p of d)for(const m of p.modelle){m.p=p.name;m.klein=m.name.toLowerCase()}
+ BAUM=d;BAUM_TAG=r.headers.get('ETag')||'';BAUM_JSON='da';return true}
+async function ladeBaum(){await baumHolen();zeichneBaum();$('plListe').innerHTML=BAUM.map(p=>`<option value="${esc(p.name)}">`).join('')}
 let FILTER=localStorageGet('mbFilter')||'',SORT=localStorageGet('mbSort')||'neu';
 function setzeFilter(f){FILTER=FILTER===f?'':f;localStorageSet('mbFilter',FILTER);zeichneBaum()}
 function alleSammlungen(){const z={};for(const p of BAUM)for(const m of p.modelle)for(const n of m.sammlungen||[])z[n]=(z[n]||0)+1;return Object.entries(z).sort((a,b)=>a[0].localeCompare(b[0],'de'))}
 function setzeSort(s){SORT=s;localStorageSet('mbSort',s);zeichneBaum()}
 function sterne(n){return n?'<span class="sterne">'+'★'.repeat(n)+'</span>':''}
 function marken(m){return (m.update?'<span class="marke up">Update</span>':'')+(m.status==='gedruckt'?'<span class="marke ok">✓</span>':m.status==='will'?'<span class="marke will">◷</span>':'')+sterne(m.bewertung)}
-function sucheTipp(){if(KLEIN()&&(AKT||TGSEITE||NASSEITE))start();else zeichneBaum()}
+let SUCHUHR=0;function sucheTipp(){clearTimeout(SUCHUHR);SUCHUHR=setTimeout(()=>{if(AKT||TGSEITE||NASSEITE)start();else zeichneBaum()},130)}
 // Ruhig neu zeichnen: nur geänderte Teile ersetzen, Bilder bleiben stehen (kein Dunkelwerden beim 15-s-Abgleich)
 function schluessel(n){return n.nodeType===1&&n.dataset&&n.dataset.m!==undefined?n.dataset.p+'\u0001'+n.dataset.m:null}
 function gleichArt(x,y){return x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&schluessel(x)===schluessel(y)&&(x.nodeName!=='IMG'||x.getAttribute('src')===y.getAttribute('src'))}
@@ -450,45 +467,52 @@ function setzeHtml(el,h){if(!el.firstChild){el.innerHTML=h;return}const t=docume
 const RUHIG={set innerHTML(h){setzeHtml($('haupt'),h)}};
 function zeichneBaum(){
  const s=$('suche').value.trim().toLowerCase();
- const passt=m=>(!s||m.name.toLowerCase().includes(s)||(m.such||'').includes(s))&&(!FILTER||(FILTER.startsWith('s:')?(m.sammlungen||[]).includes(FILTER.slice(2)):FILTER==='update'?m.update:m.status===FILTER));
+ const passt=m=>(!s||m.klein.includes(s)||(m.such||'').includes(s))&&(!FILTER||(FILTER.startsWith('s:')?(m.sammlungen||[]).includes(FILTER.slice(2)):FILTER==='update'?m.update:m.status===FILTER));
  const sortiere=l=>[...l].sort(SORT==='name'?(a,b)=>a.name.localeCompare(b.name,'de'):SORT==='bewertung'?(a,b)=>(b.bewertung||0)-(a.bewertung||0)||b.zeit-a.zeit:(a,b)=>b.zeit-a.zeit);
  const anzahl=k=>BAUM.reduce((n,p)=>n+p.modelle.filter(m=>k==='update'?m.update:m.status===k).length,0);
  const samml=alleSammlungen();
  let h=`<div class="filter">${[['will','Will drucken'],['gedruckt','Gedruckt'],['update','Updates']].map(([k,t])=>{const n=anzahl(k);return `<button class="chip ${FILTER===k?'an':''}" onclick="setzeFilter('${k}')">${t}${n?' '+n:''}</button>`}).join('')}${samml.map(([n,z])=>`<button class="chip samml ${FILTER==='s:'+n?'an':''}" data-s="${esc(n)}" onclick="setzeFilter('s:'+this.dataset.s)">📁 ${esc(n)} ${z}</button>`).join('')}
  <select onchange="setzeSort(this.value)" aria-label="Sortierung">${[['neu','Neueste'],['name','Name'],['bewertung','Bewertung']].map(([k,t])=>`<option value="${k}" ${SORT===k?'selected':''}>${t}</option>`).join('')}</select></div>`;
  FILTERHTML=h;
- let treffer=0;
- for(const p of BAUM){
-  const mods=sortiere(p.modelle.filter(passt));
-  if((s||FILTER)&&!mods.length)continue;
-  treffer+=mods.length;
-  h+=`<div class="pl ${!AUF[p.name]&&!s&&!FILTER?'zu':''}"><div class="${ANSICHT===p.name&&!AKT?'gewaehlt':''}" onclick="plattformZeigen('${esc(p.name).replace(/'/g,"\\'")}')"><span class="pfeil" onclick="event.stopPropagation();klapp('${esc(p.name).replace(/'/g,"\\'")}')">▾</span><svg class="ord" viewBox="0 0 24 24"><defs><mask id="ordm"><path fill="#fff" d="M1.5 5.5A1.5 1.5 0 0 1 3 4h6.5l2.2 2.4H21a1.5 1.5 0 0 1 1.5 1.5v11.6A1.5 1.5 0 0 1 21 21H3a1.5 1.5 0 0 1-1.5-1.5z"/></mask></defs><g mask="url(#ordm)" fill="#19d36b"><rect y="4.0" width="24" height="2"/><rect y="6.9" width="24" height="2"/><rect y="9.8" width="24" height="2"/><rect y="12.7" width="24" height="2"/><rect y="15.6" width="24" height="2"/><rect y="18.5" width="24" height="2"/></g></svg> ${esc(p.name)} <span style="margin-left:auto;font-weight:400">${p.modelle.length}</span></div><div class="mods">`;
-  for(const m of mods){
-   const akt=AKT&&AKT.p===p.name&&AKT.m===m.name;
-   h+=`<div class="mod ${akt?'akt':''}" data-p="${esc(p.name)}" data-m="${esc(m.name)}" onclick="oeffne(this.dataset.p,this.dataset.m)">${m.titelbild?`<img loading="lazy" src="${durl(p.name,m.name,'Bilder',m.titelbild)}?klein=1" alt="">`:'<div class="leer"></div>'}<div class="t"><div class="n">${esc(m.name)}</div><div class="z">${m.dateien} Dateien · ${m.bilder} Bilder${marken(m)}</div></div></div>`;
-  }
-  h+='</div></div>';
- }
- if(!BAUM_JSON)h='<div class="leerseite">Übersicht wird geladen …</div>';else if(!BAUM.length)h='<div class="leerseite">Noch keine Modelle.<br><br><button class="haupt" onclick="dlgAuf(\'dImport\')">Ersten Link importieren</button></div>';
- else if(!treffer)h+='<div class="leerseite">Nichts gefunden.</div>';
+ const frei=!AKT&&!TGSEITE&&!NASSEITE,zeile=(t,n,an,tun,daten)=>`<button class="nz2${an?' an':''}" ${daten||''} onclick="${tun}"${an?' aria-current="page"':''}><span>${t}</span>${n===''?'':`<i>${n}</i>`}</button>`;
+ h=`<div class="nblock">${zeile('Übersicht','',frei&&!ANSICHT&&!FILTER&&!s,"navFilter('')")}${[['will','Will drucken'],['gedruckt','Gedruckt'],['update','Updates']].map(([k,t])=>zeile(t,anzahl(k)||'',frei&&!ANSICHT&&FILTER===k,`navFilter('${k}')`)).join('')}</div>`;
+ if(samml.length)h+=`<h2>Eigene Sammlungen</h2><div class="nblock">${samml.map(([n,z])=>zeile(esc(n),z,frei&&!ANSICHT&&FILTER==='s:'+n,"navFilter('s:'+this.dataset.s)",`data-s="${esc(n)}"`)).join('')}</div>`;
+ const zeilen=BAUM.map(p=>[p.name,s||FILTER?p.modelle.filter(passt).length:p.modelle.length]).filter(([n,z])=>z||!(s||FILTER)||n===ANSICHT);
+ h+=`<h2>Sammlungen</h2><div class="nblock">${zeilen.map(([n,z])=>zeile(esc(n),z,ANSICHT===n||!!AKT&&AKT.p===n,'navSammlung(this.dataset.n)',`data-n="${esc(n)}"`)).join('')||'<div class="nleer">Nichts gefunden</div>'}</div>`;
+ if(!BAUM_JSON)h='<div class="nleer">Übersicht wird geladen …</div>';
  setzeHtml($('baum'),h);
  if(!AKT)zeichneStart(passt,sortiere);
 }
 let ANSICHT=null;
+function navFilter(f){$('suche').value='';FILTER=f;localStorageSet('mbFilter',f);start();$('haupt').scrollTop=0}
+function navSammlung(n){if(FILTER){FILTER='';localStorageSet('mbFilter','')}plattformZeigen(n)}
+/* Lange Listen: erst 60 Kacheln, der Rest kommt beim Scrollen dazu */
+const SCHUB=60;let MENGE=SCHUB,SICHT='',LISTE=[],GRZAHL={},LOPT=[],LETZT=null;
+function listeStueck(von,bis,vorher){let h='',g=vorher,offen=false;for(const [k,m] of LISTE.slice(von,bis)){if(k!==g||!offen&&vorher===undefined){if(offen)h+='</div>';h+=(k?`<h2 class="gruppe">${k} <small>${GRZAHL[k]}</small></h2>`:'')+'<div class="raster">';offen=true;g=k}h+=karteHtml(m,...LOPT)}return offen?h+'</div>':h}
+function listeHtml(l,opt){const sicht=[ANSICHT,PLF,FILTER,SORT,$('suche').value.trim()].join('\u0001');if(sicht!==SICHT){SICHT=sicht;MENGE=SCHUB}
+ LISTE=l;LOPT=opt;GRZAHL={};for(const [k] of l)GRZAHL[k]=(GRZAHL[k]||0)+1;
+ return `<div id="liste">${listeStueck(0,MENGE)}</div>${l.length>MENGE?'<div id="mehr"></div>':''}`}
+const WACHE=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))nachladen()},{root:$('haupt'),rootMargin:'900px'});
+function mehrBeobachten(){WACHE.disconnect();const x=$('mehr');if(x)WACHE.observe(x)}
+function nachladen(){const li=$('liste');if(!li||AKT)return;const g=LISTE[MENGE-1][0],ende=LISTE.slice(MENGE,MENGE+SCHUB).findIndex(x=>x[0]!==g),n=ende<0?SCHUB:ende;
+ if(n)li.lastElementChild.insertAdjacentHTML('beforeend',LISTE.slice(MENGE,MENGE+n).map(x=>karteHtml(x[1],...LOPT)).join(''));
+ if(n<SCHUB)li.insertAdjacentHTML('beforeend',listeStueck(MENGE+n,MENGE+SCHUB));
+ MENGE+=SCHUB;if(MENGE>=LISTE.length)$('mehr').remove();mehrBeobachten()}
+const sortWahl=()=>`<select class="sortier" onchange="setzeSort(this.value)" aria-label="Sortierung">${[['neu','Neueste zuerst'],['name','Nach Name'],['bewertung','Beste zuerst']].map(([k,t])=>`<option value="${k}" ${SORT===k?'selected':''}>${t}</option>`).join('')}</select>`;
 function plattformZeigen(n){TGSEITE=NASSEITE=false;if(ANSICHT!==n)PLF='alle';ANSICHT=n;AKT=null;DETAIL=null;$('app').classList.add('detail');AUF[n]=true;localStorageSet('mbAuf',JSON.stringify(AUF));history.replaceState(null,'','#p/'+encodeURIComponent(n));zeichneBaum();scrollTo(0,0);const hp=$('haupt');if(hp)hp.scrollTop=0}
 const AB_STAND={ok:['ja','Vorhanden'],alt:['alt','Ältere Version'],teil:['teil','Teilweise'],fehlt:['','Fehlt']};
 function abZeile(m){if(!m.ab||!m.abv)return '';if(m.ab==='ok')return m.abv.soll?` · ${esc(m.abv.soll)} ✓`:'';if(m.ab==='alt')return m.abv.ist?` · ${esc(m.abv.ist)}`:'';if(m.ab==='teil')return m.abf===1?' · 1 fehlt':m.abf?` · ${m.abf} fehlen`:'';return ''}
-function karteHtml(m,mitPlattform,mitStand){const st=m.status==='gedruckt'?['dr','Gedruckt']:m.ab&&AB_STAND[m.ab]&&(m.ab!=='fehlt'||!m.dateien)?AB_STAND[m.ab]:m.dateien?['ja','Vorhanden']:['','Fehlt'];return `<div class="karte${mitStand&&!m.dateien&&m.status!=='gedruckt'?' fehlt':''}" data-p="${esc(m.p)}" data-m="${esc(m.name)}" onclick="oeffne(this.dataset.p,this.dataset.m)"><div class="b">${m.titelbild?`<img loading="lazy" src="${durl(m.p,m.name,'Bilder',m.titelbild)}?klein=1" alt="">`:'Kein Bild'}${mitStand?`<em class="${st[0]}">${st[1]}</em>`:''}</div><div class="t"><div>${esc(m.anzeige||m.name)}</div><div>${mitPlattform?esc(m.p)+' · ':''}${m.dateien} ${m.dateien===1?'Datei':'Dateien'}${mitStand?abZeile(m):''}${marken(m)}</div></div></div>`}
-function klapp(n){AUF[n]=!AUF[n];localStorageSet('mbAuf',JSON.stringify(AUF));zeichneBaum()}
+function karteHtml(m,mitPlattform){
+ const fehlt=!m.dateien&&m.status!=='gedruckt',st=m.status==='gedruckt'?['dr','Gedruckt']:fehlt?['fe','Datei fehlt']:m.ab==='alt'?['alt','Ältere Version']:m.ab==='teil'?['alt','Unvollständig']:m.update?['alt','Update']:m.status==='will'?['wi','Will drucken']:null;
+ return `<div class="karte${fehlt?' fehlt':''}" data-p="${esc(m.p)}" data-m="${esc(m.name)}" role="button" tabindex="0" onclick="oeffne(this.dataset.p,this.dataset.m)"><div class="b">${m.titelbild?`<img loading="lazy" decoding="async" src="${durl(m.p,m.name,'Bilder',m.titelbild)}?klein=1" alt="">`:'Kein Bild'}${st?`<em class="${st[0]}">${st[1]}</em>`:''}</div><div class="t"><div>${esc(m.anzeige||m.name)}</div><div>${mitPlattform?`<span>${esc(m.p)}</span>`:''}${m.dateien?`<span>${m.dateien} ${m.dateien===1?'Datei':'Dateien'}</span>`:''}${abZeile(m)?`<span>${abZeile(m).replace(/^ · /,'')}</span>`:''}${sterne(m.bewertung)}</div></div></div>`}
 
 async function sammlungUmbenennen(p){const np=(prompt(`Neuer Name für „${p}“:\n(Gibt es die Sammlung schon, kommen die Modelle dorthin.)`,p)||'').trim();if(!np||np===p)return;
  try{const d=await post('/api/sammlung_umbenennen',{p,np});toast('Umbenannt');await ladeBaum();plattformZeigen(d.plattform)}catch(e){toast(e.message)}}
 /* Sammlung in Abschnitte teilen: Figuren, Magnete, Anhänger, Bonus – nur wenn es mehr als eine Art gibt */
 function modellArt(n){n=String(n||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();return /magnet/.test(n)?'Magnete':/key ?chain|anhänger|schlüssel/.test(n)?'Anhänger':/ornament|0rnament|bauble/.test(n)?'Ornamente':/bonus|adapter/.test(n)?'Bonus':/\bm*mini\b|\bmmmini/.test(n)?'Minis':'Figuren'}
-function gruppenRaster(mods){const reihe=['Figuren','Minis','Magnete','Anhänger','Ornamente','Bonus'],gr={};for(const m of mods)(gr[modellArt(m.anzeige||m.name)]??=[]).push(m);
- const da=reihe.filter(k=>gr[k]);const raster=l=>`<div class="raster klein">${l.map(m=>karteHtml(m,false,true)).join('')}</div>`;
- return da.length<2?raster(mods):da.map(k=>`<h2 class="gruppe">${k} <small>${gr[k].length}</small></h2>${raster(gr[k])}`).join('')}
-function zurueck(){ANSICHT?plattformZeigen(ANSICHT):start()}
+function nachArt(mods){const reihe=['Figuren','Minis','Magnete','Anhänger','Ornamente','Bonus'],gr={};for(const m of mods)(gr[modellArt(m.anzeige||m.name)]??=[]).push(m);
+ const da=reihe.filter(k=>gr[k]);return da.length<2?mods.map(m=>['',m]):da.flatMap(k=>gr[k].map(m=>[k,m]))}
+function zurueck(){const l=LETZT;ANSICHT?plattformZeigen(ANSICHT):start();if(l&&l.sicht===SICHT)$('haupt').scrollTop=l.top}
 function start(){TGSEITE=NASSEITE=false;ANSICHT=null;AKT=null;DETAIL=null;$('app').classList.remove('detail');history.replaceState(null,'','#');zeichneBaum()}
 function setzePlf(f){PLF=f;zeichneBaum()}
 const ORDNER_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a1 1 0 0 1 1-1h5.500l2 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>';
@@ -500,18 +524,19 @@ function zeichneStart(passt=()=>true,sortiere=l=>l){
  if(pl){const hat=m=>PLF==='alle'||(PLF.startsWith('ab:')?(PLF==='ab:un'?!m.ab:m.ab===PLF.slice(3)):PLF==='habe'?m.dateien>0:PLF==='fehlt'?!m.dateien:m.status==='gedruckt');
   const mitAb=pl.modelle.some(m=>m.ab),zahl=f=>pl.modelle.filter(m=>passt(m)&&(f==='alle'||(f.startsWith('ab:')?(f==='ab:un'?!m.ab:m.ab===f.slice(3)):f==='habe'?m.dateien>0:f==='fehlt'?!m.dateien:m.status==='gedruckt'))).length;
   const knoepfe=mitAb?[['alle','Alle'],['habe','Habe ich'],['ab:ok','Aktuell'],['ab:alt','Ältere Version'],['ab:teil','Teilweise'],['fehlt','Fehlt'],['ab:un','Nicht geprüft'],['gedruckt','Gedruckt']]:[['alle','Alle'],['habe','Habe ich'],['fehlt','Fehlt'],['gedruckt','Gedruckt']];
-  const mods=sortiere(pl.modelle.filter(m=>passt(m)&&hat(m))).map(m=>({...m,p:pl.name}));
-  RUHIG.innerHTML=`<div class="kopf"><button class="zurueck klein" onclick="start()" aria-label="Übersicht">‹<span class="zt"> Übersicht</span></button><div class="ktitel"><h1>${esc(pl.name)}</h1><div class="unter">${mods.length}${mods.length!==pl.modelle.length?' von '+pl.modelle.length:''} Modelle</div></div><button class="klein" style="order:9;margin-left:auto;align-self:center" data-p="${esc(pl.name)}" onclick="sammlungUmbenennen(this.dataset.p)">Umbenennen</button></div>
-   <div class="plf">${knoepfe.map(([k,t])=>{const n=k==='alle'?0:zahl(k);return k!=='alle'&&!n&&PLF!==k?'':`<button class="${PLF===k?'an':''}" onclick="setzePlf('${k}')">${t}${n?' '+n:''}</button>`}).join('')}${FILTER?`<button onclick="setzeFilter(FILTER)">Filter aus ✕</button>`:''}</div>`+
-   (mods.length?gruppenRaster(mods):'<div class="leerseite">Nichts gefunden.</div>');return}
+  const mods=sortiere(pl.modelle.filter(m=>passt(m)&&hat(m)));
+  RUHIG.innerHTML=`<div class="kopf"><button class="zurueck klein" onclick="start()" aria-label="Übersicht">‹<span class="zt"> Übersicht</span></button><div class="ktitel"><h1>${esc(pl.name)}</h1><div class="unter">${mods.length}${mods.length!==pl.modelle.length?' von '+pl.modelle.length:''} Modelle</div></div><button class="klein leise" data-p="${esc(pl.name)}" onclick="sammlungUmbenennen(this.dataset.p)">Umbenennen</button></div>
+   <div class="plf">${knoepfe.map(([k,t])=>{const n=k==='alle'?0:zahl(k);return k!=='alle'&&!n&&PLF!==k?'':`<button class="${PLF===k?'an':''}" onclick="setzePlf('${k}')">${t}${n?' '+n:''}</button>`}).join('')}${FILTER?`<button onclick="setzeFilter(FILTER)">Filter aus ✕</button>`:''}${sortWahl()}</div>`+
+   (mods.length?listeHtml(nachArt(mods),[false]):'<div class="leerseite">Nichts gefunden.</div>');mehrBeobachten();return}
  ANSICHT=null;
- const alle=BAUM.flatMap(p=>p.modelle.map(m=>({...m,p:p.name}))).sort((a,b)=>b.zeit-a.zeit);
+ const alle=BAUM.flatMap(p=>p.modelle).sort((a,b)=>b.zeit-a.zeit);
  if(!BAUM_JSON){$('haupt').innerHTML='<div class="leerseite">Übersicht wird geladen …</div>';return}
  if(s||FILTER){const t=sortiere(alle.filter(passt));
-  RUHIG.innerHTML=`<div class="nurklein">${FILTERHTML}</div><div class="kopf"><div class="ktitel"><h1>Treffer</h1><div class="unter">${t.length} Modelle${t.length>200?' – die ersten 200':''}</div></div></div>${t.length?`<div class="raster">${t.slice(0,200).map(m=>karteHtml(m,true)).join('')}</div>`:'<div class="leerseite">Nichts gefunden.</div>'}`;return}
- RUHIG.innerHTML=`<div class="startseite"><div class="nurklein">${FILTERHTML}</div>${alle.length?`<h2>Sammlungen</h2><div class="ordr">${BAUM.filter(p=>p.modelle.length).map(p=>{const b=[...p.modelle].sort((a,b)=>b.zeit-a.zeit).filter(m=>m.titelbild).slice(0,4);return `<div class="or" data-p="${esc(p.name)}" onclick="plattformZeigen(this.dataset.p)"><div class="mo">${[0,1,2,3].map(k=>b[k]?`<img loading="lazy" src="${durl(p.name,b[k].name,'Bilder',b[k].titelbild)}?klein=1" alt="">`:'<i></i>').join('')}</div><b>${esc(p.name)}</b><small>${p.modelle.length} ${p.modelle.length===1?'Modell':'Modelle'}</small></div>`}).join('')}</div>`:'<div class="leerseite">Füge oben einen Link von MakerWorld, Printables oder Cults 3D ein.</div>'}
- <h2>Meine NAS</h2><div class="nask"><button onclick="nasAuf('DsCLoud')">${NAS_SVG}<span><b>DsCLoud</b><small>DS718+</small></span></button><button onclick="nasAuf('DS1819')">${NAS_SVG}<span><b>DS1819</b><small>DS1819+</small></span></button>${KONTEN&&KONTEN.dropbox&&KONTEN.dropbox.links.length?`<button onclick="nasAuf('dbx')">${ORDNER_SVG}<span><b>Dropbox</b><small>${KONTEN.dropbox.links.length} Ordner</small></span></button>`:''}${KONTEN&&KONTEN.gdrive&&KONTEN.gdrive.links.length?`<button onclick="nasAuf('gdr')">${ORDNER_SVG}<span><b>Google Drive</b><small>${KONTEN.gdrive.links.length} Ordner</small></span></button>`:''}</div>
- ${alle.length?`<h2>Zuletzt geändert</h2><div class="rei">${alle.slice(0,20).map(m=>`<div data-p="${esc(m.p)}" data-m="${esc(m.name)}" onclick="oeffne(this.dataset.p,this.dataset.m)">${m.titelbild?`<img loading="lazy" src="${durl(m.p,m.name,'Bilder',m.titelbild)}?klein=1" alt="">`:'<i></i>'}<b>${esc(m.name)}</b></div>`).join('')}</div>`:''}</div>`;
+  const titel=s?`Suche nach „${esc(s)}“`:FILTER==='will'?'Will drucken':FILTER==='gedruckt'?'Gedruckt':FILTER==='update'?'Updates':esc(FILTER.slice(2));
+  RUHIG.innerHTML=`<div class="nurklein">${FILTERHTML}</div><div class="kopf"><div class="ktitel"><h1>${titel}</h1><div class="unter">${t.length} ${t.length===1?'Modell':'Modelle'}</div></div>${sortWahl()}</div>${t.length?listeHtml(t.map(m=>['',m]),[true]):'<div class="leerseite">Nichts gefunden. Versuch es mit einem kürzeren Wort.</div>'}`;mehrBeobachten();return}
+ RUHIG.innerHTML=`<div class="startseite"><div class="nurklein">${FILTERHTML}</div>${alle.length?`<h2>Zuletzt geändert</h2><div class="rei">${alle.slice(0,20).map(m=>`<div data-p="${esc(m.p)}" data-m="${esc(m.name)}" role="button" tabindex="0" onclick="oeffne(this.dataset.p,this.dataset.m)">${m.titelbild?`<img loading="lazy" decoding="async" src="${durl(m.p,m.name,'Bilder',m.titelbild)}?klein=1" alt="">`:'<i></i>'}<b>${esc(m.anzeige||m.name)}</b><small>${esc(m.p)}</small></div>`).join('')}</div>
+ <h2>Sammlungen</h2><div class="ordr">${BAUM.filter(p=>p.modelle.length).map(p=>{const b=[...p.modelle].sort((a,b)=>b.zeit-a.zeit).filter(m=>m.titelbild).slice(0,3);return `<div class="or" data-p="${esc(p.name)}" role="button" tabindex="0" onclick="plattformZeigen(this.dataset.p)"><div class="mo m${b.length}">${b.map(m=>`<img loading="lazy" decoding="async" src="${durl(p.name,m.name,'Bilder',m.titelbild)}?klein=1" alt="">`).join('')||'<i></i>'}</div><b>${esc(p.name)}</b><small>${p.modelle.length} ${p.modelle.length===1?'Modell':'Modelle'}</small></div>`}).join('')}</div>`:'<div class="leerseite">Füge oben einen Link von MakerWorld, Printables oder Cults 3D ein.</div>'}
+ <h2>Meine NAS</h2><div class="nask"><button onclick="nasAuf('DsCLoud')">${NAS_SVG}<span><b>DsCLoud</b><small>DS718+</small></span></button><button onclick="nasAuf('DS1819')">${NAS_SVG}<span><b>DS1819</b><small>DS1819+</small></span></button>${KONTEN&&KONTEN.dropbox&&KONTEN.dropbox.links.length?`<button onclick="nasAuf('dbx')">${ORDNER_SVG}<span><b>Dropbox</b><small>${KONTEN.dropbox.links.length} Ordner</small></span></button>`:''}${KONTEN&&KONTEN.gdrive&&KONTEN.gdrive.links.length?`<button onclick="nasAuf('gdr')">${ORDNER_SVG}<span><b>Google Drive</b><small>${KONTEN.gdrive.links.length} Ordner</small></span></button>`:''}</div></div>`;
 }
 /* ---- NAS durchblättern und durchsuchen. rel: '' = beide NAS, 'DS1819' = Freigaben einer NAS, 'DS1819-Cloud/…' = Ordner */
 let NO={rel:'',q:'',wahl:new Map(),ow:new Set()};
@@ -545,6 +570,7 @@ async function owJetzt(k){k.disabled=true;try{owZeigen(await post('/api/ordnerla
 async function owStopp(k){if($('owLauf').textContent.includes('startet um')&&!confirm('Geplanten Download löschen?'))return;k.disabled=true;if(k.textContent==='Stopp')k.textContent='Hält an …';try{const l=await post('/api/ordnerlauf',{stopp:true});if(!l.laeuft)owZeigen(l)}catch(e){toast(e.message)}}
 async function owWache(){if(OW_WACHE)return;OW_WACHE=true;let war=false;try{while(true){const l=await post('/api/ordnerlauf',{status:1});if(!l.laeuft){owZeigen(l);if(war){toast(l.schritt);await ladeBaum()}break}war=true;if(!$('owLauf').querySelector('button:disabled'))owZeigen(l);await new Promise(r=>setTimeout(r,3000))}}catch(e){}OW_WACHE=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BAUM_JSON)owWache()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
 async function nasFinden(q){q=q.trim();if(!q){nasAuf(NO.rel);return}const n=NO={...NO,q,laeuft:true,lang:false,text:'',treffer:[]};nasInhalt();
  try{for(let k=0;k<200&&NO===n&&NASSEITE;k++){const e=await post('/api/nas_suche',{q,genau:true});if(!e.laeuft){n.treffer=e.treffer;n.text=e.text;break}if(!n.lang){n.lang=true;nasInhalt()}await new Promise(r=>setTimeout(r,2000))}}catch(e){n.text=e.message}
  n.laeuft=false;if(NO===n&&NASSEITE)nasInhalt()}
@@ -557,6 +583,7 @@ async function nasHinzu(k){const p=$('noP').value.trim(),m=$('noM').value.trim()
  }catch(e){toast(e.message)}k.disabled=false;k.textContent='Hinzufügen'}
 
 async function oeffne(p,m,reiter){if(!AUF[p]){AUF[p]=true;localStorageSet('mbAuf',JSON.stringify(AUF))}
+ if(!AKT)LETZT=TGSEITE||NASSEITE?null:{sicht:SICHT,top:$('haupt').scrollTop};
  TGSEITE=NASSEITE=false;if(!AKT||AKT.p!==p||AKT.m!==m){BILD=0;AUFK.clear()}
  AKT={p,m};$('app').classList.add('detail');
  history.replaceState(null,'','#'+enc(p)+'/'+enc(m));
@@ -564,7 +591,7 @@ async function oeffne(p,m,reiter){if(!AUF[p]){AUF[p]=true;localStorageSet('mbAuf
  let fehler=null;for(let v=0;v<3;v++){try{DETAIL=await api('/api/modell?p='+enc(p)+'&m='+enc(m));fehler=null;break}catch(e){fehler=e;if(/nicht gefunden|404|anmelden/i.test(e.message))break;await new Promise(r=>setTimeout(r,1500))}}
  if(fehler){AKT=null;$('app').classList.remove('detail');toast(/404/.test(fehler.message)?'Modell nicht gefunden':'Server antwortet gerade nicht – bitte gleich nochmal tippen');zeichneBaum();return}
  REITER=reiter||'uebersicht';
- zeichneBaum();zeichneDetail();
+ zeichneBaum();zeichneDetail();$('haupt').scrollTop=0;
 }
 let anl=null;
 let BILD=0;
@@ -572,6 +599,7 @@ function menue(e){e.stopPropagation();document.getElementById('menue').classList
 document.addEventListener('click',()=>{const m=document.getElementById('menue');if(m)m.classList.remove('auf')});
 function zeigeBild(i){BILD=i;const d=DETAIL,b=d.bilder[i];if(!b)return;$('grossBild').src=durl(d.plattform,d.name,'Bilder',b.name);document.querySelectorAll('.daumen img').forEach((x,j)=>x.classList.toggle('an',j===i))}
 function detailZurueck(){if(KLEIN()&&REITER!=='uebersicht'){REITER='uebersicht';zeichneDetail();$('haupt').scrollTop=0}else zurueck()}
+function aktionenHtml(d){const l=d.dateien.filter(f=>/\.(stl|3mf)$/i.test(f.name)),x=l.find(f=>/\.3mf$/i.test(f.name))||l[0];return x||d.dateien.length?`<div class="aktionen">${x?`<button class="haupt" data-n="${esc(x.name)}" onclick="betrachterAuf(this.dataset.n)">3D ansehen</button>`:''}${d.dateien.length?`<a class="knopf" href="/zip/${enc(d.plattform)}/${enc(d.name)}">Alles als ZIP</a>`:''}</div>`:''}
 function zeichneDetail(){
  const d=DETAIL,i=d.info||{},url=i.url;
  let h=`<div class="kopf"><button class="zurueck klein" onclick="detailZurueck()" aria-label="Zurück">‹<span class="zt"> ${ANSICHT?esc(ANSICHT):'Übersicht'}</span></button><div class="kluft"></div>
@@ -581,7 +609,7 @@ function zeichneDetail(){
  ${d.plattform==='Telegram'?`<div class="hinweisbox">Aus Telegram${i.autor?' ('+esc(i.autor)+')':''} – noch ohne Webseite. Mit dem Link von MakerWorld, Printables & Co. kommen Bilder und Beschreibung dazu.<button class="klein haupt" onclick="tgVerknuepfen()">Webseite verknüpfen</button></div>`:''}${i.eigene_veraltet&&!i.update?`<div class="hinweisbox">Neuere Version ${esc(i.version||'')} bei ${esc(d.plattform)} verfügbar – deine Dateien sind ${esc(i.eigene_version)}. Im Changelog steht, was sich geändert hat.</div>`:''}${i.update?`<div class="hinweisbox">Neue Version auf ${esc(d.plattform)}<button class="klein haupt" onclick="updateLaden()">Update laden</button><span class="klein2">Deine jetzigen Dateien bleiben erhalten und werden als Version gesichert.</span></div>`:''}`;
  if(d.bilder.length&&REITER==='uebersicht'){
   h+=`<div class="held"><div><div class="gross" onclick="lupeAuf(BILD)"><img id="grossBild" src="${durl(d.plattform,d.name,'Bilder',d.bilder[Math.min(BILD,d.bilder.length-1)].name)}" alt=""></div>
-  ${d.bilder.length>1?`<div class="daumen">${d.bilder.map((b,j)=>`<img loading="lazy" class="${j===BILD?'an':''}" src="${durl(d.plattform,d.name,'Bilder',b.name)}?klein=1" onclick="zeigeBild(${j})" alt="">`).join('')}</div>`:''}</div><div class="nurgross">${profilKarte(i)}${tagKarte(i)}</div></div>`;
+  ${d.bilder.length>1?`<div class="daumen">${d.bilder.map((b,j)=>`<img loading="lazy" class="${j===BILD?'an':''}" src="${durl(d.plattform,d.name,'Bilder',b.name)}?klein=1" onclick="zeigeBild(${j})" alt="">`).join('')}</div>`:''}</div><div class="nurgross seitlich">${aktionenHtml(d)}${notizKarte(i)}${profilKarte(i)}${tagKarte(i)}</div></div>`;
  }
  if(!KLEIN())h+=`<div class="reiter">${[['uebersicht','Übersicht'],['dateien','Dateien ('+d.dateien.length+')'],['bilder','Bilder ('+d.bilder.length+')'],['seite','Original']].map(([k,t])=>`<button class="${REITER===k?'an':''}" onclick="REITER='${k}';zeichneDetail()">${t}</button>`).join('')}</div>`;
  if(KLEIN()&&REITER==='uebersicht'){
@@ -592,10 +620,8 @@ function zeichneDetail(){
   <div class="zliste">${zl('Dateien',nd||'Keine','dateien')}${zl('Bilder',d.bilder.length||'Keine','bilder')}${kl('beschr','Beschreibung',i.beschreibung?'':'Keine',i.beschreibung?`<div class="beschr">${i.beschreibung}</div>`:'<div class="hinweis">Keine Beschreibung gespeichert.</div>')}${kl('notiz','Meine Notizen',i.status==='gedruckt'?'Gedruckt':i.status==='will'?'Will drucken':i.notiz||i.bewertung||i.filament?'':'Noch leer',notizKarte(i))}${kl('samml','Eigene Sammlungen',(i.sammlungen||[]).length||'',sammlungKarte(i))}${kl('tage','Drucktagebuch',(i.tagebuch||[]).length||'Kein Druck',tagebuchKarte(d,i))}${kl('prof','Druckprofile und Schlagwörter','',profilKarte(i)+tagKarte(i))}${kl('cl','Änderungen','',clKarte(i))}${zl('Originalseite',d.seite?'':'Nicht gespeichert','seite')}</div>${i.gespeichert?`<div class="nebeninfo">Gespeichert am ${esc(i.gespeichert)}</div>`:''}</div>`;
  }else if(REITER==='uebersicht'){
   const klein=matchMedia('(max-width:820px)').matches||!d.bilder.length;
-  const modelle3d=d.dateien.filter(f=>/\.(stl|3mf)$/i.test(f.name));
-  const erstes=modelle3d.find(f=>/\.3mf$/i.test(f.name))||modelle3d[0];
-  h+=`<div class="inhalt"><div class="aktionen">${erstes?`<button class="haupt" data-n="${esc(erstes.name)}" onclick="betrachterAuf(this.dataset.n)">3D ansehen</button>`:''}${d.dateien.length?`<a href="/zip/${enc(d.plattform)}/${enc(d.name)}"><button>Alles als ZIP</button></a>`:''}</div>
-  ${aendKarte(i)}${abKarte(d,i)}${notizKarte(i)}${sammlungKarte(i)}${tagebuchKarte(d,i)}${klein?profilKarte(i)+tagKarte(i):''}${clKarte(i)}
+  h+=`<div class="inhalt">${klein?aktionenHtml(d):''}
+  ${aendKarte(i)}${abKarte(d,i)}${klein?notizKarte(i):''}${sammlungKarte(i)}${tagebuchKarte(d,i)}${klein?profilKarte(i)+tagKarte(i):''}${clKarte(i)}
   <div class="karte2"><h3>Beschreibung</h3>${i.beschreibung?`<div class="beschr">${i.beschreibung}</div>`:'<div class="hinweis">Keine Beschreibung gespeichert.'+(url?' Über ••• → „Neu einlesen“ holen.':'')+'</div>'}
   ${i.gespeichert?`<div class="nebeninfo">Gespeichert am ${esc(i.gespeichert)}</div>`:''}</div></div>`;
  }else if(REITER==='seite'){
@@ -1322,7 +1348,7 @@ async function start2(){try{KONTEN=await api('/api/konten')}catch(e){}await lade
 let BAUM_JSON='';
 async function stillAktualisieren(){
  if(document.hidden||document.querySelector('.dialog.auf')||document.querySelector('#betrachter.auf')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
- try{const b=await api('/api/baum'),j=JSON.stringify(b);if(j!==BAUM_JSON){BAUM_JSON=j;BAUM=b;zeichneBaum()}if(TGSEITE&&!AKT)tgLaden(true)}catch(e){}
+ try{if(await baumHolen())zeichneBaum();if(TGSEITE&&!AKT)tgLaden(true)}catch(e){}
 }
 setInterval(stillAktualisieren,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)stillAktualisieren()});
 (async()=>{let s={};try{s=await (await fetch('/api/status')).json()}catch(e){}if(!s.angemeldet)return zeigeLogin();start2()})();
