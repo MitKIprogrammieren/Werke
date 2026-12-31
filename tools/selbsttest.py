@@ -1186,6 +1186,12 @@ g_ = s.cults_vergleich(alt_, [{"name": "Rochen Body V1.3mf", "inhalt": []}])
 assert g_["fehlt"] == ["Rochen Body V1.3mf"], g_  # STL ersetzt keine 3MF
 for n, g in (("448 Skull", 10), ("449 Box", 20), ("450 Pilz", 30)):
     o = os.path.join(s.pfad("Uhrwerk", n), "Daten"); os.makedirs(o); open(os.path.join(o, n + ".stl"), "wb").write(b"x" * g)
+import zipfile as zf_
+z_ = os.path.join(kiste, "Daten", "Lampe.zip")
+with zf_.ZipFile(z_, "w") as z: z.writestr("Hu##lse.stl", "x"); z.writestr("Fu##.stl", "x")
+roh = open(z_, "rb").read().replace(b"Hu##lse.stl", b"Hu\xcc\x88lse.stl").replace(b"Fu##.stl", "Fuß.stl".encode()); open(z_, "wb").write(roh)
+g_ = s.cults_vergleich(kiste, [{"name": "Hülse.stl", "inhalt": []}, {"name": "Fuß.stl", "inhalt": []}, {"name": "KISTE.zip.zip", "inhalt": []}])
+assert g_["status"] == "vollständig", g_  # Umlaute aus Mac-Archiven, doppelte Endung
 s.dbx_links = lambda: [{"name": "Freigabe", "url": "u"}]
 baum = {"Freigabe": ["Modelle"], "Freigabe/Modelle": ["448 Skull", "449 Box", "450 Pilz", "451 Neu"]}
 s.dbx_liste = lambda rel, endungen=(): {"ordner": [{"t": t, "rel": "dbx/" + rel + "/" + t} for t in baum.get(rel, [])], "dateien": []}

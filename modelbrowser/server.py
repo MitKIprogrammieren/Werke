@@ -8396,16 +8396,33 @@ def cults_dateien_api(url):
     return [{"name": x["fileName"], "inhalt": []} for x in bp if x.get("fileName")]
 
 
+def name_klein(n):
+    """Dateiname zum Vergleichen: klein geschrieben, Umlaute einheitlich (der Mac speichert „ß“ und „é“ teils zerlegt)."""
+    return unicodedata.normalize("NFC", n or "").lower()
+
+
 def zip_namen(f):
+    erg = []
     try:
         with zipfile.ZipFile(f) as z:
-            return [n.rsplit("/", 1)[-1] for n in z.namelist() if not n.endswith("/")]
+            for i in z.infolist():
+                n = i.filename
+                if n.endswith("/"):
+                    continue
+                if not i.flag_bits & 0x800:  # ohne UTF-8-Kennzeichen liest Python „Fuß“ als „Fu├ƒ“
+                    try:
+                        n = n.encode("cp437").decode("utf-8")
+                    except UnicodeError:
+                        pass
+                erg.append(n.rsplit("/", 1)[-1])
     except Exception:
         return []
+    return erg
 
 
 def ohne_version(n):
-    return re.sub(r"[_\- ]v\d+[a-z]*(?=[_.\- ]|$)", "", os.path.splitext(n)[0].lower())
+    n = re.sub(r"(\.(zip|rar|7z))+$", "", n.lower()) if n.lower().endswith(ARCHIV_ENDUNGEN) else os.path.splitext(n)[0].lower()
+    return re.sub(r"[_\- ]v\d+[a-z]*(?=[_.\- ]|$)", "", n)
 
 
 def versionsnummer(n):
@@ -8418,9 +8435,9 @@ def cults_eigene_namen(o):
     da, nas = set(), LokalNas()
 
     def dazu(name, lokal):
-        da.add((name or "").lower())
+        da.add(name_klein(name))
         if lokal.lower().endswith(ARCHIV_ENDUNGEN) and os.path.isfile(lokal):
-            da.update(n.lower() for n in archiv_namen(lokal))
+            da.update(name_klein(n) for n in archiv_namen(lokal))
     for d in dateien(os.path.join(o, "Daten")):
         dazu(d["name"], os.path.join(o, "Daten", d["name"]))
     for x in info_lesen(o).get("nas") or []:  # mit der NAS verknüpfte Dateien zählen mit (z. B. 3DModelle/Matmire Makes/…zip)
@@ -8444,10 +8461,10 @@ def cults_vergleich(o, liste):
     archiv = lambda n: n.lower().endswith(ARCHIV_ENDUNGEN)
 
     def einordnen(n):
-        if n.lower() in da:
+        if name_klein(n) in da:
             return gleich.append(n)
         # Gleicher Name in anderer Version oder anders verpackt (RAR statt ZIP); eine STL ersetzt aber keine 3MF
-        eigene = [e for e in stamm.get(ohne_version(n), []) if archiv(e) or archiv(n) or os.path.splitext(e)[1] == os.path.splitext(n)[1].lower()]
+        eigene = [e for e in stamm.get(ohne_version(name_klein(n)), []) if archiv(e) or archiv(n) or os.path.splitext(e)[1] == os.path.splitext(n)[1].lower()]
         soll, ist = versionsnummer(n), max((v for v in map(versionsnummer, eigene) if v), key=int, default="")
         if not eigene:
             fehlt.append(n)
@@ -8460,8 +8477,8 @@ def cults_vergleich(o, liste):
     for a in liste:
         n = a["name"]
         innen = [x for x in a["inhalt"] if not x.lower().endswith(".pdf")]
-        if n.lower() in da:
-            gleich += [x for x in innen or [n] if not innen or x.lower() in da]
+        if name_klein(n) in da:
+            gleich += [x for x in innen or [n] if not innen or name_klein(x) in da]
             continue
         if innen:  # ZIP-Inhalt laut Cults-Seite bekannt: Datei für Datei prüfen
             for x in innen:
