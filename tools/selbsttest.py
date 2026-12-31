@@ -1174,6 +1174,13 @@ s.cults_abfrage = _cults
 s.CULTS_INHALT.update({"rochen": ["Rochen_Body_v05.stl"]})
 x = s.cults_pruefen()
 assert x["geprueft"] == 5 and len(gefragt) == 6, (x["geprueft"], len(gefragt))  # erst alle zusammen, dann einzeln
+bremse = ["Cults: Query rate limit exceeded", "Cults-Fehler 429"]
+def _gebremst(q, z=None):
+    if bremse: raise RuntimeError(bremse.pop())
+    return _cults(q)
+s.cults_abfrage = _gebremst
+assert s.cults_stand(["kiste"])["kiste"]["dateien"] == ["KISTE.zip"] and not bremse  # Cults bremst: warten statt aufgeben
+s.cults_abfrage = _cults
 y = {a["modell"]: a for a in x["auffaellig"]}
 assert y["Kipper"]["status"] == "andere Version" and y["Kipper"]["cults_geaendert"] == "2026-05-01" and y["Kipper"]["eigene_vom"].startswith("2023-11-1"), y
 assert y["Weg"]["status"] == "nicht mehr auf Cults" and "Kiste" not in y, y  # RAR statt ZIP ist dieselbe Datei

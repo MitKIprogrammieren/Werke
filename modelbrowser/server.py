@@ -3322,6 +3322,21 @@ def cults_abfrage(query, zugang=None):
     return d["data"]
 
 
+def cults_bremst(e):
+    return "429" in str(e) or "rate limit" in str(e).lower()
+
+
+def cults_geduldig(query):
+    """Wie cults_abfrage; bremst Cults („429“ oder „Query rate limit exceeded“), kurz warten und noch einmal fragen."""
+    for pause in (60, 90, 0):
+        try:
+            return cults_abfrage(query)
+        except RuntimeError as e:
+            if not pause or not cults_bremst(e):
+                raise
+            time.sleep(pause)
+
+
 def cults_text_html(t):
     """Cults-Beschreibung (Text mit [link](url)) in sauberes HTML."""
     import html as h
@@ -6453,13 +6468,7 @@ def cults_stand(slugs, block=20):
     def fragen(teil):
         q = "{" + " ".join("m%d:creation(slug:%s){updatedAt publishedAt blueprints{fileName position}}" % (j, json.dumps(x))
                            for j, x in enumerate(teil)) + "}"
-        try:
-            d = cults_abfrage(q)
-        except RuntimeError as e:
-            if "429" not in str(e):
-                raise
-            time.sleep(90)  # Cults bremst: kurz warten, dann noch einmal
-            d = cults_abfrage(q)
+        d = cults_geduldig(q)
         for j, x in enumerate(teil):
             c = d.get("m%d" % j)
             erg[x] = c and {"geaendert": (c.get("updatedAt") or "")[:10], "seit": (c.get("publishedAt") or "")[:10],
@@ -6472,11 +6481,11 @@ def cults_stand(slugs, block=20):
             try:
                 fragen(teil)
             except Exception as e:
-                if len(teil) > 1 and str(e).startswith("Cults: "):  # eins davon macht Ärger: einzeln fragen
+                if len(teil) > 1 and str(e).startswith("Cults: ") and not cults_bremst(e):  # eins davon macht Ärger: einzeln fragen
                     offen = [[x] for x in teil]
                 else:
                     erg.update({x: f"nicht lesbar: {e}" for x in teil})
-            time.sleep(2)
+            time.sleep(8 if len(teil) > 1 else 2)  # jedes Modell zählt einzeln auf die Abfragegrenze
     return erg
 
 
@@ -8384,13 +8393,7 @@ def cults_dateien_api(url):
     """Dateinamen über die Cults-Schnittstelle (ZIP-Name, ohne Inhalt); die Webseite selbst blockt Cloudflare."""
     slug = urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
     q = '{creation(slug:%s){blueprints{fileName position}}}' % json.dumps(slug)
-    try:
-        d = cults_abfrage(q)
-    except RuntimeError as e:
-        if "429" not in str(e):
-            raise
-        time.sleep(90)  # Cults bremst: kurz warten, dann noch einmal
-        d = cults_abfrage(q)
+    d = cults_geduldig(q)
     bp = sorted((d.get("creation") or {}).get("blueprints") or [], key=lambda x: x.get("position") or 0)
     time.sleep(2)
     return [{"name": x["fileName"], "inhalt": []} for x in bp if x.get("fileName")]
