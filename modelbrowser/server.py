@@ -6289,11 +6289,44 @@ def claude_aktion(a):
         threading.Thread(target=such_index_bauen, daemon=True).start()
         return {"ok": True, "text": "NAS wird neu eingelesen (dauert einige Minuten, danach läuft die Download-Zuordnung)."}
     ziele = {"downloads_zuordnen": downloads_zuordnen, "designer_abgleich": designer_abgleich, "cults_dateien": cults_dateien_abgleich,
-             "telegram_fehlende": tg_fehlende_holen, "printables_liste": printables_liste_laden}
+             "telegram_fehlende": tg_fehlende_holen, "printables_liste": printables_liste_laden, "updates_pruefen": updates_jetzt}
     if a not in ziele:
         raise ValueError("unbekannte Aktion: " + a)
     threading.Thread(target=ziele[a], daemon=True, name="claude-" + a).start()
     return {"ok": True, "text": a + " läuft im Hintergrund – Ergebnis im Protokoll."}
+
+
+def claude_updates():
+    """Übersicht für Claude: welche Modelle eine neuere Fassung haben und was sich nicht vergleichen lässt."""
+    neu, ohne, zahl = [], [], {}
+    for p in sorted(os.listdir(DATEN), key=str.lower):
+        pp = os.path.join(DATEN, p)
+        if p.startswith((".", "@", "#")) or not os.path.isdir(pp):
+            continue
+        z = zahl.setdefault(p, {"modelle": 0, "geprueft": 0, "neuer": 0})
+        for m in sorted(os.listdir(pp), key=str.lower):
+            o = os.path.join(pp, m)
+            i = {} if m.startswith((".", "@", "#")) else info_lesen(o)
+            if not i:
+                continue
+            z["modelle"] += 1
+            hat = bool(dateien(os.path.join(o, "Daten")) or i.get("nas"))
+            ab = (i.get("cults_abgleich") or {}).get("anzeige", "")
+            quelle = "3D Sets" if i.get("version_schluessel") else "MakerWorld" if i.get("stand_fp") else "Cults" if ab else ""
+            z["geprueft"] += bool(quelle)
+            if hat and (i.get("update") or i.get("eigene_veraltet") or ab == "alt"):
+                z["neuer"] += 1
+                c = i.get("cults_abgleich") or {}
+                neu.append({"plattform": p, "modell": m, "quelle": quelle, "seite_geaendert": bool(i.get("update")),
+                            "eigene": i.get("eigene_version") or c.get("ist") or "", "aktuell": i.get("version") or c.get("soll") or "",
+                            "datum": i.get("version_datum") or "", "gespeichert": i.get("gespeichert") or ""})
+            elif i.get("version_schluessel") and i.get("nas") and not i.get("eigene_version"):
+                ohne.append({"plattform": p, "modell": m, "aktuell": i.get("version") or "", "datei": i["nas"][0].get("name", "")})
+    return {"neuer": neu, "eigene_version_unbekannt": ohne, "plattformen": zahl}
+
+
+def updates_jetzt():
+    print(f"Update-Prüfung (von Hand) fertig, {updates_pruefen()} neue Updates", flush=True)
 
 
 def claude_api(w, a):
@@ -6337,6 +6370,8 @@ def claude_api(w, a):
     if w == "zusammenlegen":
         return modell_zusammenlegen(a.get("von_plattform", ""), a.get("von_modell", ""), a.get("ziel_plattform", ""),
                                     a.get("ziel_modell", ""), a.get("neu_plattform") or None, a.get("neu_modell") or None)
+    if w == "updates":
+        return claude_updates()
     if w == "modell":
         r = modell(a.get("plattform", ""), a.get("modell", ""))
         if not r:

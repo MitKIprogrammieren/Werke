@@ -1083,6 +1083,14 @@ assert s.printables_dateien_zuordnen() == 2
 da = {x: os.listdir(os.path.join(g, x, "Daten")) for x in os.listdir(g)}
 assert sorted(len(v) for v in da.values()) == [0, 1, 1], da
 assert s.printables_dateien_zuordnen() == 0
+for n_, w_ in (("Alt", {"version_schluessel": "x", "version": "v1.0.3", "eigene_version": "v1.0.0", "eigene_veraltet": True, "nas": [{"name": "a.zip"}]}),
+               ("Neu", {"version_schluessel": "x", "version": "v1.0.3", "eigene_version": "v1.0.3", "nas": [{"name": "b.zip"}]}),
+               ("Ohne", {"version_schluessel": "x", "version": "v1.0.3", "nas": [{"name": "c.zip"}]}),
+               ("Leer", {"version_schluessel": "x", "version": "v1.0.3", "update": True})):
+    o_ = s.pfad("3D Sets", n_); os.makedirs(o_); s.info_setzen(o_, titel=n_, **w_)
+u_ = s.claude_api("updates", {})
+assert [x["modell"] for x in u_["neuer"]] == ["Alt"] and [x["modell"] for x in u_["eigene_version_unbekannt"]] == ["Ohne"], u_
+assert u_["plattformen"]["3D Sets"] == {"modelle": 4, "geprueft": 4, "neuer": 1}, u_["plattformen"]
 print("PRINTABLES OK")
 """
 
