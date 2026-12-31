@@ -1305,15 +1305,35 @@ def archiv_mitglieder(archiv):
                     t = z.read(i).decode("utf-8", "replace").strip()
                 erg.append((n, i.file_size, t))
         return erg
-    prog = entpacker_programm()
-    if not prog:
-        return erg
-    out = subprocess.run([prog, "l", "-slt", "-p-", "--", archiv], capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL).stdout
-    for block in out.split("\n\n"):
-        p, g = re.search(r"^Path = (.+)$", block, re.M), re.search(r"^Size = (\d+)$", block, re.M)
-        if p and g and not re.search(r"^Folder = \+$", block, re.M):
-            erg.append((sauber(re.split(r"[\\/]", p.group(1))[-1]), int(g.group(1)), None))
+    prog, bsdtar = entpacker_programm(), shutil.which("bsdtar")
+    if prog:
+        out = subprocess.run([prog, "l", "-slt", "-p-", "--", archiv], capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL).stdout
+        for block in out.split("\n\n"):
+            p, g = re.search(r"^Path = (.+)$", block, re.M), re.search(r"^Size = (\d+)$", block, re.M)
+            if p and g and not re.search(r"^Folder = \+$", block, re.M):
+                erg.append((sauber(re.split(r"[\\/]", p.group(1))[-1]), int(g.group(1)), None))
+    if not erg and bsdtar:  # z. B. RAR, wenn 7-Zip das Format nicht kann
+        out = subprocess.run([bsdtar, "-tvf", archiv], capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL).stdout
+        for t in re.finditer(r"^-\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s+\S+\s+\S+\s+\S+\s+(.+)$", out, re.M):
+            erg.append((sauber(re.split(r"[\\/]", t.group(2))[-1]), int(t.group(1)), None))
     return erg
+
+
+ARCHIV_NAMEN = {}  # (Pfad, Größe, Zeit) → Dateinamen; RAR/7z aufzulisten kostet Zeit
+
+
+def archiv_namen(f):
+    """Dateinamen in einem Archiv (ZIP, RAR, 7z), leer wenn nicht lesbar."""
+    if f.lower().endswith(".zip"):
+        return zip_namen(f)
+    try:
+        st = os.stat(f)
+        k = (f, st.st_size, int(st.st_mtime))
+        if k not in ARCHIV_NAMEN:
+            ARCHIV_NAMEN[k] = [n for n, _, _ in archiv_mitglieder(f)]
+        return ARCHIV_NAMEN[k]
+    except Exception:
+        return []
 
 
 def auspacken_rueckgaengig_modell(o):
@@ -6380,7 +6400,8 @@ def claude_aktion(a):
         threading.Thread(target=such_index_bauen, daemon=True).start()
         return {"ok": True, "text": "NAS wird neu eingelesen (dauert einige Minuten, danach läuft die Download-Zuordnung)."}
     ziele = {"downloads_zuordnen": downloads_zuordnen, "designer_abgleich": designer_abgleich, "cults_dateien": cults_dateien_abgleich,
-             "telegram_fehlende": tg_fehlende_holen, "printables_liste": printables_liste_laden, "updates_pruefen": updates_jetzt, "alles_pruefen": alles_pruefen}
+             "telegram_fehlende": tg_fehlende_holen, "printables_liste": printables_liste_laden, "updates_pruefen": updates_jetzt, "alles_pruefen": alles_pruefen,
+             "cults_pruefen": lambda: alles_pruefen("cults")}
     if a not in ziele:
         raise ValueError("unbekannte Aktion: " + a)
     threading.Thread(target=ziele[a], daemon=True, name="claude-" + a).start()
@@ -6415,21 +6436,57 @@ def claude_updates():
                             "notizen": nv.get("notizen") or ((i.get("changelog") or [{}])[0].get("notizen") or [])})
             elif i.get("version_schluessel") and i.get("nas") and not i.get("eigene_version"):
                 ohne.append({"plattform": p, "modell": m, "aktuell": i.get("version") or "", "datei": i["nas"][0].get("name", "")})
-    return {"neuer": neu, "eigene_version_unbekannt": ohne, "plattformen": zahl, "pruefung": dict(json_lesen(PRUEFUNG_DATEI) or {}, **PRUEFUNG)}
+    return {"neuer": neu, "eigene_version_unbekannt": ohne, "plattformen": zahl}
 
 
-# Ergänzt die nächtliche Update-Prüfung um Sammlungen, die sie nicht abdeckt: einzelne Cults-Modelle und eingebundene
-# Dropbox-Freigaben. Nur lesen – lädt nichts und ändert keine Modelle. Das Ergebnis steht in claude_updates().
+# Ergänzt die nächtliche Update-Prüfung um den heutigen Stand auf Cults und um eingebundene Dropbox-Freigaben.
+# Lädt keine Modelldateien. Stand und Ergebnis: Befehl „pruefung“ der Claude-Schnittstelle.
 PRUEFUNG_DATEI = os.path.join(DATEN, ".pruefung.json")
 PRUEFUNG = {"laeuft": False, "schritt": ""}
 
 
-def cults_einzeln_pruefen():
-    """Cults-Modelle außerhalb der großen Designer-Sammlungen: Dateiliste und Änderungsdatum mit den eigenen Dateien vergleichen."""
-    erg = []
+def cults_stand(slugs, block=20):
+    """Heutiger Stand vieler Cults-Modelle mit wenigen Abfragen: {Kurzname: {"geaendert", "seit", "dateien"}},
+    None = gibt es nicht mehr, Text = Fehler."""
+    erg, slugs = {}, list(dict.fromkeys(slugs))
+
+    def fragen(teil):
+        q = "{" + " ".join("m%d:creation(slug:%s){updatedAt publishedAt blueprints{fileName position}}" % (j, json.dumps(x))
+                           for j, x in enumerate(teil)) + "}"
+        try:
+            d = cults_abfrage(q)
+        except RuntimeError as e:
+            if "429" not in str(e):
+                raise
+            time.sleep(90)  # Cults bremst: kurz warten, dann noch einmal
+            d = cults_abfrage(q)
+        for j, x in enumerate(teil):
+            c = d.get("m%d" % j)
+            erg[x] = c and {"geaendert": (c.get("updatedAt") or "")[:10], "seit": (c.get("publishedAt") or "")[:10],
+                            "dateien": [b["fileName"] for b in sorted(c.get("blueprints") or [], key=lambda b: b.get("position") or 0) if b.get("fileName")]}
+    for k in range(0, len(slugs), block):
+        offen = [slugs[k:k + block]]
+        while offen:
+            teil = offen.pop(0)
+            PRUEFUNG["schritt"] = f"Cults: {min(k + block, len(slugs))} von {len(slugs)}"
+            try:
+                fragen(teil)
+            except Exception as e:
+                if len(teil) > 1 and str(e).startswith("Cults: "):  # eins davon macht Ärger: einzeln fragen
+                    offen = [[x] for x in teil]
+                else:
+                    erg.update({x: f"nicht lesbar: {e}" for x in teil})
+            time.sleep(2)
+    return erg
+
+
+def cults_pruefen():
+    """Alle Cults-Modelle mit eigenen Dateien mit dem heutigen Stand auf Cults vergleichen. Bei den großen Designer-Sammlungen
+    wird dabei die gespeicherte Dateiliste aufgefrischt. Zurück kommt nur, was auffällt."""
+    modelle, erg = [], []
     for p in sorted(os.listdir(DATEN), key=str.lower):
         pp = os.path.join(DATEN, p)
-        if p in DESIGNER_CULTS or p.startswith((".", "@", "#")) or not os.path.isdir(pp):
+        if p.startswith((".", "@", "#")) or not os.path.isdir(pp):
             continue
         for m in sorted(os.listdir(pp), key=str.lower):
             o = os.path.join(pp, m)
@@ -6437,35 +6494,25 @@ def cults_einzeln_pruefen():
             url = next((u for u in (i.get("cults_url"), i.get("url")) if "cults3d.com" in (u or "")), "")
             eigene = [(x.get("name") or "", x.get("zeit") or 0) for x in i.get("nas") or []] + \
                      [(d["name"], d["zeit"]) for d in dateien(os.path.join(o, "Daten")) if not d["name"].startswith("Bauanleitung")]
-            if not url or not eigene:
-                continue
-            PRUEFUNG["schritt"] = f"Cults: {p}/{m}"
-            x = {"plattform": p, "modell": m, "eigene": [n for n, _ in eigene][:6],
-                 "eigene_vom": time.strftime("%Y-%m-%d", time.localtime(max(z for _, z in eigene)))}
-            erg.append(x)
-            frage = "{creation(slug:%s){updatedAt publishedAt blueprints{fileName position}}}" % \
-                json.dumps(urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1])
-            try:
-                try:
-                    c = cults_abfrage(frage).get("creation")
-                except RuntimeError as e:
-                    if "429" not in str(e):
-                        raise
-                    time.sleep(90)  # Cults bremst: kurz warten, dann noch einmal
-                    c = cults_abfrage(frage).get("creation")
-            except Exception as e:
-                x["status"] = f"nicht lesbar: {e}"
-                continue
-            finally:
-                time.sleep(2)
-            if not c:
-                x["status"] = "nicht mehr auf Cults"
-                continue
-            namen = [b["fileName"] for b in sorted(c.get("blueprints") or [], key=lambda b: b.get("position") or 0) if b.get("fileName")]
-            v = cults_vergleich(o, [{"name": n, "inhalt": []} for n in namen]) if namen else {}
-            x.update(status=v.get("status") or "keine Dateiliste", fehlt=(v.get("fehlt") or [])[:12], anders=(v.get("anders") or [])[:12],
-                     cults_dateien=namen[:12], cults_geaendert=(c.get("updatedAt") or "")[:10], veroeffentlicht=(c.get("publishedAt") or "")[:10])
-    return erg
+            if url and eigene:
+                modelle.append((p, m, o, urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1], eigene))
+    stand = cults_stand([x[3] for x in modelle])
+    for p, m, o, slug, eigene in modelle:
+        c = stand.get(slug)
+        x = {"plattform": p, "modell": m, "eigene": [n for n, _ in eigene][:4],
+             "eigene_vom": time.strftime("%Y-%m-%d", time.localtime(max(z for _, z in eigene)))}
+        if not isinstance(c, dict):
+            erg.append(dict(x, status=c or "nicht mehr auf Cults"))
+            continue
+        liste = [{"name": n, "inhalt": []} for n in c["dateien"]]
+        v = cults_vergleich(o, cults_liste_mit_inhalt(liste, slug)) if liste else {}
+        if p in DESIGNER_CULTS and liste:
+            info_setzen(o, cults_dateien=liste, cults_dateien_zeit=int(time.time()), cults_abgleich=v)
+        if v.get("status") != "vollständig" or c["geaendert"] > x["eigene_vom"]:
+            erg.append(dict(x, status=v.get("status") or "keine Dateiliste", anzeige=v.get("anzeige") or "", ist=v.get("ist") or "", soll=v.get("soll") or "",
+                            fehlt=(v.get("fehlt") or [])[:6], anders=(v.get("anders") or [])[:6], cults_dateien=c["dateien"][:6], cults_geaendert=c["geaendert"]))
+    BAUM_ZWISCHEN["veraltet"] = True
+    return {"geprueft": len(modelle), "auffaellig": erg}
 
 
 def dropbox_pruefen():
@@ -6517,21 +6564,23 @@ def dropbox_pruefen():
     return erg
 
 
-def alles_pruefen():
-    """Update-Prüfung plus Cults-Einzelmodelle und Dropbox. Dauert einige Minuten."""
+def alles_pruefen(nur=None):
+    """Update-Prüfung plus heutiger Stand auf Cults und Dropbox (nur = "neu", "cults" oder "dropbox"). Dauert einige Minuten."""
     if PRUEFUNG["laeuft"]:
         return
     PRUEFUNG.update(laeuft=True, schritt="3D Sets und MakerWorld")
-    erg = {"fehler": []}
+    erg = dict((json_lesen(PRUEFUNG_DATEI) or {}) if nur else {}, fehler=[])
     try:
-        for name, tun in (("neu", lambda: updates_pruefen(leise=True)), ("cults", cults_einzeln_pruefen), ("dropbox", dropbox_pruefen)):
+        for name, tun in (("neu", lambda: updates_pruefen(leise=True)), ("cults", cults_pruefen), ("dropbox", dropbox_pruefen)):
+            if nur and name != nur:
+                continue
             try:
                 erg[name] = tun()
             except Exception as e:
                 erg["fehler"].append(f"{name}: {e}")
         erg["zeit"] = time.strftime("%Y-%m-%d %H:%M")
         json_schreiben(PRUEFUNG_DATEI, erg)
-        print(f"Alles prüfen: fertig, {len(erg.get('neu') or [])} neue Updates, {len(erg.get('cults') or [])} Cults-Modelle, "
+        print(f"Alles prüfen: fertig, {len(erg.get('neu') or [])} neue Updates, {(erg.get('cults') or {}).get('geprueft', 0)} Cults-Modelle, "
               f"{sum(z['ordner'] for z in erg.get('dropbox') or [])} Dropbox-Ordner" + (" – " + "; ".join(erg["fehler"]) if erg["fehler"] else ""), flush=True)
     finally:
         PRUEFUNG.update(laeuft=False, schritt="")
@@ -6584,6 +6633,8 @@ def claude_api(w, a):
                                     a.get("ziel_modell", ""), a.get("neu_plattform") or None, a.get("neu_modell") or None)
     if w == "updates":
         return claude_updates()
+    if w == "pruefung":  # Stand und Ergebnis von „alles_pruefen“
+        return dict(json_lesen(PRUEFUNG_DATEI) or {}, **PRUEFUNG)
     if w == "modell":
         r = modell(a.get("plattform", ""), a.get("modell", ""))
         if not r:
@@ -7295,13 +7346,17 @@ class H(BaseHTTPRequestHandler):
                     return self.senden(400, {"ok": False, "text": "Kein Cults-Link"})
                 liste = i.get("cults_dateien")
                 try:
-                    if not liste:
-                        liste = cults_dateien_api(url)
+                    try:
+                        frisch = cults_dateien_api(url)
+                    except Exception:
+                        if not liste:
+                            raise
+                        frisch = None  # Cults antwortet gerade nicht: mit der gespeicherten Liste vergleichen
+                    if frisch:
+                        liste = frisch
                         info_setzen(o, cults_dateien=liste, cults_dateien_zeit=int(time.time()))
                     slug = urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
-                    inh = (CULTS_INHALT or cults_inhalt_laden()).get(slug)
-                    if inh and len(liste) == 1 and not liste[0]["inhalt"]:
-                        liste = [{"name": liste[0]["name"], "inhalt": inh}]
+                    liste = cults_liste_mit_inhalt(liste or [], slug)
                     v = cults_vergleich(o, liste)
                     if b.get("p") == "Matmire Makes" and (v["fehlt"] or v["anders"]) and SUCH_INDEX["liste"] and cults_nas_holen(o, liste, v):
                         v = cults_vergleich(o, liste)
@@ -8353,68 +8408,102 @@ def ohne_version(n):
     return re.sub(r"[_\- ]v\d+[a-z]*(?=[_.\- ]|$)", "", os.path.splitext(n)[0].lower())
 
 
-def cults_vergleich(o, liste):
-    """Was laut Cults da sein sollte und was im Modell liegt (auch in den ZIPs)."""
-    da = set()
+def versionsnummer(n):
+    """„MMM_Skunk_v03c.zip“ → "03", ohne Version ""."""
+    return (re.search(r"[_\- ]v(\d+)", n.lower()) or [None, ""])[1]
+
+
+def cults_eigene_namen(o):
+    """Namen aller eigenen Dateien eines Modells: „Daten“, verknüpfte NAS-Dateien und -Ordner, jeweils auch in den Archiven."""
+    da, nas = set(), LokalNas()
+
+    def dazu(name, lokal):
+        da.add((name or "").lower())
+        if lokal.lower().endswith(ARCHIV_ENDUNGEN) and os.path.isfile(lokal):
+            da.update(n.lower() for n in archiv_namen(lokal))
     for d in dateien(os.path.join(o, "Daten")):
-        da.add(d["name"].lower())
-        if d["name"].lower().endswith(".zip"):
-            da.update(n.lower() for n in zip_namen(os.path.join(o, "Daten", d["name"])))
+        dazu(d["name"], os.path.join(o, "Daten", d["name"]))
     for x in info_lesen(o).get("nas") or []:  # mit der NAS verknüpfte Dateien zählen mit (z. B. 3DModelle/Matmire Makes/…zip)
-        da.add((x.get("name") or "").lower())
-        da.update(n.rsplit("/", 1)[-1].lower() for n in x.get("inhalt") or [] if isinstance(n, str))
-        try:
-            lokal = LokalNas()._p(x.get("pfad") or "")
-            if lokal.lower().endswith(".zip") and os.path.isfile(lokal):
-                da.update(n.lower() for n in zip_namen(lokal))
-        except Exception:
-            pass
+        for e in [x] + list(x.get("inhalt") or []):
+            e = e if isinstance(e, dict) else {"name": str(e).rsplit("/", 1)[-1]}
+            try:
+                dazu(e.get("name"), nas._p(e["pfad"]) if e.get("pfad") else "")
+            except Exception:
+                dazu(e.get("name"), "")
     da.discard("")
-    da_stamm = {ohne_version(n) for n in da}
-    fehlt, anders = [], []
+    return da
+
+
+def cults_vergleich(o, liste):
+    """Was laut Cults da sein sollte und was im Modell liegt (auch in den Archiven)."""
+    da = cults_eigene_namen(o)
+    stamm = {}
+    for n in da:
+        stamm.setdefault(ohne_version(n), []).append(n)
+    fehlt, anders, gleich, ist_je = [], [], [], {}
+    archiv = lambda n: n.lower().endswith(ARCHIV_ENDUNGEN)
+
+    def einordnen(n):
+        if n.lower() in da:
+            return gleich.append(n)
+        # Gleicher Name in anderer Version oder anders verpackt (RAR statt ZIP); eine STL ersetzt aber keine 3MF
+        eigene = [e for e in stamm.get(ohne_version(n), []) if archiv(e) or archiv(n) or os.path.splitext(e)[1] == os.path.splitext(n)[1].lower()]
+        soll, ist = versionsnummer(n), max((v for v in map(versionsnummer, eigene) if v), key=int, default="")
+        if not eigene:
+            fehlt.append(n)
+        elif not soll or ist and int(ist) >= int(soll):  # nur das Kürzel dahinter ist anders (v08R statt v08c)
+            gleich.append(n)
+        else:
+            anders.append(n)
+            if ist:
+                ist_je[n] = "v" + ist
     for a in liste:
         n = a["name"]
-        if n.lower() in da:
-            continue
         innen = [x for x in a["inhalt"] if not x.lower().endswith(".pdf")]
+        if n.lower() in da:
+            gleich += [x for x in innen or [n] if not innen or x.lower() in da]
+            continue
         if innen:  # ZIP-Inhalt laut Cults-Seite bekannt: Datei für Datei prüfen
             for x in innen:
-                if x.lower() in da:
-                    continue
-                (anders if ohne_version(x) in da_stamm else fehlt).append(x)
+                einordnen(x)
             continue
         # Gleiche Dateien unter anderem ZIP-Namen (MMM_DairyCow_p.zip statt MMM_DairyCow_v02c.zip):
         # zählt, wenn Dateien desselben Modells mit derselben oder neuerer Version da sind
         mv = re.match(r"(.+?)[_\- ]v(\d+)", n.lower())
-        if mv:
-            stamm, soll = mv.group(1), int(mv.group(2))
-            ist = [int(x.group(1)) for d in da if d.startswith(stamm + "_") or d.startswith(stamm + ".")
-                   for x in [re.search(r"[_\- ]v(\d+)", d[len(stamm):])] if x]
-            if ist and max(ist) >= soll:
-                continue
-            if ist:
-                anders.append(n)
-                continue
-        if ohne_version(n) in da_stamm:
-            anders.append(n)  # gleiche Datei, andere Version (v01b statt v01c)
+        ist = [x for d in da if mv and re.match(re.escape(mv.group(1)) + r"[_.]", d) for x in [versionsnummer(d[len(mv.group(1)):])] if x]
+        if ist and int(max(ist, key=int)) >= int(mv.group(2)):
+            gleich.append(n)
+        elif ist:
+            anders.append(n)
+            ist_je[n] = "v" + max(ist, key=int)
         else:
-            fehlt.append(n)
+            einordnen(n)
     status = "leer" if not da else "vollständig" if not fehlt and not anders else "andere Version" if not fehlt else "andere Dateien"
-    ver = lambda n: (re.search(r"[_\- ]v(\d+)", n.lower()) or [None, ""])[1]
-    ist_je = {}
-    for n in anders:  # welche Version du von dieser Datei hast
-        st = ohne_version(n)
-        v = sorted({ver(d) for d in da if ohne_version(d) == st and ver(d)})
-        if v:
-            ist_je[n] = "v" + v[-1]
-    gleich = [x for a in liste for x in ([a["name"]] if not a["inhalt"] else a["inhalt"])
-              if x.lower() in da and not x.lower().endswith(".pdf")]
-    soll = sorted({ver(a["name"]) for a in liste if ver(a["name"])})
-    ist = sorted({v[1:] for v in ist_je.values()} | {ver(x) for x in gleich if ver(x)})
+    erwartet = [x for a in liste for x in [a["name"]] + list(a["inhalt"])]
+    soll = max((v for v in map(versionsnummer, erwartet) if v), key=int, default="")
+    ist = max([v[1:] for v in ist_je.values()] + [v for v in map(versionsnummer, gleich) if v], key=int, default="")
+    if fehlt and not anders:  # ganz andere Dateinamen, aber alle eigenen Versionen sind älter (Body Front V1.stl statt …_v06.stl)
+        eigen = max((v for v in (versionsnummer(n) for n in da if not allgemeine_datei(n)) if v), key=int, default="")
+        if eigen and soll and int(eigen) < int(soll):
+            ist, anders, fehlt = eigen, fehlt, []
+            ist_je = {n: "v" + eigen for n in anders if versionsnummer(n)}
     anzeige = "ok" if status == "vollständig" else "fehlt" if status == "leer" else "alt" if anders else "teil"
     return {"status": status, "fehlt": fehlt, "anders": anders, "gleich": gleich, "ist_je": ist_je, "anzeige": anzeige,
-            "soll": "v" + soll[-1] if soll else "", "ist": "v" + ist[-1] if ist else "",
+            "soll": "v" + soll if soll else "", "ist": "v" + ist if ist else "",
             "zip": ", ".join(a["name"] for a in liste)}
+
+
+def cults_liste_mit_inhalt(liste, slug):
+    """Nur den ZIP-Namen wissen wir von der Schnittstelle; den Inhalt aus cults_inhalt.txt dazunehmen – aber nur, solange er
+    zur Version der ZIP passt (sonst hat der Designer inzwischen etwas Neueres hochgeladen)."""
+    dat = (CULTS_INHALT or cults_inhalt_laden()).get(slug)
+    if not dat or len(liste) != 1 or liste[0]["inhalt"]:
+        return liste
+    innen = [x for x in dat if not x.lower().endswith(ARCHIV_ENDUNGEN)]
+    zv, iv = versionsnummer(liste[0]["name"]), max((v for v in map(versionsnummer, innen) if v), key=int, default="")
+    if zv and iv and int(zv) != int(iv):
+        return liste
+    return [{"name": liste[0]["name"], "inhalt": innen}]
 
 
 def allgemeine_datei(n):
@@ -8519,8 +8608,7 @@ def cults_dateien_abgleich(nur=None):
                 leer += 1
                 continue
             slug = urllib.parse.urlparse(i.get("cults_url") or i["url"]).path.rstrip("/").rsplit("/", 1)[-1]
-            if inhalt.get(slug) and len(liste) == 1 and not liste[0]["inhalt"]:
-                liste = [{"name": liste[0]["name"], "inhalt": [x for x in inhalt[slug] if not x.lower().endswith((".zip", ".7z", ".rar"))]}]
+            liste = cults_liste_mit_inhalt(liste, slug)
             v = cults_vergleich(o, liste)
             if g == "Matmire Makes" and (v["fehlt"] or v["anders"]) and SUCH_INDEX["liste"]:
                 k = cults_nas_holen(o, liste, v)

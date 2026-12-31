@@ -1155,9 +1155,35 @@ s.bilder_ziehen = lambda *x: 0
 p_, m_, _ = s.seite_ablegen(neu.encode(), "3D Sets", "Model 23 Doppler", url="https://3dsets.com/product/model-23-doppler/")
 assert m_ == "Model 23 Doppler" and s.info_lesen(a)["titel"] == "Model 23: Doppler" and "Neu" in s.info_lesen(a)["beschreibung"], (m_, s.info_lesen(a))
 k = s.pfad("Cults 3D", "Kipper"); os.makedirs(k); s.info_setzen(k, titel="Kipper", url="https://cults3d.com/de/modell-3d/spiel/kipper", nas=[{"name": "kipper_v01.zip", "zeit": 1700000000}])
-s.cults_abfrage = lambda q, z=None: {"creation": {"updatedAt": "2026-05-01T10:00:00Z", "publishedAt": "2024-01-01T10:00:00Z", "blueprints": [{"fileName": "kipper_v02.zip", "position": 1}]}} if "kipper" in q else {}
-x = s.cults_einzeln_pruefen()
-assert len(x) == 1 and x[0]["status"] == "andere Version" and x[0]["cults_geaendert"] == "2026-05-01" and x[0]["eigene_vom"].startswith("2023-11-1"), x
+def eigen(p, m, slug, *namen, **w):
+    o = s.pfad(p, m); os.makedirs(os.path.join(o, "Daten"))
+    s.info_setzen(o, titel=m, url="https://cults3d.com/de/modell-3d/kunst/" + slug, **w)
+    for n in namen: open(os.path.join(o, "Daten", n), "wb").write(b"x")
+    return o
+kiste, alt_, ordner = eigen("Koza Design", "Kiste", "kiste", "KISTE.rar"), eigen("Matmire Makes", "Rochen", "rochen", "Rochen Body V1.stl"), \
+    eigen("Flexi Factory", "Anubis", "anubis", nas=[{"name": "Anubis", "pfad": "/3DModelle/Anubis", "ordner": True, "zeit": 1, "inhalt": [{"name": "Anubis_XL.zip", "pfad": "/3DModelle/Anubis/Anubis_XL.zip"}]}])
+eigen("Matmire Makes", "Weg", "gibt-es-nicht", "weg.stl")
+cults = {"kipper": ["kipper_v02.zip"], "kiste": ["KISTE.zip"], "rochen": ["MMM_Rochen_v06c.zip"], "anubis": ["Anubis_XL.zip"]}
+gefragt = []
+def _cults(q, z=None):
+    gefragt.append(q)
+    slugs = s.re.findall(r'(m\d+):creation\(slug:"([^"]+)"', q)
+    if any(x not in cults for _, x in slugs) and len(slugs) > 1: raise RuntimeError("Cults: Creation not found")
+    return {a: {"updatedAt": "2026-05-01T10:00:00Z", "publishedAt": "2024-01-01T10:00:00Z", "blueprints": [{"fileName": n, "position": 1} for n in cults[x]]} if x in cults else None for a, x in slugs}
+s.cults_abfrage = _cults
+s.CULTS_INHALT.update({"rochen": ["Rochen_Body_v05.stl"]})
+x = s.cults_pruefen()
+assert x["geprueft"] == 5 and len(gefragt) == 6, (x["geprueft"], len(gefragt))  # erst alle zusammen, dann einzeln
+y = {a["modell"]: a for a in x["auffaellig"]}
+assert y["Kipper"]["status"] == "andere Version" and y["Kipper"]["cults_geaendert"] == "2026-05-01" and y["Kipper"]["eigene_vom"].startswith("2023-11-1"), y
+assert y["Weg"]["status"] == "nicht mehr auf Cults" and "Kiste" not in y, y  # RAR statt ZIP ist dieselbe Datei
+assert y["Rochen"]["anzeige"] == "alt" and (y["Rochen"]["ist"], y["Rochen"]["soll"]) == ("v1", "v06"), y["Rochen"]
+assert y["Anubis"]["status"] == "vollständig" and s.info_lesen(ordner)["cults_abgleich"]["anzeige"] == "ok", y["Anubis"]  # Datei im NAS-Ordner zählt
+assert s.cults_liste_mit_inhalt([{"name": "MMM_Rochen_v05c.zip", "inhalt": []}], "rochen")[0]["inhalt"] == ["Rochen_Body_v05.stl"]
+g_ = s.cults_vergleich(kiste, [{"name": "KISTE.3mf", "inhalt": []}, {"name": "DECKEL.stl", "inhalt": []}])
+assert g_["gleich"] == ["KISTE.3mf"] and g_["fehlt"] == ["DECKEL.stl"] and g_["anzeige"] == "teil", g_
+g_ = s.cults_vergleich(alt_, [{"name": "Rochen Body V1.3mf", "inhalt": []}])
+assert g_["fehlt"] == ["Rochen Body V1.3mf"], g_  # STL ersetzt keine 3MF
 for n, g in (("448 Skull", 10), ("449 Box", 20), ("450 Pilz", 30)):
     o = os.path.join(s.pfad("Uhrwerk", n), "Daten"); os.makedirs(o); open(os.path.join(o, n + ".stl"), "wb").write(b"x" * g)
 s.dbx_links = lambda: [{"name": "Freigabe", "url": "u"}]
@@ -1168,9 +1194,12 @@ s.ordner_dateien = lambda rel: {"448 Skull": [("q", "448 Skull.stl", 10, "")], "
 z = s.dropbox_pruefen()[0]
 assert (z["sammlung"], z["ordner"], z["gleich"]) == ("Uhrwerk", 4, 2) and z["anders"] == [{"modell": "449 Box", "dateien": ["449 Box.stl"]}] and [n["modell"] for n in z["neu"]] == ["451 Neu"], z
 s.alles_pruefen()
-u = s.claude_api("updates", {})
-assert u["pruefung"]["laeuft"] is False and len(u["pruefung"]["cults"]) == 1 and u["pruefung"]["fehler"] == [], u["pruefung"]
-assert [(y["modell"], y["aktuell"]) for y in u["neuer"]] == [("Model 22 Mogster", "v1.0.3")], u["neuer"]
+u, q_ = s.claude_api("updates", {}), s.claude_api("pruefung", {})
+assert q_["laeuft"] is False and q_["cults"]["geprueft"] == 5 and q_["fehler"] == [] and len(q_["dropbox"]) == 1, q_
+s.dbx_links = lambda: []
+s.alles_pruefen("cults")
+assert len(s.claude_api("pruefung", {})["dropbox"]) == 1  # nur Cults neu, der Rest bleibt stehen
+assert [(y["modell"], y["aktuell"]) for y in u["neuer"]] == [("Model 22 Mogster", "v1.0.3"), ("Rochen", "v06")], u["neuer"]
 print("UPDATES OK")
 """
 
