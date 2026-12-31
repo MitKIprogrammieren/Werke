@@ -14,7 +14,7 @@ Alle kleinen Web-Apps („Werke“), die auf dem Proxmox-NUC laufen – ausgelag
 | `krankwerk/` | Krankheitstagebuch: Krankheitstage, Abstände, Wachstum, Arztbericht, Kalender-Abo |
 | `backwerk/`, `flechtwerk/`, `kistenwerk/`, `stapelwerk/`, `sternwerk/`, `schnitzwerk/`, `gridwerk/`, `lichtwerk/`, `konturwerk/` | Generatoren: Lebkuchen-Anhänger, geflochtene Körbe, Batteriekisten, stapelbare Flechtboxen, Leuchtsterne, eigene Kirchen- und Weihnachtsmodelle, Gridfinity, Projektionslampen, Werkzeug-Einsätze |
 | `formwerk/`, `werkstatt/`, `duesenwerk/` | Modelle teilen und bearbeiten, vom Handy slicen (mit Farbwerk) |
-| `bauwerk/`, `kraftwerk/` | CAD, Träger und Schrauben nachrechnen |
+| `bauwerk/`, `kraftwerk/`, `messwerk/` | CAD, Träger und Schrauben nachrechnen, Teile auf Fotos messen |
 | `spoolmanager/` | Spoolmanager mit RFID-Chips |
 | `meldewerk/`, `paketwerk/`, `fernwerk/` | WhatsApp-Meldungen, Paketverfolgung, Fernbedienung |
 | `netzplatte/`, `speedtest/` | Netzwerkplatte, Speedtest |

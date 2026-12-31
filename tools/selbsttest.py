@@ -179,6 +179,20 @@ def sternwerk_pruefen():
     pruefe("Sternwerk baut alle Sterne in vielen Größen passend und geschlossen", r.stdout.strip().endswith("true"), r.stdout[-600:] + r.stderr[-1200:])
 
 
+def messwerk_pruefen():
+    """Messwerk: index.html passt zu src/, der Kern misst einen gezeichneten Ring auf schräg gesehenem Raster richtig, der Stack liefert aus."""
+    print("Messwerk")
+    ordner = os.path.join(REPO, "messwerk")
+    vorher = open(os.path.join(ordner, "index.html"), encoding="utf-8").read()
+    subprocess.run([sys.executable, os.path.join(ordner, "build.py")], capture_output=True)
+    pruefe("Messwerk: index.html ist aus src/ gebaut", vorher == open(os.path.join(ordner, "index.html"), encoding="utf-8").read(), "python3 messwerk/build.py ausführen und index.html mitcommitten")
+    r = subprocess.run([sys.executable, "-m", "py_compile", os.path.join(ordner, "server.py")], capture_output=True, text=True)
+    stack = open(os.path.join(REPO, "nuc", "stacks", "messwerk", "compose.yaml"), encoding="utf-8").read()
+    pruefe("Messwerk: Stack lädt server.py, Port 8148", r.returncode == 0 and '"8148:8148"' in stack and "messwerk/server.py" in stack, r.stderr[-400:])
+    r = subprocess.run(["node", os.path.join(REPO, "tools", "messwerk_test.js"), ordner], capture_output=True, text=True)
+    pruefe("Messwerk misst Ring auf schrägem Raster auf 0,3 mm", r.stdout.strip().endswith("true"), r.stdout[-400:] + r.stderr[-800:])
+
+
 def stapelwerk_pruefen():
     """Stapelwerk: index.html passt zu src/, die Seite ist gültiges JavaScript, der Stack liefert server.py aus, Boxen werden sauber gebaut und passen ineinander."""
     print("Stapelwerk")
@@ -1258,6 +1272,7 @@ def main():
     kistenwerk_pruefen()
     stapelwerk_pruefen()
     sternwerk_pruefen()
+    messwerk_pruefen()
     schnitzwerk_pruefen()
     piwerk_befehle_pruefen()
     pulswerk_strom_pruefen()

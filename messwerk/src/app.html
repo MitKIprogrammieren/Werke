@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Messwerk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#000);--karte:light-dark(#fff,#1c1c1e);--ink:light-dark(#111114,#f5f5f7);--grau:light-dark(#62626a,#a1a1a8);--fl:light-dark(#f0f0f3,#2c2c2e);--akz:light-dark(#008537,#30d158);--akzt:light-dark(#fff,#04140a);--rot:var(--akz)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,.datei{font:inherit;font-weight:500;min-height:44px;padding:0 14px;white-space:nowrap;flex:none;border:0;background:var(--karte);color:var(--akz);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:13px}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,.datei:focus-within{outline:3px solid var(--rot);outline-offset:2px}
+[aria-pressed=true]{background:var(--akz);color:var(--akzt)}
+input{font:inherit;color:inherit;background:var(--fl);border:0;border-radius:13px;height:44px;padding:0 10px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1240px;margin:auto}
+h1{font-size:26px;line-height:1.05;margin:0;margin-right:auto}
+.datei{background:var(--akz);color:var(--akzt)}.datei input{position:absolute;opacity:0;width:1px;height:1px}
+#haupt{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+#feld{position:relative;height:62vh;min-height:340px;background:#c9cbce;overflow:hidden}
+#bild{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#meldung{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;background:#111;color:#fff;margin:0}
+#werkzeug{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 16px}
+#werkzeug button{padding:0 4px;font-size:15px}
+#rechts{padding:4px 12px 32px}
+@media(min-width:900px){#haupt{grid-template-columns:minmax(0,1fr) 360px}#feld{height:calc(100vh - 140px)}#rechts{grid-column:2;grid-row:1/3}}
+</style>
+<header><h1>Messwerk</h1><label class="datei">Foto wählen<input type="file" id="datei" accept="image/*"></label></header>
+<main id="haupt">
+<div id="feld"><canvas id="bild" aria-label="Geradegerechnetes Foto mit Maßen"></canvas><p id="meldung" role="status">Wähle oben ein Foto vom Messblatt</p></div>
+<div id="werkzeug"><button id="b-strecke" aria-pressed="false">Länge</button><button id="b-kreis" aria-pressed="false">Kreis</button><button id="b-zurueck">Zurück</button><button id="b-alles">Ganz</button></div>
+<section id="rechts">
+<style>
+.karte{background:var(--karte);border-radius:22px;padding:14px 16px;margin-bottom:12px}.karte button{background:var(--fl)}h2{font-size:17px;margin:0 0 6px}
+.mass{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--fl)}
+.mass b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mass button{padding:0;font-size:20px;color:var(--grau)}
+.felder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.felder label{font-size:14px;color:var(--grau);line-height:1.25;display:grid;gap:4px}
+.klein{font-size:14px;color:var(--grau);margin:8px 0}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+<div class="karte"><h2>Maße</h2><div id="liste"></div><p class="klein" id="guete"></p>
+<div class="reihe"><button id="b-sichern">Bild mit Maßen speichern</button><button id="b-text">Maße kopieren</button></div></div>
+<div class="karte"><h2>Genauer rechnen</h2>
+<div class="felder"><label for="hoehe">Höhe der Kante (mm)<input id="hoehe" inputmode="decimal" value="0"></label><label for="abstand">Abstand Kamera (cm)<input id="abstand" inputmode="decimal" value="40"></label><label for="kontroll">Kontrolllinie (mm)<input id="kontroll" inputmode="decimal" value="100"></label></div>
+<p class="klein">Eine hohe Kante liegt näher an der Kamera und wirkt deshalb zu groß. Trag ein, wie weit die gemessene Kante über dem Blatt liegt, dann wird das herausgerechnet.</p>
+</div>
+<p class="klein">Auf dem Foto müssen rund um das Teil dicke 10-mm-Linien zu sehen sein. Eckmarken helfen, sind aber nicht nötig. Die Fotos bleiben auf deinem Gerät.</p>
+</section></main>
+<script id="kern">
+/*KERN*/
+</script>
+<script type="text/plain" id="arbeit">
+/*ARBEIT*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),ARBEIT=URL.createObjectURL(new Blob([document.getElementById('kern').textContent,document.getElementById('arbeit').textContent],{type:'text/javascript'})),cv=$('bild'),cx=cv.getContext('2d'),FARBE='#d6005a';
+let E=null,B=null,M=[],Z=[],V={z:1,x:0,y:0},modus='',P=[],lupe=null,brenn=0,lauf=0,arb=null,geraet=null;
+const zahl=(i,d)=>{const v=parseFloat($(i).value.replace(',','.'));return isFinite(v)?v:d};
+const faktor=()=>{const D=Math.max(5,zahl('abstand',40))*10,h=Math.max(0,Math.min(D*.8,zahl('hoehe',0)));return(1-h/D)*Math.max(50,Math.min(150,zahl('kontroll',100)))/100};
+const fmt=v=>(v*faktor()).toFixed(1).replace('.',',');
+const wert=m=>m.typ==='kreis'?'Ø '+fmt(2*m.r):m.typ==='rechteck'?fmt(Math.max(m.l,m.b))+' × '+fmt(Math.min(m.l,m.b)):fmt(Math.hypot(m.a[0]-m.b[0],m.a[1]-m.b[1]));
+const sag=t=>{$('meldung').hidden=!t;$('meldung').textContent=t||''};
+const merke=()=>{Z.push(JSON.stringify(M));if(Z.length>50)Z.shift()};
+// ---------- Zeichnen ----------
+function male(c,T,k,griffe){ // T: mm -> Zeichenfläche, k: Strichmaßstab
+c.lineJoin='round';const L=(p,f,b)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));if(f)c.closePath();c.strokeStyle='#fff';c.lineWidth=(b+2)*k;c.stroke();c.strokeStyle=FARBE;c.lineWidth=b*k;c.stroke()};
+const schild=(x,y,t)=>{c.font=`700 ${16*k}px -apple-system,"Segoe UI",Roboto,sans-serif`;const w=c.measureText(t).width+12*k,h=24*k;c.fillStyle=FARBE;c.fillRect(x-w/2,y-h/2,w,h);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+k)};
+const mass=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/d*7*k,(b[0]-a[0])/d*7*k];L([a,b],0,2);for(const p of[a,b])L([[p[0]-n[0],p[1]-n[1]],[p[0]+n[0],p[1]+n[1]]],0,2)};
+const S=[];
+for(const m of M){if(m.typ==='kreis'){const o=T(m.c),r=Math.hypot(T([m.c[0]+m.r,m.c[1]])[0]-o[0]);for(const[f,b]of[['#fff',4],[FARBE,2]]){c.beginPath();c.arc(o[0],o[1],r,0,7);c.strokeStyle=f;c.lineWidth=b*k;c.stroke()}
+const w=m.name==='Innen'?-.5:.6,p=s=>T([m.c[0]+s*m.r*Math.cos(w),m.c[1]+s*m.r*Math.sin(w)]);mass(p(-1),p(1));const q=p(r>60*k?.45:0);S.push([q[0],q[1]-(r>60*k?0:r+20*k),'Ø '+fmt(2*m.r)])}
+else if(m.typ==='rechteck'){const e=ecken(m).map(T);L(e,1,2);const o=T(m.c);for(const[i,j,l]of[[0,1,m.l],[1,2,m.b]]){const a=e[i],b=e[j],mi=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=Math.hypot(mi[0]-o[0],mi[1]-o[1])||1,n=[(mi[0]-o[0])/d*30*k,(mi[1]-o[1])/d*30*k],A=[a[0]+n[0],a[1]+n[1]],Q=[b[0]+n[0],b[1]+n[1]];L([a,A],0,1);L([b,Q],0,1);mass(A,Q);S.push([mi[0]+n[0],mi[1]+n[1],fmt(l)])}}
+else{const a=T(m.a),b=T(m.b);mass(a,b);const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const v=d<110*k?42*k/(d||1):0;S.push([(a[0]+b[0])/2+Math.abs(b[1]-a[1])*v,(a[1]+b[1])/2-Math.abs(b[0]-a[0])*v*.7,fmt(Math.hypot(m.a[0]-m.b[0],m.a[1]-m.b[1]))])}}
+S.forEach(s=>schild(...s));
+if(griffe)for(const m of M)for(const g of griff(m)){const p=T(g.p);c.beginPath();c.arc(p[0],p[1],7,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle=FARBE;c.lineWidth=2.5;c.stroke()}}
+const ecken=m=>{const c=Math.cos(m.t),s=Math.sin(m.t);return[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>[m.c[0]+a*m.l/2*c-b*m.b/2*s,m.c[1]+a*m.l/2*s+b*m.b/2*c])};
+function griff(m){if(m.typ==='kreis')return[{p:[m.c[0],m.c[1]+m.r],zieh:q=>m.r=Math.max(.3,Math.hypot(q[0]-m.c[0],q[1]-m.c[1]))},{p:[...m.c],zieh:q=>m.c=q}];
+if(m.typ==='rechteck'){const u=[Math.cos(m.t),Math.sin(m.t)],v=[-u[1],u[0]];return[[u,'l'],[[-u[0],-u[1]],'l'],[v,'b'],[[-v[0],-v[1]],'b']].map(([n,k])=>({p:[m.c[0]+n[0]*m[k]/2,m.c[1]+n[1]*m[k]/2],zieh:q=>{const d=Math.max(.5-m[k],(q[0]-m.c[0])*n[0]+(q[1]-m.c[1])*n[1]-m[k]/2);m[k]+=d;m.c=[m.c[0]+n[0]*d/2,m.c[1]+n[1]*d/2]}}))}
+return['a','b'].map(k=>({p:m[k],zieh:q=>m[k]=q}))}
+const aufS=q=>{const[x,y]=E.px(...q);return[x*V.z+V.x,y*V.z+V.y]},vonS=(x,y)=>E.mm((x-V.x)/V.z,(y-V.y)/V.z);
+function zeichne(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,r.width,r.height);if(!E)return;cx.imageSmoothingEnabled=V.z<3;const bild=()=>cx.drawImage(B,V.x,V.y,E.W*V.z,E.H*V.z);bild();male(cx,aufS,1,!modus);
+for(const p of P){const q=aufS(p);cx.beginPath();cx.arc(q[0],q[1],6,0,7);cx.fillStyle=FARBE;cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+if(lupe){const R=58,X=Math.max(R+4,Math.min(r.width-R-4,lupe[0])),Y=lupe[1]>150?lupe[1]-105:lupe[1]+105,v=2.6;cx.save();cx.beginPath();cx.arc(X,Y,R,0,7);cx.fillStyle='#c9cbce';cx.fill();cx.clip();cx.translate(X,Y);cx.scale(v,v);cx.translate(-lupe[0],-lupe[1]);bild();cx.restore();cx.beginPath();cx.arc(X,Y,R,0,7);cx.strokeStyle='#fff';cx.lineWidth=5;cx.stroke();cx.strokeStyle='#111';cx.lineWidth=2;cx.stroke();cx.strokeStyle=FARBE;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X-16,Y);cx.lineTo(X+16,Y);cx.moveTo(X,Y-16);cx.lineTo(X,Y+16);cx.stroke()}}
+function ganz(){if(!E)return;const r=cv.getBoundingClientRect(),z=Math.min(r.width/E.W,r.height/E.H);V={z,x:(r.width-E.W*z)/2,y:(r.height-E.H*z)/2};zeichne()}
+function liste(){const L=$('liste');L.textContent='';if(!M.length){const p=document.createElement('p');p.className='klein';p.textContent='Noch kein Maß. Tippe auf „Länge“ oder „Kreis“ und dann auf die Kanten im Foto.';L.append(p)}
+M.forEach((m,i)=>{const d=document.createElement('div');d.className='mass';const n=document.createElement('input');n.value=m.name;n.setAttribute('aria-label','Name');n.oninput=()=>m.name=n.value;const b=document.createElement('b');b.textContent=wert(m)+' mm';const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label',m.name+' löschen');x.onclick=()=>{merke();M.splice(i,1);neu()};d.append(n,b,x);L.append(d)});$('b-zurueck').disabled=!Z.length;$('b-text').disabled=$('b-sichern').disabled=!M.length}
+const neu=()=>{liste();zeichne()};
+function setze(m){modus=m;P=[];$('b-strecke').setAttribute('aria-pressed',m==='strecke');$('b-kreis').setAttribute('aria-pressed',m==='kreis');sag(m==='strecke'?'Tippe auf die erste Kante. Halten zeigt die Lupe.':m==='kreis'?'Tippe drei Punkte auf dem Kreisrand an.':'');zeichne()}
+function punkt(q){P.push(q);if(modus==='strecke'){if(P.length<2)return sag('Jetzt die zweite Kante antippen.');let[a,b]=P;const d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<.5)return setze('strecke');const n=[(b[0]-a[0])/d,(b[1]-a[1])/d],w=Math.min(1,d/5);const s=Kern.kante(E,...a,-n[0],-n[1],w,.6,.5),t=Kern.kante(E,...b,...n,w,.6,.5);
+if(s)a=[a[0]-n[0]*s.d,a[1]-n[1]*s.d];if(t)b=[b[0]+n[0]*t.d,b[1]+n[1]*t.d];merke();M.push({typ:'strecke',a,b,name:'Länge '+(M.filter(m=>m.typ==='strecke').length+1)})}
+else{if(P.length<3)return sag(P.length===1?'Noch zwei Punkte.':'Noch ein Punkt.');const f=Kern.kreisfit(P);if(!f||!isFinite(f.r)||f.r>400){setze('kreis');return sag('Die Punkte liegen fast auf einer Linie. Verteile sie über den Kreis.')}const g=Kern.kreisfein(E,f.c,f.r,Math.min(1,f.r*.2)),ok=g&&g.streu<.3&&Math.abs(g.r-f.r)<1.2?g:f;merke();M.push({typ:'kreis',c:ok.c,r:ok.r,name:'Kreis '+(M.filter(m=>m.typ==='kreis').length+1)})}
+setze('');neu()}
+// ---------- Finger und Maus ----------
+{const F=new Map();let zug=null,alt=null,mehr=false;const ort=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{if(!E)return;cv.setPointerCapture(e.pointerId);const p=ort(e);F.set(e.pointerId,p);if(F.size===2){mehr=true;zug=null;lupe=null;const[a,b]=[...F.values()];alt=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];zeichne();return}
+mehr=false;if(modus){lupe=p}else{let D=26;for(const m of M)griff(m).forEach((g,i)=>{const q=aufS(g.p),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<D){D=d;zug={m,i,o:[q[0]-p[0],q[1]-p[1]]}}});if(zug){merke();lupe=[p[0]+zug.o[0],p[1]+zug.o[1]]}else alt=p}zeichne()};
+cv.onpointermove=e=>{if(!F.has(e.pointerId))return;const p=ort(e);F.set(e.pointerId,p);if(F.size===2){const[a,b]=[...F.values()],n=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];zoom(alt[0],alt[1],n[2]/(alt[2]||1));V.x+=n[0]-alt[0];V.y+=n[1]-alt[1];alt=n}
+else if(mehr)return;else if(modus)lupe=p;else if(zug){lupe=[p[0]+zug.o[0],p[1]+zug.o[1]];griff(zug.m)[zug.i].zieh(vonS(...lupe))}else if(alt){V.x+=p[0]-alt[0];V.y+=p[1]-alt[1];alt=p}zeichne()};
+const ende=e=>{if(!F.has(e.pointerId))return;const p=ort(e);F.delete(e.pointerId);lupe=null;if(!F.size){if(modus&&!mehr&&e.type==='pointerup')punkt(vonS(...p));const z=zug;zug=null;alt=null;if(z)liste()}zeichne()};cv.onpointerup=ende;cv.onpointercancel=ende;
+const zoom=(x,y,f)=>{const z=Math.max(.05,Math.min(8,V.z*f));f=z/V.z;V={z,x:x-(x-V.x)*f,y:y-(y-V.y)*f}};
+cv.addEventListener('wheel',e=>{if(!E)return;e.preventDefault();zoom(...ort(e),Math.exp(-e.deltaY*.0015));zeichne()},{passive:false})}
+async function kopiere(t){if(navigator.clipboard&&isSecureContext)return navigator.clipboard.writeText(t);const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw 0}
+// ---------- Foto laden ----------
+function brennweite(b){try{const d=new DataView(b);if(d.getUint16(0)!==0xFFD8)return 0;let o=2;while(o<d.byteLength-12){const m=d.getUint16(o),l=d.getUint16(o+2);if(m===0xFFE1&&d.getUint32(o+4)===0x45786966){const t=o+10,le=d.getUint16(t)===0x4949,u=p=>d.getUint16(p,le),v=p=>d.getUint32(p,le);const ifd=(p,tag)=>{for(let i=0;i<u(p);i++){const e=p+2+i*12;if(u(e)===tag)return tag===0x8769?v(e+8):u(e+8)}return 0};const x=ifd(t+v(t+4),0x8769);return x?ifd(t+x,0xA405):0}if((m&0xFF00)!==0xFF00)break;o+=2+l}}catch(e){}return 0}
+async function lade(blob){const nr=++lauf;sag('Öffne das Foto');try{brenn=brennweite(await blob.slice(0,300000).arrayBuffer());const url=URL.createObjectURL(blob),im=new Image();im.src=url;await im.decode();const s=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*s),h=Math.round(im.naturalHeight*s),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);const D=x.getImageData(0,0,w,h);
+arb?.terminate();arb=new Worker(ARBEIT);arb.onerror=()=>{if(nr===lauf)sag('Die Berechnung ist abgebrochen. Lade die Seite neu und versuch es noch einmal.')};
+arb.onmessage=ev=>{if(nr!==lauf)return;const m=ev.data;if(m.stand)return sag(m.stand+' …');if(m.fehler)return sag('Ich finde die Kästchen nicht. Fotografiere gerade von oben, mit mehreren dicken Linien rund um das Teil.');
+const f=m.fertig;E={...f,mm:(x,y)=>[f.x0+x/f.s,f.y0+(f.H-y)/f.s],px:(X,Y)=>[(X-f.x0)*f.s,f.H-(Y-f.y0)*f.s]};B=document.createElement('canvas');B.width=f.W;B.height=f.H;B.getContext('2d').putImageData(new ImageData(f.C,f.W,f.H),0,0);E.C=null;M=f.masse;Z=[];$('hoehe').value='0';
+if(brenn>10){$('abstand').value=String(Math.round(brenn/43.27*Math.hypot(w,h)/f.pxmm/10))}
+$('guete').textContent=`Ausgerichtet an ${f.art}: ${f.n} Kreuzungen gefunden, sie liegen im Mittel ${f.rest.toFixed(2).replace('.',',')} mm neben ihrem Platz.`+(f.rest>.3?' Das ist viel, das Blatt liegt wohl nicht flach.':'');setze('');ganz();liste();sag(M.length?'':'Kästchen gefunden. Die Form ist frei, setz die Maße mit „Länge“ oder „Kreis“.')};
+arb.postMessage({rgba:D.data,w,h},[D.data.buffer])}catch(e){if(nr===lauf)sag('Dieses Bild lässt sich nicht öffnen. Nimm ein JPEG oder PNG.')}}
+$('datei').onchange=e=>{const f=e.target.files[0];if(f)lade(f);e.target.value=''};
+$('b-strecke').onclick=()=>E&&setze(modus==='strecke'?'':'strecke');$('b-kreis').onclick=()=>E&&setze(modus==='kreis'?'':'kreis');$('b-alles').onclick=ganz;
+$('b-zurueck').onclick=()=>{if(P.length){P.pop();zeichne();return}if(Z.length){M=JSON.parse(Z.pop());neu()}};
+for(const i of['hoehe','abstand','kontroll'])$(i).oninput=()=>{neu();if(i==='kontroll')try{localStorage.setItem('messwerk-kontroll',$(i).value)}catch(e){}};
+try{$('kontroll').value=localStorage.getItem('messwerk-kontroll')||'100'}catch(e){}
+$('b-text').onclick=async()=>{const t=M.map(m=>`${m.name}: ${wert(m)} mm`).join('\n');try{await kopiere(t);$('b-text').textContent='Kopiert';setTimeout(()=>$('b-text').textContent='Maße kopieren',1500)}catch(e){sag('Kopieren hat nicht geklappt.')}};
+$('b-sichern').onclick=()=>{if(!E)return;const c=document.createElement('canvas');c.width=E.W;c.height=E.H;const x=c.getContext('2d');x.drawImage(B,0,0);male(x,q=>E.px(...q),Math.max(1,E.W/800),false);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Messung.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)},'image/jpeg',.92)};
+const beob=new ResizeObserver(()=>{E?ganz():zeichne()});beob.observe($('feld'));liste();
+}
+</script></body></html>

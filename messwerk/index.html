@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Messwerk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f5,#000);--karte:light-dark(#fff,#1c1c1e);--ink:light-dark(#111114,#f5f5f7);--grau:light-dark(#62626a,#a1a1a8);--fl:light-dark(#f0f0f3,#2c2c2e);--akz:light-dark(#008537,#30d158);--akzt:light-dark(#fff,#04140a);--rot:var(--akz)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,.datei{font:inherit;font-weight:500;min-height:44px;padding:0 14px;white-space:nowrap;flex:none;border:0;background:var(--karte);color:var(--akz);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:13px}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,.datei:focus-within{outline:3px solid var(--rot);outline-offset:2px}
+[aria-pressed=true]{background:var(--akz);color:var(--akzt)}
+input{font:inherit;color:inherit;background:var(--fl);border:0;border-radius:13px;height:44px;padding:0 10px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1240px;margin:auto}
+h1{font-size:26px;line-height:1.05;margin:0;margin-right:auto}
+.datei{background:var(--akz);color:var(--akzt)}.datei input{position:absolute;opacity:0;width:1px;height:1px}
+#haupt{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+#feld{position:relative;height:62vh;min-height:340px;background:#c9cbce;overflow:hidden}
+#bild{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#meldung{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;background:#111;color:#fff;margin:0}
+#werkzeug{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 16px}
+#werkzeug button{padding:0 4px;font-size:15px}
+#rechts{padding:4px 12px 32px}
+@media(min-width:900px){#haupt{grid-template-columns:minmax(0,1fr) 360px}#feld{height:calc(100vh - 140px)}#rechts{grid-column:2;grid-row:1/3}}
+</style>
+<header><h1>Messwerk</h1><label class="datei">Foto wählen<input type="file" id="datei" accept="image/*"></label></header>
+<main id="haupt">
+<div id="feld"><canvas id="bild" aria-label="Geradegerechnetes Foto mit Maßen"></canvas><p id="meldung" role="status">Wähle oben ein Foto vom Messblatt</p></div>
+<div id="werkzeug"><button id="b-strecke" aria-pressed="false">Länge</button><button id="b-kreis" aria-pressed="false">Kreis</button><button id="b-zurueck">Zurück</button><button id="b-alles">Ganz</button></div>
+<section id="rechts">
+<style>
+.karte{background:var(--karte);border-radius:22px;padding:14px 16px;margin-bottom:12px}.karte button{background:var(--fl)}h2{font-size:17px;margin:0 0 6px}
+.mass{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--fl)}
+.mass b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mass button{padding:0;font-size:20px;color:var(--grau)}
+.felder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.felder label{font-size:14px;color:var(--grau);line-height:1.25;display:grid;gap:4px}
+.klein{font-size:14px;color:var(--grau);margin:8px 0}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+<div class="karte"><h2>Maße</h2><div id="liste"></div><p class="klein" id="guete"></p>
+<div class="reihe"><button id="b-sichern">Bild mit Maßen speichern</button><button id="b-text">Maße kopieren</button></div></div>
+<div class="karte"><h2>Genauer rechnen</h2>
+<div class="felder"><label for="hoehe">Höhe der Kante (mm)<input id="hoehe" inputmode="decimal" value="0"></label><label for="abstand">Abstand Kamera (cm)<input id="abstand" inputmode="decimal" value="40"></label><label for="kontroll">Kontrolllinie (mm)<input id="kontroll" inputmode="decimal" value="100"></label></div>
+<p class="klein">Eine hohe Kante liegt näher an der Kamera und wirkt deshalb zu groß. Trag ein, wie weit die gemessene Kante über dem Blatt liegt, dann wird das herausgerechnet.</p>
+</div>
+<p class="klein">Auf dem Foto müssen rund um das Teil dicke 10-mm-Linien zu sehen sein. Eckmarken helfen, sind aber nicht nötig. Die Fotos bleiben auf deinem Gerät.</p>
+</section></main>
+<script id="kern">
+/* Rechenkern: Foto -> Raster finden -> entzerren -> Teil finden -> messen. Einheit: mm, y nach oben. */
+const Kern=(()=>{
+// ---------- Mathe ----------
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];if(Math.abs(A[i][i])<1e-14)return null;for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];if(f){for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function lsq(rows,rhs,w){const n=rows[0].length,A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0);rows.forEach((r,k)=>{const g=w?w[k]:1;for(let i=0;i<n;i++){b[i]+=g*r[i]*rhs[k];for(let j=0;j<n;j++)A[i][j]+=g*r[i]*r[j]}});return solve(A,b)}
+const ap=(H,x,y)=>{const w=H[6]*x+H[7]*y+H[8];return[(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w]};
+const mul=(a,b)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]);return r};
+function inv(m){const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,D=a*A+b*B+c*C;return[A,c*h-b*i,b*f-c*e,B,a*i-c*g,c*d-a*f,C,b*g-a*h,a*e-b*d].map(v=>v/D)}
+function norm(P){let x=0,y=0,s=0;P.forEach(p=>{x+=p[0];y+=p[1]});x/=P.length;y/=P.length;P.forEach(p=>s+=Math.hypot(p[0]-x,p[1]-y));s=1.414*P.length/(s||1);return[s,0,-s*x,0,s,-s*y,0,0,1]}
+function homog(S,D){const a=norm(S),b=norm(D),R=[],r=[];S.forEach((p,k)=>{const[x,y]=ap(a,...p),[u,v]=ap(b,...D[k]);R.push([x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-v*x,-v*y]);r.push(u,v)});const h=lsq(R,r);return h&&mul(inv(b),mul([...h,1],a))}
+function robust(S,D,tol){let H=homog(S,D),idx=S.map((_,i)=>i);for(let k=0;k<5&&H;k++){const e=S.map((p,i)=>{const q=ap(H,...p);return Math.hypot(q[0]-D[i][0],q[1]-D[i][1])});const m=[...e].sort((a,b)=>a-b)[e.length>>1];const t=Math.max(tol,3*m);const n=idx.filter(i=>e[i]<t);if(n.length<6)break;H=homog(n.map(i=>S[i]),n.map(i=>D[i]));if(k==4)return{H,n}}return{H,n:idx}}
+// ---------- Bild ----------
+function grau(rgba,w,h){const g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=.3*rgba[i*4]+.59*rgba[i*4+1]+.11*rgba[i*4+2];return g}
+function box(g,w,h,r){const o=new Float32Array(w*h),t=new Float32Array(w*h),n=2*r+1;for(let y=0;y<h;y++){let s=0;for(let x=-r;x<=r;x++)s+=g[y*w+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[y*w+x]=s/n;s+=g[y*w+Math.min(w-1,x+r+1)]-g[y*w+Math.max(0,x-r)]}}for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){o[y*w+x]=s/n;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}return o}
+const bil=(g,w,h,x,y)=>{if(x<0||y<0||x>=w-1||y>=h-1)return NaN;const i=x|0,j=y|0,a=x-i,b=y-j,k=j*w+i;return(g[k]*(1-a)+g[k+1]*a)*(1-b)+(g[k+w]*(1-a)+g[k+w+1]*a)*b};
+// dunkle Linien, unabhängig von der Beleuchtung: 0..1
+function linien(g,w,h){const m=box(g,w,h,Math.round(w/150)),f=box(g,w,h,1),o=new Float32Array(w*h);for(let i=0;i<o.length;i++)o[i]=Math.min(.35,Math.max(0,1-f[i]/(m[i]+8)));return o}
+// ---------- Eckmarken (ArUco 4x4, Nr. 0-3) ----------
+const CODE=[0xB532,0x0F9A,0x332D,0x9946];
+const ORT=[[3,217],[163,217],[3,17],[163,17]];
+function marken(g,w,h){const m=box(g,w,h,Math.round(w/18)),B=new Uint8Array(w*h),L=new Int32Array(w*h),out={};for(let i=0;i<B.length;i++)B[i]=g[i]<m[i]*.72?1:0;let id=0;const st=[];
+for(let s=0;s<B.length;s++){if(!B[s]||L[s])continue;id++;L[s]=id;st.push(s);let c=0,x0=w,x1=0,y0=h,y1=0;const ex=[[1e9],[-1e9],[1e9],[-1e9]],e2=[[1e9],[-1e9],[1e9],[-1e9]];
+while(st.length){const k=st.pop(),x=k%w,y=k/w|0;c++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;const a=x+y,b=x-y;if(a<ex[0][0])ex[0]=[a,x,y];if(a>ex[1][0])ex[1]=[a,x,y];if(b<ex[2][0])ex[2]=[b,x,y];if(b>ex[3][0])ex[3]=[b,x,y];if(x<e2[0][0])e2[0]=[x,x,y];if(x>e2[1][0])e2[1]=[x,x,y];if(y<e2[2][0])e2[2]=[y,x,y];if(y>e2[3][0])e2[3]=[y,x,y];
+if(x>0&&B[k-1]&&!L[k-1]){L[k-1]=id;st.push(k-1)}if(x<w-1&&B[k+1]&&!L[k+1]){L[k+1]=id;st.push(k+1)}if(y>0&&B[k-w]&&!L[k-w]){L[k-w]=id;st.push(k-w)}if(y<h-1&&B[k+w]&&!L[k+w]){L[k+w]=id;st.push(k+w)}}
+const bw=x1-x0,bh=y1-y0;if(bw<w/45||bh<w/45||bw>w/4||bh>w/4||bw/bh>1.6||bh/bw>1.6||c<bw*bh*.2)continue;
+for(const q of[[ex[0],ex[3],ex[1],ex[2]],[e2[2],e2[1],e2[3],e2[0]]]){const Q=q.map(p=>[p[1],p[2]]),H=homog([[0,0],[6,0],[6,6],[0,6]],Q);if(!H)continue;const v=[];for(let r=0;r<6;r++)for(let k=0;k<6;k++){const[x,y]=ap(H,k+.5,r+.5);v.push(bil(g,w,h,x,y))}if(v.some(isNaN))continue;const lo=Math.min(...v),hi=Math.max(...v),t=(lo+hi)/2;if(hi-lo<40)continue;let ok=0;const bit=[];for(let r=0;r<6;r++)for(let k=0;k<6;k++){const z=v[r*6+k]>t;if(r%5==0||k%5==0){if(!z)ok++}else bit.push(z?1:0)}if(ok<19)continue;
+let bs=bit,E=Q;for(let rot=0;rot<4;rot++){const n=bs.reduce((a,b)=>a*2+b,0);const z=CODE.indexOf(n);if(z>=0)out[z]=E;const nb=[];for(let r=0;r<4;r++)for(let k=0;k<4;k++)nb.push(bs[(3-k)*4+r]);bs=nb;E=[E[3],E[0],E[1],E[2]]}}}
+return out}
+// ---------- Raster ohne Marken ----------
+function saat(D,w,h){ // sucht in Fenstern Richtung und Kästchengröße
+const R=Math.round(w*.19),best=[];for(let cy=R;cy<=h-R;cy+=R*.8)for(let cx=R;cx<=w-R;cx+=R*.8){const P=[];for(let y=-R;y<=R;y+=2)for(let x=-R;x<=R;x+=2)if(x*x+y*y<R*R){const v=D[(cy+y|0)*w+(cx+x|0)];if(v>.05)P.push(x,y,v)}
+const prof=t=>{const c=Math.cos(t),s=Math.sin(t),a=new Float32Array(2*R+1),n=new Float32Array(2*R+1);for(let i=0;i<P.length;i+=3)a[Math.round(P[i]*c+P[i+1]*s)+R]+=P[i+2];for(let i=0;i<a.length;i++){const d=i-R;a[i]/=Math.sqrt(R*R-d*d)+20}return a};
+const sc=t=>{const a=prof(t);let s=0;for(let i=20;i<a.length-20;i++){const d=a[i]-(a[i-3]+a[i+3])/2;if(d>0)s+=d*d*d}return s};
+let bt=0,bs=0;for(let k=0;k<90;k++){const t=k*Math.PI/180,s=sc(t)*sc(t+Math.PI/2);if(s>bs){bs=s;bt=t}}
+for(const st of[.5,.25])for(const d of[-st,st]){const t=bt+d*Math.PI/180,s=sc(t)*sc(t+Math.PI/2);if(s>bs){bs=s;bt=t}}
+const per=t=>{const a=prof(t),b=new Float32Array(a.length);for(let i=4;i<a.length-4;i++){b[i]=Math.max(0,(a[i-1]+a[i]*2+a[i+1])/4-(a[i-4]+a[i+4])/2);b[i]*=b[i]}
+let q=[0,0,0];for(let p=w*.03;p<w*.13;p+=.5)for(let o=0;o<p;o+=1){let s=0,n=0,mi=1e9;for(let x=20+((o-20)%p+p)%p;x<a.length-21;x+=p){const i=Math.round(x),v=Math.max(b[i],b[i-1],b[i+1]);s+=Math.min(v,1);mi=Math.min(mi,v);n++}if(n<3)continue;const m=(s/n)*Math.sqrt(n)+mi*2;if(m>q[0])q=[m,p,o-R]}
+let tot=0;for(const v of b)tot+=v;return[q[0]/(tot/b.length+1e-6),q[1],q[2]]};
+const u=per(bt),v=per(bt+Math.PI/2);if(Math.abs(u[1]/v[1]-1)>.12)continue;best.push({s:Math.min(u[0],v[0])*Math.sqrt(bs),cx,cy,t:bt,u,v})}
+best.sort((a,b)=>b.s-a.s);return best}
+function kreuz(D,w,h,H,X,Y){ // genaue Lage der Kreuzung X,Y (mm) nahe der Vorhersage
+const p=ap(H,X,Y);if(p[0]<8||p[1]<8||p[0]>w-9||p[1]>h-9)return null;const ex=ap(H,X+1,Y),ey=ap(H,X,Y+1),u=[ex[0]-p[0],ex[1]-p[1]],v=[ey[0]-p[0],ey[1]-p[1]];
+const fit=(a,b)=>{const st=.08;let pr=[],z=[];for(let k=-14;k<=14;k++){let s=0,n=0;for(let j=-4;j<=4;j+=.25){if(Math.abs(j)<.6)continue;const q=bil(D,w,h,p[0]+a[0]*k*st+b[0]*j,p[1]+a[1]*k*st+b[1]*j);if(!isNaN(q)){s+=q;n++}}pr.push(n>16?s/n:0)}let bi=-1,bv=0;for(let k=2;k<27;k++){const q=pr[k]*2+pr[k-1]+pr[k+1];if(q>bv){bv=q;bi=k}}if(bi<0)return null;const m=[...pr].sort((x,y)=>x-y)[14];const c=pr[bi]-m;if(c<.045)return null;const den=pr[bi-1]-2*pr[bi]+pr[bi+1];const o=den<0?.5*(pr[bi-1]-pr[bi+1])/den:0;return[(bi-14+o)*st,c]};
+const a=fit(u,v),b=fit(v,u);if(!a||!b)return null;return[p[0]+u[0]*a[0]+v[0]*b[0],p[1]+u[1]*a[0]+v[1]*b[0],Math.hypot(a[0],b[0])]}
+function wachse(D,w,h,H,X0,Y0,blatt){ // von der Mitte nach außen, Vorhersage immer aus den nächsten Nachbarn
+const ok=(X,Y)=>!blatt||(X>=0&&X<=180&&Y>=0&&Y<=220);
+for(let k=0;k<4;k++){const S=[],Z=[],r=blatt?100:20;for(let X=-r;X<=r;X+=10)for(let Y=-r;Y<=r;Y+=10){if(!ok(X0+X,Y0+Y))continue;const q=kreuz(D,w,h,H,X0+X,Y0+Y);if(q){S.push([X0+X,Y0+Y]);Z.push([q[0],q[1]])}}if(S.length<6)return null;const o=robust(S,Z,3);if(!o||!o.H)return null;H=o.H}
+const C=[];for(let X=-250;X<=250;X+=10)for(let Y=-250;Y<=250;Y+=10)if(ok(X0+X,Y0+Y))C.push([X0+X,Y0+Y,X*X+Y*Y]);C.sort((a,b)=>a[2]-b[2]);
+const da=new Map();let von=0;
+const vor=(X,Y)=>{const N=[];for(const[,p]of da)if(p[0]!==X||p[1]!==Y)N.push([Math.hypot(p[0]-X,p[1]-Y),p]);N.sort((a,b)=>a[0]-b[0]);const L=N.slice(0,12).filter(n=>n[0]<60);if(L.length<6)return null;
+// Abweichung von H örtlich als Ebene
+const R=L.map(n=>[1,(n[1][0]-X)/10,(n[1][1]-Y)/10]),W=L.map(n=>1/(n[0]*n[0]+50));for(let i=0;i<3;i++){}const f=c=>{const v=L.map(n=>{const q=ap(H,n[1][0],n[1][1]);return n[1][2+c]-q[c]});const A=[...R,[0,.7,0],[0,0,.7]],B=[...v,0,0],ww=[...W,.004,.004];const z=lsq(A,B,ww);return z?z[0]:0};return[f(0),f(1)]};
+const mess=(X,Y,d,max)=>{const G=d?mul([1,0,d[0],0,1,d[1],0,0,1],H):H;const q=kreuz(D,w,h,G,X,Y);return q&&q[2]<max?q:null};
+for(const[X,Y,r2]of C){const p=ap(H,X,Y);if(!(p[0]>8&&p[1]>8&&p[0]<w-9&&p[1]<h-9))continue;von++;let d=null,m=.7;if(r2>450||blatt){d=vor(X,Y);if(!d){if(blatt)m=1;else continue}}const q=mess(X,Y,d,m);if(q)da.set(X+','+Y,[X,Y,q[0],q[1]])}
+for(let k=0;k<2;k++)for(const[key,p]of[...da]){const d=vor(p[0],p[1]);const q=d&&mess(p[0],p[1],d,.35);if(q){p[2]=q[0];p[3]=q[1]}else da.delete(key)}
+const P=[...da.values()];if(P.length<8)return null;const S=P.map(p=>[p[0],p[1]]),Z=P.map(p=>[p[2],p[3]]);H=homog(S,Z);const I=inv(H);let e=0;S.forEach((s,i)=>{const q=ap(I,...Z[i]);e+=Math.hypot(q[0]-s[0],q[1]-s[1])**2});return{H,n:P.length,von,fehler:Math.sqrt(e/P.length),punkte:S.map((s,i)=>[s,Z[i]])}}
+function raster(g,w,h){const D=linien(g,w,h),M=marken(g,w,h),k=Object.keys(M);
+if(k.length>=2){const S=[],Z=[];k.forEach(i=>{const[x,y]=ORT[i];[[0,0],[14,0],[14,-14],[0,-14]].forEach((d,j)=>{S.push([x+d[0],y+d[1]]);Z.push(M[i][j])})});const H=homog(S,Z);const r=wachse(D,w,h,H,90,110,true);if(r&&r.n>=8)return{...r,art:k.length+' Eckmarken',abs:true}}
+let B=null;for(const s of saat(D,w,h).slice(0,6)){const c=Math.cos(s.t),n=Math.sin(s.t),q=(s.u[1]+s.v[1])/20;const near=(p,o)=>o-Math.round(o/p)*p;const a=near(s.u[1],s.u[2]),b=near(s.v[1],s.v[2]);const x0=s.cx+a*c-b*n,y0=s.cy+a*n+b*c;const H=[c*q,n*q,x0,n*q,-c*q,y0,0,0,1];const r=wachse(D,w,h,H,0,0);if(r&&(!B||r.n/r.von*Math.sqrt(r.n)>B.n/B.von*Math.sqrt(B.n)))B=r;}
+if(!B||B.n<10)return null;
+if(k.length==1){const i=+k[0],I=inv(B.H),c=M[i].map(p=>ap(I,...p)),vx=[c[1][0]-c[0][0],c[1][1]-c[0][1]],rot=Math.round(Math.atan2(vx[1],vx[0])/(Math.PI/2));const co=[1,0,-1,0][(rot%4+4)%4],si=[0,1,0,-1][(rot%4+4)%4];const dx=Math.round((c[0][0]-(co*ORT[i][0]-si*ORT[i][1]))/10)*10,dy=Math.round((c[0][1]-(si*ORT[i][0]+co*ORT[i][1]))/10)*10;B.H=mul(B.H,[co,-si,dx,si,co,dy,0,0,1]);const T=inv([co,-si,dx,si,co,dy,0,0,1]);B.punkte=B.punkte.map(([s,z])=>[ap(T,...s),z]);return{...B,art:'1 Eckmarke und Kästchen',abs:true}}
+return{...B,art:'Kästchen',abs:false}}
+return{raster,marken,grau,linien,box,ap,inv,mul,homog,bil,lsq,solve,robust,saat}})();
+if(typeof module!=='undefined')module.exports=Kern;
+/* Teil 2: Restverzug ausgleichen, entzerren, Teil an verdeckten Kästchen erkennen */
+Object.assign(Kern,(()=>{const K=Kern;
+const poly=(x,y)=>[1,x,y,x*x,x*y,y*y,x*x*x,x*x*y,x*y*y,y*y*y];
+function verzug(r){const I=K.inv(r.H),P=r.punkte;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(([s])=>{x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);y0=Math.min(y0,s[1]);y1=Math.max(y1,s[1])});const cx=(x0+x1)/2,cy=(y0+y1)/2,q=Math.max(x1-x0,y1-y0)/2||1;
+const R=[],dx=[],dy=[];P.forEach(([s,z])=>{const m=K.ap(I,...z);R.push(poly((s[0]-cx)/q,(s[1]-cy)/q));dx.push(m[0]-s[0]);dy.push(m[1]-s[1])});
+let w=R.map(()=>1),a,b;const n=P.length>=40?10:P.length>=20?6:3,R2=R.map(v=>v.slice(0,n));let e;for(let k=0;k<6;k++){a=K.lsq(R2,dx,w);b=K.lsq(R2,dy,w);e=R2.map((v,i)=>Math.hypot(v.reduce((s,c,j)=>s+c*a[j],0)-dx[i],v.reduce((s,c,j)=>s+c*b[j],0)-dy[i]));const m=Math.max(.04,[...e].sort((p,q)=>p-q)[e.length>>1]);w=e.map(v=>v<4*m?1:0)}
+const g=e.filter((_,i)=>w[i]);r.rest=Math.sqrt(g.reduce((s,v)=>s+v*v,0)/g.length);r.bereich=[x0,y0,x1,y1];
+r.pos=(X,Y)=>{const v=poly(Math.max(-1.3,Math.min(1.3,(X-cx)/q)),Math.max(-1.3,Math.min(1.3,(Y-cy)/q)));let u=0,t=0;for(let j=0;j<n;j++){u+=a[j]*v[j];t+=b[j]*v[j]}return K.ap(r.H,X+u,Y+t)};return r}
+function entzerren(g,rgba,w,h,r,s){const[a,b,c,d]=r.bereich,x0=a-8,y0=b-8,W=Math.round((c-a+16)*s),Hh=Math.round((d-b+16)*s),G=new Float32Array(W*Hh),C=rgba&&new Uint8ClampedArray(W*Hh*4);
+// Stützstellen alle 8 Pixel, dazwischen linear
+const T=8,nx=Math.ceil(W/T)+1,ny=Math.ceil(Hh/T)+1,Q=new Float32Array(nx*ny*2);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=r.pos(x0+i*T/s,y0+(Hh-j*T)/s);Q[(j*nx+i)*2]=p[0];Q[(j*nx+i)*2+1]=p[1]}
+for(let y=0;y<Hh;y++){const j=y/T|0,v=y/T-j;for(let x=0;x<W;x++){const i=x/T|0,u=x/T-i,k=(j*nx+i)*2,l=k+nx*2;const px=(Q[k]*(1-u)+Q[k+2]*u)*(1-v)+(Q[l]*(1-u)+Q[l+2]*u)*v,py=(Q[k+1]*(1-u)+Q[k+3]*u)*(1-v)+(Q[l+1]*(1-u)+Q[l+3]*u)*v,o=y*W+x;const z=K.bil(g,w,h,px,py);G[o]=isNaN(z)?-1:z;if(C){if(isNaN(z)){C[o*4+3]=255;C[o*4]=C[o*4+1]=C[o*4+2]=236}else{const X=px|0,Y=py|0,A=px-X,B=py-Y,e=(Y*w+X)*4;for(let c=0;c<3;c++)C[o*4+c]=(rgba[e+c]*(1-A)+rgba[e+4+c]*A)*(1-B)+(rgba[e+w*4+c]*(1-A)+rgba[e+w*4+4+c]*A)*B;C[o*4+3]=255}}}}
+return{G,C,W,H:Hh,s,x0,y0,mm:(x,y)=>[x0+x/s,y0+(Hh-y)/s],px:(X,Y)=>[(X-x0)*s,Hh-(Y-y0)*s]}}
+// Papier = dort sieht man die Millimeterlinien
+function papier(e){const{G,W,H,s}=e,D=K.linien(G,W,H),sub=2,nx=Math.floor(W/s*sub),ny=Math.floor(H/s*sub),E=new Float32Array(nx*ny).fill(NaN),F=new Float32Array(nx*ny).fill(NaN),V=new Float32Array(nx*ny);
+const fx=((-e.x0)%1+1)%1,fy=((-e.y0)%1+1)%1;const m=K.box(G,W,H,Math.round(s*.7));
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const X=Math.round(i/sub)+fx,cx=(i+.5)/sub,cy=(j+.5)/sub;let a=0,b=0,n=0,ok=1;
+for(let q=-1;q<=1;q++){const gx=(Math.round(cx-fx)+fx+q)*s,gy=(Math.round(cy-fy)+fy+q)*s;for(let t=-1.2;t<=1.2;t+=.15){const yy=(cy+t)*s,xx=(cx+t)*s;const S=(x,y)=>{x=Math.round(x);y=H-1-Math.round(y);if(x<0||y<0||x>=W||y>=H||G[y*W+x]<0){ok=0;return 0}return G[y*W+x]};
+const l=Math.min(S(gx-1,yy),S(gx,yy),S(gx+1,yy)),z=Math.min(S(gx+s/2-1,yy),S(gx+s/2,yy),S(gx+s/2+1,yy)),l2=Math.min(S(xx,gy-1),S(xx,gy),S(xx,gy+1)),z2=Math.min(S(xx,gy+s/2-1),S(xx,gy+s/2),S(xx,gy+s/2+1));
+a+=(z-l)/(z+l+20);b+=(z2-l2)/(z2+l2+20);n++}}
+if(ok){E[j*nx+i]=a/n;F[j*nx+i]=b/n;V[j*nx+i]=1}}
+return{E,F,V,nx,ny,sub}}
+return{verzug,entzerren,papier}})());
+/* Teil 3: Form erkennen und Kanten genau anlegen */
+Object.assign(Kern,(()=>{const K=Kern;
+const at=(e,X,Y)=>{const[x,y]=e.px(X,Y),i=Math.round(x),j=Math.round(y);return i<0||j<0||i>=e.W||j>=e.H?-1:e.G[j*e.W+i]};
+// Hell-Dunkel-Sprung quer zur Kante; nx,ny zeigt nach außen. quer = Mittelungsbreite in mm
+function kante(e,X,Y,nx,ny,weit,quer,sig){const st=.1,n=Math.round((weit+.9)/st),pr=[];for(let k=-n;k<=n;k++){let s=0,c=0;for(let q=-quer/2;q<=quer/2;q+=.15){const v=at(e,X+nx*k*st-ny*q,Y+ny*k*st+nx*q);if(v>=0){s+=v;c++}}pr.push(c?s/c:NaN)}
+const S=[];let b=-1,bv=0;const m=8;for(let k=0;k<pr.length;k++){S[k]=0;if(k<m||k>=pr.length-m)continue;let i=0,o=0;for(let j=1;j<=m;j++){i+=pr[k-j];o+=pr[k+j]}if(isNaN(i+o))continue;const d=(k-n)*st;S[k]=Math.abs(Math.log((i/m+12)/(o/m+12)))*Math.exp(-d*d/(2*sig*sig));if(S[k]>bv){bv=S[k];b=k}}
+if(b<1||bv<.05)return null;
+// feine Lage: größte Steigung im Umkreis von 0,4 mm
+let f=b,fv=0;for(let k=b-4;k<=b+4;k++){const g=Math.abs(pr[k+1]-pr[k-1]);if(g>fv){fv=g;f=k}}const g=k=>Math.abs(pr[k+1]-pr[k-1]),den=g(f-1)-2*g(f)+g(f+1),o=den<0?Math.max(-.5,Math.min(.5,.5*(g(f-1)-g(f+1))/den)):0;return{d:(f-n+o)*st,s:bv}}
+function kreisfit(P){let w=P.map(()=>1),r;for(let k=0;k<8;k++){const z=K.lsq(P.map(p=>[p[0],p[1],1]),P.map(p=>p[0]*p[0]+p[1]*p[1]),w);if(!z)return null;const c=[z[0]/2,z[1]/2],R=Math.sqrt(z[2]+c[0]*c[0]+c[1]*c[1]),e=P.map(p=>Math.abs(Math.hypot(p[0]-c[0],p[1]-c[1])-R)),m=[...e].sort((a,b)=>a-b)[e.length>>1];w=e.map(v=>v<Math.max(.08,2.5*m)?1:0);r={c,r:R,streu:m,e}}return r}
+function ransac(P,tol){let B=null;let z=7;const rnd=()=>(z=(z*16807)%2147483647)/2147483647;for(let k=0;k<400;k++){const[a,b,c]=[0,0,0].map(()=>P[rnd()*P.length|0]);const d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1]));if(Math.abs(d)<1)continue;const q=p=>p[0]*p[0]+p[1]*p[1],x=(q(a)*(b[1]-c[1])+q(b)*(c[1]-a[1])+q(c)*(a[1]-b[1]))/d,y=(q(a)*(c[0]-b[0])+q(b)*(a[0]-c[0])+q(c)*(b[0]-a[0]))/d,r=Math.hypot(a[0]-x,a[1]-y);if(r>250)continue;let n=0;for(const p of P)if(Math.abs(Math.hypot(p[0]-x,p[1]-y)-r)<tol)n++;if(!B||n>B.n)B={c:[x,y],r,n}}return B}
+function kreisfein(e,c,r,weit){let z={c,r};for(let k=0;k<3;k++){const P=[];for(let a=0;a<360;a+=2){const x=Math.cos(a*Math.PI/180),y=Math.sin(a*Math.PI/180),q=kante(e,z.c[0]+x*z.r,z.c[1]+y*z.r,x,y,k?1:weit,Math.min(1.2,r*.4),k?.8:weit*.6);if(q)P.push([z.c[0]+x*(z.r+q.d),z.c[1]+y*(z.r+q.d)])}if(P.length<40)return null;const f=kreisfit(P);if(!f)return null;z={c:f.c,r:f.r,streu:f.streu,n:P.length}}return z}
+function rechteckfein(e,c,t,l,b){for(let k=0;k<3;k++){const u=[Math.cos(t),Math.sin(t)],v=[-u[1],u[0]];const S=[[u,v,l,b],[[-u[0],-u[1]],v,l,b],[v,u,b,l],[[-v[0],-v[1]],u,b,l]].map(([n,q,ab,len])=>{const R=[],D=[];for(let i=-6;i<=6;i++){const o=i/6*.42*len,z=kante(e,c[0]+n[0]*ab/2+q[0]*o,c[1]+n[1]*ab/2+q[1]*o,n[0],n[1],k?1:3.5,Math.min(2,len*.07),k?.7:2.2);if(z){R.push([1,o]);D.push(z.d)}}if(R.length<5)return{d:0,m:0,n:0,len};let w=D.map(()=>1),f=[0,0];for(let j=0;j<6;j++){f=K.lsq(R,D,w)||f;const er=R.map((r,i)=>Math.abs(r[0]*f[0]+r[1]*f[1]-D[i])),md=[...er].sort((a,b)=>a-b)[er.length>>1];w=er.map(x=>x<Math.max(.1,2.5*md)?1:0)}return{d:f[0],m:f[1],n:w.reduce((a,b)=>a+b),len}});
+// Drehung aus allen Seiten, lange zählen mehr
+const dr=[-S[0].m,S[1].m,S[2].m,-S[3].m];let a=0,g=0;S.forEach((s,i)=>{const w=s.n*s.len*s.len;a+=dr[i]*w;g+=w});t+=g?Math.max(-.05,Math.min(.05,a/g)):0;
+const cu=(S[0].d-S[1].d)/2,cv=(S[2].d-S[3].d)/2;c=[c[0]+u[0]*cu+v[0]*cv,c[1]+u[1]*cu+v[1]*cv];l+=S[0].d+S[1].d;b+=S[2].d+S[3].d}return{c,t,l,b}}
+function komponenten(M,nx,ny,wert){const L=new Int32Array(nx*ny),A=[];let id=0;for(let s=0;s<M.length;s++){if(M[s]!==wert||L[s])continue;id++;const q=[s],Z=[];L[s]=id;while(q.length){const k=q.pop(),x=k%nx,y=k/nx|0;Z.push(k);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=nx||Y>=ny)continue;const n=Y*nx+X;if(M[n]===wert&&!L[n]){L[n]=id;q.push(n)}}}A.push(Z)}return A}
+function auto(e,p,r){let B=null;for(let la of[1,.35,.12])for(const f of[.45,.3,.6]){const a=versuch(e,p,r,la,f);if(!B||a.guete>B.guete)B=a;if(B.guete>.93){return fertig(B)}}return fertig(B);function fertig(B){const k=B.masse[0];if(k&&k.typ==='kreis'){B.masse=[k];const f=innenkreis(e,k.c,k.r);if(f)B.masse.push({typ:'kreis',c:f.c,r:f.r,streu:f.streu,name:'Innen'})}return B}}
+// Loch in der Mitte: Radius mit dem deutlichsten Sprung rundherum
+function innenkreis(e,c,r){let B=null;for(let q=Math.max(1.5,r*.15);q<r-1.5;q+=.25){const v=[];for(let a=0;a<360;a+=6){const x=Math.cos(a*Math.PI/180),y=Math.sin(a*Math.PI/180);let i=0,o=0;for(let k=1;k<=8;k++){i+=at(e,c[0]+x*(q-k*.1),c[1]+y*(q-k*.1));o+=at(e,c[0]+x*(q+k*.1),c[1]+y*(q+k*.1))}v.push(Math.abs(Math.log((i/8+12)/(o/8+12))))}v.sort((a,b)=>a-b);const s=v[20]+v[30];if(!B||s>B.s)B={s,q}}
+if(!B||B.s<.2)return null;const f=kreisfein(e,c,B.q,1);return f&&f.streu<.4&&Math.hypot(f.c[0]-c[0],f.c[1]-c[1])<r*.1?f:null}
+function versuch(e,p,r,la,fak){const{nx,ny,sub}=p,E=p.E,[x0,y0,x1,y1]=r.bereich,sm=new Float32Array(nx*ny),V=[];
+for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let s=0,f=0,n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=nx||Y>=ny)continue;const v=E[Y*nx+X];if(!isNaN(v)){s+=Math.min(.09,Math.max(-.02,v));f+=Math.min(.09,Math.max(-.02,p.F[Y*nx+X]));n++}}const o=n?(Math.min(s,f)+la*Math.max(s,f))/n/(1+la):NaN;sm[y*nx+x]=o;if(n)V.push(o)}
+V.sort((a,b)=>a-b);const med=V[V.length*.6|0],thr=med*fak,M=new Uint8Array(nx*ny);const mm=k=>[e.x0+(k%nx+.5)/sub,e.y0+((k/nx|0)+.5)/sub];
+for(let k=0;k<M.length;k++){const[X,Y]=mm(k);if(isNaN(sm[k])||X<x0+.5||X>x1-.5||Y<y0+.5||Y>y1-.5)continue;if(r.abs&&(X<21||X>159)&&(Y<21||Y>199))continue;M[k]=sm[k]<thr?1:0}
+// kleine Lücken schließen (1,5 mm)
+{const d=3,morph=(A,v)=>{const o=A.slice();for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(A[y*nx+x]===v)for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){const X=x+i,Y=y+j;if(i*i+j*j<=d*d+1&&X>=0&&Y>=0&&X<nx&&Y<ny)o[Y*nx+X]=v}return o};const c=morph(morph(M,1),0);for(let k=0;k<M.length;k++)M[k]=c[k]&&!isNaN(sm[k])?1:0;M.set(morph(morph(M,0),1))}
+const T=komponenten(M,nx,ny,1).filter(z=>z.length/sub/sub>40).sort((a,b)=>b.length-a.length);const aus=[];let guete=0;
+if(T.length){const z=T[0],m=new Uint8Array(nx*ny);z.forEach(k=>m[k]=1);
+const innen=k=>{const[X,Y]=mm(k);return X>x0+1.5&&X<x1-1.5&&Y>y0+1.5&&Y<y1-1.5&&!isNaN(sm[k-1]+sm[k+1]+sm[k-nx]+sm[k+nx])};
+const loecher=komponenten(m,nx,ny,0).sort((a,b)=>b.length-a.length);const rand=m.slice().fill(0);
+// alle Hintergrundflächen, die den Bildrand berühren, sind "außen"
+const aussen=new Uint8Array(nx*ny),L=[];loecher.forEach(q=>{if(q.some(k=>!innen(k)&&(isNaN(sm[k])||k%nx<2||k%nx>nx-3||k<2*nx||k>nx*(ny-2))))q.forEach(k=>aussen[k]=1);else if(q.length/sub/sub>30)L.push(q)});
+const R=[];let ab=0;z.forEach(k=>{if(!innen(k)){ab++;return}if([1,-1,nx,-nx].some(d=>aussen[k+d]))R.push(mm(k))});
+let da=false;const lochR=L.map(q=>{const s=new Set(q),P=[];q.forEach(k=>{if([1,-1,nx,-nx].some(d=>!s.has(k+d)))P.push(mm(k))});return P});
+const C=R.length>30&&ransac(R,1);
+if(C&&C.n>R.length*.7){const f=kreisfein(e,C.c,C.r,3);if(f&&f.streu<.6&&f.n>120){aus.push({typ:'kreis',c:f.c,r:f.r,streu:f.streu,name:'Außen'});da=true;guete=C.n/R.length}}
+if(!da&&R.length>20&&ab/sub<4){let B=null;for(let a=0;a<90;a+=.5){const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of R){const u=q[0]*c+q[1]*s,v=q[1]*c-q[0]*s;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}const f=(u1-u0)*(v1-v0);if(!B||f<B.f)B={f,t:a*Math.PI/180}}
+// Seiten dort, wo das Teil mindestens halb so breit ist wie üblich: Stifte und Nasen zählen nicht mit
+let innenFl=0;{const c=Math.cos(B.t),s=Math.sin(B.t);const seite=(cx,cy)=>{const h=new Map();z.forEach(k=>{const q=mm(k),i=Math.round((q[0]*cx+q[1]*cy)*2);h.set(i,(h.get(i)||0)+1)});const v=[...h.values()].sort((a,b)=>a-b),g=v[v.length*.6|0]*.5,i=[...h].filter(q=>q[1]>g).map(q=>q[0]);return[Math.min(...i)/2,Math.max(...i)/2]};const[a,b]=seite(c,s),[d,f]=seite(-s,c);B={t:B.t,l:b-a,b:f-d,u:(a+b)/2,w:(d+f)/2,f:(b-a)*(f-d)};z.forEach(k=>{const q=mm(k),u=q[0]*c+q[1]*s,v=q[1]*c-q[0]*s;if(u>=a&&u<=b&&v>=d&&v<=f)innenFl++})}
+const fl=innenFl/sub/sub+L.reduce((s,q)=>s+q.length/sub/sub,0);if(fl>B.f*.85&&innenFl>z.length*.75){guete=.98*fl/B.f*innenFl/z.length;const c=Math.cos(B.t),s=Math.sin(B.t);aus.push({typ:'rechteck',...rechteckfein(e,[B.u*c-B.w*s,B.u*s+B.w*c],B.t,B.l-1,B.b-1),name:'Teil'});da=true}}
+if(da)lochR.forEach(P=>{if(P.length<16)return;const q=ransac(P,1);if(q&&q.n>P.length*.7){const f=kreisfein(e,q.c,q.r,3);if(f&&f.streu<.6&&f.n>120)aus.push({typ:'kreis',c:f.c,r:f.r,streu:f.streu,name:'Innen'}),guete+=.15*(q.r>5)}});
+return{masse:aus,rand:R.concat(...(da?[]:lochR)),art:da?aus[0].typ:'frei',abgeschnitten:ab>4,guete:guete||z.length/nx/ny*.01}}
+return{masse:[],rand:[],art:'nichts',guete:0}}
+return{kante,kreisfit,kreisfein,rechteckfein,auto}})());
+
+</script>
+<script type="text/plain" id="arbeit">
+/* läuft im Hintergrund, damit die Seite bedienbar bleibt */
+onmessage=ev=>{const{rgba,w,h}=ev.data;try{const g=Kern.grau(rgba,w,h);postMessage({stand:'Suche Eckmarken und Kästchen'});const R=Kern.raster(g,w,h);if(!R)return postMessage({fehler:'raster'});const r=Kern.verzug(R);
+postMessage({stand:'Rechne das Foto gerade'});const[a,b,c,d]=r.bereich,s=Math.min(10,Math.sqrt(6e6/((c-a+16)*(d-b+16))));const e=Kern.entzerren(g,rgba,w,h,r,s);postMessage({stand:'Suche das Teil'});const t=Kern.auto(e,Kern.papier(e),r);
+const m=Kern.ap(r.H,(a+c)/2,(b+d)/2),n=Kern.ap(r.H,(a+c)/2+1,(b+d)/2);
+postMessage({fertig:{G:e.G,C:e.C,W:e.W,H:e.H,s:e.s,x0:e.x0,y0:e.y0,masse:t.masse,artTeil:t.art,rest:r.rest,n:r.n,art:r.art,pxmm:Math.hypot(n[0]-m[0],n[1]-m[1])}},[e.G.buffer,e.C.buffer])}catch(x){postMessage({fehler:String(x)})}};
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),ARBEIT=URL.createObjectURL(new Blob([document.getElementById('kern').textContent,document.getElementById('arbeit').textContent],{type:'text/javascript'})),cv=$('bild'),cx=cv.getContext('2d'),FARBE='#d6005a';
+let E=null,B=null,M=[],Z=[],V={z:1,x:0,y:0},modus='',P=[],lupe=null,brenn=0,lauf=0,arb=null,geraet=null;
+const zahl=(i,d)=>{const v=parseFloat($(i).value.replace(',','.'));return isFinite(v)?v:d};
+const faktor=()=>{const D=Math.max(5,zahl('abstand',40))*10,h=Math.max(0,Math.min(D*.8,zahl('hoehe',0)));return(1-h/D)*Math.max(50,Math.min(150,zahl('kontroll',100)))/100};
+const fmt=v=>(v*faktor()).toFixed(1).replace('.',',');
+const wert=m=>m.typ==='kreis'?'Ø '+fmt(2*m.r):m.typ==='rechteck'?fmt(Math.max(m.l,m.b))+' × '+fmt(Math.min(m.l,m.b)):fmt(Math.hypot(m.a[0]-m.b[0],m.a[1]-m.b[1]));
+const sag=t=>{$('meldung').hidden=!t;$('meldung').textContent=t||''};
+const merke=()=>{Z.push(JSON.stringify(M));if(Z.length>50)Z.shift()};
+// ---------- Zeichnen ----------
+function male(c,T,k,griffe){ // T: mm -> Zeichenfläche, k: Strichmaßstab
+c.lineJoin='round';const L=(p,f,b)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));if(f)c.closePath();c.strokeStyle='#fff';c.lineWidth=(b+2)*k;c.stroke();c.strokeStyle=FARBE;c.lineWidth=b*k;c.stroke()};
+const schild=(x,y,t)=>{c.font=`700 ${16*k}px -apple-system,"Segoe UI",Roboto,sans-serif`;const w=c.measureText(t).width+12*k,h=24*k;c.fillStyle=FARBE;c.fillRect(x-w/2,y-h/2,w,h);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+k)};
+const mass=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/d*7*k,(b[0]-a[0])/d*7*k];L([a,b],0,2);for(const p of[a,b])L([[p[0]-n[0],p[1]-n[1]],[p[0]+n[0],p[1]+n[1]]],0,2)};
+const S=[];
+for(const m of M){if(m.typ==='kreis'){const o=T(m.c),r=Math.hypot(T([m.c[0]+m.r,m.c[1]])[0]-o[0]);for(const[f,b]of[['#fff',4],[FARBE,2]]){c.beginPath();c.arc(o[0],o[1],r,0,7);c.strokeStyle=f;c.lineWidth=b*k;c.stroke()}
+const w=m.name==='Innen'?-.5:.6,p=s=>T([m.c[0]+s*m.r*Math.cos(w),m.c[1]+s*m.r*Math.sin(w)]);mass(p(-1),p(1));const q=p(r>60*k?.45:0);S.push([q[0],q[1]-(r>60*k?0:r+20*k),'Ø '+fmt(2*m.r)])}
+else if(m.typ==='rechteck'){const e=ecken(m).map(T);L(e,1,2);const o=T(m.c);for(const[i,j,l]of[[0,1,m.l],[1,2,m.b]]){const a=e[i],b=e[j],mi=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=Math.hypot(mi[0]-o[0],mi[1]-o[1])||1,n=[(mi[0]-o[0])/d*30*k,(mi[1]-o[1])/d*30*k],A=[a[0]+n[0],a[1]+n[1]],Q=[b[0]+n[0],b[1]+n[1]];L([a,A],0,1);L([b,Q],0,1);mass(A,Q);S.push([mi[0]+n[0],mi[1]+n[1],fmt(l)])}}
+else{const a=T(m.a),b=T(m.b);mass(a,b);const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const v=d<110*k?42*k/(d||1):0;S.push([(a[0]+b[0])/2+Math.abs(b[1]-a[1])*v,(a[1]+b[1])/2-Math.abs(b[0]-a[0])*v*.7,fmt(Math.hypot(m.a[0]-m.b[0],m.a[1]-m.b[1]))])}}
+S.forEach(s=>schild(...s));
+if(griffe)for(const m of M)for(const g of griff(m)){const p=T(g.p);c.beginPath();c.arc(p[0],p[1],7,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle=FARBE;c.lineWidth=2.5;c.stroke()}}
+const ecken=m=>{const c=Math.cos(m.t),s=Math.sin(m.t);return[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>[m.c[0]+a*m.l/2*c-b*m.b/2*s,m.c[1]+a*m.l/2*s+b*m.b/2*c])};
+function griff(m){if(m.typ==='kreis')return[{p:[m.c[0],m.c[1]+m.r],zieh:q=>m.r=Math.max(.3,Math.hypot(q[0]-m.c[0],q[1]-m.c[1]))},{p:[...m.c],zieh:q=>m.c=q}];
+if(m.typ==='rechteck'){const u=[Math.cos(m.t),Math.sin(m.t)],v=[-u[1],u[0]];return[[u,'l'],[[-u[0],-u[1]],'l'],[v,'b'],[[-v[0],-v[1]],'b']].map(([n,k])=>({p:[m.c[0]+n[0]*m[k]/2,m.c[1]+n[1]*m[k]/2],zieh:q=>{const d=Math.max(.5-m[k],(q[0]-m.c[0])*n[0]+(q[1]-m.c[1])*n[1]-m[k]/2);m[k]+=d;m.c=[m.c[0]+n[0]*d/2,m.c[1]+n[1]*d/2]}}))}
+return['a','b'].map(k=>({p:m[k],zieh:q=>m[k]=q}))}
+const aufS=q=>{const[x,y]=E.px(...q);return[x*V.z+V.x,y*V.z+V.y]},vonS=(x,y)=>E.mm((x-V.x)/V.z,(y-V.y)/V.z);
+function zeichne(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,r.width,r.height);if(!E)return;cx.imageSmoothingEnabled=V.z<3;const bild=()=>cx.drawImage(B,V.x,V.y,E.W*V.z,E.H*V.z);bild();male(cx,aufS,1,!modus);
+for(const p of P){const q=aufS(p);cx.beginPath();cx.arc(q[0],q[1],6,0,7);cx.fillStyle=FARBE;cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+if(lupe){const R=58,X=Math.max(R+4,Math.min(r.width-R-4,lupe[0])),Y=lupe[1]>150?lupe[1]-105:lupe[1]+105,v=2.6;cx.save();cx.beginPath();cx.arc(X,Y,R,0,7);cx.fillStyle='#c9cbce';cx.fill();cx.clip();cx.translate(X,Y);cx.scale(v,v);cx.translate(-lupe[0],-lupe[1]);bild();cx.restore();cx.beginPath();cx.arc(X,Y,R,0,7);cx.strokeStyle='#fff';cx.lineWidth=5;cx.stroke();cx.strokeStyle='#111';cx.lineWidth=2;cx.stroke();cx.strokeStyle=FARBE;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X-16,Y);cx.lineTo(X+16,Y);cx.moveTo(X,Y-16);cx.lineTo(X,Y+16);cx.stroke()}}
+function ganz(){if(!E)return;const r=cv.getBoundingClientRect(),z=Math.min(r.width/E.W,r.height/E.H);V={z,x:(r.width-E.W*z)/2,y:(r.height-E.H*z)/2};zeichne()}
+function liste(){const L=$('liste');L.textContent='';if(!M.length){const p=document.createElement('p');p.className='klein';p.textContent='Noch kein Maß. Tippe auf „Länge“ oder „Kreis“ und dann auf die Kanten im Foto.';L.append(p)}
+M.forEach((m,i)=>{const d=document.createElement('div');d.className='mass';const n=document.createElement('input');n.value=m.name;n.setAttribute('aria-label','Name');n.oninput=()=>m.name=n.value;const b=document.createElement('b');b.textContent=wert(m)+' mm';const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label',m.name+' löschen');x.onclick=()=>{merke();M.splice(i,1);neu()};d.append(n,b,x);L.append(d)});$('b-zurueck').disabled=!Z.length;$('b-text').disabled=$('b-sichern').disabled=!M.length}
+const neu=()=>{liste();zeichne()};
+function setze(m){modus=m;P=[];$('b-strecke').setAttribute('aria-pressed',m==='strecke');$('b-kreis').setAttribute('aria-pressed',m==='kreis');sag(m==='strecke'?'Tippe auf die erste Kante. Halten zeigt die Lupe.':m==='kreis'?'Tippe drei Punkte auf dem Kreisrand an.':'');zeichne()}
+function punkt(q){P.push(q);if(modus==='strecke'){if(P.length<2)return sag('Jetzt die zweite Kante antippen.');let[a,b]=P;const d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<.5)return setze('strecke');const n=[(b[0]-a[0])/d,(b[1]-a[1])/d],w=Math.min(1,d/5);const s=Kern.kante(E,...a,-n[0],-n[1],w,.6,.5),t=Kern.kante(E,...b,...n,w,.6,.5);
+if(s)a=[a[0]-n[0]*s.d,a[1]-n[1]*s.d];if(t)b=[b[0]+n[0]*t.d,b[1]+n[1]*t.d];merke();M.push({typ:'strecke',a,b,name:'Länge '+(M.filter(m=>m.typ==='strecke').length+1)})}
+else{if(P.length<3)return sag(P.length===1?'Noch zwei Punkte.':'Noch ein Punkt.');const f=Kern.kreisfit(P);if(!f||!isFinite(f.r)||f.r>400){setze('kreis');return sag('Die Punkte liegen fast auf einer Linie. Verteile sie über den Kreis.')}const g=Kern.kreisfein(E,f.c,f.r,Math.min(1,f.r*.2)),ok=g&&g.streu<.3&&Math.abs(g.r-f.r)<1.2?g:f;merke();M.push({typ:'kreis',c:ok.c,r:ok.r,name:'Kreis '+(M.filter(m=>m.typ==='kreis').length+1)})}
+setze('');neu()}
+// ---------- Finger und Maus ----------
+{const F=new Map();let zug=null,alt=null,mehr=false;const ort=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{if(!E)return;cv.setPointerCapture(e.pointerId);const p=ort(e);F.set(e.pointerId,p);if(F.size===2){mehr=true;zug=null;lupe=null;const[a,b]=[...F.values()];alt=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];zeichne();return}
+mehr=false;if(modus){lupe=p}else{let D=26;for(const m of M)griff(m).forEach((g,i)=>{const q=aufS(g.p),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<D){D=d;zug={m,i,o:[q[0]-p[0],q[1]-p[1]]}}});if(zug){merke();lupe=[p[0]+zug.o[0],p[1]+zug.o[1]]}else alt=p}zeichne()};
+cv.onpointermove=e=>{if(!F.has(e.pointerId))return;const p=ort(e);F.set(e.pointerId,p);if(F.size===2){const[a,b]=[...F.values()],n=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];zoom(alt[0],alt[1],n[2]/(alt[2]||1));V.x+=n[0]-alt[0];V.y+=n[1]-alt[1];alt=n}
+else if(mehr)return;else if(modus)lupe=p;else if(zug){lupe=[p[0]+zug.o[0],p[1]+zug.o[1]];griff(zug.m)[zug.i].zieh(vonS(...lupe))}else if(alt){V.x+=p[0]-alt[0];V.y+=p[1]-alt[1];alt=p}zeichne()};
+const ende=e=>{if(!F.has(e.pointerId))return;const p=ort(e);F.delete(e.pointerId);lupe=null;if(!F.size){if(modus&&!mehr&&e.type==='pointerup')punkt(vonS(...p));const z=zug;zug=null;alt=null;if(z)liste()}zeichne()};cv.onpointerup=ende;cv.onpointercancel=ende;
+const zoom=(x,y,f)=>{const z=Math.max(.05,Math.min(8,V.z*f));f=z/V.z;V={z,x:x-(x-V.x)*f,y:y-(y-V.y)*f}};
+cv.addEventListener('wheel',e=>{if(!E)return;e.preventDefault();zoom(...ort(e),Math.exp(-e.deltaY*.0015));zeichne()},{passive:false})}
+async function kopiere(t){if(navigator.clipboard&&isSecureContext)return navigator.clipboard.writeText(t);const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw 0}
+// ---------- Foto laden ----------
+function brennweite(b){try{const d=new DataView(b);if(d.getUint16(0)!==0xFFD8)return 0;let o=2;while(o<d.byteLength-12){const m=d.getUint16(o),l=d.getUint16(o+2);if(m===0xFFE1&&d.getUint32(o+4)===0x45786966){const t=o+10,le=d.getUint16(t)===0x4949,u=p=>d.getUint16(p,le),v=p=>d.getUint32(p,le);const ifd=(p,tag)=>{for(let i=0;i<u(p);i++){const e=p+2+i*12;if(u(e)===tag)return tag===0x8769?v(e+8):u(e+8)}return 0};const x=ifd(t+v(t+4),0x8769);return x?ifd(t+x,0xA405):0}if((m&0xFF00)!==0xFF00)break;o+=2+l}}catch(e){}return 0}
+async function lade(blob){const nr=++lauf;sag('Öffne das Foto');try{brenn=brennweite(await blob.slice(0,300000).arrayBuffer());const url=URL.createObjectURL(blob),im=new Image();im.src=url;await im.decode();const s=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*s),h=Math.round(im.naturalHeight*s),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);const D=x.getImageData(0,0,w,h);
+arb?.terminate();arb=new Worker(ARBEIT);arb.onerror=()=>{if(nr===lauf)sag('Die Berechnung ist abgebrochen. Lade die Seite neu und versuch es noch einmal.')};
+arb.onmessage=ev=>{if(nr!==lauf)return;const m=ev.data;if(m.stand)return sag(m.stand+' …');if(m.fehler)return sag('Ich finde die Kästchen nicht. Fotografiere gerade von oben, mit mehreren dicken Linien rund um das Teil.');
+const f=m.fertig;E={...f,mm:(x,y)=>[f.x0+x/f.s,f.y0+(f.H-y)/f.s],px:(X,Y)=>[(X-f.x0)*f.s,f.H-(Y-f.y0)*f.s]};B=document.createElement('canvas');B.width=f.W;B.height=f.H;B.getContext('2d').putImageData(new ImageData(f.C,f.W,f.H),0,0);E.C=null;M=f.masse;Z=[];$('hoehe').value='0';
+if(brenn>10){$('abstand').value=String(Math.round(brenn/43.27*Math.hypot(w,h)/f.pxmm/10))}
+$('guete').textContent=`Ausgerichtet an ${f.art}: ${f.n} Kreuzungen gefunden, sie liegen im Mittel ${f.rest.toFixed(2).replace('.',',')} mm neben ihrem Platz.`+(f.rest>.3?' Das ist viel, das Blatt liegt wohl nicht flach.':'');setze('');ganz();liste();sag(M.length?'':'Kästchen gefunden. Die Form ist frei, setz die Maße mit „Länge“ oder „Kreis“.')};
+arb.postMessage({rgba:D.data,w,h},[D.data.buffer])}catch(e){if(nr===lauf)sag('Dieses Bild lässt sich nicht öffnen. Nimm ein JPEG oder PNG.')}}
+$('datei').onchange=e=>{const f=e.target.files[0];if(f)lade(f);e.target.value=''};
+$('b-strecke').onclick=()=>E&&setze(modus==='strecke'?'':'strecke');$('b-kreis').onclick=()=>E&&setze(modus==='kreis'?'':'kreis');$('b-alles').onclick=ganz;
+$('b-zurueck').onclick=()=>{if(P.length){P.pop();zeichne();return}if(Z.length){M=JSON.parse(Z.pop());neu()}};
+for(const i of['hoehe','abstand','kontroll'])$(i).oninput=()=>{neu();if(i==='kontroll')try{localStorage.setItem('messwerk-kontroll',$(i).value)}catch(e){}};
+try{$('kontroll').value=localStorage.getItem('messwerk-kontroll')||'100'}catch(e){}
+$('b-text').onclick=async()=>{const t=M.map(m=>`${m.name}: ${wert(m)} mm`).join('\n');try{await kopiere(t);$('b-text').textContent='Kopiert';setTimeout(()=>$('b-text').textContent='Maße kopieren',1500)}catch(e){sag('Kopieren hat nicht geklappt.')}};
+$('b-sichern').onclick=()=>{if(!E)return;const c=document.createElement('canvas');c.width=E.W;c.height=E.H;const x=c.getContext('2d');x.drawImage(B,0,0);male(x,q=>E.px(...q),Math.max(1,E.W/800),false);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Messung.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)},'image/jpeg',.92)};
+const beob=new ResizeObserver(()=>{E?ganz():zeichne()});beob.observe($('feld'));liste();
+}
+</script></body></html>
