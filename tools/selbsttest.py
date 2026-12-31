@@ -1106,6 +1106,78 @@ def modelbrowser_printables_pruefen():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+UPDATES_TEST = r"""
+import os
+import server as s
+def seite(*e, adresse="doppler"):
+    return ('<html><head><link rel="canonical" href="https://3dsets.com/product/%s/" /></head><body><div class="product-changelog text">' % adresse +
+            "".join('<h3>%s <small>%s</small></h3>\n<ul>\n<li>Teil &amp; Platte</li>\n</ul>' % x for x in e) + '</div></div><h3>Reviews</h3></body></html>')
+alt = '<div class="product-changelog"><div class="changelog-item"><h6>22. 10. 2026</h6><p>Model 23: Doppler v1.0.0</p><ul><li>release</li></ul></div></div>'
+assert s.changelog_3dsets(alt) == [{"datum": "22.10.2026", "name": "Model 23: Doppler v1.0.0", "version": "v1.0.0", "notizen": ["release"]}], s.changelog_3dsets(alt)
+neu = seite(("1.0.0", "22. 10. 2026"), ("1.0.1", "11. 11. 2026"))
+c = s.changelog_3dsets(neu)
+assert [(x["name"], x["version"], x["datum"], x["notizen"]) for x in c] == [("1.0.1", "v1.0.1", "11.11.2026", ["Teil & Platte"]), ("1.0.0", "v1.0.0", "22.10.2026", ["Teil & Platte"])], c
+assert s.version_3dsets_neuer("Model 23: Doppler v1.0.0|22.10.2026", c) and not s.version_3dsets_neuer("Model 23: Doppler v1.0.1|11.11.2026", c)
+paket = s.changelog_3dsets(seite(("Torq 1.0.1", "30. 4. 2025"), ("Early Access Tech 1.0.1", "7. 2. 2025"), ("1.0.0", "31. 1. 2025")))
+assert s.version_fuer(paket, ["Model_19_Hustle_Pack__19_v1.0.zip"]) == (1, 0, 0) and s.version_fuer(paket, ["Model_19_Torq_v1.0.0.zip"]) == (1, 0, 1)
+assert s.version_anderswo("Doppler Eliminator", ["Model_23_Doppler_Eliminator_v1.0.2.zip", "Model_7_Buggy_v1.1.0.zip"]) == (1, 0, 2)
+def modell(name, slug, version, eigene=None, datei=None, **w):
+    o = s.pfad("3D Sets", name); os.makedirs(os.path.join(o, "Daten"))
+    s.info_setzen(o, titel=name.replace("Model 23 ", "Model 23: "), url="https://3dsets.com/product/%s/" % slug, version_schluessel=version, eigene_version=eigene,
+                  nas=[{"name": datei, "zeit": 1}] if datei else None, **w)
+    return o
+a = modell("Model 23 Doppler", "model-23-doppler", "Model 23: Doppler v1.0.0|22.10.2026", "v1.0.2", "Model_23_Doppler_Eliminator_v1.0.2.zip", update=True)
+b = modell("Doppler Eliminator", "model-23-doppler-eliminator", "Model 23: Doppler Eliminator v1.0.1|05.11.2026")
+d = modell("Model 22 Mogster", "model-22", "Model 22: Mogster v1.0.2|30.12.2025", "v1.0.0", "Model_22_Mogster_v1.0.0.zip")
+e = modell("Model 7 Buggy", "model-7", "Model 7: Buggy v1.1.0|08.03.2021", "v1.1.0", "Model_7_Buggy_v1.1.0.zip")
+seiten = {"model-23-doppler": neu, "model-23-doppler-eliminator": seite(("1.0.2", "11. 11. 2026"), adresse="doppler-eliminator"),
+          "model-22": seite(("1.0.3", "1. 6. 2026"), adresse="mogster"), "model-7": seite(("1.1.0", "8. 3. 2021"), adresse="buggy")}
+s.text_holen = lambda u, timeout=40: seiten[u.rstrip("/").rsplit("/", 1)[-1]]
+s.time.sleep = lambda t: None
+gemeldet = []
+s.melden = lambda *x: gemeldet.append(x)
+assert s.updates_pruefen() == 1 and len(gemeldet) == 1 and "Mogster" in gemeldet[0][1] and "Doppler" not in gemeldet[0][1], gemeldet
+assert not s.info_lesen(a).get("update") and s.info_lesen(a)["version"] == "v1.0.1" and s.info_lesen(a)["url"].endswith("/product/doppler/"), s.info_lesen(a)
+assert not s.info_lesen(b).get("update") and s.info_lesen(d)["update"] and s.info_lesen(d)["neue_version"]["version"] == "v1.0.3", s.info_lesen(d)
+assert not s.info_lesen(e).get("update") and s.info_lesen(e)["version_schluessel"] == "1.1.0|08.03.2021"
+seiten.update({"doppler": neu, "doppler-eliminator": seiten["model-23-doppler-eliminator"], "mogster": seiten["model-22"], "buggy": seiten["model-7"]})
+assert s.updates_pruefen() == 0 and len(gemeldet) == 1  # keine zweite Meldung
+s.json_holen = lambda u, timeout=40: [{"name": "Doppler", "description": "<p>Neu</p>"}] if u.endswith("slug=doppler") else []
+s.bilder_ziehen = lambda *x: 0
+p_, m_, _ = s.seite_ablegen(neu.encode(), "3D Sets", "Model 23 Doppler", url="https://3dsets.com/product/model-23-doppler/")
+assert m_ == "Model 23 Doppler" and s.info_lesen(a)["titel"] == "Model 23: Doppler" and "Neu" in s.info_lesen(a)["beschreibung"], (m_, s.info_lesen(a))
+k = s.pfad("Cults 3D", "Kipper"); os.makedirs(k); s.info_setzen(k, titel="Kipper", url="https://cults3d.com/de/modell-3d/spiel/kipper", nas=[{"name": "kipper_v01.zip", "zeit": 1700000000}])
+s.cults_abfrage = lambda q, z=None: {"creation": {"updatedAt": "2026-05-01T10:00:00Z", "publishedAt": "2024-01-01T10:00:00Z", "blueprints": [{"fileName": "kipper_v02.zip", "position": 1}]}} if "kipper" in q else {}
+x = s.cults_einzeln_pruefen()
+assert len(x) == 1 and x[0]["status"] == "andere Version" and x[0]["cults_geaendert"] == "2026-05-01" and x[0]["eigene_vom"].startswith("2023-11-1"), x
+for n, g in (("448 Skull", 10), ("449 Box", 20), ("450 Pilz", 30)):
+    o = os.path.join(s.pfad("Uhrwerk", n), "Daten"); os.makedirs(o); open(os.path.join(o, n + ".stl"), "wb").write(b"x" * g)
+s.dbx_links = lambda: [{"name": "Freigabe", "url": "u"}]
+baum = {"Freigabe": ["Modelle"], "Freigabe/Modelle": ["448 Skull", "449 Box", "450 Pilz", "451 Neu"]}
+s.dbx_liste = lambda rel, endungen=(): {"ordner": [{"t": t, "rel": "dbx/" + rel + "/" + t} for t in baum.get(rel, [])], "dateien": []}
+s.ordner_dateien = lambda rel: {"448 Skull": [("q", "448 Skull.stl", 10, "")], "449 Box": [("q", "449 Box.stl", 21, ""), ("q", "bild.jpg", 5, "")],
+                                "450 Pilz": [("q", "umbenannt.stl", 30, "")], "451 Neu": [("q", "451 Neu.stl", 40, "")]}[rel.rsplit("/", 1)[-1]]
+z = s.dropbox_pruefen()[0]
+assert (z["sammlung"], z["ordner"], z["gleich"]) == ("Uhrwerk", 4, 2) and z["anders"] == [{"modell": "449 Box", "dateien": ["449 Box.stl"]}] and [n["modell"] for n in z["neu"]] == ["451 Neu"], z
+s.alles_pruefen()
+u = s.claude_api("updates", {})
+assert u["pruefung"]["laeuft"] is False and len(u["pruefung"]["cults"]) == 1 and u["pruefung"]["fehler"] == [], u["pruefung"]
+assert [(y["modell"], y["aktuell"]) for y in u["neuer"]] == [("Model 22 Mogster", "v1.0.3")], u["neuer"]
+print("UPDATES OK")
+"""
+
+
+def modelbrowser_updates_pruefen():
+    """ModelBrowser: Update-Prüfung mit neuer 3D-Sets-Webseite, Cults-Einzelmodellen und Dropbox."""
+    tmp = tempfile.mkdtemp()
+    try:
+        e = subprocess.run([sys.executable, "-B", "-c", UPDATES_TEST], cwd=os.path.join(REPO, "modelbrowser"), capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, DATEN=os.path.join(tmp, "daten"), SUCHE_LOKAL=os.path.join(tmp, "suche"), SAMMLUNG_LOKAL=os.path.join(tmp, "samml")))
+        pruefe("ModelBrowser: Updates prüfen", "UPDATES OK" in e.stdout, e.stdout[-300:] + e.stderr[-900:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def modelbrowser_claude_pruefen():
     """ModelBrowser: Schnittstelle für Claude (Modelle, NAS-Suche, Kopieren, Protokoll, nur freigegebene Adressen)."""
     tmp = tempfile.mkdtemp()
@@ -1150,6 +1222,7 @@ def main():
     modelbrowser_entpacken_pruefen()
     modelbrowser_claude_pruefen()
     modelbrowser_printables_pruefen()
+    modelbrowser_updates_pruefen()
     print()
     if FEHLER:
         print(f"{len(FEHLER)} Prüfung(en) fehlgeschlagen: " + ", ".join(FEHLER))

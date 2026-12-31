@@ -1910,6 +1910,9 @@ def seite_ablegen(html_bytes, p=None, m=None, url=""):
     p = p or plattform_aus_url(url)
     m = m or d["titel"] or "Neues Modell"
     o = pfad(p, m)
+    alt = info_lesen(o)
+    if alt.get("titel") and "3dsets.com/product/" in (alt.get("url") or ""):
+        d["titel"] = alt["titel"]  # auf der neuen Webseite fehlen die Nummern („Doppler“ statt „Model 23: Doppler“)
     # Beim Neu-Einlesen den Ordnernamen an den sauberen Titel anpassen
     if d["titel"] and sauber(d["titel"]) != sauber(m) and os.path.isdir(o) and not os.path.exists(pfad(p, d["titel"])):
         neu = pfad(p, d["titel"])
@@ -1931,7 +1934,7 @@ def seite_ablegen(html_bytes, p=None, m=None, url=""):
                    profile=d["profile"], tags=d["tags"], gespeichert=time.strftime("%Y-%m-%d %H:%M"), stand=d["stand"],
                    anleitung=d.get("anleitung"), changelog=d.get("changelog"), version=d.get("version"),
                    version_datum=d.get("version_datum"), version_schluessel=d.get("version_schluessel"))
-    info_setzen(o, update=None, stand_fp=None)
+    info_setzen(o, update=None, stand_fp=None, neue_version=None)
     return sauber(p), sauber(m), anzahl
 
 
@@ -2077,11 +2080,12 @@ def aenderungen_finden(alt, neu, alt_daten, neu_daten, alt_bilder, neu_bilder):
         punkte.append({"art": "geaendert", "text": f'Titel „{alt.get("titel")}“ → „{neu.get("titel")}“'})
     if nur_text(alt.get("beschreibung")) != nur_text(neu.get("beschreibung")):
         punkte.append({"art": "geaendert", "text": "Beschreibung wurde überarbeitet"})
-    if alt.get("version_schluessel") and alt.get("version_schluessel") != neu.get("version_schluessel"):
+    schl = lambda x: version_norm(*(x.get("version_schluessel") or "|").rsplit("|", 1))
+    if alt.get("version_schluessel") and schl(alt) != schl(neu):
         punkte.insert(0, {"art": "geaendert", "text": f'Version {alt.get("version") or "?"} → {neu.get("version") or "?"}'})
-        bekannt = {(e.get("name"), e.get("datum")) for e in alt.get("changelog") or []}
+        bekannt = {version_norm(e.get("name"), e.get("datum")) for e in alt.get("changelog") or []}
         for e in neu.get("changelog") or []:
-            if (e.get("name"), e.get("datum")) not in bekannt:
+            if version_norm(e.get("name"), e.get("datum")) not in bekannt:
                 punkte.insert(1, {"art": "neu", "text": f'{e.get("name")}: ' + "; ".join(e.get("notizen") or [])})
     if not punkte:
         punkte.append({"art": "info", "text": "Keine Unterschiede bei Profilen, Dateien, Bildern oder Beschreibung gefunden"})
@@ -2152,7 +2156,7 @@ def update_auftrag(aid, p, m):
         punkte, neue_ids = aenderungen_finden(alt, neu, alt_daten, hashes(daten), alt_bilder, hashes(os.path.join(o, "Bilder")))
         if hinweis:
             punkte.append({"art": "info", "text": hinweis})
-        info_setzen(o, update=None, stand_fp=None, aenderungen={"datum": time.strftime("%d.%m.%Y"), "version": vname,
+        info_setzen(o, update=None, stand_fp=None, neue_version=None, aenderungen={"datum": time.strftime("%d.%m.%Y"), "version": vname,
                                                  "punkte": punkte, "neue_profile": neue_ids})
         a.update(status="fertig", schritt=f"Update geladen · alte Version als „{vname}“ gesichert", plattform=p, modell=m)
     except Exception as e:
@@ -2229,12 +2233,70 @@ def anleitung_laden(gid, ziel_ordner, name):
     return os.path.basename(datei)
 
 
+def datum_tupel(t):
+    """„11. 11. 2026“ → (2026, 11, 11), sonst ()."""
+    m = re.search(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", t or "")
+    return (int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else ()
+
+
+def version_norm(name, datum):
+    """Changelog-Eintrag vergleichbar machen: „Model 23: Doppler v1.0.1“ (alte Webseite) = „1.0.1“ (neue Webseite)."""
+    return version_tupel(name) or (name or ""), datum or ""
+
+
+def version_3dsets_neuer(alt, cl):
+    """Steht auf der Produktseite etwas Neueres als beim letzten Einlesen (alt = version_schluessel „Name|Datum“)?"""
+    name, _, datum = (alt or "").rpartition("|")
+    da, dn, va, vn = datum_tupel(datum), datum_tupel(cl[0]["datum"]), version_tupel(name), version_tupel(cl[0]["name"])
+    if da and dn and da != dn:
+        return dn > da
+    if va and vn:
+        return version_kleiner(va, vn)
+    return version_norm(name, datum) != version_norm(cl[0]["name"], cl[0]["datum"])
+
+
+def version_fuer(cl, namen):
+    """Neueste Version im Changelog, die zu den eigenen Dateien gehört. Bei Paketen führt 3D Sets die Teile einzeln auf
+    („Torq 1.0.1“, „Early Access Tech 1.0.1“, „1.0.0“) – ein Torq-Update macht das Hustle Pack nicht veraltet."""
+    woerter = lambda t: set(re.findall(r"[a-z0-9]+", (t or "").lower().replace("_", " ")))
+    eigene, erste = woerter(" ".join(namen)), ()
+    for e in cl or []:
+        v = version_tupel(e.get("name") or "")
+        if v and woerter(re.sub(r"\s*v?\s*\d+(?:\.\d+)+\s*$", "", e["name"], flags=re.I)) <= eigene:
+            return v
+        erste = erste or v
+    return erste
+
+
+def version_anderswo(titel, namen):
+    """Version einer eigenen Datei, die bei einem anderen Modell liegt: „Doppler Eliminator“ → Model_23_Doppler_Eliminator_v1.0.2.zip."""
+    woerter = lambda t: set(re.findall(r"[a-z0-9]+", (t or "").lower().replace("_", " ")))
+    w = woerter(titel)
+    return max((nas_version(n) for n in namen if len(w) > 1 and w <= woerter(n)), default=())
+
+
+def dreidsets_adresse(html):
+    """Heutige Adresse der Produktseite – die alten (/product/model-23-doppler/) leitet 3D Sets nur noch um."""
+    t = re.search(r'<link[^>]+rel=["\']?canonical["\']?[^>]*href=["\']?(https://3dsets\.com/product/[^"\'\s>]+)', html, re.I)
+    return t.group(1) if t else ""
+
+
 def changelog_3dsets(html):
     """Changelog einer 3D-Sets-Produktseite: [{datum, name, version, notizen}], neueste zuerst."""
     i = html.find("product-changelog")
     teil = html[i:] if i >= 0 else ""
     txt = lambda x: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", __import__("html").unescape(x or ""))).strip()
     liste = []
+    if "changelog-item" not in teil:  # neue Webseite (Ende 2026): <h3>1.0.1 <small>11. 11. 2026</small></h3><ul>…</ul>
+        for t in re.finditer(r"<h3[^>]*>(.*?)</h3>\s*(?:<ul[^>]*>(.*?)</ul>)?", teil.split("</div>")[0], re.S):
+            dm = re.search(r"<small[^>]*>(.*?)</small>", t.group(1), re.S)
+            d = datum_tupel(txt(dm.group(1)) if dm else "")
+            name = txt(re.sub(r"<small.*?</small>", " ", t.group(1), flags=re.S))
+            v = version_tupel(name)
+            if name:
+                liste.append({"datum": f"{d[2]:02d}.{d[1]:02d}.{d[0]}" if d else "", "name": name,
+                              "version": "v" + ".".join(map(str, v)) if v else "",
+                              "notizen": [txt(li) for li in re.findall(r"<li[^>]*>(.*?)</li>", t.group(2) or "", re.S)][:30]})
     for blk in re.split(r"changelog-item", teil)[1:61]:
         blk = blk[:30000]
         dm = re.search(r"<h6[^>]*>(.*?)</h6>", blk, re.S)
@@ -2258,7 +2320,7 @@ def changelog_3dsets(html):
 def dreidsets_daten(html, d, url):
     """3D Sets: Titel, Bilder und Beschreibung aus dem Shop, dazu Changelog, Version und Bauanleitung."""
     import html as h
-    slug = re.search(r"3dsets\.com/product/([^/?#\s]+)", url or "")
+    slug = re.search(r"3dsets\.com/product/([^/?#\s]+)", dreidsets_adresse(html) or url or "")
     if slug:
         try:
             p = (json_holen("https://3dsets.com/wp-json/wc/store/v1/products?slug=" + urllib.parse.quote(slug.group(1))) or [None])[0]
@@ -3169,6 +3231,7 @@ def nas_scan(aid=None, mit_vorschau=True):
                     aktuell = version_tupel(cl[0]["name"])  # neu berechnen (ältere Einträge lasen z. B. „V8“ als Version)
                     if i.get("version") != "v" + ".".join(map(str, aktuell)):
                         info_setzen(o, version="v" + ".".join(map(str, aktuell)))
+                    aktuell = version_fuer(cl, [e["name"] for e in l]) or aktuell
                 werte = {"nas": [{"name": e["name"], "pfad": e["pfad"], "groesse": e["groesse"], "zeit": e["zeit"],
                                   "ordner": e["ordner"], "inhalt": e.get("inhalt") or [], "version": "v" + ".".join(map(str, nas_version(e["name"]))) if nas_version(e["name"]) else ""}
                                  for e in l],
@@ -4498,6 +4561,10 @@ def updates_pruefen():
     """MakerWorld-Modelle mit dem öffentlichen Stand vergleichen."""
     neu = 0
     namen = []
+    seiten = [0, 0]  # 3D-Sets-Produktseiten: gelesen, davon mit Changelog
+    ds = os.path.join(DATEN, "3D Sets")
+    ds_dateien = [x.get("name") or "" for m in (os.listdir(ds) if os.path.isdir(ds) else [])
+                  for x in info_lesen(os.path.join(ds, m)).get("nas") or []]
     for p in os.listdir(DATEN):
         pp = os.path.join(DATEN, p)
         if p.startswith(".") or not os.path.isdir(pp):
@@ -4507,23 +4574,33 @@ def updates_pruefen():
             i = info_lesen(o)
             if re.search(r"3dsets\.com/product/", i.get("url", "")) and os.path.isdir(o):
                 try:
-                    cl = changelog_3dsets(text_holen(i["url"]))
+                    html = text_holen(i["url"])
+                    cl = changelog_3dsets(html)
                 except Exception as e:
                     print("Update-Prüfung fehlgeschlagen:", m, e, flush=True)
                     continue
+                seiten[0] += 1
+                seiten[1] += bool(cl)
+                if dreidsets_adresse(html) and dreidsets_adresse(html).rstrip("/") != i["url"].rstrip("/"):
+                    info_setzen(o, url=dreidsets_adresse(html))  # umgezogen – sonst legt der Katalog alles doppelt an
                 if cl:
                     schluessel = cl[0]["name"] + "|" + cl[0]["datum"]
-                    vt, eig = version_tupel(cl[0]["name"]), version_tupel(i.get("eigene_version") or "")
+                    vt = version_fuer(cl, [x.get("name") or "" for x in i.get("nas") or []])
+                    eig = version_tupel(i.get("eigene_version") or "") or version_anderswo(i.get("titel") or m, ds_dateien)
                     # Deine Dateien sind schon so neu wie der Changelog → kein Update, nur Stand nachtragen
                     schon_da = bool(vt and eig and not version_kleiner(eig, vt))
-                    if not i.get("version_schluessel") or schon_da:
+                    if not i.get("version_schluessel") or schon_da or not version_3dsets_neuer(i["version_schluessel"], cl):
                         if schluessel != i.get("version_schluessel") or (schon_da and i.get("update")):
                             info_setzen(o, version_schluessel=schluessel, changelog=cl, version=cl[0]["version"] or cl[0]["name"],
-                                        version_datum=cl[0]["datum"], **({"update": None} if schon_da else {}))
-                    elif schluessel != i.get("version_schluessel") and not i.get("update"):
-                        info_setzen(o, update=True)
-                        neu += 1
-                        namen.append(f'{i.get("titel") or m} ({p}, {cl[0]["version"] or cl[0]["name"]})')
+                                        version_datum=cl[0]["datum"], **({"update": None, "neue_version": None} if schon_da else {}))
+                    else:
+                        nv = {"version": cl[0]["version"] or cl[0]["name"], "datum": cl[0]["datum"], "notizen": cl[0]["notizen"]}
+                        if i.get("neue_version") != nv:
+                            info_setzen(o, neue_version=nv)
+                        if not i.get("update"):
+                            info_setzen(o, update=True)
+                            neu += 1
+                            namen.append(f'{i.get("titel") or m} ({p}, {nv["version"]})')
                 time.sleep(2)
                 continue
             t = re.search(r"makerworld\.com/(?:[a-z-]+/)?models/(\d+)", i.get("url", ""))
@@ -4550,6 +4627,9 @@ def updates_pruefen():
                 neu += 1
                 namen.append(f'{i.get("titel") or m} ({p})')
             time.sleep(2)
+    if seiten[0]:
+        print(f"3D Sets: {seiten[1]} von {seiten[0]} Produktseiten mit Changelog gelesen"
+              + ("" if seiten[1] else " – Aufbau der Webseite geändert?"), flush=True)
     if namen:
         melden("ModelBrowser: " + (f"{len(namen)} neue Versionen" if len(namen) > 1 else "neue Version"),
                "\n".join("• " + n for n in namen[:20]) + "\n\nIm ModelBrowser auf „Update laden“ tippen.", "version")
@@ -6289,7 +6369,7 @@ def claude_aktion(a):
         threading.Thread(target=such_index_bauen, daemon=True).start()
         return {"ok": True, "text": "NAS wird neu eingelesen (dauert einige Minuten, danach läuft die Download-Zuordnung)."}
     ziele = {"downloads_zuordnen": downloads_zuordnen, "designer_abgleich": designer_abgleich, "cults_dateien": cults_dateien_abgleich,
-             "telegram_fehlende": tg_fehlende_holen, "printables_liste": printables_liste_laden, "updates_pruefen": updates_jetzt}
+             "telegram_fehlende": tg_fehlende_holen, "printables_liste": printables_liste_laden, "updates_pruefen": updates_jetzt, "alles_pruefen": alles_pruefen}
     if a not in ziele:
         raise ValueError("unbekannte Aktion: " + a)
     threading.Thread(target=ziele[a], daemon=True, name="claude-" + a).start()
@@ -6317,12 +6397,133 @@ def claude_updates():
             if hat and (i.get("update") or i.get("eigene_veraltet") or ab == "alt"):
                 z["neuer"] += 1
                 c = i.get("cults_abgleich") or {}
+                nv = i.get("neue_version") or {}
                 neu.append({"plattform": p, "modell": m, "quelle": quelle, "seite_geaendert": bool(i.get("update")),
-                            "eigene": i.get("eigene_version") or c.get("ist") or "", "aktuell": i.get("version") or c.get("soll") or "",
-                            "datum": i.get("version_datum") or "", "gespeichert": i.get("gespeichert") or ""})
+                            "eigene": i.get("eigene_version") or c.get("ist") or "", "aktuell": nv.get("version") or i.get("version") or c.get("soll") or "",
+                            "datum": nv.get("datum") or i.get("version_datum") or "", "gespeichert": i.get("gespeichert") or "",
+                            "notizen": nv.get("notizen") or ((i.get("changelog") or [{}])[0].get("notizen") or [])})
             elif i.get("version_schluessel") and i.get("nas") and not i.get("eigene_version"):
                 ohne.append({"plattform": p, "modell": m, "aktuell": i.get("version") or "", "datei": i["nas"][0].get("name", "")})
-    return {"neuer": neu, "eigene_version_unbekannt": ohne, "plattformen": zahl}
+    return {"neuer": neu, "eigene_version_unbekannt": ohne, "plattformen": zahl, "pruefung": dict(json_lesen(PRUEFUNG_DATEI) or {}, **PRUEFUNG)}
+
+
+# Ergänzt die nächtliche Update-Prüfung um Sammlungen, die sie nicht abdeckt: einzelne Cults-Modelle und eingebundene
+# Dropbox-Freigaben. Nur lesen – lädt nichts und ändert keine Modelle. Das Ergebnis steht in claude_updates().
+PRUEFUNG_DATEI = os.path.join(DATEN, ".pruefung.json")
+PRUEFUNG = {"laeuft": False, "schritt": ""}
+
+
+def cults_einzeln_pruefen():
+    """Cults-Modelle außerhalb der großen Designer-Sammlungen: Dateiliste und Änderungsdatum mit den eigenen Dateien vergleichen."""
+    erg = []
+    for p in sorted(os.listdir(DATEN), key=str.lower):
+        pp = os.path.join(DATEN, p)
+        if p in DESIGNER_CULTS or p.startswith((".", "@", "#")) or not os.path.isdir(pp):
+            continue
+        for m in sorted(os.listdir(pp), key=str.lower):
+            o = os.path.join(pp, m)
+            i = {} if m.startswith((".", "@", "#")) else info_lesen(o)
+            url = next((u for u in (i.get("cults_url"), i.get("url")) if "cults3d.com" in (u or "")), "")
+            eigene = [(x.get("name") or "", x.get("zeit") or 0) for x in i.get("nas") or []] + \
+                     [(d["name"], d["zeit"]) for d in dateien(os.path.join(o, "Daten")) if not d["name"].startswith("Bauanleitung")]
+            if not url or not eigene:
+                continue
+            PRUEFUNG["schritt"] = f"Cults: {p}/{m}"
+            x = {"plattform": p, "modell": m, "eigene": [n for n, _ in eigene][:6],
+                 "eigene_vom": time.strftime("%Y-%m-%d", time.localtime(max(z for _, z in eigene)))}
+            erg.append(x)
+            frage = "{creation(slug:%s){updatedAt publishedAt blueprints{fileName position}}}" % \
+                json.dumps(urllib.parse.urlparse(url).path.rstrip("/").rsplit("/", 1)[-1])
+            try:
+                try:
+                    c = cults_abfrage(frage).get("creation")
+                except RuntimeError as e:
+                    if "429" not in str(e):
+                        raise
+                    time.sleep(90)  # Cults bremst: kurz warten, dann noch einmal
+                    c = cults_abfrage(frage).get("creation")
+            except Exception as e:
+                x["status"] = f"nicht lesbar: {e}"
+                continue
+            finally:
+                time.sleep(2)
+            if not c:
+                x["status"] = "nicht mehr auf Cults"
+                continue
+            namen = [b["fileName"] for b in sorted(c.get("blueprints") or [], key=lambda b: b.get("position") or 0) if b.get("fileName")]
+            v = cults_vergleich(o, [{"name": n, "inhalt": []} for n in namen]) if namen else {}
+            x.update(status=v.get("status") or "keine Dateiliste", fehlt=(v.get("fehlt") or [])[:12], anders=(v.get("anders") or [])[:12],
+                     cults_dateien=namen[:12], cults_geaendert=(c.get("updatedAt") or "")[:10], veroeffentlicht=(c.get("publishedAt") or "")[:10])
+    return erg
+
+
+def dropbox_pruefen():
+    """Eingebundene Dropbox-Freigaben Ordner für Ordner mit der passenden Sammlung vergleichen (Dateigröße)."""
+    from concurrent.futures import ThreadPoolExecutor
+    sammlungen = {p: {m.lower() for m in os.listdir(os.path.join(DATEN, p)) if not m.startswith((".", "@", "#"))}
+                  for p in os.listdir(DATEN) if not p.startswith((".", "@", "#")) and os.path.isdir(os.path.join(DATEN, p))}
+    erg = []
+    for l in dbx_links():
+        z = {"freigabe": l["name"], "sammlung": "", "ordner": 0, "gleich": 0, "anders": [], "neu": [], "fehler": []}
+        erg.append(z)
+        PRUEFUNG["schritt"] = f"Dropbox: {l['name']}"
+        try:
+            offen, ordner = [l["name"]], []
+            for _ in range(3):  # die Modellordner liegen ganz oben oder ein, zwei Ebenen tiefer
+                ebene = [o for rel in offen for o in dbx_geduld(lambda x=rel: dbx_liste(x))["ordner"]]
+                namen = {sauber(o["t"]).lower() for o in ebene}
+                n, p = max(((len(namen & ms), p) for p, ms in sammlungen.items()), default=(0, ""))
+                if n and n >= min(3, len(namen)):
+                    ordner, z["sammlung"] = ebene, p
+                    break
+                offen = [o["rel"][4:] for o in ebene][:60]
+            if not ordner:
+                z["fehler"].append("keine passende Sammlung gefunden")
+                continue
+            z["ordner"] = len(ordner)
+            # Größen aller eigenen Dateien der Sammlung – ein Archiv kann auch bei einem anderen Modell liegen
+            pp = os.path.join(DATEN, z["sammlung"])
+            da = {d["groesse"] for m in os.listdir(pp) for d in dateien(os.path.join(pp, m, "Daten"))}
+
+            def einer(o):
+                name = sauber(o["t"])
+                try:
+                    fs = [(n, g) for _, n, g, _ in ordner_dateien(o["rel"]) if not n.lower().endswith(ORDNER_BILDER)]
+                except Exception as e:
+                    return "fehler", name, [dbx_fehler(e) if isinstance(e, urllib.error.URLError) else str(e)]
+                weg = [n for n, g in fs if g not in da]
+                return ("gleich" if not weg else "anders" if name.lower() in sammlungen[z["sammlung"]] else "neu"), name, weg
+
+            with ThreadPoolExecutor(4) as ex:
+                for k, (art, name, fs) in enumerate(ex.map(einer, ordner), 1):
+                    PRUEFUNG["schritt"] = f"Dropbox: {l['name']} {k}/{len(ordner)}"
+                    if art == "gleich":
+                        z["gleich"] += 1
+                    else:
+                        z[art].append({"modell": name, "dateien": fs[:20]})
+        except Exception as e:
+            z["fehler"].append(dbx_fehler(e) if isinstance(e, urllib.error.URLError) else str(e))
+    return erg
+
+
+def alles_pruefen():
+    """Update-Prüfung plus Cults-Einzelmodelle und Dropbox. Dauert einige Minuten."""
+    if PRUEFUNG["laeuft"]:
+        return
+    PRUEFUNG.update(laeuft=True, schritt="3D Sets und MakerWorld")
+    erg = {"fehler": []}
+    try:
+        for name, tun in (("neu", updates_pruefen), ("cults", cults_einzeln_pruefen), ("dropbox", dropbox_pruefen)):
+            try:
+                erg[name] = tun()
+            except Exception as e:
+                erg["fehler"].append(f"{name}: {e}")
+        erg["zeit"] = time.strftime("%Y-%m-%d %H:%M")
+        json_schreiben(PRUEFUNG_DATEI, erg)
+        print(f"Alles prüfen: fertig, {erg.get('neu', 0)} neue Updates, {len(erg.get('cults') or [])} Cults-Modelle, "
+              f"{sum(z['ordner'] for z in erg.get('dropbox') or [])} Dropbox-Ordner" + (" – " + "; ".join(erg["fehler"]) if erg["fehler"] else ""), flush=True)
+    finally:
+        PRUEFUNG.update(laeuft=False, schritt="")
 
 
 def updates_jetzt():
