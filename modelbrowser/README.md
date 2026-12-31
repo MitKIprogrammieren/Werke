@@ -16,3 +16,11 @@ Daten, Konten und PIN liegen nur auf dem NUC unter `/daten`, nie im Repo.
 
 ## Update
 Änderung pushen, dann den Stack `modelbrowser` neu starten.
+
+## Nach Updates der Modelle schauen (Claude-Schnittstelle)
+
+- Aktion `alles_pruefen`: 3D Sets, MakerWorld, alle Cults-Modelle mit eigenen Dateien und die Dropbox-Freigaben mit dem heutigen Stand
+  vergleichen (etwa 15 Minuten, ohne Handy-Meldung). `cults_pruefen` macht nur den Cults-Teil.
+- Befehl `updates`: Modelle mit neuerer Fassung, eigene und aktuelle Version. Befehl `pruefung`: Fortschritt und Einzelergebnis des letzten Laufs.
+- Ohne Versionsangabe beim Anbieter und deshalb nicht prüfbar: ZOU3D, Telegram, 3DModelle, STLFLIX, Casadio. Printables blockt Abfragen vom Server.
+- 3D Sets: steht im Protokoll „0 von … Produktseiten mit Changelog gelesen“, hat sich der Aufbau der Webseite geändert (`changelog_3dsets`).
