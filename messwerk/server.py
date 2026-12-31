@@ -30,7 +30,10 @@ def aktualisieren():
     if sha != "main" and sha == STAND["sha"] and STAND["html"]:
         return
     try:
-        html = holen(f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{DATEI}", 30)
+        try:
+            html = holen(f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{DATEI}", 30)
+        except Exception:  # jsDelivr kennt frische Dateien manchmal noch nicht
+            html = holen(f"https://raw.githubusercontent.com/{REPO}/{sha}/{DATEI}", 30)
         if b"Messwerk" not in html:
             raise ValueError("unerwarteter Inhalt")
         STAND.update(html=html, sha=sha, zeit=time.time())
@@ -47,7 +50,7 @@ def aktualisieren():
 def schleife():
     while True:
         aktualisieren()
-        time.sleep(600)
+        time.sleep(600 if STAND["html"] else 30)
 
 
 class H(BaseHTTPRequestHandler):
