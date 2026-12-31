@@ -440,7 +440,7 @@ function npZeichnen(){
 }
 // Erreichbarkeit: kurzer Abruf ohne CORS – Antwort egal, Hauptsache keine Netzfehler
 function pruefe(){
-  document.querySelectorAll("a.card:not([data-con])").forEach(a=>{
+  document.querySelectorAll("a.card[data-u]:not([data-con])").forEach(a=>{
     const dot = a.querySelector(".dot"), ctl = new AbortController();
     const t = setTimeout(()=>ctl.abort(), 3500);
     fetch(a.dataset.u,{mode:"no-cors",cache:"no-store",signal:ctl.signal})
