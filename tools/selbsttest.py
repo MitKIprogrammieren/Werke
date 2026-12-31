@@ -1118,6 +1118,10 @@ neu = seite(("1.0.0", "22. 10. 2026"), ("1.0.1", "11. 11. 2026"))
 c = s.changelog_3dsets(neu)
 assert [(x["name"], x["version"], x["datum"], x["notizen"]) for x in c] == [("1.0.1", "v1.0.1", "11.11.2026", ["Teil & Platte"]), ("1.0.0", "v1.0.0", "22.10.2026", ["Teil & Platte"])], c
 assert s.version_3dsets_neuer("Model 23: Doppler v1.0.0|22.10.2026", c) and not s.version_3dsets_neuer("Model 23: Doppler v1.0.1|11.11.2026", c)
+# derselbe Stand unter neuer Nummer oder mit neuem Datum ist kein Update, ein zweiter Eintrag vom selben Tag schon
+w1, w2 = s.changelog_3dsets(seite(("1.1.0", "7. 4. 2022"))), s.changelog_3dsets(seite(("1.1.0", "7. 4. 2022"), ("1.0.0", "7. 4. 2022")))
+assert not s.version_3dsets_neuer("Wagon Upgrade for the Model 1 & 2 - v 1.0.0|07.04.2022", w1) and s.version_3dsets_neuer("Wagon v 1.0.0|07.04.2022", w2)
+assert not s.version_3dsets_neuer("Model 23: Doppler v1.0.1|10.11.2026", c) and not s.version_3dsets_neuer("Model 23: Doppler v1.0.2|01.12.2026", c)
 paket = s.changelog_3dsets(seite(("Torq 1.0.1", "30. 4. 2025"), ("Early Access Tech 1.0.1", "7. 2. 2025"), ("1.0.0", "31. 1. 2025")))
 assert s.version_fuer(paket, ["Model_19_Hustle_Pack__19_v1.0.zip"]) == (1, 0, 0) and s.version_fuer(paket, ["Model_19_Torq_v1.0.0.zip"]) == (1, 0, 1)
 assert s.version_anderswo("Doppler Eliminator", ["Model_23_Doppler_Eliminator_v1.0.2.zip", "Model_7_Buggy_v1.1.0.zip"]) == (1, 0, 2)
@@ -1129,19 +1133,23 @@ def modell(name, slug, version, eigene=None, datei=None, **w):
 a = modell("Model 23 Doppler", "model-23-doppler", "Model 23: Doppler v1.0.0|22.10.2026", "v1.0.2", "Model_23_Doppler_Eliminator_v1.0.2.zip", update=True)
 b = modell("Doppler Eliminator", "model-23-doppler-eliminator", "Model 23: Doppler Eliminator v1.0.1|05.11.2026")
 d = modell("Model 22 Mogster", "model-22", "Model 22: Mogster v1.0.2|30.12.2025", "v1.0.0", "Model_22_Mogster_v1.0.0.zip")
+f = modell("Wagon Upgrade", "wagon", "Wagon Upgrade - v 1.0.0|07.04.2022", update=True, neue_version={"version": "v1.1.0"})
 e = modell("Model 7 Buggy", "model-7", "Model 7: Buggy v1.1.0|08.03.2021", "v1.1.0", "Model_7_Buggy_v1.1.0.zip")
 seiten = {"model-23-doppler": neu, "model-23-doppler-eliminator": seite(("1.0.2", "11. 11. 2026"), adresse="doppler-eliminator"),
-          "model-22": seite(("1.0.3", "1. 6. 2026"), adresse="mogster"), "model-7": seite(("1.1.0", "8. 3. 2021"), adresse="buggy")}
+          "model-22": seite(("1.0.3", "1. 6. 2026"), adresse="mogster"), "model-7": seite(("1.1.0", "8. 3. 2021"), adresse="buggy"), "wagon": seite(("1.1.0", "7. 4. 2022"), adresse="wagon")}
 s.text_holen = lambda u, timeout=40: seiten[u.rstrip("/").rsplit("/", 1)[-1]]
 s.time.sleep = lambda t: None
 gemeldet = []
 s.melden = lambda *x: gemeldet.append(x)
-assert s.updates_pruefen() == 1 and len(gemeldet) == 1 and "Mogster" in gemeldet[0][1] and "Doppler" not in gemeldet[0][1], gemeldet
+assert s.updates_pruefen() == ["Model 22 Mogster (3D Sets, v1.0.3)"] and len(gemeldet) == 1 and "Mogster" in gemeldet[0][1] and "Doppler" not in gemeldet[0][1], gemeldet
 assert not s.info_lesen(a).get("update") and s.info_lesen(a)["version"] == "v1.0.1" and s.info_lesen(a)["url"].endswith("/product/doppler/"), s.info_lesen(a)
+assert not s.info_lesen(f).get("update") and not s.info_lesen(f).get("neue_version") and s.info_lesen(f)["version"] == "v1.1.0", s.info_lesen(f)
 assert not s.info_lesen(b).get("update") and s.info_lesen(d)["update"] and s.info_lesen(d)["neue_version"]["version"] == "v1.0.3", s.info_lesen(d)
 assert not s.info_lesen(e).get("update") and s.info_lesen(e)["version_schluessel"] == "1.1.0|08.03.2021"
 seiten.update({"doppler": neu, "doppler-eliminator": seiten["model-23-doppler-eliminator"], "mogster": seiten["model-22"], "buggy": seiten["model-7"]})
-assert s.updates_pruefen() == 0 and len(gemeldet) == 1  # keine zweite Meldung
+assert s.updates_pruefen() == [] and len(gemeldet) == 1  # keine zweite Meldung
+s.info_setzen(d, update=None)
+assert len(s.updates_pruefen(leise=True)) == 1 and len(gemeldet) == 1  # Lauf von Hand über Claude: keine Handy-Meldung
 s.json_holen = lambda u, timeout=40: [{"name": "Doppler", "description": "<p>Neu</p>"}] if u.endswith("slug=doppler") else []
 s.bilder_ziehen = lambda *x: 0
 p_, m_, _ = s.seite_ablegen(neu.encode(), "3D Sets", "Model 23 Doppler", url="https://3dsets.com/product/model-23-doppler/")

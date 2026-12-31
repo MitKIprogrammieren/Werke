@@ -2248,7 +2248,11 @@ def version_3dsets_neuer(alt, cl):
     """Steht auf der Produktseite etwas Neueres als beim letzten Einlesen (alt = version_schluessel „Name|Datum“)?"""
     name, _, datum = (alt or "").rpartition("|")
     da, dn, va, vn = datum_tupel(datum), datum_tupel(cl[0]["datum"]), version_tupel(name), version_tupel(cl[0]["name"])
-    if da and dn and da != dn:
+    if da and dn:
+        if va and vn and (va == vn or da == dn):
+            # Gleiche Nummer oder gleicher Tag: nur neuer, wenn der alte Eintrag weiter unten noch steht. Sonst nennt die
+            # Webseite denselben Stand bloß anders (Wagon Upgrade: früher 1.0.0, heute 1.1.0, beides vom 07.04.2022).
+            return (dn, vn) > (da, va) and any((datum_tupel(e["datum"]), version_tupel(e["name"])) == (da, va) for e in cl[1:])
         return dn > da
     if va and vn:
         return version_kleiner(va, vn)
@@ -4557,9 +4561,21 @@ def mw_fingerabdruck(d):
     return hashlib.sha256(roh.encode()).hexdigest()[:16] if (d.get("title") or profile) else ""
 
 
-def updates_pruefen():
-    """MakerWorld-Modelle mit dem öffentlichen Stand vergleichen."""
-    neu = 0
+UPDATES_SPERRE = threading.Lock()
+
+
+def updates_pruefen(leise=False):
+    """3D Sets und MakerWorld auf neue Versionen prüfen, Neues aufs Handy melden (außer leise). Gibt die Namen zurück."""
+    with UPDATES_SPERRE:  # Nachtlauf und Lauf von Hand nacheinander – sonst meldet jeder für sich
+        namen = updates_suchen()
+    if namen and not leise:
+        melden("ModelBrowser: " + (f"{len(namen)} neue Versionen" if len(namen) > 1 else "neue Version"),
+               "\n".join("• " + n for n in namen[:20]) + "\n\nIm ModelBrowser auf „Update laden“ tippen.", "version")
+    return namen
+
+
+def updates_suchen():
+    """3D-Sets-Produktseiten und MakerWorld-Modelle mit dem öffentlichen Stand vergleichen."""
     namen = []
     seiten = [0, 0]  # 3D-Sets-Produktseiten: gelesen, davon mit Changelog
     ds = os.path.join(DATEN, "3D Sets")
@@ -4590,16 +4606,15 @@ def updates_pruefen():
                     # Deine Dateien sind schon so neu wie der Changelog → kein Update, nur Stand nachtragen
                     schon_da = bool(vt and eig and not version_kleiner(eig, vt))
                     if not i.get("version_schluessel") or schon_da or not version_3dsets_neuer(i["version_schluessel"], cl):
-                        if schluessel != i.get("version_schluessel") or (schon_da and i.get("update")):
+                        if schluessel != i.get("version_schluessel") or i.get("update"):
                             info_setzen(o, version_schluessel=schluessel, changelog=cl, version=cl[0]["version"] or cl[0]["name"],
-                                        version_datum=cl[0]["datum"], **({"update": None, "neue_version": None} if schon_da else {}))
+                                        version_datum=cl[0]["datum"], update=None, neue_version=None)
                     else:
                         nv = {"version": cl[0]["version"] or cl[0]["name"], "datum": cl[0]["datum"], "notizen": cl[0]["notizen"]}
                         if i.get("neue_version") != nv:
                             info_setzen(o, neue_version=nv)
                         if not i.get("update"):
                             info_setzen(o, update=True)
-                            neu += 1
                             namen.append(f'{i.get("titel") or m} ({p}, {nv["version"]})')
                 time.sleep(2)
                 continue
@@ -4624,23 +4639,19 @@ def updates_pruefen():
                 info_setzen(o, stand_fp=fp, update=None, stand=str(d.get("updateTime") or ""))
             elif fp != i.get("stand_fp") and not i.get("update"):
                 info_setzen(o, update=True, stand=str(d.get("updateTime") or ""))
-                neu += 1
                 namen.append(f'{i.get("titel") or m} ({p})')
             time.sleep(2)
     if seiten[0]:
         print(f"3D Sets: {seiten[1]} von {seiten[0]} Produktseiten mit Changelog gelesen"
               + ("" if seiten[1] else " – Aufbau der Webseite geändert?"), flush=True)
-    if namen:
-        melden("ModelBrowser: " + (f"{len(namen)} neue Versionen" if len(namen) > 1 else "neue Version"),
-               "\n".join("• " + n for n in namen[:20]) + "\n\nIm ModelBrowser auf „Update laden“ tippen.", "version")
-    return neu
+    return namen
 
 
 def update_schleife():
     time.sleep(120)
     while True:
         try:
-            n = updates_pruefen()
+            n = len(updates_pruefen())
             print(f"Update-Prüfung fertig, {n} neue Updates", flush=True)
             try:
                 nas_scan()
@@ -6513,21 +6524,21 @@ def alles_pruefen():
     PRUEFUNG.update(laeuft=True, schritt="3D Sets und MakerWorld")
     erg = {"fehler": []}
     try:
-        for name, tun in (("neu", updates_pruefen), ("cults", cults_einzeln_pruefen), ("dropbox", dropbox_pruefen)):
+        for name, tun in (("neu", lambda: updates_pruefen(leise=True)), ("cults", cults_einzeln_pruefen), ("dropbox", dropbox_pruefen)):
             try:
                 erg[name] = tun()
             except Exception as e:
                 erg["fehler"].append(f"{name}: {e}")
         erg["zeit"] = time.strftime("%Y-%m-%d %H:%M")
         json_schreiben(PRUEFUNG_DATEI, erg)
-        print(f"Alles prüfen: fertig, {erg.get('neu', 0)} neue Updates, {len(erg.get('cults') or [])} Cults-Modelle, "
+        print(f"Alles prüfen: fertig, {len(erg.get('neu') or [])} neue Updates, {len(erg.get('cults') or [])} Cults-Modelle, "
               f"{sum(z['ordner'] for z in erg.get('dropbox') or [])} Dropbox-Ordner" + (" – " + "; ".join(erg["fehler"]) if erg["fehler"] else ""), flush=True)
     finally:
         PRUEFUNG.update(laeuft=False, schritt="")
 
 
 def updates_jetzt():
-    print(f"Update-Prüfung (von Hand) fertig, {updates_pruefen()} neue Updates", flush=True)
+    print(f"Update-Prüfung (von Hand) fertig, {len(updates_pruefen())} neue Updates", flush=True)
 
 
 def claude_api(w, a):
@@ -7173,7 +7184,7 @@ class H(BaseHTTPRequestHandler):
                     info_setzen(o, aenderungen=None)
                 return self.senden(200, {"ok": True})
             if u.path == "/api/updates":
-                return self.senden(200, {"ok": True, "neu": updates_pruefen()})
+                return self.senden(200, {"ok": True, "neu": len(updates_pruefen())})
             if u.path == "/api/import":
                 url = str(b.get("url", "")).strip()
                 if not re.match(r"^https?://", url):
